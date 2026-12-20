@@ -300,7 +300,8 @@ public class ModelLearnerComponentTest {
          *   pipeline undoes it after the prediction.
          */
         private void configure(final ConcreteStep stepOfOutput) throws Exception {
-            final PipelineDefinition predicting = PipelineSteps.pipeline("predicting", stepOfOutput, steps.prediction());
+            final PipelineDefinition predicting = PipelineSteps.pipeline("predicting", stepOfOutput,
+                    steps.prediction());
             final NamedVariable variable = ExecutionFactory.eINSTANCE.createNamedVariable();
             variable.setName("predicting");
             context.put(variable, predicting);
@@ -371,7 +372,8 @@ public class ModelLearnerComponentTest {
         @Test
         public void theMeanIsInTheOriginalUnitOfALinearStep() throws Exception {
             // given: z = (y - 10) / 2
-            configure(steps.preparation(PipelineSteps.Z_SCORE, List.of(y), Map.of("μ", List.of(10.0), "σ", List.of(2.0))));
+            configure(steps.preparation(PipelineSteps.Z_SCORE, List.of(y),
+                                        Map.of("μ", List.of(10.0), "σ", List.of(2.0))));
 
             // when: y = 8, 10 and 18
             final double mean = trainingMeanOf(-1.0, 0.0, 4.0);

@@ -1,5 +1,17 @@
 package de.evoal.surrogate.main.internal;
 
+import java.util.List;
+
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
@@ -16,16 +28,6 @@ import de.evoal.languages.v202704.generator.ConcreteStep;
 import de.evoal.languages.v202704.generator.PipelineStep;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 /**
  * The derivation of the use cases of an MLL module and the settings of their standard steps
@@ -59,6 +61,13 @@ public class UseCaseDerivationTest {
         return List.copyOf(steps.getValues());
     }
 
+    /**
+     * @return The steps that the first statement of the learning use case executes.
+     */
+    private static List<EObject> learningSteps(final MachineLearningModule module) {
+        return executedSteps(module.getLearningUseCase().getStatements());
+    }
+
     private static String describe(final EObject step) {
         if(step instanceof ConcreteStep concrete) {
             return "step " + concrete.getInstance().getDefinition().getName();
@@ -83,7 +92,8 @@ public class UseCaseDerivationTest {
 
     private static List<String> featuresOf(final Instance instance, final String attribute) {
         return valuesOf(instance, attribute).stream()
-                                            .map(v -> ((DataDescription) ((TypeDefinitionReference) v).getDefinition()).getName())
+                                            .map(TypeDefinitionReference.class::cast)
+                                            .map(reference -> ((DataDescription) reference.getDefinition()).getName())
                                             .toList();
     }
 
@@ -108,7 +118,8 @@ public class UseCaseDerivationTest {
                                             "de.evoal.surrogate.pipeline.gof-calculator",
                                             "de.evoal.surrogate.pipeline.store-model"),
                                     statements.stream().map(UseCaseDerivationTest::nameOf).toList());
-            Assertions.assertEquals(List.of("step training-data-loader", "pipeline validation", "step assessment-data", "pipeline preparation",
+            Assertions.assertEquals(List.of("step training-data-loader", "pipeline validation", "step assessment-data",
+                                            "pipeline preparation",
                                             "step model-learner"),
                                     executedSteps(statements).stream().map(UseCaseDerivationTest::describe).toList());
         }
@@ -116,10 +127,11 @@ public class UseCaseDerivationTest {
         @Test
         public void learningRecordsTheTrainingRowsAfterValidation() {
             // when
-            final ConcreteStep assessment = (ConcreteStep) executedSteps(module.getLearningUseCase().getStatements()).get(2);
+            final ConcreteStep assessment = (ConcreteStep) learningSteps(module).get(2);
 
             // then
-            Assertions.assertEquals("training", ((StringLiteral) assessment.getInstance().findAttribute("data-set").getValue()).getLiteral());
+            final StringLiteral dataSet = (StringLiteral) assessment.getInstance().findAttribute("data-set").getValue();
+            Assertions.assertEquals("training", dataSet.getLiteral());
             Assertions.assertEquals(List.of("x:0", "x:1", "y:0"), names(assessment.getReads()));
         }
 
@@ -161,7 +173,7 @@ public class UseCaseDerivationTest {
         @Test
         public void theLoaderGetsTheTrainingDataOfTheTask() {
             // when
-            final ConcreteStep loader = (ConcreteStep) executedSteps(module.getLearningUseCase().getStatements()).get(0);
+            final ConcreteStep loader = (ConcreteStep) learningSteps(module).get(0);
 
             // then
             Assertions.assertEquals(List.of("x:0", "x:1", "y:0"), names(loader.getWrites()));
@@ -173,13 +185,15 @@ public class UseCaseDerivationTest {
         @Test
         public void theLearnerGetsTheModelTheFileAndTheFeaturesOfTheTask() {
             // when
-            final ConcreteStep learner = (ConcreteStep) executedSteps(module.getLearningUseCase().getStatements()).get(4);
+            final ConcreteStep learner = (ConcreteStep) learningSteps(module).get(4);
             final Instance instance = learner.getInstance();
 
             // then
             Assertions.assertEquals(List.of("x:0", "x:1", "y:0"), names(learner.getReads()));
-            Assertions.assertEquals("test-model", ((Instance) instance.findAttribute("model").getValue()).getDefinition().getName());
-            Assertions.assertEquals("output/model.pson", ((StringLiteral) instance.findAttribute("model-file").getValue()).getLiteral());
+            Assertions.assertEquals("test-model",
+                                    ((Instance) instance.findAttribute("model").getValue()).getDefinition().getName());
+            Assertions.assertEquals("output/model.pson",
+                                    ((StringLiteral) instance.findAttribute("model-file").getValue()).getLiteral());
             Assertions.assertEquals(List.of("x:0", "x:1"), featuresOf(instance, "input-features"));
             Assertions.assertEquals(List.of("y:0"), featuresOf(instance, "output-features"));
         }
@@ -191,7 +205,8 @@ public class UseCaseDerivationTest {
 
             // then
             Assertions.assertTrue(printed.contains("specify learning"), printed);
-            Assertions.assertTrue(printed.contains("step { component 'model-prediction' {} reads [data 'x:0', data 'x:1'] writes [data 'y:0'] }"), printed);
+            Assertions.assertTrue(printed.contains("step { component 'model-prediction' {} reads [data 'x:0', data "
+                                                   + "'x:1'] writes [data 'y:0'] }"), printed);
             Assertions.assertTrue(printed.contains("'testing-files' := [\"test.json\"];"), printed);
         }
     }
@@ -316,8 +331,9 @@ public class UseCaseDerivationTest {
             final MachineLearningModule module = loadAndDerive("without-test-data.mll");
 
             // then
-            Assertions.assertEquals(List.of("step training-data-loader", "pipeline validation", "step assessment-data", "step model-learner"),
-                                    executedSteps(module.getLearningUseCase().getStatements()).stream().map(UseCaseDerivationTest::describe).toList());
+            Assertions.assertEquals(List.of("step training-data-loader", "pipeline validation", "step assessment-data",
+                                            "step model-learner"),
+                                    learningSteps(module).stream().map(UseCaseDerivationTest::describe).toList());
         }
 
         @Test
@@ -382,10 +398,12 @@ public class UseCaseDerivationTest {
         @Test
         public void theDefaultUseCasesPrepareTheData() {
             // then
-            Assertions.assertEquals(List.of("step training-data-loader", "pipeline validation", "step assessment-data", "pipeline preparation",
+            Assertions.assertEquals(List.of("step training-data-loader", "pipeline validation", "step assessment-data",
+                                            "pipeline preparation",
                                             "step model-learner"),
-                                    executedSteps(module.getLearningUseCase().getStatements()).stream().map(UseCaseDerivationTest::describe).toList());
-            Assertions.assertEquals("pipeline preparation", describe(module.getPredictionUseCase().getSteps().getFirst()));
+                                    learningSteps(module).stream().map(UseCaseDerivationTest::describe).toList());
+            Assertions.assertEquals("pipeline preparation",
+                                    describe(module.getPredictionUseCase().getSteps().getFirst()));
         }
     }
 
@@ -424,7 +442,8 @@ public class UseCaseDerivationTest {
                                             "de.evoal.surrogate.pipeline.resample",
                                             "de.evoal.surrogate.pipeline.store-model"),
                                     statements().stream().map(UseCaseDerivationTest::nameOf).toList());
-            Assertions.assertEquals(List.of("k-fold-cross-validation", "leave-one-out-cross-validation", "bootstrap", "block-cross-validation"),
+            Assertions.assertEquals(List.of("k-fold-cross-validation", "leave-one-out-cross-validation", "bootstrap",
+                                            "block-cross-validation"),
                                     statements().subList(0, 4)
                                                 .stream()
                                                 .map(ResamplingSchemes::schemeOf)
@@ -434,7 +453,8 @@ public class UseCaseDerivationTest {
         @Test
         public void aPartLearnsLikeTheLearningUseCaseAndIsAssessedAfterValidation() {
             // then
-            Assertions.assertEquals(List.of("pipeline validation", "pipeline preparation", "step model-learner"), stepsOf(statements().get(0), 1));
+            Assertions.assertEquals(List.of("pipeline validation", "pipeline preparation", "step model-learner"),
+                                    stepsOf(statements().get(0), 1));
             Assertions.assertEquals(List.of("pipeline validation"), stepsOf(statements().get(0), 2));
         }
 

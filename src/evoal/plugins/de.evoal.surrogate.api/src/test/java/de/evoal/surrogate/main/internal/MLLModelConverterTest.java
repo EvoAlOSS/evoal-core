@@ -26,7 +26,6 @@ import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.languages.v202704.mll.MllPackage;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.CoreFactory;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 
 /**
  * The messages of {@link MLLModelConverter} name the data or the type that it cannot convert.
@@ -82,12 +81,11 @@ public class MLLModelConverterTest {
     private static MLLModelConverter converter(final Space space) {
         final List<EStructuralFeature> useCases =
                 List.of(MllPackage.Literals.MACHINE_LEARNING_MODULE__LEARNING_USE_CASE);
-        final DefinitionModuleLoader loader = Mockito.mock(DefinitionModuleLoader.class);
         final ModelTransformer transformer = Mockito.mock(ModelTransformer.class);
         Mockito.when(transformer.createDynamic(ArgumentMatchers.any(Instance.class)))
                .thenAnswer(invocation -> CoreFactory.eINSTANCE.createConfiguration());
 
-        return new MLLModelConverter(loader, new EAnnotationHelper(), space, useCases, transformer);
+        return new MLLModelConverter(new EAnnotationHelper(), space, useCases, transformer);
     }
 
     @Nested

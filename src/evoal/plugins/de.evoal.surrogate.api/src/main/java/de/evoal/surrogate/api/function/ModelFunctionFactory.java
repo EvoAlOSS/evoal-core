@@ -1,24 +1,27 @@
 package de.evoal.surrogate.api.function;
 
-import de.evoal.core.api.cdi.BeanFactory;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.v202704.pipeline.PipelineDefinition;
-import de.evoal.surrogate.api.io.ModelReader;
-import de.evoal.surrogate.api.io.ModelStorage;
-import de.evoal.surrogate.api.io.ModelStorageFactory;
-import de.evoal.surrogate.api.io.ModelWriter;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
+import java.net.URI;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.spi.Bean;
 import jakarta.enterprise.inject.spi.CDI;
 import jakarta.inject.Inject;
-import java.net.URI;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.pipeline.PipelineDefinition;
+
+import de.evoal.surrogate.api.io.ModelReader;
+import de.evoal.surrogate.api.io.ModelStorage;
+import de.evoal.surrogate.api.io.ModelStorageFactory;
+import de.evoal.surrogate.api.io.ModelWriter;
 
 /**
  * Factory for creating for model readers, and writers. The reader and writer of a model type
@@ -103,8 +106,9 @@ public class ModelFunctionFactory {
      */
     static void requireFormat(final String modelName, final String extension, final List<String> formats) {
         if(!formats.contains(extension)) {
-            throw new IllegalStateException("The model type '" + modelName + "' cannot be stored as '." + extension + "'; it supports: "
-                    + (formats.isEmpty() ? "no format" : String.join(", ", formats)) + ".");
+            final String supported = formats.isEmpty() ? "no format" : String.join(", ", formats);
+            throw new IllegalStateException("The model type '" + modelName + "' cannot be stored as '." + extension
+                                            + "'. It supports: " + supported + ".");
         }
     }
 
@@ -126,7 +130,7 @@ public class ModelFunctionFactory {
 
     /**
      * Loads the model of a storage. The writer is only looked up if the model type has one for
-     *   the format; a loaded model is not stored again, and a foreign ONNX model has none.
+     *   the format. A loaded model is not stored again, and a foreign ONNX model has none.
      *
      * @throws IllegalStateException naming the model file if its prediction pipeline cannot run, e.g.
      *   because a preparation step has no parameters.

@@ -85,7 +85,7 @@ public class DataFileCheckTest {
                         MllPackage.Literals.MACHINE_LEARNING_MODULE__TESTING_USE_CASE,
                         MllPackage.Literals.MACHINE_LEARNING_MODULE__RESAMPLING_USE_CASE);
         final PipelineModule converted = new PipelineSteps().transformer()
-                                                            .transform(module, space, useCases, loader,
+                                                            .transform(module, space, useCases,
                                                                        new EAnnotationHelper());
 
         new DataFileCheck().requireFiles(converted);

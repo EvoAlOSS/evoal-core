@@ -1,9 +1,28 @@
 package de.evoal.surrogate.main.resampling;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.stream.Stream;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.surrogate.api.training.GoodnessOfFit;
 import de.evoal.surrogate.api.training.PredictedValues;
 import de.evoal.surrogate.api.training.ResampledValues;
@@ -14,22 +33,6 @@ import de.evoal.surrogate.main.gof.rmse.RMSECalculator;
 import de.evoal.surrogate.main.gof.rmse.RRSECalculator;
 import de.evoal.surrogate.main.gof.rmse.RRSECalculatorArguments;
 import de.evoal.surrogate.main.gof.rsquare.RSquareCalculator;
-import org.eclipse.emf.ecore.EAttribute;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.EcoreFactory;
-import org.eclipse.emf.ecore.EcorePackage;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
-
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.stream.Stream;
 
 /**
  * The pooled goodness of fit of a resampling scheme: the measures on the held-out rows of all
@@ -125,7 +128,8 @@ public class PooledGoodnessOfFitTest {
      *
      * @return Measure → value.
      */
-    private static Map<String, Object> assess(final Map<EStructuralFeature, PredictedValues> predictions, final Measure... measures) {
+    private static Map<String, Object> assess(final Map<EStructuralFeature, PredictedValues> predictions,
+                                              final Measure... measures) {
         final InterpreterState state = new InterpreterState();
         GoodnessOfFit.of(state).assess(SCHEME, Stream::empty, predictions);
 
@@ -149,8 +153,10 @@ public class PooledGoodnessOfFitTest {
     @Test
     public void thePoolConcatenatesPartsOfDifferentSizesInTheirOrder() {
         // given
-        final Map<EStructuralFeature, PredictedValues> first = Map.of(Y, new PredictedValues(new double[]{1.0, 2.0}, new double[]{1.5, 2.5}));
-        final Map<EStructuralFeature, PredictedValues> second = Map.of(Y, new PredictedValues(new double[]{3.0}, new double[]{3.5}));
+        final PredictedValues firstValues = new PredictedValues(new double[]{1.0, 2.0}, new double[]{1.5, 2.5});
+        final PredictedValues secondValues = new PredictedValues(new double[]{3.0}, new double[]{3.5});
+        final Map<EStructuralFeature, PredictedValues> first = Map.of(Y, firstValues);
+        final Map<EStructuralFeature, PredictedValues> second = Map.of(Y, secondValues);
 
         // when
         final PredictedValues pooled = PredictedValues.pool(List.of(first, second)).get(Y);
@@ -163,15 +169,21 @@ public class PooledGoodnessOfFitTest {
 
     @Test
     public void theBoundsArePooledAndAssessed() {
-        // given: covered are 1.0 and 3.0, not 2.0; widths 2, 1 and 3
-        final Map<EStructuralFeature, PredictedValues> first = Map.of(Y, new PredictedValues(new double[]{1.0, 2.0}, new double[]{1.0, 2.5},
-                Optional.of(new PredictedValues.Bounds(new double[]{0.0, 2.2}, new double[]{2.0, 3.2}))));
-        final Map<EStructuralFeature, PredictedValues> second = Map.of(Y, new PredictedValues(new double[]{3.0}, new double[]{3.0},
-                Optional.of(new PredictedValues.Bounds(new double[]{1.5}, new double[]{4.5}))));
+        // given: covered are 1.0 and 3.0, not 2.0, with the widths 2, 1 and 3
+        final PredictedValues.Bounds firstBounds = new PredictedValues.Bounds(new double[]{0.0, 2.2},
+                                                                              new double[]{2.0, 3.2});
+        final PredictedValues.Bounds secondBounds = new PredictedValues.Bounds(new double[]{1.5}, new double[]{4.5});
+        final PredictedValues firstValues = new PredictedValues(new double[]{1.0, 2.0}, new double[]{1.0, 2.5},
+                                                                Optional.of(firstBounds));
+        final PredictedValues secondValues = new PredictedValues(new double[]{3.0}, new double[]{3.0},
+                                                                 Optional.of(secondBounds));
+        final Map<EStructuralFeature, PredictedValues> first = Map.of(Y, firstValues);
+        final Map<EStructuralFeature, PredictedValues> second = Map.of(Y, secondValues);
 
         // when
         final Map<EStructuralFeature, PredictedValues> pooled = PredictedValues.pool(List.of(first, second));
-        final Map<String, Object> values = assess(pooled, new Measure(new PICPCalculator()), new Measure(new MPIWCalculator()));
+        final Map<String, Object> values = assess(pooled, new Measure(new PICPCalculator()),
+                                                  new Measure(new MPIWCalculator()));
 
         // then
         Assertions.assertArrayEquals(new double[]{0.0, 2.2, 1.5}, pooled.get(Y).bounds().orElseThrow().lower());
@@ -183,9 +195,12 @@ public class PooledGoodnessOfFitTest {
     @Test
     public void aPartWithoutBoundsPoolsNoBounds() {
         // given
-        final Map<EStructuralFeature, PredictedValues> first = Map.of(Y, new PredictedValues(new double[]{1.0}, new double[]{1.0},
-                Optional.of(new PredictedValues.Bounds(new double[]{0.0}, new double[]{2.0}))));
-        final Map<EStructuralFeature, PredictedValues> second = Map.of(Y, new PredictedValues(new double[]{3.0}, new double[]{3.0}));
+        final PredictedValues.Bounds firstBounds = new PredictedValues.Bounds(new double[]{0.0}, new double[]{2.0});
+        final PredictedValues firstValues = new PredictedValues(new double[]{1.0}, new double[]{1.0},
+                                                                Optional.of(firstBounds));
+        final PredictedValues secondValues = new PredictedValues(new double[]{3.0}, new double[]{3.0});
+        final Map<EStructuralFeature, PredictedValues> first = Map.of(Y, firstValues);
+        final Map<EStructuralFeature, PredictedValues> second = Map.of(Y, secondValues);
 
         // when
         final PredictedValues pooled = PredictedValues.pool(List.of(first, second)).get(Y);
@@ -235,8 +250,9 @@ public class PooledGoodnessOfFitTest {
 
         // when
         final Map<String, Object> single = assess(meanModel(values, middle), rrse("training"));
-        final Map<String, Object> pooled = assess(PredictedValues.pool(List.of(meanModel(values, middle), meanModel(values, first))),
-                                                  rrse("training"));
+        final List<Map<EStructuralFeature, PredictedValues>> parts = List.of(meanModel(values, middle),
+                                                                             meanModel(values, first));
+        final Map<String, Object> pooled = assess(PredictedValues.pool(parts), rrse("training"));
 
         // then: the other part makes the pooled value defined
         Assertions.assertEquals(Map.of(), single);
@@ -247,11 +263,14 @@ public class PooledGoodnessOfFitTest {
     public void kFoldWithOneFoldPerRowPoolsAsLeaveOneOut() {
         // given
         final List<Part> leaveOneOut = new LeaveOneOutCrossValidation().parts(rows());
-        final List<Part> kFold = new KFoldCrossValidation(ACTUAL.length, RandomService.withSeed(42).random("k-fold")).parts(rows());
+        final List<Part> kFold = new KFoldCrossValidation(ACTUAL.length,
+                                                          RandomService.withSeed(42).random("k-fold")).parts(rows());
 
         // when
-        final Map<String, Object> first = assess(pooledMeanModel(leaveOneOut), rmse(), rrse("assessment"), rrse("training"), rSquare());
-        final Map<String, Object> second = assess(pooledMeanModel(kFold), rmse(), rrse("assessment"), rrse("training"), rSquare());
+        final Map<String, Object> first = assess(pooledMeanModel(leaveOneOut), rmse(), rrse("assessment"),
+                                                 rrse("training"), rSquare());
+        final Map<String, Object> second = assess(pooledMeanModel(kFold), rmse(), rrse("assessment"), rrse("training"),
+                                                  rSquare());
 
         // then
         Assertions.assertEquals(first.keySet(), second.keySet());
@@ -272,8 +291,10 @@ public class PooledGoodnessOfFitTest {
 
         // then
         final Map<String, Map<String, Object>> recorded = goodnessOfFit.values().get(Y);
-        Assertions.assertEquals(ResampledValues.of(List.of(1.0, 3.0), OptionalDouble.of(2.5)), recorded.get(RMSE).get(SCHEME));
-        Assertions.assertEquals(ResampledValues.of(List.of(), OptionalDouble.of(0.9)), recorded.get(R_SQUARE).get(SCHEME));
+        Assertions.assertEquals(ResampledValues.of(List.of(1.0, 3.0), OptionalDouble.of(2.5)),
+                                recorded.get(RMSE).get(SCHEME));
+        Assertions.assertEquals(ResampledValues.of(List.of(), OptionalDouble.of(0.9)),
+                                recorded.get(R_SQUARE).get(SCHEME));
     }
 
     @Test
@@ -285,15 +306,18 @@ public class PooledGoodnessOfFitTest {
         ResampleFunction.record(goodnessOfFit, SCHEME, 3, Map.of(Y, Map.of(RMSE, List.of(1.0))), Map.of());
 
         // then
-        Assertions.assertEquals(ResampledValues.of(List.of(1.0), OptionalDouble.empty()), goodnessOfFit.values().get(Y).get(RMSE).get(SCHEME));
+        Assertions.assertEquals(ResampledValues.of(List.of(1.0), OptionalDouble.empty()),
+                                goodnessOfFit.values().get(Y).get(RMSE).get(SCHEME));
     }
 
     @Test
     public void theHeldOutRowsOfAllPartsArePooledInTheOrderOfTheParts() {
         // given
         final List<TypedEObject> rows = rows();
-        final ResampleFunction.Assessed first = new ResampleFunction.Assessed(rows.subList(0, 2), meanModel(new Part(new int[]{2, 3, 4}, new int[]{0, 1})));
-        final ResampleFunction.Assessed second = new ResampleFunction.Assessed(rows.subList(2, 5), meanModel(new Part(new int[]{0, 1}, new int[]{2, 3, 4})));
+        final ResampleFunction.Assessed first = new ResampleFunction.Assessed(rows.subList(0, 2),
+                meanModel(new Part(new int[]{2, 3, 4}, new int[]{0, 1})));
+        final ResampleFunction.Assessed second = new ResampleFunction.Assessed(rows.subList(2, 5),
+                meanModel(new Part(new int[]{0, 1}, new int[]{2, 3, 4})));
 
         // when
         final ResampleFunction.Assessed pooled = ResampleFunction.Assessed.pool(List.of(first, second));

@@ -1,15 +1,17 @@
 package de.evoal.surrogate.api.io;
 
-import de.evoal.core.api.cdi.BeanFactory;
-import de.evoal.models.core.ecore.Space;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-
-import jakarta.enterprise.context.ApplicationScoped;
 import java.io.File;
 import java.net.URI;
 import java.util.Locale;
 import java.util.Optional;
+
+import jakarta.enterprise.context.ApplicationScoped;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.models.core.ecore.Space;
 
 /**
  * Creates the storages of model files. The format of a storage is its file extension, and the
@@ -24,7 +26,8 @@ public class ModelStorageFactory {
      * @param location The location to use.
      * @return A valid model storage.
      */
-    public @NonNull ModelStorage create(final  @NonNull URI location, final @NonNull Space inputSpace, final @NonNull Space outputSpace) {
+    public @NonNull ModelStorage create(final  @NonNull URI location, final @NonNull Space inputSpace,
+                                        final @NonNull Space outputSpace) {
         final String filetype = extensionOf(location);
 
         log.info("Creating model storage for type '{}'.", filetype);
@@ -55,7 +58,8 @@ public class ModelStorageFactory {
      * @param format The format of the storage, its file extension (e.g. {@code pson}).
      * @return A storage that keeps the model in memory ({@link ModelStorage#keepInMemory()}).
      */
-    public @NonNull ModelStorage createInMemory(final @NonNull String format, final @NonNull Space inputSpace, final @NonNull Space outputSpace) {
+    public @NonNull ModelStorage createInMemory(final @NonNull String format, final @NonNull Space inputSpace,
+                                                final @NonNull Space outputSpace) {
         log.info("Creating model storage in memory for type '{}'.", format);
 
         return BeanFactory.create(format, ModelStorage.class)

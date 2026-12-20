@@ -1,24 +1,28 @@
 package de.evoal.surrogate.api.training;
 
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.ecore.stream.FileBasedEObjectStreamSupplier;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.mll.TaskDescription;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.pipeline.api.model.StructuredData;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import java.io.File;
-import java.util.*;
-import java.util.stream.Stream;
 
 /**
  * Loads the training and test data of a surrogate training.
@@ -55,7 +59,8 @@ public class TrainingTaskHelper {
      * @throws IllegalStateException if the learning task has structured data and no loader ran,
      *   before a file is opened.
      */
-    public Stream<TypedEObject> loadInputStreams(final InterpreterState context, final @NonNull List<EStructuralFeature> additional) {
+    public Stream<TypedEObject> loadInputStreams(final InterpreterState context,
+                                                 final @NonNull List<EStructuralFeature> additional) {
         final List<String> files;
         final List<EStructuralFeature> features = new ArrayList<>();
         if(context.root().getByName(TRAINING_DATA) instanceof TrainingData loaded) {
@@ -89,7 +94,8 @@ public class TrainingTaskHelper {
      * @return The data objects of all files, file after file.
      * @throws IllegalArgumentException if a file is missing, a folder or cannot be read.
      */
-    public Stream<TypedEObject> loadTrainingData(final InterpreterState context, final @NonNull List<String> files, final @NonNull List<EStructuralFeature> features) {
+    public Stream<TypedEObject> loadTrainingData(final InterpreterState context, final @NonNull List<String> files,
+                                                 final @NonNull List<EStructuralFeature> features) {
         final NamedVariable variable = ExecutionFactory.eINSTANCE.createNamedVariable();
         variable.setName(TRAINING_DATA);
         context.root().put(variable, new TrainingData(List.copyOf(files), List.copyOf(features)));
@@ -107,9 +113,12 @@ public class TrainingTaskHelper {
      * @throws IllegalArgumentException if a file is missing, a folder or cannot be read.
      * @throws IllegalStateException if no file is given.
      */
-    public Stream<TypedEObject> loadTestData(final InterpreterState context, final @NonNull List<String> files, final @NonNull List<EStructuralFeature> features) {
+    public Stream<TypedEObject> loadTestData(final InterpreterState context, final @NonNull List<String> files,
+                                             final @NonNull List<EStructuralFeature> features) {
         if(files.isEmpty()) {
-            throw new IllegalStateException("The testing use case needs test data: add 'testing with [\"<file>\"]' to 'specify learning-task' of the MLL file or 'testing-files' to 'test-data-loader'.");
+            throw new IllegalStateException("The testing use case needs test data: add 'testing with [\"<file>\"]' to "
+                                            + "'specify learning-task' of the MLL file or 'testing-files' to "
+                                            + "'test-data-loader'.");
         }
 
         return load(context, files, features);
@@ -120,7 +129,8 @@ public class TrainingTaskHelper {
      *
      * @throws IllegalArgumentException naming the first file that is missing or a folder.
      */
-    private Stream<TypedEObject> load(final InterpreterState context, final List<String> files, final List<EStructuralFeature> features) {
+    private Stream<TypedEObject> load(final InterpreterState context, final List<String> files,
+                                      final List<EStructuralFeature> features) {
         final List<File> inputs = files.stream()
                                        .map(File::new)
                                        .toList();

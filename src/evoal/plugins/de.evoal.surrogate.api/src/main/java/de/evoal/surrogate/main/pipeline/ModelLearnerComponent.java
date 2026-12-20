@@ -1,17 +1,32 @@
 package de.evoal.surrogate.main.pipeline;
 
+import java.io.File;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
-import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 import de.evoal.languages.v202704.execution.NamedVariable;
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
+import de.evoal.pipeline.api.model.PipelineComponentImpl;
+
 import de.evoal.surrogate.api.function.FittedParameters;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
@@ -20,48 +35,40 @@ import de.evoal.surrogate.api.function.PredictionPipeline;
 import de.evoal.surrogate.api.io.ModelStorageFactory;
 import de.evoal.surrogate.api.training.ModelLearner;
 import de.evoal.surrogate.main.training.ModelLearnerFactory;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
 
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import java.io.File;
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
+/**
+ * The step {@code 'model-learner'}: collects the rows that pass it and learns the model from them when the rows end.
+ *   It puts the model with its prediction pipeline and the means of the outputs it learned from into the outermost
+ *   state as {@code model-function}, which {@code 'store-model'} writes to the {@code 'model-file'} and the testing use
+ *   case predicts with. Before the first row, it checks that the model type can be stored in the format of the
+ *   {@code 'model-file'}.
+ */
 @Dependent
 @Slf4j
 @Named("de.evoal.surrogate.pipeline.model-learner")
 public class ModelLearnerComponent extends PipelineComponentImpl {
     @Inject
-    private AttributeHelper helper;
+    private ModelLearnerFactory factory;
 
     @Inject
     private ModelFunctionFactory functionFactory;
 
     @Inject
-    private ModelLearnerFactory factory;
+    private AttributeHelper helper;
 
     private ModelLearner learner;
 
+    /**
+     * The {@code 'model-file'} of the step.
+     */
     private URI modelURI;
-
-    private Space outputSpace;
 
     /**
      * Output feature → the values of the rows the model learns from, after the preparation steps.
      */
     private final Map<EStructuralFeature, List<Double>> outputs = new LinkedHashMap<>();
 
-    @Inject
-    private EAnnotationHelper annotationsHelper;
+    private Space outputSpace;
 
     @Override
     public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
@@ -129,7 +136,7 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         final NamedVariable variable = ExecutionFactory.eINSTANCE.createNamedVariable();
         variable.setName("model-function");
 
-        // the outermost state, so that the testing use case sees the model as well; it predicts
+        // the outermost state, so that the testing use case sees the model as well. It predicts
         // through the executable prediction pipeline, which 'store-model' writes
         getContext().root().put(variable, data);
     }

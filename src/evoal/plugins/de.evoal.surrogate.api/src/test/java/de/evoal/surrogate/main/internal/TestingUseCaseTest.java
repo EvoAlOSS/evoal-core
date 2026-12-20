@@ -1,5 +1,14 @@
 package de.evoal.surrogate.main.internal;
 
+import java.util.List;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
@@ -17,14 +26,6 @@ import de.evoal.languages.v202704.mll.MllPackage;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-
-import java.util.List;
 
 /**
  * The testing use case of an MLL file: parsed, derived for {@code testing with [...]},
@@ -90,7 +91,8 @@ public class TestingUseCaseTest {
         public void theCollectedDataIsTheTestData() {
             // when
             final Call execute = ((CallStatement) module.getTestingUseCase().getStatements().get(0)).getCall();
-            final ConcreteStep assessment = (ConcreteStep) ((ArrayExpression) execute.getParameters().get(0)).getValues().get(2);
+            final ArrayExpression steps = (ArrayExpression) execute.getParameters().get(0);
+            final ConcreteStep assessment = (ConcreteStep) steps.getValues().get(2);
 
             // then
             final StringLiteral dataSet = (StringLiteral) assessment.getInstance().findAttribute("data-set").getValue();
@@ -112,7 +114,7 @@ public class TestingUseCaseTest {
 
             // when
             final PipelineModule converted = new SurrogateModelTransformer()
-                    .transform(module, space, useCases, Mockito.mock(DefinitionModuleLoader.class), new EAnnotationHelper());
+                    .transform(module, space, useCases, new EAnnotationHelper());
 
             // then
             Assertions.assertEquals(List.of("learning", "testing"),
@@ -150,7 +152,11 @@ public class TestingUseCaseTest {
             // then
             Assertions.assertEquals(List.of("de.evoal.pipeline.base.execute",
                                             "de.evoal.surrogate.pipeline.gof-calculator"),
-                                    module.getTestingUseCase().getStatements().stream().map(TestingUseCaseTest::nameOf).toList());
+                                    module.getTestingUseCase()
+                                          .getStatements()
+                                          .stream()
+                                          .map(TestingUseCaseTest::nameOf)
+                                          .toList());
         }
 
         @Test

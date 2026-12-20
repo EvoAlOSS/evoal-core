@@ -1,29 +1,33 @@
 package de.evoal.surrogate.main.pipeline;
 
-import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
-import de.evoal.pipeline.api.model.PipelineStreamProcessor;
-import de.evoal.surrogate.api.function.FittedParameters;
-import de.evoal.surrogate.api.function.PredictionPipeline;
-import jakarta.inject.Inject;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import jakarta.inject.Inject;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.PipelineStreamProcessor;
+
+import de.evoal.surrogate.api.function.FittedParameters;
+import de.evoal.surrogate.api.function.PredictionPipeline;
+
 /**
  * Base class of the preparation steps ({@code 'preparation-step'}): transforms each of its
  *   {@code features} with parameters of that feature. If the configuration states the
- *   parameters, the step applies them row by row; otherwise it collects the whole stream, fits
+ *   parameters, the step applies them row by row. Otherwise it collects the whole stream, fits
  *   the parameters on it, records them ({@link FittedParameters}) and passes the transformed
  *   rows on. It only fits while learning: {@link PredictionPipeline} rejects a step without
  *   parameters. With {@code inverse}, the step undoes the transformation.
@@ -100,7 +104,8 @@ public abstract class FittedPreparationComponent extends PipelineComponentImpl i
         for(final EStructuralFeature feature : features) {
             final Class<?> instanceClass = feature.getEType().getInstanceClass();
             if(instanceClass != double.class && instanceClass != Double.class) {
-                throw new InitializationException("'" + type + "' transforms real features only, but '" + feature.getName() + "' is not real.");
+                throw new InitializationException("'" + type + "' transforms real features only, but '"
+                                                  + feature.getName() + "' is not real.");
             }
         }
 
@@ -119,7 +124,8 @@ public abstract class FittedPreparationComponent extends PipelineComponentImpl i
         for(int p = 0; p < stated.size(); ++p) {
             final List<?> values = stated.get(p);
             if(values.size() != features.size()) {
-                throw new InitializationException("'" + type + "' states " + values.size() + " values for '" + parameterNames().get(p)
+                throw new InitializationException("'" + type + "' states " + values.size() + " values for '"
+                                                  + parameterNames().get(p)
                                                   + "' but has " + features.size() + " features.");
             }
 
@@ -148,7 +154,8 @@ public abstract class FittedPreparationComponent extends PipelineComponentImpl i
 
     private void fitOn(final List<TypedEObject> rows) {
         if(inverse) {
-            throw new IllegalStateException("The inverse of '" + configuration.eClass().getName() + "' needs fitted parameters.");
+            throw new IllegalStateException("The inverse of '" + configuration.eClass().getName()
+                                            + "' needs fitted parameters.");
         }
 
         parameters = new double[features.size()][];
@@ -176,8 +183,8 @@ public abstract class FittedPreparationComponent extends PipelineComponentImpl i
     /**
      * {@inheritDoc}
      * <p>
-     * With stated parameters the step only reads its configuration, so it is thread-safe;
-     *   without them it fits the parameters on the stream first.
+     * With stated parameters the step only reads its configuration, so it is thread-safe.
+     *   Without them it fits the parameters on the stream first.
      */
     @Override
     public boolean isThreadSafe() {
@@ -187,7 +194,8 @@ public abstract class FittedPreparationComponent extends PipelineComponentImpl i
     @Override
     public @NonNull TypedEObject apply(final @NonNull TypedEObject row) {
         if(parameters == null) {
-            throw new IllegalStateException("'" + configuration.eClass().getName() + "' is applied before its parameters are fitted.");
+            throw new IllegalStateException("'" + configuration.eClass().getName()
+                                            + "' is applied before its parameters are fitted.");
         }
 
         for(int f = 0; f < features.size(); ++f) {

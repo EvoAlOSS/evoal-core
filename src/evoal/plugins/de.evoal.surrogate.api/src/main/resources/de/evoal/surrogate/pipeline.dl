@@ -11,404 +11,405 @@ module 'de.evoal.surrogate.pipeline' {
     /**
      * Uses a pre-trained surrogate model as function.
      */
-	type 'trained-model' extends Processor {
-	    /**
-	     * The model file of the surrogate, a PSON or an ONNX file.
-	     **/
-	    'model-file' : string;
-	}
+    type 'trained-model' extends Processor {
+        /**
+         * The model file of the surrogate, a PSON or an ONNX file.
+         */
+        'model-file' : string;
+    }
 
-	/**
-	 * Source of the learning use case: reads the training data. The resampling schemes read
-	 * the same files and features again. In an MLL file, a step without <code>writes</code> writes the input and output features
-	 * of the learning task, and left-out attributes are derived from the learning task.
-	 */
-	type 'training-data-loader' extends configuration {
-		/**
-		 * The files to read, relative to the working folder; derived from
-		 * <code>learning from [...]</code> if left out. A missing file stops a training before
-		 * its first use case.
-		 */
-		'training-files' : optional array string;
+    /**
+     * Source of the learning use case: reads the training data. The resampling schemes read
+     * the same files and features again. In an MLL file, a step without <code>writes</code>
+     * writes the input and output features of the learning task, and left-out attributes are
+     * derived from the learning task.
+     */
+    type 'training-data-loader' extends configuration {
+        /**
+         * The files to read, relative to the working folder, derived from
+         * <code>learning from [...]</code> if left out. A missing file stops a training before
+         * its first use case.
+         */
+        'training-files' : optional array string;
 
-		/**
-		 * The input features to read; derived from <code>input features</code> if left out.
-		 *   Structured data is not possible, since a data file cannot hold models.
-		 */
-         'input-features' : optional array data;
+        /**
+         * The input features to read, derived from <code>input features</code> if left out.
+         *   Structured data is not possible, since a data file cannot hold models.
+         */
+        'input-features' : optional array data;
 
-         /**
-          * The output features to read; derived from <code>output features</code> if left out.
-          *   Structured data is not possible, since a data file cannot hold models.
-          */
-         'output-features' : optional array data;
-	}
+        /**
+         * The output features to read, derived from <code>output features</code> if left out.
+         *   Structured data is not possible, since a data file cannot hold models.
+         */
+        'output-features' : optional array data;
+    }
 
     /**
      * Pipeline step for learning a model. In an MLL file, a step without <code>reads</code>
      * reads the input and output features of the learning task, and left-out attributes are
      * derived from the module.
      */
-	type 'model-learner' extends Processor {
+    type 'model-learner' extends Processor {
         /**
-         * The model (and the hyper parameters) to learn; derived from
+         * The model (and the hyper parameters) to learn, derived from
          * <code>specify model</code> if left out.
          */
-         'model' : optional instance surrogate;
+        'model' : optional instance surrogate;
 
-	    /**
-	     * The file for storing the model, derived from <code>serialise to</code> if left out. The
-	     * extension of its name is the format, in any case. Missing folders are created.
-	     */
-	    'model-file' : optional string;
+        /**
+         * The file for storing the model, derived from <code>serialise to</code> if left out. The
+         * extension of its name is the format, in any case. Missing folders are created.
+         */
+        'model-file' : optional string;
 
-		/**
-		 * The input features of the model; derived from <code>input features</code> if left
-		 * out.
-		 */
-         'input-features' : optional array data;
+        /**
+         * The input features of the model, derived from <code>input features</code> if left
+         * out.
+         */
+        'input-features' : optional array data;
 
-         /**
-          * The output features of the model; derived from <code>output features</code> if
-          * left out.
-          */
-         'output-features' : optional array data;
-	}
+        /**
+         * The output features of the model, derived from <code>output features</code> if
+         * left out.
+         */
+        'output-features' : optional array data;
+    }
 
-	/**
-	 * Predicts the outputs of each data object with the learned model. In an MLL file, a step
-	 * without <code>reads</code> reads the input features and a step without
-	 * <code>writes</code> writes the output features of the learning task.
-	 */
-	type 'model-prediction' extends Processor {}
+    /**
+     * Predicts the outputs of each data object with the learned model. In an MLL file, a step
+     * without <code>reads</code> reads the input features and a step without
+     * <code>writes</code> writes the output features of the learning task.
+     */
+    type 'model-prediction' extends Processor {}
 
-	/**
-	 * A step that is not an <code>'invertible-preparation-step'</code> must not transform an
-	 * output feature of the learning task: the prediction of a model is in the prepared unit of
-	 * its outputs, and only an invertible step can be undone afterwards. Checked when an MLL
-	 * module is loaded.
-	 */
-	type InvertibleOnOutputs extends Constraint {}
+    /**
+     * A step that is not an <code>'invertible-preparation-step'</code> must not transform an
+     * output feature of the learning task: the prediction of a model is in the prepared unit of
+     * its outputs, and only an invertible step can be undone afterwards. Checked when an MLL
+     * module is loaded.
+     */
+    type InvertibleOnOutputs extends Constraint {}
 
-	/**
-	 * A preparation step transforms the features it names with parameters that are fitted on
-	 * the training data. In <code>specify preparation</code> of an MLL file, a step fits its
-	 * parameters while learning if the module does not state them; stated parameters are kept,
-	 * and stating only some of them is an error. Predicting and testing never refit: the model
-	 * file stores the steps with their fitted parameters in its prediction pipeline, which
-	 * prepares the inputs, predicts and undoes the steps on the outputs. A training stops with
-	 * an error before it learns the model if predicting runs a step whose parameters learning
-	 * did not fit, and a model file with such a step is rejected. The step reads and
-	 * writes the features it names. The optional attributes of a preparation step are its
-	 * fitted parameters, arrays with one value per feature in the order of
-	 * <code>features</code>. A step whose type has none has nothing to fit. Learning and
-	 * predicting run the same steps in the same order, not copies of them, since the fitted
-	 * parameters belong to the step: <code>pipeline 'preparation'</code> in both use cases.
-	 */
-	@InvertibleOnOutputs {}
-	abstract type 'preparation-step' extends Processor {
-		/**
-		 * The features to transform, features of the learning task; written
-		 * <code>'features'</code> in an MLL file, where <code>features</code> is a keyword.
-		 */
-		features : array data;
-	}
+    /**
+     * A preparation step transforms the features it names with parameters that are fitted on
+     * the training data. In <code>specify preparation</code> of an MLL file, a step fits its
+     * parameters while learning if the module does not state them. Stated parameters are kept,
+     * and stating only some of them is an error. Predicting and testing never refit: the model
+     * file stores the steps with their fitted parameters in its prediction pipeline, which
+     * prepares the inputs, predicts and undoes the steps on the outputs. A training stops with
+     * an error before it learns the model if predicting runs a step whose parameters learning
+     * did not fit, and a model file with such a step is rejected. The step reads and
+     * writes the features it names. The optional array attributes of a preparation step are its
+     * fitted parameters, arrays with one value per feature in the order of
+     * <code>features</code>. A step whose type has none has nothing to fit. Learning and
+     * predicting run the same steps in the same order, not copies of them, since the fitted
+     * parameters belong to the step: <code>pipeline 'preparation'</code> in both use cases.
+     */
+    @InvertibleOnOutputs {}
+    abstract type 'preparation-step' extends Processor {
+        /**
+         * The features to transform, features of the learning task. They are written
+         * <code>'features'</code> in an MLL file, where <code>features</code> is a keyword.
+         */
+        features : array data;
+    }
 
-	/**
-	 * A preparation step that can be undone. On an output feature, the prediction pipeline of
-	 * the model file undoes it after the prediction ("postparation"), so the prediction is in
-	 * the original unit of the output.
-	 */
-	abstract type 'invertible-preparation-step' extends 'preparation-step' {
-		/**
-		 * Whether the step undoes the transformation; derived for the prediction pipeline of the
-		 * model file, never stated in an MLL file.
-		 */
-		inverse : boolean := false;
-	}
+    /**
+     * A preparation step that can be undone. On an output feature, the prediction pipeline of
+     * the model file undoes it after the prediction ("postparation"), so the prediction is in
+     * the original unit of the output.
+     */
+    abstract type 'invertible-preparation-step' extends 'preparation-step' {
+        /**
+         * Whether the step undoes the transformation. It is derived for the prediction pipeline of
+         * the model file and never stated in an MLL file.
+         */
+        inverse : boolean := false;
+    }
 
-	/**
-	 * Min-max normalisation (Han, Kamber and Pei 2012): maps every feature linearly from its
-	 * range [minimum, maximum] on the training data to [<code>'new-minimum'</code>,
-	 * <code>'new-maximum'</code>]:
-	 * v' = (v - minimum) / (maximum - minimum) * ('new-maximum' - 'new-minimum') + 'new-minimum'.
-	 * A feature with minimum = maximum is only shifted (its range counts as 1), with a warning.
-	 */
-	@Literature { keys := ["han2012datapreprocessing"]; }
-	type 'min-max-normalisation' extends 'invertible-preparation-step' {
-		/**
-		 * The minimum of each feature, in the order of <code>features</code>; fitted on the
-		 * training data if left out.
-		 */
-		minimum : optional array real;
+    /**
+     * Min-max normalisation (Han, Kamber and Pei 2012): maps every feature linearly from its
+     * range [minimum, maximum] on the training data to [<code>'new-minimum'</code>,
+     * <code>'new-maximum'</code>]:
+     * v' = (v - minimum) / (maximum - minimum) * ('new-maximum' - 'new-minimum') + 'new-minimum'.
+     * A feature with minimum = maximum is only shifted (its range counts as 1), with a warning.
+     */
+    @Literature { keys := ["han2012datapreprocessing"]; }
+    type 'min-max-normalisation' extends 'invertible-preparation-step' {
+        /**
+         * The minimum of each feature, in the order of <code>features</code>, fitted on the
+         * training data if left out.
+         */
+        minimum : optional array real;
 
-		/**
-		 * The maximum of each feature, in the order of <code>features</code>; fitted on the
-		 * training data if left out.
-		 */
-		maximum : optional array real;
+        /**
+         * The maximum of each feature, in the order of <code>features</code>, fitted on the
+         * training data if left out.
+         */
+        maximum : optional array real;
 
-		/**
-		 * The lower end of the target range.
-		 */
-		'new-minimum' : real := 0.0;
+        /**
+         * The lower end of the target range.
+         */
+        'new-minimum' : real := 0.0;
 
-		/**
-		 * The upper end of the target range.
-		 */
-		'new-maximum' : real := 1.0;
-	}
+        /**
+         * The upper end of the target range.
+         */
+        'new-maximum' : real := 1.0;
+    }
 
-	/**
-	 * Z-score normalisation (Han, Kamber and Pei 2012): v' = (v - μ) / σ with the mean μ and
-	 * the standard deviation σ (of the n training values, divided by n) of every feature on the
-	 * training data. A feature with σ = 0 is only shifted (σ counts as 1), with a warning.
-	 */
-	@Literature { keys := ["han2012datapreprocessing"]; }
-	type 'z-score-normalisation' extends 'invertible-preparation-step' {
-		/**
-		 * The mean of each feature, in the order of <code>features</code>; fitted on the
-		 * training data if left out.
-		 */
-		'μ' : optional array real;
+    /**
+     * Z-score normalisation (Han, Kamber and Pei 2012): v' = (v - μ) / σ with the mean μ and
+     * the standard deviation σ (of the n training values, divided by n) of every feature on the
+     * training data. A feature with σ = 0 is only shifted (σ counts as 1), with a warning.
+     */
+    @Literature { keys := ["han2012datapreprocessing"]; }
+    type 'z-score-normalisation' extends 'invertible-preparation-step' {
+        /**
+         * The mean of each feature, in the order of <code>features</code>, fitted on the
+         * training data if left out.
+         */
+        'μ' : optional array real;
 
-		/**
-		 * The standard deviation of each feature, in the order of <code>features</code>;
-		 * fitted on the training data if left out.
-		 */
-		'σ' : optional array real;
-	}
+        /**
+         * The standard deviation of each feature, in the order of <code>features</code>,
+         * fitted on the training data if left out.
+         */
+        'σ' : optional array real;
+    }
 
-	/**
-	 * Source of the testing use case: reads the test data. In an MLL file, a step without
-	 * <code>writes</code> writes the input and output features of the learning task, and
-	 * left-out attributes are derived from the learning task.
-	 */
-	type 'test-data-loader' extends configuration {
-		/**
-		 * The files to read, relative to the working folder; derived from
-		 * <code>testing with [...]</code> if left out. A missing file stops a training before
-		 * its first use case.
-		 */
-		'testing-files' : optional array string;
+    /**
+     * Source of the testing use case: reads the test data. In an MLL file, a step without
+     * <code>writes</code> writes the input and output features of the learning task, and
+     * left-out attributes are derived from the learning task.
+     */
+    type 'test-data-loader' extends configuration {
+        /**
+         * The files to read, relative to the working folder, derived from
+         * <code>testing with [...]</code> if left out. A missing file stops a training before
+         * its first use case.
+         */
+        'testing-files' : optional array string;
 
-		/**
-		 * The input features to read; derived from <code>input features</code> if left out.
-		 *   Structured data is not possible, since a data file cannot hold models.
-		 */
-		'input-features' : optional array data;
+        /**
+         * The input features to read, derived from <code>input features</code> if left out.
+         *   Structured data is not possible, since a data file cannot hold models.
+         */
+        'input-features' : optional array data;
 
-		/**
-		 * The output features to read; derived from <code>output features</code> if left out.
-		 *   Structured data is not possible, since a data file cannot hold models.
-		 */
-		'output-features' : optional array data;
-	}
+        /**
+         * The output features to read, derived from <code>output features</code> if left out.
+         *   Structured data is not possible, since a data file cannot hold models.
+         */
+        'output-features' : optional array data;
+    }
 
-	/**
-	 * Collects the data that reaches it as the data set that the next
-	 * <code>'gof-calculator'()</code> assesses: the goodness-of-fit measures predict the
-	 * outputs from the inputs of each data object and compare them with its outputs. The
-	 * learning use case records the training rows with it after <code>validation</code>
-	 * (<code>'data-set' := "training"</code>), so the goodness of fit on the training data and
-	 * the estimates of the adaption see the rows the model learned from; the testing use case
-	 * records the test rows (<code>"test"</code>). The step keeps copies of the rows and passes
-	 * them on unchanged, so later steps such as <code>preparation</code> do not change the
-	 * collected rows. In an MLL file, a step without <code>reads</code> reads the input and
-	 * output features of the learning task. A learning use case that calls
-	 * <code>'gof-calculator'()</code> must contain the step with <code>"training"</code>, and a
-	 * testing use case that calls it the step with another data set. No preparation step runs
-	 * before the step in the same <code>'execute'</code>, since the prediction prepares the rows
-	 * itself.
-	 */
-	type 'assessment-data' extends Processor {
-		/**
-		 * The name of the data set, the key of its values, e.g. "test".
-		 */
-		'data-set' : string;
-	}
-	
-	/**
-	 * Runs the calculators of <code>specify gof</code>. The goodness-of-fit measures assess
-	 * the current data set, the rows that <code>'assessment-data'</code> collected last: the
-	 * training rows after <code>validation</code> while learning, the test rows while testing.
-	 * The other calculators describe the training rows and run only while learning.
-	 */
-	def void 'gof-calculator'();
+    /**
+     * Collects the data that reaches it as the data set that the next
+     * <code>'gof-calculator'()</code> assesses: the goodness-of-fit measures predict the
+     * outputs from the inputs of each data object and compare them with its outputs. The
+     * learning use case records the training rows with it after <code>validation</code>
+     * (<code>'data-set' := "training"</code>), so the goodness of fit on the training data and
+     * the estimates of the adaption see the rows the model learned from. The testing use case
+     * records the test rows (<code>"test"</code>). The step keeps copies of the rows and passes
+     * them on unchanged, so later steps such as <code>preparation</code> do not change the
+     * collected rows. In an MLL file, a step without <code>reads</code> reads the input and
+     * output features of the learning task. A learning use case that calls
+     * <code>'gof-calculator'()</code> must contain the step with <code>"training"</code>, and a
+     * testing use case that calls it the step with another data set. No preparation step runs
+     * before the step in the same <code>'execute'</code>, since the prediction prepares the rows
+     * itself.
+     */
+    type 'assessment-data' extends Processor {
+        /**
+         * The name of the data set, the key of its values, e.g. "test".
+         */
+        'data-set' : string;
+    }
 
-	/**
-	 * Stores the model with its prediction pipeline and its goodness-of-fit values: one entry
-	 * per output feature and measure, named by the qualified measure, with the value of each
-	 * data set, e.g. <code>de.evoal.surrogate.ml.rmse</code> → { training: 0.1, test: 0.3 }. The
-	 * name of a measure with an argument ends with it, e.g.
-	 * <code>de.evoal.surrogate.ml.rrse(training)</code>. The value of a resampling scheme is an
-	 * object with its mean, standard deviation, pooled value and values (see
-	 * <code>'resampling-scheme'</code>).
-	 * If the learning task names a goodness-of-fit file
-	 * (<code>serialise to "model.pson" and "gof.json"</code>), the values are written to it as
-	 * JSON as well. Storing again writes all values recorded so far.
-	 */
-	def void 'store-model'();
+    /**
+     * Runs the calculators of <code>specify gof</code>. The goodness-of-fit measures assess
+     * the current data set, the rows that <code>'assessment-data'</code> collected last: the
+     * training rows after <code>validation</code> while learning, the test rows while testing.
+     * The other calculators describe the training rows and run only while learning.
+     */
+    def void 'gof-calculator'();
 
-	/**
-	 * A resampling scheme estimates the prediction error of a surrogate from its training data
-	 * alone: it splits the data that <code>'training-data-loader'</code> loaded into parts, and
-	 * for each part learns on the training rows of the part and assesses the held-out rows with
-	 * the measures of <code>specify gof</code>. The schemes are stated in the learning task of
-	 * an MLL file (<code>assessing with [...]</code>); every scheme is stated at most once,
-	 * because its name is the name of its data set. Per output feature and measure, the data
-	 * set of the scheme holds the mean, the standard deviation (divided by m - 1 for m parts;
-	 * 0 for one part), the pooled value and the values of the parts, e.g.
-	 * "k-fold-cross-validation": { "mean": 31.2, "standard-deviation": 6.8, "pooled": 30.5,
-	 * "values": [...] }. A part on which a measure is undefined (e.g. R² on a single held-out
-	 * row) adds no value; the warning names it, and mean and standard deviation are left out
-	 * if no part has a value.
-	 * The pooled value is the measure on the held-out rows of all parts together, each with
-	 * the prediction of its part's model; it is left out if the measure is undefined on them.
-	 * For k-fold, leave-one-out and block cross-validation every row is held out once, so it is
-	 * the measure on the cross-validated predictions. For leave-one-out, the pooled rmse is
-	 * √(PRESS / n) with the prediction sum of squares PRESS (Allen 1974) of the n rows. The
-	 * mean over the parts differs from the pooled value if the parts are small: R² and
-	 * <code>rrse('reference-mean.assessment')</code> of a part compare with the mean of the part's
-	 * held-out rows, <code>rrse('reference-mean.training')</code> with the mean of its training
-	 * rows, which gives very large values for held-out rows close to it. The mean of the parts'
-	 * rmse is not the rmse of all predictions, because rmse is the root of a mean. For R² and rrse, the
-	 * pooled value is the better estimate: Hawinkel, Waegeman and Maere (2024) show that the
-	 * mean of R² over the folds is biased downwards and varies strongly for few rows. Forman
-	 * and Scholz (2010) recommend the pooled value for the F-measure. A plain mean such as the
-	 * error rate gives the same value either way if the parts have equal size. For the
-	 * bootstrap, a row counts as often as it is out of bag.
-	 * The splits use the random stream
-	 * <code>de.evoal.surrogate.pipeline.resample/&lt;scheme&gt;@&lt;path of the instance&gt;</code>
-	 * of the run (<code>core:seed</code>), so the same seed gives the same parts. The path is the
-	 * place of the scheme in the MLL file.
-	 */
-	@Literature { keys := ["allen1974relationship", "forman2010apples", "hawinkel2024outofsample"]; }
-	abstract type 'resampling-scheme' {}
+    /**
+     * Stores the model with its prediction pipeline and its goodness-of-fit values: one entry
+     * per output feature and measure, named by the qualified measure, with the value of each
+     * data set, e.g. <code>de.evoal.surrogate.ml.rmse</code> → { training: 0.1, test: 0.3 }. The
+     * name of a measure with an argument ends with it, e.g.
+     * <code>de.evoal.surrogate.ml.rrse(training)</code>. The value of a resampling scheme is an
+     * object with its mean, standard deviation, pooled value and values (see
+     * <code>'resampling-scheme'</code>).
+     * If the learning task names a goodness-of-fit file
+     * (<code>serialise to "model.pson" and "gof.json"</code>), the values are written to it as
+     * JSON as well. Storing again writes all values recorded so far.
+     */
+    def void 'store-model'();
 
-	/**
-	 * k-fold cross-validation (Geisser 1975, called V-fold by Arlot and Celisse 2010): shuffles
-	 * the rows and splits them into <code>'k'</code> folds whose sizes differ by at most one.
-	 * Each fold is held out once.
-	 */
-	@Literature { keys := ["geisser1975predictive", "arlot2010survey"]; }
-	type 'k-fold-cross-validation' extends 'resampling-scheme' {
-		/**
-		 * The number of folds, at most the number of rows.
-		 */
-		@LowerBoundary { boundary := 2; }
-		'k' : int;
-	}
+    /**
+     * A resampling scheme estimates the prediction error of a surrogate from its training data
+     * alone: it splits the data that <code>'training-data-loader'</code> loaded into parts, and
+     * for each part learns on the training rows of the part and assesses the held-out rows with
+     * the measures of <code>specify gof</code>. The schemes are stated in the learning task of
+     * an MLL file (<code>assessing with [...]</code>). Every scheme is stated at most once,
+     * because its name is the name of its data set. Per output feature and measure, the data
+     * set of the scheme holds the mean, the standard deviation (divided by m - 1 for m parts,
+     * 0 for one part), the pooled value and the values of the parts, e.g.
+     * "k-fold-cross-validation": { "mean": 31.2, "standard-deviation": 6.8, "pooled": 30.5,
+     * "values": [...] }. A part on which a measure is undefined (e.g. R² on a single held-out
+     * row) adds no value. The warning names it, and mean and standard deviation are left out
+     * if no part has a value.
+     * The pooled value is the measure on the held-out rows of all parts together, each with
+     * the prediction of its part's model. It is left out if the measure is undefined on them.
+     * For k-fold, leave-one-out and block cross-validation every row is held out once, so it is
+     * the measure on the cross-validated predictions. For leave-one-out, the pooled rmse is
+     * √(PRESS / n) with the prediction sum of squares PRESS (Allen 1974) of the n rows. The
+     * mean over the parts differs from the pooled value if the parts are small: R² and
+     * <code>rrse('reference-mean.assessment')</code> of a part compare with the mean of the part's
+     * held-out rows, <code>rrse('reference-mean.training')</code> with the mean of its training
+     * rows, which gives very large values for held-out rows close to it. The mean of the parts'
+     * rmse is not the rmse of all predictions, because rmse is the root of a mean. For R² and
+     * rrse, the pooled value is the better estimate: Hawinkel, Waegeman and Maere (2024) show that the
+     * mean of R² over the folds is biased downwards and varies strongly for few rows. Forman
+     * and Scholz (2010) recommend the pooled value for the F-measure. A plain mean such as the
+     * error rate gives the same value either way if the parts have equal size. For the
+     * bootstrap, a row counts as often as it is out of bag.
+     * The splits use the random stream
+     * <code>de.evoal.surrogate.pipeline.resample/&lt;scheme&gt;@&lt;path of the instance&gt;</code>
+     * of the run (<code>core:seed</code>), so the same seed gives the same parts. The path is the
+     * place of the scheme in the MLL file.
+     */
+    @Literature { keys := ["allen1974relationship", "forman2010apples", "hawinkel2024outofsample"]; }
+    abstract type 'resampling-scheme' {}
 
-	/**
-	 * Leave-one-out cross-validation (Stone 1974; Arlot and Celisse 2010): each row is held
-	 * out once, so there are as many parts as rows. Measures that are undefined on a single
-	 * row (R², <code>rrse('reference-mean.assessment')</code>) give no values of the parts, only a
-	 * pooled value (R² of the pooled values is also called Q²).
-	 * <code>rrse('reference-mean.training')</code> has a value per part, and its pooled value is
-	 * (n - 1) / n times the one of <code>rrse('reference-mean.assessment')</code> for n rows.
-	 */
-	@Literature { keys := ["stone1974crossvalidatory", "arlot2010survey", "allen1974relationship"]; }
-	type 'leave-one-out-cross-validation' extends 'resampling-scheme' {}
+    /**
+     * k-fold cross-validation (Geisser 1975, called V-fold by Arlot and Celisse 2010): shuffles
+     * the rows and splits them into <code>'k'</code> folds whose sizes differ by at most one.
+     * Each fold is held out once.
+     */
+    @Literature { keys := ["geisser1975predictive", "arlot2010survey"]; }
+    type 'k-fold-cross-validation' extends 'resampling-scheme' {
+        /**
+         * The number of folds, at most the number of rows.
+         */
+        @LowerBoundary { boundary := 2; }
+        'k' : int;
+    }
 
-	/**
-	 * Bootstrap (Efron 1979) with the error on the rows that were not drawn (Efron 1983): each
-	 * repetition draws as many rows as there are with replacement, learns on the drawn rows and
-	 * assesses the rows that were not drawn (out of bag). A repetition without out-of-bag rows
-	 * is skipped with a warning.
-	 */
-	@Literature { keys := ["efron1979bootstrap", "efron1983estimating"]; }
-	type 'bootstrap' extends 'resampling-scheme' {
-		/**
-		 * The number of repetitions.
-		 */
-		@LowerBoundary { boundary := 1; }
-		'repetitions' : int;
-	}
+    /**
+     * Leave-one-out cross-validation (Stone 1974, Arlot and Celisse 2010): each row is held
+     * out once, so there are as many parts as rows. Measures that are undefined on a single
+     * row (R², <code>rrse('reference-mean.assessment')</code>) give no values of the parts, only a
+     * pooled value (R² of the pooled values is also called Q²).
+     * <code>rrse('reference-mean.training')</code> has a value per part, and its pooled value is
+     * (n - 1) / n times the one of <code>rrse('reference-mean.assessment')</code> for n rows.
+     */
+    @Literature { keys := ["stone1974crossvalidatory", "arlot2010survey", "allen1974relationship"]; }
+    type 'leave-one-out-cross-validation' extends 'resampling-scheme' {}
 
-	/**
-	 * Block cross-validation (Roberts et al. 2017): the folds are blocks of rows, and each block
-	 * is held out once. The blocks decide what the estimate means. With regions of the input
-	 * space (<code>'k-means-blocks'</code> and <code>'grid-blocks'</code>), the surrogate predicts
-	 * rows outside the region it learned from, so it is the extrapolation error. With
-	 * <code>'given-blocks'</code>, it is the error on the rows of a new block.
-	 */
-	@Literature { keys := ["roberts2017crossvalidation"]; }
-	type 'block-cross-validation' extends 'resampling-scheme' {
-		/**
-		 * How the rows are divided into blocks; at least two blocks are needed.
-		 */
-		blocks : instance 'block-definition';
-	}
+    /**
+     * Bootstrap (Efron 1979) with the error on the rows that were not drawn (Efron 1983): each
+     * repetition draws as many rows as there are with replacement, learns on the drawn rows and
+     * assesses the rows that were not drawn (out of bag). A repetition without out-of-bag rows
+     * is skipped with a warning.
+     */
+    @Literature { keys := ["efron1979bootstrap", "efron1983estimating"]; }
+    type 'bootstrap' extends 'resampling-scheme' {
+        /**
+         * The number of repetitions.
+         */
+        @LowerBoundary { boundary := 1; }
+        'repetitions' : int;
+    }
 
-	/**
-	 * Divides the rows of a block cross-validation into blocks.
-	 */
-	abstract type 'block-definition' {}
+    /**
+     * Block cross-validation (Roberts et al. 2017): the folds are blocks of rows, and each block
+     * is held out once. The blocks decide what the estimate means. With regions of the input
+     * space (<code>'k-means-blocks'</code> and <code>'grid-blocks'</code>), the surrogate predicts
+     * rows outside the region it learned from, so it is the extrapolation error. With
+     * <code>'given-blocks'</code>, it is the error on the rows of a new block.
+     */
+    @Literature { keys := ["roberts2017crossvalidation"]; }
+    type 'block-cross-validation' extends 'resampling-scheme' {
+        /**
+         * How the rows are divided into blocks. At least two blocks are needed.
+         */
+        blocks : instance 'block-definition';
+    }
 
-	/**
-	 * Clusters the rows by their input features with k-means (Lloyd 1982): the inputs are
-	 * min-max normalised on the training data, the k-means++ seeding (Arthur and Vassilvitskii
-	 * 2007) chooses the initial centres, and Lloyd iterations move them until no row changes its
-	 * cluster. Each non-empty cluster is a block. The seeding uses the random stream
-	 * <code>de.evoal.surrogate.pipeline.resample/block-cross-validation/k-means-blocks@&lt;path of the instance&gt;</code>.
-	 */
-	@Literature { keys := ["lloyd1982least", "arthur2007kmeans"]; }
-	type 'k-means-blocks' extends 'block-definition' {
-		/**
-		 * The number of clusters, at most the number of rows.
-		 */
-		@LowerBoundary { boundary := 2; }
-		'k' : int;
-	}
+    /**
+     * Divides the rows of a block cross-validation into blocks.
+     */
+    abstract type 'block-definition' {}
 
-	/**
-	 * Divides the range of every input feature on the training data into
-	 * <code>intervals</code> equal intervals; each non-empty cell of the grid is a block.
-	 * The number of cells grows with the number of inputs, so many cells hold few rows; a
-	 * warning is logged if there are more blocks than half the rows.
-	 */
-	type 'grid-blocks' extends 'block-definition' {
-		/**
-		 * The number of intervals per input feature.
-		 */
-		@LowerBoundary { boundary := 1; }
-		intervals : int;
-	}
+    /**
+     * Clusters the rows by their input features with k-means (Lloyd 1982): the inputs are
+     * min-max normalised on the training data, the k-means++ seeding (Arthur and Vassilvitskii
+     * 2007) chooses the initial centres, and Lloyd iterations move them until no row changes its
+     * cluster. Each non-empty cluster is a block. The seeding uses the random stream
+     * <code>de.evoal.surrogate.pipeline.resample/block-cross-validation/k-means-blocks@&lt;path of the instance&gt;</code>.
+     */
+    @Literature { keys := ["lloyd1982least", "arthur2007kmeans"]; }
+    type 'k-means-blocks' extends 'block-definition' {
+        /**
+         * The number of clusters, at most the number of rows.
+         */
+        @LowerBoundary { boundary := 2; }
+        'k' : int;
+    }
 
-	/**
-	 * The training data names the block of each row: rows with the same value of
-	 * <code>feature</code> form a block. The feature is read from the training files in
-	 * addition to the features of the learning task, in <code>assessing with</code> and in a
-	 * call of <code>'resample'</code> in a written-out resampling use case. It must not be an
-	 * input or output feature, and it can be neither an enum nor structured data.
-	 */
-	@RequiresRepresentation { representations := ['representation.real', 'representation.integer',
-	                                              'representation.boolean', 'representation.string'];
-	                          features := path "feature"; }
-	type 'given-blocks' extends 'block-definition' {
-		/**
-		 * The feature whose value names the block of a row.
-		 */
-		feature : data;
-	}
+    /**
+     * Divides the range of every input feature on the training data into
+     * <code>intervals</code> equal intervals. Each non-empty cell of the grid is a block.
+     * The number of cells grows with the number of inputs, so many cells hold few rows. A
+     * warning is logged if there are more blocks than half the rows.
+     */
+    type 'grid-blocks' extends 'block-definition' {
+        /**
+         * The number of intervals per input feature.
+         */
+        @LowerBoundary { boundary := 1; }
+        intervals : int;
+    }
 
-	/**
-	 * Assesses the learning with a resampling scheme (see <code>'resampling-scheme'</code>):
-	 * loads the training data as <code>'training-data-loader'</code> loaded it, and for each
-	 * part of the scheme, in an interpreter state of its own, runs the <code>learning</code>
-	 * steps on the training rows and the <code>assessment</code> steps on the held-out rows,
-	 * and assesses the rows that leave them with the measures of <code>specify gof</code>
-	 * through the prediction pipeline of the part's model. The values of the parts are
-	 * recorded in the data set of the scheme. The final model, its fitted preparation and its
-	 * other values are not changed; <code>'store-model'</code> stores them with the new values.
-	 * In an MLL file, the derived resampling use case calls it for each scheme of
-	 * <code>assessing with [...]</code>. A written-out resampling use case calls it itself and
-	 * needs no <code>assessing with</code>. It can be called nowhere else. The calls use each
-	 * scheme at most once, and none is in a loop, because the name of a scheme is the name of its
-	 * data set. The <code>assessment</code> steps contain no preparation step, since the prediction
-	 * prepares the rows.
-	 */
-	def void 'resample'(instance 'resampling-scheme' scheme, array literal 'learning', array literal 'assessment');
+    /**
+     * The training data names the block of each row: rows with the same value of
+     * <code>feature</code> form a block. The feature is read from the training files in
+     * addition to the features of the learning task, in <code>assessing with</code> and in a
+     * call of <code>'resample'</code> in a written-out resampling use case. It must not be an
+     * input or output feature, and it can be neither an enum nor structured data.
+     */
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string'];
+                              features := path "feature"; }
+    type 'given-blocks' extends 'block-definition' {
+        /**
+         * The feature whose value names the block of a row.
+         */
+        feature : data;
+    }
+
+    /**
+     * Assesses the learning with a resampling scheme (see <code>'resampling-scheme'</code>):
+     * loads the training data as <code>'training-data-loader'</code> loaded it, and for each
+     * part of the scheme, in an interpreter state of its own, runs the <code>learning</code>
+     * steps on the training rows and the <code>assessment</code> steps on the held-out rows,
+     * and assesses the rows that leave them with the measures of <code>specify gof</code>
+     * through the prediction pipeline of the part's model. The values of the parts are
+     * recorded in the data set of the scheme. The final model, its fitted preparation and its
+     * other values are not changed. <code>'store-model'</code> stores them with the new values.
+     * In an MLL file, the derived resampling use case calls it for each scheme of
+     * <code>assessing with [...]</code>. A written-out resampling use case calls it itself and
+     * needs no <code>assessing with</code>. It can be called nowhere else. The calls use each
+     * scheme at most once, and none is in a loop, because the name of a scheme is the name of its
+     * data set. The <code>assessment</code> steps contain no preparation step, since the prediction
+     * prepares the rows.
+     */
+    def void 'resample'(instance 'resampling-scheme' scheme, array literal 'learning', array literal 'assessment');
 
 }

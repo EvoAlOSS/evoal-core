@@ -118,13 +118,12 @@ public class OptionalSectionsTest {
     private static PipelineModule convert(final MachineLearningModule module, final Space space) {
         final List<EStructuralFeature> useCases =
                 List.of(MllPackage.Literals.MACHINE_LEARNING_MODULE__LEARNING_USE_CASE);
-        final DefinitionModuleLoader loader = Mockito.mock(DefinitionModuleLoader.class);
         final EAnnotationHelper helper = new EAnnotationHelper();
         final ModelTransformer transformer = Mockito.mock(ModelTransformer.class);
         Mockito.when(transformer.createDynamic(ArgumentMatchers.any(Instance.class)))
                .thenAnswer(invocation -> CoreFactory.eINSTANCE.createConfiguration());
 
-        return new MLLModelConverter(loader, helper, space, useCases, transformer).convert(module);
+        return new MLLModelConverter(helper, space, useCases, transformer).convert(module);
     }
 
     private static MachineLearningModule derive(final String sections) {

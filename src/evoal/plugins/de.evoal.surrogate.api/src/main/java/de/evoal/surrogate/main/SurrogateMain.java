@@ -1,50 +1,51 @@
 package de.evoal.surrogate.main;
 
-import de.evoal.core.api.cdi.Application;
-import de.evoal.core.api.cdi.BeanFactory;
-import de.evoal.core.api.cdi.MainClass;
-import de.evoal.core.api.board.Blackboard;
-import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.core.api.literature.ConfigurationLiterature;
-import de.evoal.core.api.provenance.RunRecord;
-import de.evoal.languages.v202704.base.definitions.Definition;
-import de.evoal.surrogate.api.SurrogateBlackboardEntries;
-import de.evoal.surrogate.main.gof.GofCalculatorFunction;
-import de.evoal.surrogate.main.literature.SurrogateLiterature;
-
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-
-import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.core.api.interpreter.ProgramInterpreter;
-import de.evoal.languages.v202704.ddl.DataDescriptionModule;
-import de.evoal.languages.v202704.mll.MachineLearningModule;
-import de.evoal.languages.v202704.mll.MllPackage;
-import de.evoal.models.v202704.pipeline.PipelineModule;
-import de.evoal.models.v202704.pipeline.PipelinePackage;
-import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
-import de.evoal.languages.v202704.execution.ExecutionPackage;
-import de.evoal.languages.v202704.execution.ModelFunction;
-import org.eclipse.emf.ecore.EPackage;
-import de.evoal.core.api.dynamic.EClassProvider;
-import de.evoal.optimisation.main.constraints.ImportedDataModules;
-import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
-import de.evoal.surrogate.main.cdi.MachineLearningModuleLoader;
-import de.evoal.surrogate.main.internal.DataFileCheck;
-import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
-import de.evoal.surrogate.main.internal.MLLProgramExecutionSwitch;
-import de.evoal.surrogate.main.internal.UseCaseDerivation;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.cdi.Application;
+import de.evoal.core.api.cdi.MainClass;
+import de.evoal.core.api.dynamic.EAnnotationHelper;
+import de.evoal.core.api.dynamic.EClassProvider;
+import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
+import de.evoal.core.api.interpreter.ProgramInterpreter;
+import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.literature.ConfigurationLiterature;
+import de.evoal.core.api.provenance.RunRecord;
+import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
+import de.evoal.languages.v202704.ddl.DataDescriptionModule;
+import de.evoal.languages.v202704.execution.ExecutionPackage;
+import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
+import de.evoal.languages.v202704.mll.MllPackage;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.pipeline.PipelineModule;
+import de.evoal.models.v202704.pipeline.PipelinePackage;
+import de.evoal.optimisation.main.constraints.ImportedDataModules;
+import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
+import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+
+import de.evoal.surrogate.api.SurrogateBlackboardEntries;
+import de.evoal.surrogate.main.cdi.MachineLearningModuleLoader;
+import de.evoal.surrogate.main.gof.GofCalculatorFunction;
+import de.evoal.surrogate.main.internal.DataFileCheck;
+import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
+import de.evoal.surrogate.main.internal.UseCaseDerivation;
+import de.evoal.surrogate.main.literature.SurrogateLiterature;
 
 /**
  * Trains a surrogate model as configured in an MLL file: runs the learning use case and, if
@@ -123,7 +124,7 @@ public class SurrogateMain implements MainClass {
                 MllPackage.eINSTANCE.getMachineLearningModule_LearningUseCase(),
                 MllPackage.eINSTANCE.getMachineLearningModule_TestingUseCase(),
                 MllPackage.eINSTANCE.getMachineLearningModule_ResamplingUseCase());
-        final PipelineModule pModule = transformer.transform(module, space, useCases, dlLoader, helper);
+        final PipelineModule pModule = transformer.transform(module, space, useCases, helper);
 
         // before anything is learned or written, since a model of a part of the data is wrong
         new DataFileCheck().requireFiles(pModule);
@@ -135,8 +136,7 @@ public class SurrogateMain implements MainClass {
         final ProgramInterpreter executor = new ProgramInterpreter((state) -> {
             state.setSpace(space);
             goodnessOfFitFunction(pModule).ifPresent(function -> GofCalculatorFunction.bind(state, function));
-            return BeanFactory.create(MLLProgramExecutionSwitch.class)
-                              .setState(state);
+            return new ProgramExecutionSwitch(state);
         });
         executor.execute(pModule.getProgram(), space);
 

@@ -137,7 +137,8 @@ public class ConfigurationLiteratureTest {
 
             final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
             final Set<EPackage> packages = Set.of(ExecutionPackage.eINSTANCE, ExpressionsPackage.eINSTANCE);
-            final ConfigurationLiterature walker = new ConfigurationLiterature(evaluator, packages, t -> false, List.of());
+            final ConfigurationLiterature walker = new ConfigurationLiterature(evaluator, packages, t -> false,
+                    List.of());
 
             // when
             final List<Definition> definitions = walker.definitions(block);
@@ -161,7 +162,8 @@ public class ConfigurationLiteratureTest {
 
             final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
             final Set<EPackage> packages = Set.of(ModelPackage.eINSTANCE);
-            final ConfigurationLiterature walker = new ConfigurationLiterature(evaluator, packages, t -> false, List.of());
+            final ConfigurationLiterature walker = new ConfigurationLiterature(evaluator, packages, t -> false,
+                    List.of());
 
             // when
             final List<Definition> definitions = walker.definitions(algorithm);

@@ -1,38 +1,44 @@
 package de.evoal.surrogate.main.internal;
 
-import lombok.NonNull;
-import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
-import de.evoal.core.api.dynamic.EAnnotationHelper;
-import de.evoal.core.api.dynamic.ModelTransformer;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.v202704.base.BaseFactory;
-import de.evoal.languages.v202704.base.Import;
-import de.evoal.languages.v202704.base.definitions.DataDescription;
-import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
-import de.evoal.languages.v202704.execution.*;
-import de.evoal.languages.v202704.generator.ConcreteStep;
-import de.evoal.languages.v202704.generator.PipelineDefinition;
-import de.evoal.languages.v202704.generator.PipelineStep;
-import de.evoal.languages.v202704.generator.util.GeneratorSwitch;
-import de.evoal.languages.v202704.mll.*;
-import de.evoal.models.v202704.pipeline.PipelineFactory;
-import de.evoal.models.v202704.pipeline.PipelineModule;
-import de.evoal.models.v202704.pipeline.Step;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
-import jakarta.inject.Inject;
-
+import de.evoal.core.api.dynamic.EAnnotationHelper;
+import de.evoal.core.api.dynamic.ModelTransformer;
+import de.evoal.languages.v202704.base.BaseFactory;
+import de.evoal.languages.v202704.base.Import;
+import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.execution.Block;
+import de.evoal.languages.v202704.execution.CallModelFunction;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Program;
+import de.evoal.languages.v202704.generator.ConcreteStep;
+import de.evoal.languages.v202704.generator.PipelineDefinition;
+import de.evoal.languages.v202704.generator.PipelineStep;
+import de.evoal.languages.v202704.generator.util.GeneratorSwitch;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
+import de.evoal.languages.v202704.mll.TaskDescription;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.pipeline.PipelineFactory;
+import de.evoal.models.v202704.pipeline.PipelineModule;
+import de.evoal.models.v202704.pipeline.Step;
 
 /**
- * Converts a MLL module into the corresponding pipeline module.
+ * Converts an MLL module into the corresponding pipeline module.
  */
 @Slf4j
 public class MLLModelConverter extends GeneratorSwitch<Object> {
@@ -57,12 +63,7 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
     private final EAnnotationHelper helper;
 
     /**
-     * For loading definition files.
-     */
-    private final DefinitionModuleLoader loader;
-
-    /**
-     * Late resolving of references
+     * Resolves the references to pipeline definitions after all of them are converted.
      */
     private final List<Runnable> referenceResolution = new LinkedList<>();
 
@@ -86,8 +87,8 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
      */
     private final ModelTransformer transformer;
 
-    public MLLModelConverter(final DefinitionModuleLoader loader, final EAnnotationHelper helper, final Space space, final List<EStructuralFeature> useCaseAttributes, final ModelTransformer transformer) {
-        this.loader = loader;
+    public MLLModelConverter(final EAnnotationHelper helper, final Space space,
+                             final List<EStructuralFeature> useCaseAttributes, final ModelTransformer transformer) {
         this.helper = helper;
         this.space = space;
         this.useCases = useCaseAttributes;
@@ -104,7 +105,6 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
      * @param inputModule A valid machine-learning module.
      * @return An equivalent pipeline module.
      */
-    @SneakyThrows
     public PipelineModule convert(final MachineLearningModule inputModule) {
         log.info("Converting machine-learning module '{}'.", inputModule.getName());
         final PipelineModule outputModule = pipeFactory.createPipelineModule();
@@ -150,32 +150,29 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
 
             final String name = useCase.getName().replace("UseCase", "");
             log.info("Converting use case '{}'.", name);
-            final ModelFunction useCaseFunction = createFunction(program, name, execConverter.caseBlock(useCaseStatements));
+            final Block useCaseBlock = execConverter.caseBlock(useCaseStatements);
+            final ModelFunction useCaseFunction = createFunction(program, name, useCaseBlock);
 
             final CallModelFunction call = execFactory.createCallModelFunction();
             call.setFunction(useCaseFunction);
             mainBlock.getStatements().add(call);
         }
 
-        final ModelFunction mainFunction = createFunction(program,"main", mainBlock);
+        final ModelFunction mainFunction = createFunction(program, "main", mainBlock);
 
         // create the program
         program.setMain(mainFunction);
         program.getVariables()
                .addAll(variables);
 
-
         // resolve references
-        try {
-            referenceResolution.forEach(Runnable::run);
-        } catch(final Exception e) {
-            log.warn("Failed to resolve reference.", e);
-        }
+        referenceResolution.forEach(Runnable::run);
 
         return outputModule;
     }
 
-    private ModelFunction createFunction(final @NonNull Program program,  final @NonNull String name, final Block block) {
+    private ModelFunction createFunction(final @NonNull Program program, final @NonNull String name,
+                                         final Block block) {
         // create the main function that calls the use case
         final ModelFunction function = execFactory.createModelFunction();
         function.setName(name);
@@ -196,7 +193,8 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
     }
 
     @Override
-    public de.evoal.models.v202704.pipeline.PipelineDefinition casePipelineDefinition(final PipelineDefinition definition) {
+    public de.evoal.models.v202704.pipeline.PipelineDefinition casePipelineDefinition(
+            final PipelineDefinition definition) {
         final de.evoal.models.v202704.pipeline.PipelineDefinition result = pipeFactory.createPipelineDefinition();
         result.setName(definition.getName());
 
@@ -214,17 +212,17 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
 
     @Override
     public de.evoal.models.v202704.pipeline.PipelineStep casePipelineStep(final PipelineStep step) {
-        log.info("Concerting pipeline step ...");
+        log.info("Converting pipeline step ...");
         final de.evoal.models.v202704.pipeline.PipelineStep result = pipeFactory.createPipelineStep();
 
-        referenceResolution.add(() -> result.setDefinition((de.evoal.models.v202704.pipeline.PipelineDefinition) variableMapping.get(step.getDefinition())));
+        referenceResolution.add(() -> result.setDefinition(convertedDefinitionOf(step)));
 
         return result;
     }
 
     @Override
     public de.evoal.models.v202704.pipeline.ConcreteStep caseConcreteStep(final ConcreteStep step) {
-        log.info("Concerting concrete step '{}' ...", step.getInstance().getDefinition().getName());
+        log.info("Converting concrete step '{}' ...", step.getInstance().getDefinition().getName());
 
         final de.evoal.models.v202704.pipeline.ConcreteStep result = pipeFactory.createConcreteStep();
         result.setConfiguration(transformer.createDynamic(step.getInstance()));
@@ -244,6 +242,14 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
                 .forEach(result.getWrites()::add);
 
         return result;
+    }
+
+    /**
+     * @return The converted pipeline definition that the step refers to, {@code null} if the
+     *   module has none of this name.
+     */
+    private de.evoal.models.v202704.pipeline.PipelineDefinition convertedDefinitionOf(final PipelineStep step) {
+        return (de.evoal.models.v202704.pipeline.PipelineDefinition) variableMapping.get(step.getDefinition());
     }
 
     /**

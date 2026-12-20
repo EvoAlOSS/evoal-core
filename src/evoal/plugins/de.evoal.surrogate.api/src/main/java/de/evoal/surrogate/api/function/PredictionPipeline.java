@@ -1,5 +1,19 @@
 package de.evoal.surrogate.api.function;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.interpreter.InterpreterState;
@@ -15,18 +29,6 @@ import de.evoal.models.v202704.pipeline.Step;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 /**
  * The executable prediction pipeline of a model: the preparation steps of the inputs with
@@ -75,7 +77,8 @@ public final class PredictionPipeline {
     private final PipelineComposite postparation;
 
     private PredictionPipeline(final ModelFunction function, final PipelineDefinition definition, final Space space,
-                               final PipelineComposite preparation, final PipelineComposite all, final PipelineComposite postparation) {
+                               final PipelineComposite preparation, final PipelineComposite all,
+                               final PipelineComposite postparation) {
         this.function = function;
         this.definition = definition;
         this.space = space;
@@ -103,7 +106,8 @@ public final class PredictionPipeline {
      * @throws IllegalStateException if a preparation step has no parameters, e.g. in an old model file,
      *   or if the pipeline has no {@code 'model-prediction'}.
      */
-    public static PredictionPipeline of(final @NonNull PipelineDefinition definition, final @NonNull Space space, final @NonNull ModelFunction function) {
+    public static PredictionPipeline of(final @NonNull PipelineDefinition definition, final @NonNull Space space,
+                                        final @NonNull ModelFunction function) {
         requireParameters(definition, "The model would fit them on the first predicted row. Train it again.");
 
         final List<Step> steps = flatten(definition);
@@ -118,12 +122,13 @@ public final class PredictionPipeline {
         final PipelineInstantiator instantiator = new PipelineInstantiator(space, context);
         final PipelineComposite preparation = instantiator.stepsToComposite(steps.subList(0, prediction));
         final PipelineComposite all = instantiator.stepsToComposite(steps);
-        final PipelineComposite postparation = instantiator.stepsToComposite(steps.subList(prediction + 1, steps.size()));
+        final List<Step> afterPrediction = steps.subList(prediction + 1, steps.size());
+        final PipelineComposite postparation = instantiator.stepsToComposite(afterPrediction);
         preparation.setContext(context);
         all.setContext(context);
         postparation.setContext(context);
 
-        // predictions in parallel create rows and inputs of the model; build the classes' caches now
+        // predictions in parallel create rows and inputs of the model, so build the classes' caches now
         ConcurrentEClassAccess.prepare(space.getEClass());
         ConcurrentEClassAccess.prepare(function.getInput().getEClass());
 
@@ -133,9 +138,9 @@ public final class PredictionPipeline {
     /**
      * Builds the executable pipeline from the predicting use case: a copy of it, including the
      *   pipelines it refers to, in which the preparation steps have the parameters they fitted
-     *   while learning; the inverses of the invertible preparation steps with an output feature
+     *   while learning. The inverses of the invertible preparation steps with an output feature
      *   are added at the end, in reverse order. The inverse of a step undoes it on all its
-     *   features; only the outputs leave the pipeline.
+     *   features. Only the outputs leave the pipeline.
      *
      * @param predicting The predicting use case.
      * @param fitted The fitted parameters of the preparation steps.
@@ -144,7 +149,8 @@ public final class PredictionPipeline {
      * @throws IllegalStateException if a preparation step has neither fitted nor stated parameters,
      *   because learning did not run it.
      */
-    public static PipelineDefinition executable(final @NonNull PipelineDefinition predicting, final @NonNull FittedParameters fitted,
+    public static PipelineDefinition executable(final @NonNull PipelineDefinition predicting,
+                                                final @NonNull FittedParameters fitted,
                                                 final @NonNull Collection<EStructuralFeature> outputs) {
         final List<ConcreteStep> inverses = new ArrayList<>();
         final PipelineDefinition result = copy(predicting, fitted, outputs, inverses);
@@ -187,7 +193,8 @@ public final class PredictionPipeline {
      *   pipeline order.
      */
     private static PipelineDefinition copy(final PipelineDefinition definition, final FittedParameters fitted,
-                                           final Collection<EStructuralFeature> outputs, final List<ConcreteStep> inverses) {
+                                           final Collection<EStructuralFeature> outputs,
+                                           final List<ConcreteStep> inverses) {
         final PipelineDefinition result = PipelineFactory.eINSTANCE.createPipelineDefinition();
         result.setName(definition.getName());
 
@@ -454,14 +461,14 @@ public final class PredictionPipeline {
      *
      * @param feature An output feature.
      * @param value A value of the feature as the model predicts it.
-     * @return The slope; 1 without steps after the prediction.
+     * @return The slope, 1 without steps after the prediction.
      */
     public double slope(final @NonNull EStructuralFeature feature, final double value) {
         if(!hasPostparation()) {
             return 1.0;
         }
 
-        // the other features keep their default 0; the steps only change the features they name
+        // the other features keep their default 0, the steps only change the features they name
         final TypedEObject lower = space.newEObject();
         final TypedEObject upper = space.newEObject();
         lower.eSet(feature, value - 0.5);
@@ -477,7 +484,7 @@ public final class PredictionPipeline {
      *
      * @param feature An output feature.
      * @param value A value of the feature as the model predicts it.
-     * @return The value in the original unit of the feature; {@code value} without steps after
+     * @return The value in the original unit of the feature, {@code value} without steps after
      *   the prediction.
      */
     public double restore(final @NonNull EStructuralFeature feature, final double value) {
@@ -485,7 +492,7 @@ public final class PredictionPipeline {
             return value;
         }
 
-        // the other features keep their default 0; the steps only change the features they name
+        // the other features keep their default 0, the steps only change the features they name
         final TypedEObject row = space.newEObject();
         row.eSet(feature, value);
 

@@ -52,7 +52,8 @@ public final class AssessedValues {
      */
     public static boolean areAllEqualTo(final double @NonNull [] values, final double @NonNull [] references) {
         if(values.length != references.length) {
-            throw new IllegalArgumentException("Got " + values.length + " values but " + references.length + " references.");
+            throw new IllegalArgumentException("Got " + values.length + " values but " + references.length
+                                               + " references.");
         }
 
         final double largestValue = largestMagnitude(values);

@@ -14,7 +14,7 @@ import de.evoal.surrogate.main.gof.AssessedValues;
  *   R² = 1 - Σ (a_i - p_i)² / Σ (a_i - mean(a))²
  * </pre>
  *
- * 1 is a perfect model, 0 is as good as predicting the mean of the actual values; worse
+ * 1 is a perfect model, 0 is as good as predicting the mean of the actual values, and worse
  *   models give negative values. On the same values, R² = 1 - rrse².
  */
 public final class CoefficientOfDetermination {
@@ -30,7 +30,8 @@ public final class CoefficientOfDetermination {
      */
     public static OptionalDouble of(final double[] actual, final double[] predicted) {
         if (actual.length != predicted.length) {
-            throw new IllegalArgumentException("Got " + actual.length + " actual but " + predicted.length + " predicted values.");
+            throw new IllegalArgumentException("Got " + actual.length + " actual but " + predicted.length
+                                               + " predicted values.");
         }
 
         if (AssessedValues.areAllEqual(actual)) {

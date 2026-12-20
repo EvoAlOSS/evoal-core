@@ -56,7 +56,8 @@ public class ModelFunctionFactoryTest {
         final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
                 () -> ModelFunctionFactory.requireFormat(MODEL, "onnx", List.of("pson")));
 
-        Assertions.assertEquals("The model type 'de.evoal.surrogate.smile.ml.gaussian-process' cannot be stored as '.onnx'; it supports: pson.",
+        Assertions.assertEquals("The model type 'de.evoal.surrogate.smile.ml.gaussian-process' cannot be stored as "
+                                + "'.onnx'. It supports: pson.",
                                 e.getMessage());
     }
 
@@ -65,7 +66,7 @@ public class ModelFunctionFactoryTest {
         final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
                 () -> ModelFunctionFactory.requireFormat(MODEL, "pson", List.of()));
 
-        Assertions.assertTrue(e.getMessage().endsWith("it supports: no format."), e.getMessage());
+        Assertions.assertTrue(e.getMessage().endsWith("It supports: no format."), e.getMessage());
     }
 
     @Nested

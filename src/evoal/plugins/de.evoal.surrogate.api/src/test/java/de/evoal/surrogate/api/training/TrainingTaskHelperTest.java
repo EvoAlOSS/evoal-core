@@ -1,5 +1,26 @@
 package de.evoal.surrogate.api.training;
 
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.util.List;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.io.EObjectIOFactory;
 import de.evoal.core.api.ecore.io.EObjectReader;
@@ -8,24 +29,6 @@ import de.evoal.languages.v202704.mll.MllFactory;
 import de.evoal.languages.v202704.mll.TaskDescription;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
-import org.eclipse.emf.ecore.EAttribute;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EReference;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.EcoreFactory;
-import org.eclipse.emf.ecore.EcorePackage;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.util.List;
 
 /**
  * Which data {@link TrainingTaskHelper} loads for the loaders and for the goodness of fit on
@@ -183,7 +186,8 @@ public class TrainingTaskHelperTest {
         io.when(() -> EObjectIOFactory.reader(Mockito.eq(stated), Mockito.any())).thenReturn(reader);
 
         // when
-        final List<TypedEObject> rows = helper.loadTrainingData(context, List.of(stated.getPath()), List.of(x, y)).toList();
+        final List<TypedEObject> rows = helper.loadTrainingData(context, List.of(stated.getPath()),
+                                                                List.of(x, y)).toList();
 
         // then: the row with a 0 is kept (#355, #356)
         Assertions.assertEquals(List.of(zero), rows);

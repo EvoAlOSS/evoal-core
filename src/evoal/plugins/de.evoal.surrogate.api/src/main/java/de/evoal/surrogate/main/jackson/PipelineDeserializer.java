@@ -1,27 +1,34 @@
 package de.evoal.surrogate.main.jackson;
 
-import de.evoal.models.core.ecore.Space;
-import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.core.api.dynamic.ModelTransformer;
-import de.evoal.models.v202704.core.Configuration;
-import de.evoal.languages.v202704.dl.DefinitionModule;
-import de.evoal.models.v202704.pipeline.*;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EStructuralFeature;
+
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.deser.std.StdDeserializer;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import de.evoal.core.api.dynamic.ModelTransformer;
+import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.core.Configuration;
+import de.evoal.models.v202704.pipeline.ConcreteStep;
+import de.evoal.models.v202704.pipeline.PipelineDefinition;
+import de.evoal.models.v202704.pipeline.PipelineFactory;
+import de.evoal.models.v202704.pipeline.PipelineStep;
+import de.evoal.models.v202704.pipeline.Step;
+import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 
 @Slf4j
 public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
@@ -40,7 +47,8 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
      */
     private final @NonNull ModelTransformer transformer;
 
-    public PipelineDeserializer(final @NonNull DefinitionModuleLoader loader, final @NonNull Space space, final @NonNull ModelTransformer transformer) {
+    public PipelineDeserializer(final @NonNull DefinitionModuleLoader loader, final @NonNull Space space,
+                                final @NonNull ModelTransformer transformer) {
         super(Object.class);
 
         this.loader = loader;
@@ -79,52 +87,33 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
             assertTokenType(parser, JsonToken.END_OBJECT);
         }
 
-        //log.info(
-        //        "Finished object with type entry: '{}' -- {}.",
-        //        type,
-        //        parser.getCurrentToken().name());
-
         return value;
     }
 
     private PipelineDefinition getPipelineDefinition(final JsonParser parser) {
-//        log.info("[PD{}] Reading pipeline definition '?'.  ");
         final PipelineDefinition result = PipelineFactory.eINSTANCE.createPipelineDefinition();
 
         parser.nextValue();
         assertFieldName(parser.currentName(), "name");
         result.setName(parser.getValueAsString());
-        //log.info("[PD{}]   name is '{}'.", pdLevel, result.getName());
 
         parser.nextValue();
         assertFieldName(parser.currentName(), "steps");
 
         assertArrayStart(parser);
 
-        //AtomicInteger counter = new AtomicInteger();
         while(!parser.hasToken(JsonToken.END_ARRAY)) {
-            //log.info("[PD{}]   reading child number {}.", pdLevel, counter.getAndIncrement());
             result.getSteps()
                   .add((Step)readObject(parser, true));
-            //log.info("[PD{}]   read child number {}.", pdLevel, counter.get() - 1);
-            //log.info("[PD{}]     current token: {}", pdLevel, parser.getCurrentToken().name());
         }
 
         assertArrayEndAndAdvance(parser);
         assertObjectEnd(parser);
 
-        //log.info("[PD{}]   read pipeline definition '{}'", pdLevel, result.getName());
-        //log.info("[PD{}]     current token: {}", pdLevel, parser.getCurrentToken().name());
-
-        //pdLevel -= 1;
-
         return result;
     }
 
-    //int psLevel = 0;
     private PipelineStep getPipelineStep(final JsonParser parser) {
-        //psLevel += 1;
-        //log.info("[PS{}] Reading 'compound step'.", psLevel);
         parser.nextValue();
 
         final PipelineStep result = PipelineFactory.eINSTANCE.createPipelineStep();
@@ -135,16 +124,10 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
 
         assertObjectEnd(parser);
 
-        //log.info("[PS{}]   current token: {}", psLevel, parser.getCurrentToken().name());
-        //log.info("[PS{}] Finished 'compound step'.", psLevel);
-        //psLevel -= 1;
         return result;
     }
 
-    //int csLevel = 0;
     private ConcreteStep getConcreteStep(final JsonParser parser) {
-        //csLevel += 1;
-        //log.info("[CS{}] Reading 'concrete step'.", csLevel);
         parser.nextValue();
 
         final ConcreteStep result = PipelineFactory.eINSTANCE.createConcreteStep();
@@ -157,9 +140,6 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
         assertFieldName(parser.currentName(), "configuration");
         result.setConfiguration((Configuration) readObject(parser, true));
 
-
-        //log.info("[CS{}] Finished 'concrete step'.", csLevel);
-        //csLevel -= 1;
         return result;
     }
 
@@ -170,7 +150,6 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
         parser.nextValue();
         while(!parser.hasToken(JsonToken.END_ARRAY)) {
             final String featureName = parser.getValueAsString();
-            //log.info("Using feature '{}'.", featureName);
             final EStructuralFeature feature = featureOf(featureName);
 
             features.add(feature);
@@ -297,11 +276,7 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
     private void assertObjectEnd(final JsonParser parser) {
         assertTokenType(parser, JsonToken.END_OBJECT);
     }
-/*
-    private void assertObjectEndAndAdvance(final JsonParser parser) {
-        assertTokenTypeAndAdvance(parser, JsonToken.END_OBJECT);
-    }
-*/
+
     private void assertFieldName(final String actual, final String expected) {
         if(!expected.equals(actual)) {
             throw new IllegalStateException("Expected field name " + expected + " but got " + actual);

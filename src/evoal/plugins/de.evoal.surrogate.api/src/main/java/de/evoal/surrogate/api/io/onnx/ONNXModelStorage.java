@@ -17,12 +17,15 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EStructuralFeature;
+
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -31,6 +34,7 @@ import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+
 import de.evoal.surrogate.api.io.FeatureNames;
 import de.evoal.surrogate.api.io.ModelFiles;
 import de.evoal.surrogate.api.io.ModelStorage;
@@ -43,9 +47,9 @@ import de.evoal.surrogate.protobuf.StringStringEntryProto;
 
 /**
  * A model file in the ONNX format. A file that EvoAl writes stores the model information (the
- *   content of a PSON file; the graph is the state of the model, the state of the model
+ *   content of a PSON file, where the graph is the state of the model and the state of the model
  *   information holds only small values outside the graph) as JSON in the metadata of the model,
- *   under the key {@value #CONFIGURATION_KEY}; other ONNX tools ignore it. A file without the key
+ *   under the key {@value #CONFIGURATION_KEY}. Other ONNX tools ignore it. A file without the key
  *   is a foreign model: model {@value #FOREIGN_MODEL}, without a prediction pipeline and without
  *   feature information.
  * <p>
@@ -109,7 +113,7 @@ public class ONNXModelStorage implements ModelStorage {
     private Space functionSpace;
 
     /**
-     * Creates the storage; the loader and the transformer are injected.
+     * Creates the storage. The loader and the transformer are injected.
      */
     public ONNXModelStorage() {
     }
@@ -136,12 +140,13 @@ public class ONNXModelStorage implements ModelStorage {
             RunRecord.current().output(file.toPath());
         }
 
+        final String json = SurrogateConfigurations.writer().writeValueAsString(configuration);
         final ModelProto.Builder model = onnx.getModel()
                                              .setGraph(onnx.getGraph())
                                              .setProducerName("EvoAl")
                                              .addMetadataProps(StringStringEntryProto.newBuilder()
                                                                                      .setKey(CONFIGURATION_KEY)
-                                                                                     .setValue(SurrogateConfigurations.writer().writeValueAsString(configuration)));
+                                                                                     .setValue(json));
         producerVersion().ifPresent(model::setProducerVersion);
 
         if(inMemory) {
@@ -192,8 +197,9 @@ public class ONNXModelStorage implements ModelStorage {
             final String json = created.getMetadata().getCustomMetadata().get(CONFIGURATION_KEY);
             if(json != null) {
                 functionSpace = inputSpace.merge(outputSpace);
-                configuration = Optional.of(SurrogateConfigurations.reader(loader, transformer, inputSpace, outputSpace, functionSpace)
-                                                                   .readValue(json, SurrogateConfiguration.class));
+                final JsonMapper reader = SurrogateConfigurations.reader(loader, transformer, inputSpace, outputSpace,
+                                                                         functionSpace);
+                configuration = Optional.of(reader.readValue(json, SurrogateConfiguration.class));
             }
 
             checkGraph(created.getInputInfo().keySet(), created.getOutputInfo().keySet());
@@ -205,7 +211,8 @@ public class ONNXModelStorage implements ModelStorage {
             throw new IllegalStateException("Failed to load the ONNX model file '" + source() + "'.", e);
         } catch(final JacksonException e) {
             close(created);
-            throw new IllegalStateException("Failed to read the model information of the ONNX model file '" + source() + "'.", e);
+            throw new IllegalStateException("Failed to read the model information of the ONNX model file '" + source()
+                                            + "'.", e);
         } catch(final IllegalStateException e) {
             close(created);
             throw e;
@@ -246,16 +253,27 @@ public class ONNXModelStorage implements ModelStorage {
     private void checkGraph(final Set<String> inputs, final Set<String> outputs) {
         final List<String> missingInputs = missing(inputSpace, inputs);
         final List<String> unknownInputs = inputs.stream()
-                                                 .filter(input -> inputSpace.stream().noneMatch(f -> f.getName().equals(input)))
+                                                 .filter(input -> isNoFeatureOf(inputSpace, input))
                                                  .sorted()
                                                  .toList();
         final List<String> missingOutputs = missing(outputSpace, outputs);
 
         if(!missingInputs.isEmpty() || !unknownInputs.isEmpty() || !missingOutputs.isEmpty()) {
-            throw new IllegalStateException("The graph of the ONNX model file '" + source() + "' does not fit the features: "
-                    + "missing inputs " + missingInputs + ", inputs that are no input feature " + unknownInputs
-                    + ", missing outputs " + missingOutputs + ". The graph needs an input per input feature and an output per output feature, named after the feature.");
+            throw new IllegalStateException("The graph of the ONNX model file '" + source() + "' does not fit the "
+                                            + "features: missing inputs " + missingInputs
+                                            + ", inputs that are no input feature " + unknownInputs
+                                            + ", missing outputs " + missingOutputs
+                                            + ". The graph needs an input per input feature and an output per output"
+                                            + " feature, named after the feature.");
         }
+    }
+
+    /**
+     * @return Whether the space has no feature of the name.
+     */
+    private static boolean isNoFeatureOf(final Space space, final String name) {
+        return space.stream()
+                    .noneMatch(feature -> feature.getName().equals(name));
     }
 
     private static List<String> missing(final Space space, final Set<String> names) {
@@ -328,7 +346,8 @@ public class ONNXModelStorage implements ModelStorage {
 
         final PipelineDefinition pipeline = configuration.get().getPredictionPipeline();
         if(pipeline == null) {
-            throw new IllegalStateException("The model file '" + source() + "' has no prediction pipeline; train the model again.");
+            throw new IllegalStateException("The model file '" + source()
+                                            + "' has no prediction pipeline. Train the model again.");
         }
 
         return Optional.of(pipeline);
@@ -342,7 +361,7 @@ public class ONNXModelStorage implements ModelStorage {
     }
 
     /**
-     * @return The information of the output features, by feature name; empty for a foreign
+     * @return The information of the output features, by feature name, empty for a foreign
      *   model.
      */
     public Map<String, List<Parameter>> getOutputParameters() {
@@ -352,7 +371,7 @@ public class ONNXModelStorage implements ModelStorage {
     }
 
     /**
-     * @return The information of the input features, by feature name; empty for a foreign
+     * @return The information of the input features, by feature name, empty for a foreign
      *   model.
      */
     public Map<String, List<Parameter>> getInputParameters() {

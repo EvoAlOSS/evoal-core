@@ -14,8 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import org.mockito.Mockito;
-
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.interpreter.ExpressionInterpreter;
@@ -29,7 +27,6 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import de.evoal.models.v202704.pipeline.PipelineStep;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 
 /**
  * Loop variables, pipelines and what {@code execute} accepts in the use cases of a
@@ -85,10 +82,9 @@ public class VariableTest {
         final Space space = new Space(type);
         final List<EStructuralFeature> useCases =
                 List.of(MllPackage.Literals.MACHINE_LEARNING_MODULE__LEARNING_USE_CASE);
-        final DefinitionModuleLoader loader = Mockito.mock(DefinitionModuleLoader.class);
         final EAnnotationHelper helper = new EAnnotationHelper();
 
-        return new SurrogateModelTransformer().transform(module, space, useCases, loader, helper);
+        return new SurrogateModelTransformer().transform(module, space, useCases, helper);
     }
 
     /**

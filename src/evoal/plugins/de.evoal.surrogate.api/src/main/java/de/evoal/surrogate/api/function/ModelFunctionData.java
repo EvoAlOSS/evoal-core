@@ -1,13 +1,16 @@
 package de.evoal.surrogate.api.function;
 
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.surrogate.api.io.ModelReader;
-import de.evoal.surrogate.api.io.ModelWriter;
-import lombok.NonNull;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import java.util.Map;
 import java.util.Optional;
+
+import lombok.NonNull;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.surrogate.api.io.ModelReader;
+import de.evoal.surrogate.api.io.ModelWriter;
 
 /**
  * A model function with its reader, its writer, its executable prediction pipeline and the means
@@ -26,14 +29,16 @@ public record ModelFunctionData(ModelFunction function, Optional<ModelReader> re
      * Creates the data of a model without stored prediction pipeline: it predicts with the
      *   model function only.
      */
-    public ModelFunctionData(final ModelFunction function, final Optional<ModelReader> reader, final Optional<ModelWriter> writer) {
+    public ModelFunctionData(final ModelFunction function, final Optional<ModelReader> reader,
+                             final Optional<ModelWriter> writer) {
         this(function, reader, writer, PredictionPipeline.implicit(function));
     }
 
     /**
      * Creates the data of a model without the means of its training rows.
      */
-    public ModelFunctionData(final ModelFunction function, final Optional<ModelReader> reader, final Optional<ModelWriter> writer,
+    public ModelFunctionData(final ModelFunction function, final Optional<ModelReader> reader,
+                             final Optional<ModelWriter> writer,
                              final PredictionPipeline pipeline) {
         this(function, reader, writer, pipeline, Map.of());
     }

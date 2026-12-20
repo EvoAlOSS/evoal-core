@@ -1,13 +1,5 @@
 package de.evoal.surrogate.api.training;
 
-import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.surrogate.api.function.ModelFunctionData;
-import de.evoal.surrogate.api.function.PredictionInterval;
-import de.evoal.surrogate.api.function.PredictionPipeline;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -15,6 +7,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.surrogate.api.function.ModelFunctionData;
+import de.evoal.surrogate.api.function.PredictionInterval;
+import de.evoal.surrogate.api.function.PredictionPipeline;
 
 /**
  * The actual and the predicted values of one output feature, for comparing a surrogate with
@@ -29,12 +31,13 @@ import java.util.function.Function;
  *   different parts, so the mean can differ from value to value. Empty if a surrogate has no
  *   means, e.g. one that is loaded from a file.
  */
-public record PredictedValues(double[] actual, double[] predicted, Optional<Bounds> bounds, Optional<double[]> trainingMeans) {
+public record PredictedValues(double[] actual, double[] predicted, Optional<Bounds> bounds,
+                              Optional<double[]> trainingMeans) {
     /**
      * The bounds of the prediction intervals, in the original unit of the feature.
      *
      * @param lower The lower bounds, in the order of the values.
-     * @param upper The upper bounds, in the order of the values; each at least its lower bound.
+     * @param upper The upper bounds, in the order of the values, each at least its lower bound.
      */
     public record Bounds(double[] lower, double[] upper) {
     }
@@ -65,7 +68,8 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
      * @param data Pairs of input and expected output.
      * @return The values per output feature, in the order of the output space.
      */
-    public static Map<EStructuralFeature, PredictedValues> collect(final ModelFunctionData function, final EObjectPairStreamSupplier data) {
+    public static Map<EStructuralFeature, PredictedValues> collect(final ModelFunctionData function,
+                                                                   final EObjectPairStreamSupplier data) {
         final Space outputSpace = function.function().getOutput();
 
         final Map<EStructuralFeature, List<Double>> actual = new LinkedHashMap<>();
@@ -79,7 +83,9 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
             upper.put(feature, new ArrayList<>());
         }
 
-        final Optional<PredictionInterval> interval = function.function() instanceof PredictionInterval i ? Optional.of(i) : Optional.empty();
+        final Optional<PredictionInterval> interval = function.function() instanceof PredictionInterval i
+                                                      ? Optional.of(i)
+                                                      : Optional.empty();
         final PredictionPipeline pipeline = function.pipeline();
 
         data.get().forEach(pair -> {
@@ -111,11 +117,12 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
         final Map<EStructuralFeature, PredictedValues> result = new LinkedHashMap<>();
         for (final EStructuralFeature feature : outputSpace) {
             final Optional<Bounds> bounds = interval.filter(model -> model.providesInterval(feature))
-                                                    .map(model -> new Bounds(toArray(lower.get(feature)), toArray(upper.get(feature))));
+                                                    .map(model -> boundsOf(lower.get(feature), upper.get(feature)));
             final double[] actualValues = toArray(actual.get(feature));
             final Optional<double[]> trainingMeans = Optional.ofNullable(function.trainingMeans().get(feature))
                                                              .map(mean -> filled(actualValues.length, mean));
-            result.put(feature, new PredictedValues(actualValues, toArray(predicted.get(feature)), bounds, trainingMeans));
+            final double[] predictedValues = toArray(predicted.get(feature));
+            result.put(feature, new PredictedValues(actualValues, predictedValues, bounds, trainingMeans));
         }
 
         return result;
@@ -126,13 +133,17 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
      *   resampling scheme, each with the prediction of its own surrogate.
      *
      * @param parts The values per output feature of each data set, all with the same features.
-     * @return The values per output feature, the values of the data sets one after the other;
+     * @return The values per output feature, the values of the data sets one after the other,
      *   with bounds only if every data set has bounds, and with the means of the training rows only
      *   if every data set has them.
      */
-    public static Map<EStructuralFeature, PredictedValues> pool(final List<Map<EStructuralFeature, PredictedValues>> parts) {
+    public static Map<EStructuralFeature, PredictedValues> pool(
+            final List<Map<EStructuralFeature, PredictedValues>> parts) {
         final Map<EStructuralFeature, List<PredictedValues>> features = new LinkedHashMap<>();
-        parts.forEach(part -> part.forEach((feature, values) -> features.computeIfAbsent(feature, f -> new ArrayList<>()).add(values)));
+        for(final Map<EStructuralFeature, PredictedValues> part : parts) {
+            part.forEach((feature, values) -> features.computeIfAbsent(feature, key -> new ArrayList<>())
+                                                      .add(values));
+        }
 
         final Map<EStructuralFeature, PredictedValues> result = new LinkedHashMap<>();
         features.forEach((feature, values) -> {
@@ -143,14 +154,20 @@ public record PredictedValues(double[] actual, double[] predicted, Optional<Boun
             final Optional<double[]> trainingMeans = values.stream().allMatch(v -> v.trainingMeans().isPresent())
                                                      ? Optional.of(concat(values, v -> v.trainingMeans().get()))
                                                      : Optional.empty();
-            result.put(feature, new PredictedValues(concat(values, PredictedValues::actual), concat(values, PredictedValues::predicted),
-                                                    bounds, trainingMeans));
+            final double[] actual = concat(values, PredictedValues::actual);
+            final double[] predicted = concat(values, PredictedValues::predicted);
+            result.put(feature, new PredictedValues(actual, predicted, bounds, trainingMeans));
         });
 
         return result;
     }
 
-    private static double[] concat(final List<PredictedValues> values, final Function<PredictedValues, double[]> array) {
+    private static Bounds boundsOf(final List<Double> lower, final List<Double> upper) {
+        return new Bounds(toArray(lower), toArray(upper));
+    }
+
+    private static double[] concat(final List<PredictedValues> values,
+                                   final Function<PredictedValues, double[]> array) {
         return values.stream()
                      .map(array)
                      .flatMapToDouble(Arrays::stream)

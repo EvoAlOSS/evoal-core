@@ -1,18 +1,5 @@
 package de.evoal.surrogate.api.io.pson;
 
-import de.evoal.core.api.provenance.RunRecord;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.v202704.pipeline.PipelineDefinition;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
-import de.evoal.surrogate.api.io.FeatureNames;
-import de.evoal.surrogate.api.io.ModelFiles;
-import de.evoal.surrogate.api.io.ModelStorage;
-import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
-import lombok.Getter;
-import lombok.NonNull;
-import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -20,12 +7,27 @@ import java.io.InputStream;
 import java.net.URI;
 import java.util.Optional;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+
+import de.evoal.core.api.provenance.RunRecord;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.pipeline.PipelineDefinition;
+import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+
+import de.evoal.surrogate.api.io.FeatureNames;
+import de.evoal.surrogate.api.io.ModelFiles;
+import de.evoal.surrogate.api.io.ModelStorage;
+import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
 
 @Dependent
 @Named("pson")
@@ -198,7 +200,8 @@ public class PSONModelStorage implements ModelStorage {
         load();
         final PipelineDefinition pipeline = configuration.get().getPredictionPipeline();
         if(pipeline == null) {
-            throw new IllegalStateException("The model file '" + file + "' has no prediction pipeline; train the model again.");
+            throw new IllegalStateException("The model file '" + file
+                                            + "' has no prediction pipeline. Train the model again.");
         }
 
         return Optional.of(pipeline);

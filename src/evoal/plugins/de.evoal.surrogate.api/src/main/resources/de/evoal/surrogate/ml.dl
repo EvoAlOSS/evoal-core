@@ -9,51 +9,49 @@ module de.evoal.surrogate.ml {
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
                                                   'representation.boolean', 'representation.string'];
                               features := path "/task/inputs | /task/outputs"; }
-	abstract type surrogate extends configuration {
-	}
+    abstract type surrogate extends configuration {
+    }
 
-	/**
-	 * A part of a 'multi-model': a model of its own that learns some of the outputs of the
-	 *   learning task.
-	 */
-	type 'model-part' extends configuration {
-		/**
-		 * The inputs of the part, a subset of the inputs of the learning task. Without it, the
-		 *   part uses all inputs of the task.
-		 */
-		'inputs' : optional array data;
+    /**
+     * A part of a 'multi-model': a model of its own that learns some of the outputs of the
+     *   learning task.
+     */
+    type 'model-part' extends configuration {
+        /**
+         * The inputs of the part, a subset of the inputs of the learning task. Without it, the
+         *   part uses all inputs of the task.
+         */
+        'inputs' : optional array data;
 
-		/**
-		 * The outputs that the part learns. Every output of the learning task belongs to exactly
-		 *   one part.
-		 */
-		'outputs' : array data;
+        /**
+         * The outputs that the part learns. Every output of the learning task belongs to exactly
+         *   one part.
+         */
+        'outputs' : array data;
 
-		/**
-		 * The model of the part, e.g. a 'gaussian-process'.
-		 */
-		'model' : instance surrogate;
-	}
+        /**
+         * The model of the part, e.g. a 'gaussian-process'.
+         */
+        'model' : instance surrogate;
+    }
 
-	/**
-	 * A model whose parts are models of their own, each for some of the outputs of the learning
-	 *   task, e.g. a Gaussian process for one output and gradient boosting for another. Most
-	 *   models learn one output, so a learning task with several outputs needs a part per output.
-	 *   The model predicts every output with its part. The predictive standard deviation and the
-	 *   prediction interval of an output come from its part, if the part has them. The
-	 *   preparation steps of the learning task are shared by all parts.
-	 *
-	 * The model file holds all parts: a part that can be stored as PSON as its state, otherwise
-	 *   (e.g. gradient boosting) as its ONNX model. The multi-model itself is stored as PSON.
-	 */
-	type 'multi-model' extends surrogate {
-		/**
-		 * The parts of the model.
-		 */
-		'parts' : array instance 'model-part';
-	}
-	
-	type 'r-squared' {}
+    /**
+     * A model whose parts are models of their own, each for some of the outputs of the learning
+     *   task, e.g. a Gaussian process for one output and gradient boosting for another. Most
+     *   models learn one output, so a learning task with several outputs needs a part per output.
+     *   The model predicts every output with its part. The predictive standard deviation and the
+     *   prediction interval of an output come from its part, if the part has them. The
+     *   preparation steps of the learning task are shared by all parts.
+     *
+     * The model file holds all parts: a part that can be stored as PSON as its state, otherwise
+     *   (e.g. gradient boosting) as its ONNX model. The multi-model itself is stored as PSON.
+     */
+    type 'multi-model' extends surrogate {
+        /**
+         * The parts of the model.
+         */
+        'parts' : array instance 'model-part';
+    }
 
     /**
      * Calculates the coefficient of determination <i>R²</i> of every output feature on the
@@ -74,7 +72,13 @@ module de.evoal.surrogate.ml {
      *               <mi>n</mi>
      *             </msubsup>
      *             <msup>
-     *               <mrow><mo fence="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo stretchy="false">^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo fence="true" form="postfix">)</mo></mrow>
+     *               <mrow>
+     *                 <mo fence="true" form="prefix">(</mo>
+     *                 <msub><mover><mi>y</mi><mo stretchy="false">^</mo></mover><mi>i</mi></msub>
+     *                 <mo>−</mo>
+     *                 <msub><mi>y</mi><mi>i</mi></msub>
+     *                 <mo fence="true" form="postfix">)</mo>
+     *               </mrow>
      *               <mn>2</mn>
      *             </msup>
      *           </mrow>
@@ -85,7 +89,13 @@ module de.evoal.surrogate.ml {
      *               <mi>n</mi>
      *             </msubsup>
      *             <msup>
-     *               <mrow><mo fence="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo stretchy="false">¯</mo></mover><mo fence="true" form="postfix">)</mo></mrow>
+     *               <mrow>
+     *                 <mo fence="true" form="prefix">(</mo>
+     *                 <msub><mi>y</mi><mi>i</mi></msub>
+     *                 <mo>−</mo>
+     *                 <mover><mi>y</mi><mo stretchy="false">¯</mo></mover>
+     *                 <mo fence="true" form="postfix">)</mo>
+     *               </mrow>
      *               <mn>2</mn>
      *             </msup>
      *           </mrow>
@@ -100,13 +110,13 @@ module de.evoal.surrogate.ml {
      * undefined and is not written (a warning is logged).
      */
     @Literature { keys := ["alexander2015beware", "kvalseth1985cautionary"]; }
-	def void 'R²'();
+    def void 'R²'();
 
-	/**
-	 * Calculates the <i>root mean squared error</i> of every output feature on the assessed data
-	 * set (the training data while learning, the test data while testing):
-	 *
-	 * <math display="block" class="tml-display" style="display:block math;">
+    /**
+     * Calculates the <i>root mean squared error</i> of every output feature on the assessed data
+     * set (the training data while learning, the test data while testing):
+     *
+     * <math display="block" class="tml-display" style="display:block math;">
      *   <mrow>
      *     <mi>r</mi>
      *     <mi>m</mi>
@@ -150,35 +160,36 @@ module de.evoal.surrogate.ml {
      *     </msqrt>
      *   </mrow>
      * </math>
-	 *
-	 * with the symbols of {@code rrse}.
-	 */
-	def void rmse();
+     *
+     * with the symbols of {@code rrse}.
+     */
+    def void rmse();
 
-	/**
-	 * The mean that {@code rrse} compares the predictions with:
-	 *   'assessment' is the mean of the assessed values, as in the R packages Metrics and
-	 *   mlr3measures and in TorchMetrics. Alexander, Tropsha and Winkler (2015) use it for
-	 *   <i>R²</i>, so <i>R²</i> = 1 − <i>rrse</i>² holds on every data set.
-	 *   'training' is the mean of the outputs of the rows that the model learned from, in the
-	 *   original unit of the output, as in Witten, Frank and Hall (2011) and in Weka. In a
-	 *   resampling scheme it is the mean of the training rows of each part.
-	 *
-	 * Both are the same on the training data. On the test data and on a part of a resampling
-	 *   scheme, the value with 'training' is at most the value with 'assessment': the squared
-	 *   distances from the mean of the training rows are those from the mean of the assessed
-	 *   values plus <i>n</i> times the squared distance of the two means. The pooled value of
-	 *   leave-one-out cross-validation with 'training' is (<i>n</i> − 1) / <i>n</i> times the one
-	 *   with 'assessment'.
-	 */
-	nominal enum 'reference-mean' ( assessment, training );
+    /**
+     * The mean that {@code rrse} compares the predictions with. The name of the enum and of its
+     *   literals are EvoAl's own and not from the literature:
+     *   'assessment' is the mean of the assessed values, as in the R packages Metrics and
+     *   mlr3measures and in TorchMetrics. Alexander, Tropsha and Winkler (2015) use it for
+     *   <i>R²</i>, so <i>R²</i> = 1 − <i>rrse</i>² holds on every data set.
+     *   'training' is the mean of the outputs of the rows that the model learned from, in the
+     *   original unit of the output, as in Witten, Frank and Hall (2011) and in Weka. In a
+     *   resampling scheme it is the mean of the training rows of each part.
+     *
+     * Both are the same on the training data. On the test data and on a part of a resampling
+     *   scheme, the value with 'training' is at most the value with 'assessment': the squared
+     *   distances from the mean of the training rows are those from the mean of the assessed
+     *   values plus <i>n</i> times the squared distance of the two means. The pooled value of
+     *   leave-one-out cross-validation with 'training' is (<i>n</i> − 1) / <i>n</i> times the one
+     *   with 'assessment'.
+     */
+    nominal enum 'reference-mean' ( assessment, training );
 
-	/**
-	 * Calculates the <i>root relative squared error</i> (Witten, Frank and Hall 2011) of every
-	 * output feature on the assessed data set (the training data while learning, the test data
-	 * while testing):
-	 *
-	 * <math display="block">
+    /**
+     * Calculates the <i>root relative squared error</i> (Witten, Frank and Hall 2011) of every
+     * output feature on the assessed data set (the training data while learning, the test data
+     * while testing):
+     *
+     * <math display="block">
      *   <mrow>
      *     <mi>r</mi><mi>r</mi><mi>s</mi><mi>e</mi>
      *     <mo>=</mo>
@@ -191,7 +202,13 @@ module de.evoal.surrogate.ml {
      *               <mi>n</mi>
      *             </msubsup>
      *             <msup>
-     *               <mrow><mo fence="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo stretchy="false">^</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub><mo fence="true" form="postfix">)</mo></mrow>
+     *               <mrow>
+     *                 <mo fence="true" form="prefix">(</mo>
+     *                 <msub><mover><mi>y</mi><mo stretchy="false">^</mo></mover><mi>i</mi></msub>
+     *                 <mo>−</mo>
+     *                 <msub><mi>y</mi><mi>i</mi></msub>
+     *                 <mo fence="true" form="postfix">)</mo>
+     *               </mrow>
      *               <mn>2</mn>
      *             </msup>
      *           </mrow>
@@ -202,7 +219,13 @@ module de.evoal.surrogate.ml {
      *               <mi>n</mi>
      *             </msubsup>
      *             <msup>
-     *               <mrow><mo fence="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo stretchy="false">¯</mo></mover><mo fence="true" form="postfix">)</mo></mrow>
+     *               <mrow>
+     *                 <mo fence="true" form="prefix">(</mo>
+     *                 <msub><mi>y</mi><mi>i</mi></msub>
+     *                 <mo>−</mo>
+     *                 <mover><mi>y</mi><mo stretchy="false">¯</mo></mover>
+     *                 <mo fence="true" form="postfix">)</mo>
+     *               </mrow>
      *               <mn>2</mn>
      *             </msup>
      *           </mrow>
@@ -210,89 +233,89 @@ module de.evoal.surrogate.ml {
      *     </msqrt>
      *   </mrow>
      * </math>
-	 *
-	 * where <i>y<sub>i</sub></i> are the values of the data set, <i>ŷ<sub>i</sub></i> the
-	 * predictions of the surrogate and <i>ȳ</i> the mean that {@code mean} names, e.g.
-	 * {@code rrse('reference-mean.assessment')}. It compares the error of the surrogate with the
-	 * error of always predicting this mean: 0 is a perfect surrogate, 1 is as good as the mean.
-	 * The value is a ratio, not a percentage. The values are stored per mean, as
-	 * {@code de.evoal.surrogate.ml.rrse(assessment)} and {@code de.evoal.surrogate.ml.rrse(training)},
-	 * so one {@code specify gof} can calculate both.
-	 *
-	 * The measure is undefined and is not written (a warning is logged) if the error of predicting
-	 * the mean is 0: with 'reference-mean.assessment' if all values of a feature are equal, with
-	 * 'reference-mean.training' if every value equals the mean it is compared with, apart from
-	 * rounding. An example of the latter is leave-one-out cross-validation on the values 1, 2, 3,
-	 * 4 and 5 with 3 held out. A part of a resampling scheme with few held-out values close to the
-	 * mean of its training rows gives a very large value with 'reference-mean.training', so its
-	 * pooled value is the better estimate.
-	 */
-	@Literature { keys := ["witten2011credibility", "alexander2015beware"]; }
-	def void rrse(enum 'reference-mean' mean);
+     *
+     * where <i>y<sub>i</sub></i> are the values of the data set, <i>ŷ<sub>i</sub></i> the
+     * predictions of the surrogate and <i>ȳ</i> the mean that {@code mean} names, e.g.
+     * {@code rrse('reference-mean.assessment')}. It compares the error of the surrogate with the
+     * error of always predicting this mean: 0 is a perfect surrogate, 1 is as good as the mean.
+     * The value is a ratio, not a percentage. The values are stored per mean, as
+     * {@code de.evoal.surrogate.ml.rrse(assessment)} and {@code de.evoal.surrogate.ml.rrse(training)},
+     * so one {@code specify gof} can calculate both.
+     *
+     * The measure is undefined and is not written (a warning is logged) if the error of predicting
+     * the mean is 0: with 'reference-mean.assessment' if all values of a feature are equal, with
+     * 'reference-mean.training' if every value equals the mean it is compared with, apart from
+     * rounding. An example of the latter is leave-one-out cross-validation on the values 1, 2, 3,
+     * 4 and 5 with 3 held out. A part of a resampling scheme with few held-out values close to the
+     * mean of its training rows gives a very large value with 'reference-mean.training', so its
+     * pooled value is the better estimate.
+     */
+    @Literature { keys := ["witten2011credibility", "alexander2015beware"]; }
+    def void rrse(enum 'reference-mean' mean);
 
-	/**
-	 * Calculates the <i>prediction interval coverage probability</i> of every output feature on
-	 * the assessed data set (the training data while learning, the test data while testing;
-	 * Khosravi, Nahavandi, Creighton and Atiya 2011, https://doi.org/10.1109/TNN.2011.2162110):
-	 *
-	 * <math display="block">
-	 *   <mrow>
-	 *     <mi>p</mi><mi>i</mi><mi>c</mi><mi>p</mi>
-	 *     <mo>=</mo>
-	 *     <mfrac>
-	 *       <mn>1</mn>
-	 *       <mi>n</mi>
-	 *     </mfrac>
-	 *     <msubsup>
-	 *       <mo stretchy="true">∑</mo>
-	 *       <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
-	 *       <mi>n</mi>
-	 *     </msubsup>
-	 *     <msub><mi>c</mi><mi>i</mi></msub>
-	 *   </mrow>
-	 * </math>
-	 *
-	 * where <i>c<sub>i</sub></i> is 1 if the value <i>y<sub>i</sub></i> of the data set lies in
-	 * the prediction interval [<i>L<sub>i</sub></i>, <i>U<sub>i</sub></i>] of the surrogate
-	 * (bounds included) and 0 otherwise. The share is in [0, 1]; for a well-calibrated surrogate
-	 * it is close to the coverage of its interval, e.g. 'coverage' of 'gradient-boosting'. The
-	 * measure needs a surrogate that predicts an interval; for another surrogate, or an empty
-	 * data set, it is undefined and is not written (a warning is logged).
-	 */
-	@Literature { keys := ["khosravi2011comprehensive"]; }
-	def void picp();
+    /**
+     * Calculates the <i>prediction interval coverage probability</i> of every output feature on
+     * the assessed data set (the training data while learning, the test data while testing), as
+     * defined by Khosravi, Nahavandi, Creighton and Atiya 2011 (https://doi.org/10.1109/TNN.2011.2162110):
+     *
+     * <math display="block">
+     *   <mrow>
+     *     <mi>p</mi><mi>i</mi><mi>c</mi><mi>p</mi>
+     *     <mo>=</mo>
+     *     <mfrac>
+     *       <mn>1</mn>
+     *       <mi>n</mi>
+     *     </mfrac>
+     *     <msubsup>
+     *       <mo stretchy="true">∑</mo>
+     *       <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
+     *       <mi>n</mi>
+     *     </msubsup>
+     *     <msub><mi>c</mi><mi>i</mi></msub>
+     *   </mrow>
+     * </math>
+     *
+     * where <i>c<sub>i</sub></i> is 1 if the value <i>y<sub>i</sub></i> of the data set lies in
+     * the prediction interval [<i>L<sub>i</sub></i>, <i>U<sub>i</sub></i>] of the surrogate
+     * (bounds included) and 0 otherwise. The share is in [0, 1]. For a well-calibrated surrogate
+     * it is close to the coverage of its interval, e.g. 'coverage' of 'gradient-boosting'. The
+     * measure needs a surrogate that predicts an interval. For another surrogate, or an empty
+     * data set, it is undefined and is not written (a warning is logged).
+     */
+    @Literature { keys := ["khosravi2011comprehensive"]; }
+    def void picp();
 
-	/**
-	 * Calculates the <i>mean prediction interval width</i> of every output feature on the
-	 * assessed data set (the training data while learning, the test data while testing;
-	 * Khosravi, Nahavandi, Creighton and Atiya 2011, https://doi.org/10.1109/TNN.2011.2162110):
-	 *
-	 * <math display="block">
-	 *   <mrow>
-	 *     <mi>m</mi><mi>p</mi><mi>i</mi><mi>w</mi>
-	 *     <mo>=</mo>
-	 *     <mfrac>
-	 *       <mn>1</mn>
-	 *       <mi>n</mi>
-	 *     </mfrac>
-	 *     <msubsup>
-	 *       <mo stretchy="true">∑</mo>
-	 *       <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
-	 *       <mi>n</mi>
-	 *     </msubsup>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <msub><mi>U</mi><mi>i</mi></msub>
-	 *     <mo>−</mo>
-	 *     <msub><mi>L</mi><mi>i</mi></msub>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *   </mrow>
-	 * </math>
-	 *
-	 * with the symbols of {@code picp}, in the unit of the output. Together with {@code picp} it
-	 * shows whether an interval holds the data because it is informative or only because it is
-	 * wide. The measure needs a surrogate that predicts an interval; for another surrogate, or an
-	 * empty data set, it is undefined and is not written (a warning is logged).
-	 */
-	@Literature { keys := ["khosravi2011comprehensive"]; }
-	def void mpiw();
+    /**
+     * Calculates the <i>mean prediction interval width</i> of every output feature on the
+     * assessed data set (the training data while learning, the test data while testing), as
+     * defined by Khosravi, Nahavandi, Creighton and Atiya 2011 (https://doi.org/10.1109/TNN.2011.2162110):
+     *
+     * <math display="block">
+     *   <mrow>
+     *     <mi>m</mi><mi>p</mi><mi>i</mi><mi>w</mi>
+     *     <mo>=</mo>
+     *     <mfrac>
+     *       <mn>1</mn>
+     *       <mi>n</mi>
+     *     </mfrac>
+     *     <msubsup>
+     *       <mo stretchy="true">∑</mo>
+     *       <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
+     *       <mi>n</mi>
+     *     </msubsup>
+     *     <mo form="prefix" stretchy="false">(</mo>
+     *     <msub><mi>U</mi><mi>i</mi></msub>
+     *     <mo>−</mo>
+     *     <msub><mi>L</mi><mi>i</mi></msub>
+     *     <mo form="postfix" stretchy="false">)</mo>
+     *   </mrow>
+     * </math>
+     *
+     * with the symbols of {@code picp}, in the unit of the output. Together with {@code picp} it
+     * shows whether an interval holds the data because it is informative or only because it is
+     * wide. The measure needs a surrogate that predicts an interval. For another surrogate, or an
+     * empty data set, it is undefined and is not written (a warning is logged).
+     */
+    @Literature { keys := ["khosravi2011comprehensive"]; }
+    def void mpiw();
 }

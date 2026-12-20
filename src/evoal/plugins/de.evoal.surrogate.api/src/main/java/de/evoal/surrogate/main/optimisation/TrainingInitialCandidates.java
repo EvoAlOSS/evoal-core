@@ -51,24 +51,37 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
     private Blackboard board;
 
     @Inject
-    @Named("search-space")
-    private Space searchSpace;
-
-    @Inject
     private AttributeHelper helper;
 
     @Inject
     private RandomService randomService;
+
+    @Inject
+    @Named("search-space")
+    private Space searchSpace;
+
+    /**
+     * The name of the random stream of this instance ({@link RandomService#streamName}).
+     */
+    private String streamName;
 
     /**
      * Supplies the training data when the population is created.
      */
     private Supplier<List<TypedEObject>> trainingData;
 
-    /**
-     * The name of the random stream of this instance ({@link RandomService#streamName}).
-     */
-    private String streamName;
+    @Override
+    public Stream<TypedEObject> create() {
+        final List<TypedEObject> candidates = trainingData.get();
+        if(candidates.isEmpty()) {
+            throw new IllegalStateException("The training data of the 'training-population' has no data points.");
+        }
+
+        final RandomGenerator random = randomService.random(streamName);
+        final Supplier<TypedEObject> draw = () -> candidates.get(random.nextInt(candidates.size()));
+
+        return Stream.iterate(draw.get(), previous -> draw.get());
+    }
 
     @Override
     public InitialCandidatesProvider init(final EObject configuration) throws InitializationException {
@@ -83,27 +96,13 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
 
         final String filename = board.getOrNull(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA_FILE);
         if(filename == null) {
-            throw new InitializationException("The 'training-population' needs its 'training-file' or the training data of the run"
-                                              + " (-B" + SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA_FILE + "=<file>).");
+            final String entry = SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA_FILE;
+            throw new InitializationException("The 'training-population' needs its 'training-file' or the training"
+                                              + " data of the run (-B" + entry + "=<file>).");
         }
         trainingData = () -> runData(filename).candidates();
 
         return this;
-    }
-
-    /**
-     * @return The training data of the run, read from the file at the first call.
-     */
-    private TrainingData runData(final String filename) {
-        synchronized(board) {
-            TrainingData data = board.getOrNull(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA);
-            if(data == null) {
-                data = new TrainingData(filename, read(filename));
-                board.bind(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA, data);
-            }
-
-            return data;
-        }
     }
 
     /**
@@ -120,16 +119,18 @@ public class TrainingInitialCandidates implements InitialCandidatesProvider {
                    .toList();
     }
 
-    @Override
-    public Stream<TypedEObject> create() {
-        final List<TypedEObject> candidates = trainingData.get();
-        if(candidates.isEmpty()) {
-            throw new IllegalStateException("The training data of the 'training-population' has no data points.");
+    /**
+     * @return The training data of the run, read from the file at the first call.
+     */
+    private TrainingData runData(final String filename) {
+        synchronized(board) {
+            TrainingData data = board.getOrNull(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA);
+            if(data == null) {
+                data = new TrainingData(filename, read(filename));
+                board.bind(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA, data);
+            }
+
+            return data;
         }
-
-        final RandomGenerator random = randomService.random(streamName);
-        final Supplier<TypedEObject> draw = () -> candidates.get(random.nextInt(candidates.size()));
-
-        return Stream.iterate(draw.get(), previous -> draw.get());
     }
 }

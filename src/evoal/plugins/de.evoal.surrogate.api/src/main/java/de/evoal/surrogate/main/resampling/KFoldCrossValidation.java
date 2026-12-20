@@ -1,12 +1,13 @@
 package de.evoal.surrogate.main.resampling;
 
-import de.evoal.models.core.ecore.TypedEObject;
-import lombok.NonNull;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
+
+import lombok.NonNull;
+
+import de.evoal.models.core.ecore.TypedEObject;
 
 /**
  * k-fold cross-validation (Geisser 1975): shuffles the row indices and splits them into k folds
@@ -41,7 +42,8 @@ public final class KFoldCrossValidation implements ResamplingScheme {
     public List<Part> parts(final @NonNull List<TypedEObject> rows) {
         final int n = rows.size();
         if(k > n) {
-            throw new IllegalArgumentException("'" + NAME + "' with 'k' = " + k + " needs at least " + k + " rows, but the training data has " + n + ".");
+            throw new IllegalArgumentException("'" + NAME + "' with 'k' = " + k + " needs at least " + k
+                                               + " rows, but the training data has " + n + ".");
         }
 
         final int[] order = shuffled(n, random);
@@ -65,7 +67,7 @@ public final class KFoldCrossValidation implements ResamplingScheme {
     }
 
     /**
-     * Splits the ordered indices into k consecutive folds; the first n mod k folds have one
+     * Splits the ordered indices into k consecutive folds. The first n mod k folds have one
      *   index more.
      */
     static List<Part> folds(final int[] order, final int k) {

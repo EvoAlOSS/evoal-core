@@ -310,7 +310,8 @@ public class PredictionPipelineTest {
             Assertions.assertEquals("The prediction pipeline has preparation steps without parameters: "
                                     + "'min-max-normalisation' of [x:0] (minimum, maximum), "
                                     + "'z-score-normalisation' of [y:0, y:1] (μ, σ). Learning did not run them. "
-                                    + "State them in 'specify preparation', and run pipeline 'preparation' before every "
+                                    + "State them in 'specify preparation', and run pipeline 'preparation' before "
+                                    + "every "
                                     + "'model-learner' and in predicting.", e.getMessage());
         }
 

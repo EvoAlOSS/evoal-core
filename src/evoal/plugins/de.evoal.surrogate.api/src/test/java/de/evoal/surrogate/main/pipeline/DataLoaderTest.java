@@ -69,8 +69,7 @@ public class DataLoaderTest {
 
     private static void inject(final PipelineComponentImpl loader, final String name, final Object value)
             throws ReflectiveOperationException {
-        final Field field = loader.getClass()
-                                  .getDeclaredField(name);
+        final Field field = DataLoaderComponent.class.getDeclaredField(name);
         field.setAccessible(true);
         field.set(loader, value);
     }

@@ -11,19 +11,22 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 import lombok.NonNull;
-import org.apache.deltaspike.core.api.provider.BeanProvider;
 import lombok.extern.slf4j.Slf4j;
+
+import org.apache.deltaspike.core.api.provider.BeanProvider;
+
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.core.api.dynamic.DynamicDefinitions;
-import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Instance;
+
+import de.evoal.core.api.dynamic.DynamicDefinitions;
+import de.evoal.core.api.languages.AttributeEvaluator;
 
 /**
  * Collects the literature of a configuration by walking its runtime model: every configuration
@@ -83,7 +86,8 @@ public final class ConfigurationLiterature {
      * @param evaluator Reads the attributes of the configurations.
      * @param runtimePackages The packages of the runtime model whose objects are entered.
      */
-    public static ConfigurationLiterature of(final @NonNull AttributeEvaluator evaluator, final @NonNull Set<EPackage> runtimePackages) {
+    public static ConfigurationLiterature of(final @NonNull AttributeEvaluator evaluator,
+                                             final @NonNull Set<EPackage> runtimePackages) {
         return new ConfigurationLiterature(evaluator, runtimePackages, definition -> false, installedContributors());
     }
 
@@ -92,7 +96,8 @@ public final class ConfigurationLiterature {
      * @return Their citations with the entries of the installed modules, starting with core's.
      */
     public static CitationList citationsOf(final @NonNull List<Definition> definitions) {
-        final CitationList list = new CitationList(LiteratureIndex.load(ConfigurationLiterature.class.getClassLoader()));
+        final ClassLoader loader = ConfigurationLiterature.class.getClassLoader();
+        final CitationList list = new CitationList(LiteratureIndex.load(loader));
         definitions.forEach(list::add);
 
         return list;

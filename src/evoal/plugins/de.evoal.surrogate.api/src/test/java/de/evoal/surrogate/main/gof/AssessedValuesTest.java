@@ -59,7 +59,8 @@ public class AssessedValuesTest {
         @Test
         public void aRoundedReferenceCountsAsEqual() {
             // when
-            final boolean areAllEqual = AssessedValues.areAllEqualTo(new double[] {0.15, 3.0}, new double[] {(0.1 + 0.2) / 2.0, 3.0});
+            final boolean areAllEqual = AssessedValues.areAllEqualTo(new double[] {0.15, 3.0},
+                                                                     new double[] {(0.1 + 0.2) / 2.0, 3.0});
 
             // then
             Assertions.assertTrue(areAllEqual);

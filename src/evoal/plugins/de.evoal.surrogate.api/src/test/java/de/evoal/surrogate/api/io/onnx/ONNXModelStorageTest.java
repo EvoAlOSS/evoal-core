@@ -12,11 +12,13 @@ import java.util.List;
 import java.util.Optional;
 
 import lombok.NonNull;
+
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +27,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
 import org.mockito.Mockito;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -34,6 +38,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineFactory;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.io.FeatureNames;
 import de.evoal.surrogate.api.io.ModelWriter;
@@ -119,7 +124,8 @@ public class ONNXModelStorageTest {
      */
     private static final class PlusOneWriter extends AbstractONNXWriter {
         @Override
-        protected void toConfiguration(final @NonNull ModelFunction function, final @NonNull OnnxConfiguration configuration) {
+        protected void toConfiguration(final @NonNull ModelFunction function,
+                                       final @NonNull OnnxConfiguration configuration) {
             final String in = function.getInput().iterator().next().getName();
             final String out = function.getOutput().iterator().next().getName();
 
@@ -148,14 +154,21 @@ public class ONNXModelStorageTest {
                                                  ? TensorShapeProto.Dimension.newBuilder().setDimParam("N").build()
                                                  : TensorShapeProto.Dimension.newBuilder().setDimValue(n).build();
 
+        final TensorShapeProto.Dimension second = TensorShapeProto.Dimension.newBuilder()
+                                                                     .setDimValue(1)
+                                                                     .build();
+        final TensorShapeProto shape = TensorShapeProto.newBuilder()
+                                                       .addDim(first)
+                                                       .addDim(second)
+                                                       .build();
+        final TypeProto.Tensor tensor = TypeProto.Tensor.newBuilder()
+                                                        .setElemType(TensorProto.DataType.DOUBLE.getNumber())
+                                                        .setShape(shape)
+                                                        .build();
+
         return ValueInfoProto.newBuilder()
                              .setName(name)
-                             .setType(TypeProto.newBuilder()
-                                               .setTensorType(TypeProto.Tensor.newBuilder()
-                                                                              .setElemType(TensorProto.DataType.DOUBLE.getNumber())
-                                                                              .setShape(TensorShapeProto.newBuilder()
-                                                                                                        .addDim(first)
-                                                                                                        .addDim(TensorShapeProto.Dimension.newBuilder().setDimValue(1)))))
+                             .setType(TypeProto.newBuilder().setTensorType(tensor))
                              .build();
     }
 
@@ -213,7 +226,8 @@ public class ONNXModelStorageTest {
         psonStorage.setLocation(pson.toURI()).setSpaces(input, output);
         final AbstractPSONWriter psonWriter = withInformation(new AbstractPSONWriter() {
             @Override
-            protected void toConfiguration(final @NonNull ModelFunction function, final @NonNull SurrogateConfiguration configuration) {
+            protected void toConfiguration(final @NonNull ModelFunction function,
+                                           final @NonNull SurrogateConfiguration configuration) {
             }
         });
         psonWriter.setStorage(psonStorage);
@@ -245,7 +259,8 @@ public class ONNXModelStorageTest {
         Assertions.assertEquals(MODEL, storage.getModelName());
         Assertions.assertTrue(storage.getPredictionPipeline().isPresent());
         Assertions.assertSame(storage.getPipelineSpace(), storage.getPipelineSpace());
-        final String reread = SurrogateConfigurations.writer().writeValueAsString(storage.getConfiguration().orElseThrow());
+        final SurrogateConfiguration configuration = storage.getConfiguration().orElseThrow();
+        final String reread = SurrogateConfigurations.writer().writeValueAsString(configuration);
         Assertions.assertEquals(stored, JsonMapper.builder().build().readTree(reread));
     }
 
@@ -283,7 +298,11 @@ public class ONNXModelStorageTest {
             .setName("foreign")
             .addInput(value(x.getName(), -1))
             .addOutput(value(y.getName(), -1))
-            .addNode(NodeProto.newBuilder().setOpType("Add").addInput(x.getName()).addInput(x.getName()).addOutput(y.getName()));
+            .addNode(NodeProto.newBuilder()
+                              .setOpType("Add")
+                              .addInput(x.getName())
+                              .addInput(x.getName())
+                              .addOutput(y.getName()));
         try(final OutputStream os = new FileOutputStream(file)) {
             onnx.getModel().setGraph(onnx.getGraph()).build().writeTo(os);
         }
@@ -373,7 +392,8 @@ public class ONNXModelStorageTest {
         final Space outputs = input.merge(output).subSpace(List.of(y, z));
 
         // when
-        final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, () -> load(file, outputs).load());
+        final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                                                                () -> load(file, outputs).load());
 
         // then
         Assertions.assertTrue(e.getMessage().contains("missing outputs [z:0]"), e.getMessage());
@@ -489,7 +509,8 @@ public class ONNXModelStorageTest {
         storage.setSpaces(input, output);
         final AbstractPSONWriter writer = withInformation(new AbstractPSONWriter() {
             @Override
-            protected void toConfiguration(final @NonNull ModelFunction function, final @NonNull SurrogateConfiguration configuration) {
+            protected void toConfiguration(final @NonNull ModelFunction function,
+                                           final @NonNull SurrogateConfiguration configuration) {
                 configuration.getState().add(Parameter.from("offset", 1.0));
             }
         });
@@ -513,6 +534,7 @@ public class ONNXModelStorageTest {
 
         // then
         Assertions.assertThrows(IllegalStateException.class, storage::load);
-        Assertions.assertThrows(IllegalStateException.class, () -> new PSONModelStorage().setConfiguration(new SurrogateConfiguration()));
+        Assertions.assertThrows(IllegalStateException.class,
+                                () -> new PSONModelStorage().setConfiguration(new SurrogateConfiguration()));
     }
 }

@@ -1,14 +1,17 @@
 package de.evoal.surrogate.main.gof;
 
-import de.evoal.core.api.interpreter.InterpreterState;
-import de.evoal.surrogate.api.training.PredictedValues;
-import de.evoal.surrogate.api.training.SurrogateInformationCalculator;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.interpreter.InterpreterState;
+
+import de.evoal.surrogate.api.training.PredictedValues;
+import de.evoal.surrogate.api.training.SurrogateInformationCalculator;
 
 /**
  * A goodness-of-fit measure: compares the predictions of the surrogate with the actual values
@@ -31,7 +34,8 @@ public abstract class GoodnessOfFitMeasure extends SurrogateInformationCalculato
 
         final String dataSet = goodnessOfFit.dataSet();
         final Optional<Map<EStructuralFeature, PredictedValues>> predictions = goodnessOfFit.predictions();
-        final Map<EStructuralFeature, PredictedValues> values = predictions.orElseGet(() -> PredictedValues.collect(functionData, assessedData()));
+        final Map<EStructuralFeature, PredictedValues> values =
+                predictions.orElseGet(() -> PredictedValues.collect(functionData, assessedData()));
 
         for(final Map.Entry<EStructuralFeature, PredictedValues> entry : values.entrySet()) {
             final String feature = entry.getKey().getName();

@@ -13,18 +13,17 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.ecore.EObjectPair;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.core.api.interpreter.ExpressionInterpreter;
 import de.evoal.core.api.interpreter.InterpreterState;
+import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
@@ -46,7 +45,6 @@ import de.evoal.surrogate.api.training.PredictedValues;
 import de.evoal.surrogate.api.training.ResampledValues;
 import de.evoal.surrogate.api.training.TrainingTaskHelper;
 import de.evoal.surrogate.main.gof.GofCalculatorFunction;
-import de.evoal.surrogate.main.internal.MLLProgramExecutionSwitch;
 
 /**
  * {@code 'resample'(scheme, learning, assessment)}: assesses the learning with a resampling
@@ -100,9 +98,7 @@ public class ResampleFunction implements EvoalBuiltinFunction {
         final GoodnessOfFit values = GoodnessOfFit.of(state);
         values.assess(scheme, pairs(assessed.rows()), assessed.predictions());
 
-        BeanFactory.create(MLLProgramExecutionSwitch.class)
-                   .setState(state)
-                   .doSwitch(goodnessOfFit);
+        new ProgramExecutionSwitch(state).doSwitch(goodnessOfFit);
 
         final Map<EStructuralFeature, Map<String, Double>> result = new LinkedHashMap<>();
         values.values().forEach((feature, measures) -> measures.forEach((measure, dataSets) -> {

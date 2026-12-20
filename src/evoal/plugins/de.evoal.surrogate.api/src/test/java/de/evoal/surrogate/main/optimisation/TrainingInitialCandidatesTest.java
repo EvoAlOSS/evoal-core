@@ -17,6 +17,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -130,7 +132,8 @@ class TrainingInitialCandidatesTest {
 
     @Test
     void withoutTrainingFileThePopulationUsesTheRunData() {
-        Mockito.when(board.getOrNull(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA_FILE)).thenReturn("training.json");
+        Mockito.when(board.getOrNull(SurrogateBlackboardEntries.SURROGATE_TRAINING_DATA_FILE))
+               .thenReturn("training.json");
 
         Assertions.assertDoesNotThrow(() -> population.init(withoutTrainingFile()));
     }

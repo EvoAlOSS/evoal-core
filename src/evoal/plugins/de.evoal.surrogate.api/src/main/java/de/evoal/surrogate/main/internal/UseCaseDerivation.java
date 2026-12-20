@@ -1,9 +1,29 @@
 package de.evoal.surrogate.main.internal;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.expressions.*;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.base.expressions.StringLiteral;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.Block;
 import de.evoal.languages.v202704.execution.CallStatement;
@@ -15,18 +35,8 @@ import de.evoal.languages.v202704.generator.PipelineStep;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.languages.v202704.mll.TaskDescription;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
-import de.evoal.surrogate.api.training.GoodnessOfFit;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.EList;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
+import de.evoal.surrogate.api.training.GoodnessOfFit;
 
 /**
  * Derives the use cases of an MLL module and the settings of their standard steps from the
@@ -116,7 +126,8 @@ public class UseCaseDerivation {
 
         standardSteps(module).forEach(step -> derive(module, step));
 
-        log.info("Effective use cases of machine learning module '{}':\n{}", module.getName(), new UseCasePrinter().print(module));
+        log.info("Effective use cases of machine learning module '{}':\n{}", module.getName(),
+                 new UseCasePrinter().print(module));
     }
 
     /**
@@ -224,7 +235,8 @@ public class UseCaseDerivation {
             final ArrayExpression assessment = exprFactory.createArrayExpression();
             assessment.getValues().add(pipelineStep(module.getValidation()));
 
-            block.getStatements().add(call(findFunction(surrogatePipeline, "resample"), EcoreUtil.copy(scheme), learning, assessment));
+            block.getStatements().add(call(findFunction(surrogatePipeline, "resample"), EcoreUtil.copy(scheme),
+                                           learning, assessment));
         }
         block.getStatements().add(call(findFunction(surrogatePipeline, "store-model")));
 
@@ -306,7 +318,8 @@ public class UseCaseDerivation {
     }
 
     @SafeVarargs
-    private static void deriveFeatures(final EList<TypeDefinitionReference> features, final List<DataDescription>... descriptions) {
+    private static void deriveFeatures(final EList<TypeDefinitionReference> features,
+                                       final List<DataDescription>... descriptions) {
         if(features.isEmpty()) {
             features.addAll(references(Stream.of(descriptions).flatMap(List::stream).toList()));
         }
@@ -448,7 +461,8 @@ public class UseCaseDerivation {
                      .stream()
                      .filter(t -> name.equals(t.getName()))
                      .findFirst()
-                     .orElseThrow(() -> new IllegalStateException("DL module '" + module.getName() + "' has no type '" + name + "'."));
+                     .orElseThrow(() -> new IllegalStateException("DL module '" + module.getName() + "' has no type '"
+                                                                  + name + "'."));
     }
 
     private static FunctionDefinition findFunction(final DefinitionModule module, final String name) {
@@ -456,6 +470,7 @@ public class UseCaseDerivation {
                      .stream()
                      .filter(f -> name.equals(f.getName()))
                      .findFirst()
-                     .orElseThrow(() -> new IllegalStateException("DL module '" + module.getName() + "' has no function '" + name + "'."));
+                     .orElseThrow(() -> new IllegalStateException("DL module '" + module.getName()
+                                                                  + "' has no function '" + name + "'."));
     }
 }

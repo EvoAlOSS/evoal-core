@@ -33,6 +33,7 @@ import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.training.GoodnessOfFit;
@@ -148,7 +149,8 @@ public class RRSECalculatorTest {
      * Binds a surrogate that predicts y = x and has the given mean of its training rows, if any.
      */
     private void bindModel(final Map<EStructuralFeature, Double> trainingMeans) {
-        final ModelFunction function = new ModelFunction("identity", space.subSpace(List.of(x)), space.subSpace(List.of(y))) {
+        final ModelFunction function = new ModelFunction("identity", space.subSpace(List.of(x)),
+                                                         space.subSpace(List.of(y))) {
             @Override
             public void apply(final TypedEObject input, final TypedEObject output) {
                 output.eSet(y, input.eGetAsDouble(x));
@@ -198,7 +200,8 @@ public class RRSECalculatorTest {
                                                    .map(EnumLiteralDefinition::getName)
                                                    .toList();
             Assertions.assertEquals(List.of("assessment", "training"), literals);
-            final EnumDefinition definition = (EnumDefinition) ((EnumLiteralDefinition) arguments.getFirst()[0]).eContainer();
+            final EnumLiteralDefinition literal = (EnumLiteralDefinition) arguments.getFirst()[0];
+            final EnumDefinition definition = (EnumDefinition) literal.eContainer();
             Assertions.assertEquals("reference-mean", definition.getName());
         }
 
@@ -215,8 +218,10 @@ public class RRSECalculatorTest {
             // then: model error 1, error of the means 8 and 1 + 1 + 9
             final Map<String, Map<String, Object>> values = GoodnessOfFit.of(context).values().get(y);
             Assertions.assertEquals(List.of(ASSESSMENT, TRAINING), List.copyOf(values.keySet()));
-            Assertions.assertEquals(Math.sqrt(1.0 / 8.0), (Double) values.get(ASSESSMENT).get(GoodnessOfFit.TEST), 1e-15);
-            Assertions.assertEquals(Math.sqrt(1.0 / 11.0), (Double) values.get(TRAINING).get(GoodnessOfFit.TEST), 1e-15);
+            Assertions.assertEquals(Math.sqrt(1.0 / 8.0), (Double) values.get(ASSESSMENT).get(GoodnessOfFit.TEST),
+                                    1e-15);
+            Assertions.assertEquals(Math.sqrt(1.0 / 11.0), (Double) values.get(TRAINING).get(GoodnessOfFit.TEST),
+                                    1e-15);
         }
     }
 
@@ -267,7 +272,8 @@ public class RRSECalculatorTest {
             final Map<String, Map<String, Object>> values = callBoth();
 
             // then: both compare with 3
-            Assertions.assertEquals(Math.sqrt(0.5 / 2.0), (Double) values.get(ASSESSMENT).get(GoodnessOfFit.TEST), 1e-15);
+            Assertions.assertEquals(Math.sqrt(0.5 / 2.0), (Double) values.get(ASSESSMENT).get(GoodnessOfFit.TEST),
+                                    1e-15);
             Assertions.assertEquals(Math.sqrt(0.5 / 2.0), (Double) values.get(TRAINING).get(GoodnessOfFit.TEST), 1e-15);
         }
     }
@@ -334,7 +340,8 @@ public class RRSECalculatorTest {
                                                               Optional.of(new double[] {1.0}));
             final PredictedValues second = new PredictedValues(new double[] {3.0}, new double[] {3.5}, Optional.empty(),
                                                                Optional.of(new double[] {4.0}));
-            final Map<EStructuralFeature, PredictedValues> pooled = PredictedValues.pool(List.of(Map.of(y, first), Map.of(y, second)));
+            final Map<EStructuralFeature, PredictedValues> pooled = PredictedValues.pool(List.of(Map.of(y, first),
+                    Map.of(y, second)));
             GoodnessOfFit.of(context).assess("scheme", Stream::empty, pooled);
 
             // when

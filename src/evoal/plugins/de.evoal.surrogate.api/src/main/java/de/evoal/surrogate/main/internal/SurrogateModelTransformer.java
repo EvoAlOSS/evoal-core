@@ -1,19 +1,21 @@
 package de.evoal.surrogate.main.internal;
 
+import java.util.Collection;
+import java.util.List;
+
+import jakarta.enterprise.context.ApplicationScoped;
+
+import lombok.NonNull;
+
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.languages.v202704.mll.MachineLearningModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.pipeline.PipelineModule;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
-import jakarta.enterprise.context.ApplicationScoped;
-import lombok.NonNull;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Creates the runtime configurations of the surrogate plugin: the pipeline steps of a
@@ -32,20 +34,18 @@ public class SurrogateModelTransformer extends ModelTransformer {
      *
      * @param module The parsed machine-learning module.
      * @param space The space of the pipeline.
-     * @param useCases The use case attributes of the module to convert; absent use cases are
+     * @param useCases The use case attributes of the module to convert. Absent use cases are
      *   skipped.
-     * @param loader For loading definition modules.
      * @param helper For mapping between data descriptions and features.
      * @return The runtime pipeline module.
      */
     public PipelineModule transform(final @NonNull MachineLearningModule module,
                                     final @NonNull Space space,
                                     final @NonNull List<EStructuralFeature> useCases,
-                                    final @NonNull DefinitionModuleLoader loader,
                                     final @NonNull EAnnotationHelper helper) {
         this.space = space;
 
-        return checkConfiguredBy(new MLLModelConverter(loader, helper, space, useCases, this).convert(module));
+        return checkConfiguredBy(new MLLModelConverter(helper, space, useCases, this).convert(module));
     }
 
     /**

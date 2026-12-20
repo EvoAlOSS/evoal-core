@@ -1,7 +1,15 @@
 package de.evoal.core.api.dynamic;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
+
+import org.apache.commons.math3.util.Pair;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.ENamedElement;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,15 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EEnum;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import org.eclipse.emf.ecore.ENamedElement;
-
-import org.apache.commons.math3.util.Pair;
-
+import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
@@ -45,9 +45,10 @@ import de.evoal.languages.v202704.mll.TaskDescription;
 import de.evoal.languages.v202704.ol.MinimiseGoal;
 import de.evoal.languages.v202704.ol.OLFactory;
 import de.evoal.languages.v202704.ol.ProblemInstance;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.core.api.ecore.info.FeatureScales;
-import de.evoal.core.junit.dsl.LanguageHelper;
 
 public class EClassProviderTest {
     /**
@@ -209,7 +210,8 @@ public class EClassProviderTest {
             final List<String> names = List.of("y0", "x0", "x1");
             final List<DataDescription> descriptions = descriptions(names);
             final boolean hadFeatures = descriptions.stream()
-                                                    .anyMatch(description -> EAnnotationHelper.findFeatureOf(description).isPresent());
+                                                    .map(EAnnotationHelper::findFeatureOf)
+                                                    .anyMatch(Optional::isPresent);
 
             // when
             final EClass eClass = provider.eClassForConfigurationData(descriptions);
@@ -382,13 +384,16 @@ public class EClassProviderTest {
         @Test
         public void structuredDataIsAContainmentOfTheClassOfItsType() {
             // given
-            final de.evoal.languages.v202704.dl.DefinitionModule types = de.evoal.languages.v202704.dl.DlFactory.eINSTANCE.createDefinitionModule();
+            final de.evoal.languages.v202704.dl.DefinitionModule types =
+                    de.evoal.languages.v202704.dl.DlFactory.eINSTANCE.createDefinitionModule();
             types.setName("com.example.models");
-            final de.evoal.languages.v202704.base.definitions.ClassDefinition policy = DefinitionsFactory.eINSTANCE.createClassDefinition();
+            final de.evoal.languages.v202704.base.definitions.ClassDefinition policy =
+                    DefinitionsFactory.eINSTANCE.createClassDefinition();
             policy.setName("policy");
             types.getTypes().add(policy);
 
-            final de.evoal.languages.v202704.base.definitions.StructuredDataDescription structured = DefinitionsFactory.eINSTANCE.createStructuredDataDescription();
+            final de.evoal.languages.v202704.base.definitions.StructuredDataDescription structured =
+                    DefinitionsFactory.eINSTANCE.createStructuredDataDescription();
             structured.setName("policy");
             structured.setType(policy);
 
@@ -403,8 +408,9 @@ public class EClassProviderTest {
             final EStructuralFeature x = eClass.getEStructuralFeature("x");
             Assertions.assertInstanceOf(org.eclipse.emf.ecore.EAttribute.class, x);
 
-            final org.eclipse.emf.ecore.EReference reference = Assertions.assertInstanceOf(org.eclipse.emf.ecore.EReference.class,
-                                                                                          eClass.getEStructuralFeature("policy"));
+            final EStructuralFeature policyFeature = eClass.getEStructuralFeature("policy");
+            final org.eclipse.emf.ecore.EReference reference =
+                    Assertions.assertInstanceOf(org.eclipse.emf.ecore.EReference.class, policyFeature);
             Assertions.assertTrue(reference.isContainment());
             Assertions.assertSame(dynamicClasses.toEClass(policy), reference.getEReferenceType());
             Assertions.assertTrue(reference.isUnsettable());

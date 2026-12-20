@@ -76,7 +76,8 @@ public class RRSECalculator extends GoodnessOfFitMeasure {
     protected void readArguments(final Object[] arguments) {
         final boolean isLiteral = arguments.length == 1 && arguments[0] instanceof EnumLiteralDefinition;
         if(!isLiteral) {
-            throw new IllegalArgumentException("rrse needs the mean it compares with, rrse('reference-mean.assessment') "
+            throw new IllegalArgumentException("rrse needs the mean it compares with, "
+                                               + "rrse('reference-mean.assessment') "
                                                + "or rrse('reference-mean.training'), but got "
                                                + Arrays.toString(arguments) + ".");
         }

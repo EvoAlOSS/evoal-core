@@ -89,7 +89,8 @@ public final class RootRelativeSquaredError {
 
     private static void requireSameLength(final double[] actual, final double[] other, final String kind) {
         if(actual.length != other.length) {
-            throw new IllegalArgumentException("Got " + actual.length + " actual but " + other.length + " " + kind + " values.");
+            throw new IllegalArgumentException("Got " + actual.length + " actual but " + other.length + " " + kind
+                                               + " values.");
         }
     }
 }

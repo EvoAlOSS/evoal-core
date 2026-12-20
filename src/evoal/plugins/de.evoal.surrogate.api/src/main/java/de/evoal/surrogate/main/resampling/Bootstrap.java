@@ -1,13 +1,14 @@
 package de.evoal.surrogate.main.resampling;
 
-import de.evoal.models.core.ecore.TypedEObject;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import de.evoal.models.core.ecore.TypedEObject;
 
 /**
  * Bootstrap (Efron 1979) with the error on the rows that were not drawn (Efron 1983): each
@@ -28,7 +29,8 @@ public final class Bootstrap implements ResamplingScheme {
      */
     public Bootstrap(final int repetitions, final @NonNull RandomGenerator random) {
         if(repetitions < 1) {
-            throw new IllegalArgumentException("'" + NAME + "' needs at least 1 repetition, but 'repetitions' is " + repetitions + ".");
+            throw new IllegalArgumentException("'" + NAME + "' needs at least 1 repetition, but 'repetitions' is "
+                                               + repetitions + ".");
         }
 
         this.repetitions = repetitions;
@@ -44,7 +46,8 @@ public final class Bootstrap implements ResamplingScheme {
     public List<Part> parts(final @NonNull List<TypedEObject> rows) {
         final int n = rows.size();
         if(n < 2) {
-            throw new IllegalArgumentException("'" + NAME + "' needs at least 2 rows, but the training data has " + n + ".");
+            throw new IllegalArgumentException("'" + NAME + "' needs at least 2 rows, but the training data has " + n
+                                               + ".");
         }
 
         final List<Part> parts = new ArrayList<>(repetitions);
@@ -60,7 +63,8 @@ public final class Bootstrap implements ResamplingScheme {
                                             .filter(i -> !inBag[i])
                                             .toArray();
             if(outOfBag.length == 0) {
-                log.warn("Skipping repetition {} of '{}': every row was drawn, so no row is out of bag.", repetition + 1, NAME);
+                log.warn("Skipping repetition {} of '{}': every row was drawn, so no row is out of bag.", repetition
+                         + 1, NAME);
                 continue;
             }
 

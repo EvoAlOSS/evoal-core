@@ -1,12 +1,13 @@
 package de.evoal.surrogate.main.gof.rmse;
 
-import de.evoal.surrogate.main.gof.rsquare.CoefficientOfDetermination;
+import java.util.OptionalDouble;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.OptionalDouble;
+import de.evoal.surrogate.main.gof.rsquare.CoefficientOfDetermination;
 
 public class RootRelativeSquaredErrorTest {
     private static final double[] ACTUAL = {1.0, 2.0, 3.0, 4.0};
@@ -68,7 +69,8 @@ public class RootRelativeSquaredErrorTest {
         @Test
         public void errorIsUndefined() {
             // when
-            final OptionalDouble rrse = RootRelativeSquaredError.of(new double[] {2.0, 2.0, 2.0}, new double[] {1.0, 2.0, 3.0});
+            final OptionalDouble rrse = RootRelativeSquaredError.of(new double[] {2.0, 2.0, 2.0},
+                                                                    new double[] {1.0, 2.0, 3.0});
 
             // then
             Assertions.assertTrue(rrse.isEmpty());

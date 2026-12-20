@@ -8,6 +8,10 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+import lombok.NonNull;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
 import ai.onnxruntime.NodeInfo;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OnnxValue;
@@ -16,14 +20,11 @@ import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 import ai.onnxruntime.TensorInfo;
 
-import lombok.NonNull;
-import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
-
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.surrogate.api.function.ModelFunction;
 
 /**
@@ -87,7 +88,7 @@ public class ONNXFunction extends ModelFunction {
      * @param in An object with the input features.
      * @param outputs The names of the outputs of the model to read.
      * @return The single value of each output, by name.
-     * @throws IllegalStateException if the model has no output of a name.
+     * @throws IllegalStateException if the model has no output of a name, or ONNX Runtime fails to run it.
      */
     protected Map<String, Object> run(final @NonNull TypedEObject in, final @NonNull Collection<String> outputs) {
         final Map<String, OnnxTensor> tensors = new HashMap<>();
@@ -101,14 +102,16 @@ public class ONNXFunction extends ModelFunction {
             try(final OrtSession.Result results = session.run(tensors)) {
                 for(final String name : outputs) {
                     final OnnxValue value = results.get(name)
-                                                   .orElseThrow(() -> new IllegalStateException("The ONNX model has no output '" + name + "'."));
+                                                   .orElseThrow(() -> new IllegalStateException(
+                                                           "The ONNX model has no output '" + name + "'."));
                     values.put(name, fromTensor(name, value));
                 }
             }
 
             return values;
         } catch(final OrtException e) {
-            throw new RuntimeException(e);
+            throw new IllegalStateException("The ONNX model '" + getModelName() + "' failed to predict: "
+                                            + e.getMessage(), e);
         } finally {
             // the tensors hold native memory
             tensors.values().forEach(OnnxTensor::close);
@@ -119,7 +122,8 @@ public class ONNXFunction extends ModelFunction {
      * @return A tensor with the value of the feature, in the type and shape (one value) that
      *   the model expects.
      */
-    private OnnxTensor toTensor(final OrtEnvironment environment, final TypedEObject in, final EStructuralFeature feature) throws OrtException {
+    private OnnxTensor toTensor(final OrtEnvironment environment, final TypedEObject in,
+                                final EStructuralFeature feature) throws OrtException {
         final TensorInfo info = (TensorInfo) inputInfo.get(feature.getName()).getInfo();
         final long[] shape = info.getShape().clone();
         for(int i = 0; i < shape.length; ++i) {
@@ -130,10 +134,14 @@ public class ONNXFunction extends ModelFunction {
         }
 
         return switch(info.type) {
-            case FLOAT -> OnnxTensor.createTensor(environment, FloatBuffer.wrap(new float[] {in.eGetAsFloat(feature)}), shape);
-            case DOUBLE -> OnnxTensor.createTensor(environment, DoubleBuffer.wrap(new double[] {in.eGetAsDouble(feature)}), shape);
-            case INT32 -> OnnxTensor.createTensor(environment, IntBuffer.wrap(new int[] {in.eGetAsInteger(feature)}), shape);
-            case INT64 -> OnnxTensor.createTensor(environment, LongBuffer.wrap(new long[] {in.eGetAsInteger(feature)}), shape);
+            case FLOAT -> OnnxTensor.createTensor(environment, FloatBuffer.wrap(new float[] {in.eGetAsFloat(feature)}),
+                                                  shape);
+            case DOUBLE -> OnnxTensor.createTensor(environment,
+                                                   DoubleBuffer.wrap(new double[] {in.eGetAsDouble(feature)}), shape);
+            case INT32 -> OnnxTensor.createTensor(environment, IntBuffer.wrap(new int[] {in.eGetAsInteger(feature)}),
+                                                  shape);
+            case INT64 -> OnnxTensor.createTensor(environment, LongBuffer.wrap(new long[] {in.eGetAsInteger(feature)}),
+                                                  shape);
             default -> throw new IllegalArgumentException("Unsupported input type: " + info.type);
         };
     }
@@ -158,7 +166,7 @@ public class ONNXFunction extends ModelFunction {
     /**
      * {@inheritDoc}
      * <p>
-     * ONNX Runtime allows several threads to run the same session at the same time; every
+     * ONNX Runtime allows several threads to run the same session at the same time. Every
      *   call has its own tensors.
      */
     @Override
