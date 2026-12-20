@@ -46,12 +46,15 @@ import de.evoal.surrogate.main.pipeline.ZScoreNormalisationComponent;
 
 /**
  * Builds prediction pipelines of the DL types of EvoAl and runs them without CDI. The type
- *   {@code 'test-preparation'} is a preparation step without parameters, as a plugin can add it.
+ *   {@code 'test-preparation'} is a preparation step without parameters, as a plugin can add it, and
+ *   {@code 'test-logarithm'} a non-linear step that can be undone.
  */
 public final class PipelineSteps {
     public static final String MIN_MAX = "de.evoal.surrogate.pipeline.min-max-normalisation";
 
     public static final String PREDICTION = "de.evoal.surrogate.pipeline.model-prediction";
+
+    public static final String TEST_LOGARITHM = "de.evoal.surrogate.main.internal.model.test-logarithm";
 
     public static final String TEST_PREPARATION = "de.evoal.surrogate.main.internal.model.test-preparation";
 
@@ -118,6 +121,7 @@ public final class PipelineSteps {
         final PipelineComponentImpl component = switch(type) {
             case MIN_MAX -> new MinMaxNormalisationComponent();
             case PREDICTION -> new ModelPredictionComponent();
+            case TEST_LOGARITHM -> new Logarithm();
             case TEST_PREPARATION -> new Unchanged();
             case Z_SCORE -> new ZScoreNormalisationComponent();
             default -> throw new IllegalArgumentException("The tests have no component for '" + type + "'.");
@@ -240,6 +244,41 @@ public final class PipelineSteps {
                                  .filter(type -> typeName.equals(type.getName()))
                                  .findFirst()
                                  .orElseThrow();
+    }
+
+    /**
+     * The component of {@code 'test-logarithm'}: the natural logarithm of its features, or the
+     *   exponential if it undoes the step.
+     */
+    private static final class Logarithm extends PipelineComponentImpl {
+        @Inject
+        private AttributeHelper attributes;
+
+        @Inject
+        private AttributeEvaluator evaluator;
+
+        private List<EStructuralFeature> features;
+
+        private boolean inverse;
+
+        @Override
+        public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
+            for(final EStructuralFeature feature : features) {
+                final double value = object.eGetAsDouble(feature);
+                final double result = inverse ? Math.exp(value) : Math.log(value);
+                object.eSet(feature, result);
+            }
+
+            return object;
+        }
+
+        @Override
+        public PipelineComponentImpl init(final EObject configuration) {
+            features = List.copyOf(attributes.<List<EStructuralFeature>>lookup(configuration, "features"));
+            inverse = evaluator.attributeToBoolean(configuration, "inverse");
+
+            return this;
+        }
     }
 
     /**

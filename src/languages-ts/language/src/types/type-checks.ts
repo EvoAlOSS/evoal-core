@@ -16,7 +16,8 @@ import {
     type Call,
     type ComparisonExpression,
     type EvoalAstType,
-    type Expression
+    type Expression,
+    type Parameter
 } from '../generated/ast.js';
 import { isOrder } from '../interpreter/comparison-operations.js';
 import type { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
@@ -24,7 +25,7 @@ import { fitsInt, isNumber, textOfValue, toDouble, type NumberValue } from '../i
 import { describeType, isNumberType, isSameDefinition, isSubtype, type EvoalType } from './evoal-type.js';
 import { expectationOf, type Expectation } from './expected-type.js';
 import { canBeEqual, hasOrder } from './operand-types.js';
-import { operandTypeOf, typeOf, typeOfChain, typeOfComparisons } from './type-inference.js';
+import { declaredType, operandTypeOf, typeOf, typeOfChain, typeOfComparisons } from './type-inference.js';
 
 /** A type that the context of an expression asks for. */
 type ExpectedType = Expectation['type'];
@@ -228,7 +229,9 @@ function checkEquality(chain: ComparisonExpression, accept: ValidationAcceptor):
 }
 
 /**
- * Reports a call with more or fewer arguments than the function has parameters.
+ * Reports a call with more or fewer arguments than the function has parameters. The message of a call with fewer
+ *   arguments names the missing parameters and what they take, e.g. the literals of an enum, so that it says what to
+ *   write.
  */
 function checkNumberOfArguments(call: Call, accept: ValidationAcceptor): void {
     const definition = call.function?.ref;
@@ -240,9 +243,27 @@ function checkNumberOfArguments(call: Call, accept: ValidationAcceptor): void {
     const given = call.parameters.length;
     if(expected !== given) {
         const parameters = expected === 1 ? '1 argument' : `${expected} arguments`;
-        accept('error', `'${definition.name}' expects ${parameters}, but gets ${given}.`,
+        const missing = definition.parameters.slice(given).map(describeParameter);
+        const hint = missing.length === 0 ? '' : ` Missing: ${missing.join(', ')}.`;
+        accept('error', `'${definition.name}' expects ${parameters}, but gets ${given}.${hint}`,
                { node: call, property: 'function' });
     }
+}
+
+/**
+ * @returns The parameter and what it takes for a message, e.g. `'mean' (one of 'reference-mean.assessment',
+ *   'reference-mean.training')` or `'k' (an int)`.
+ */
+function describeParameter(parameter: Parameter): string {
+    const type = declaredType(parameter.type);
+    if(type.kind !== 'enum') {
+        return `'${parameter.name}' (${describeExpected(type)})`;
+    }
+
+    const enumName = type.definition.name;
+    const literals = type.definition.literals.map(literal => `'${enumName}.${literal.name}'`);
+
+    return `'${parameter.name}' (one of ${literals.join(', ')})`;
 }
 
 /**

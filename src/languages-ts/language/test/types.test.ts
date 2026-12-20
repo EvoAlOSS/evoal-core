@@ -562,7 +562,7 @@ describe('given other contexts with a type', () => {
     test.each([
         ["'take'(1, \"a\");",
          'error: The parameter \'r\' of \'take\' expects a real, but the value is the string "a".'],
-        ["'take'(1);", "error: 'take' expects 2 arguments, but gets 1."],
+        ["'take'(1);", "error: 'take' expects 2 arguments, but gets 1. Missing: 'r' (a real)."],
         ["'one'(1, true);", "error: 'one' expects 1 argument, but gets 2."],
         ["'nothing'(1);", "error: 'nothing' expects 0 arguments, but gets 1."],
         ["for 'n' in [\"a\" to 2 increment by 1] begin end",

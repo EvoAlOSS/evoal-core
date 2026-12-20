@@ -12,6 +12,7 @@ import de.evoal.surrogate.main.gof.interval.MPIWCalculator;
 import de.evoal.surrogate.main.gof.interval.PICPCalculator;
 import de.evoal.surrogate.main.gof.rmse.RMSECalculator;
 import de.evoal.surrogate.main.gof.rmse.RRSECalculator;
+import de.evoal.surrogate.main.gof.rmse.RRSECalculatorArguments;
 import de.evoal.surrogate.main.gof.rsquare.RSquareCalculator;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -37,7 +38,8 @@ import java.util.stream.Stream;
 public class PooledGoodnessOfFitTest {
     private static final String SCHEME = "leave-one-out-cross-validation";
     private static final String RMSE = "de.evoal.surrogate.ml.rmse";
-    private static final String RRSE = "de.evoal.surrogate.ml.rrse";
+    private static final String RRSE = "de.evoal.surrogate.ml.rrse(assessment)";
+    private static final String RRSE_TRAINING = "de.evoal.surrogate.ml.rrse(training)";
     private static final String R_SQUARE = "de.evoal.surrogate.ml.R²";
     private static final String PICP = "de.evoal.surrogate.ml.picp";
     private static final String MPIW = "de.evoal.surrogate.ml.mpiw";
@@ -80,15 +82,42 @@ public class PooledGoodnessOfFitTest {
     }
 
     /**
+     * A measure of {@code specify gof} with the arguments of its call.
+     */
+    private record Measure(SurrogateInformationCalculator calculator, Object... arguments) {
+    }
+
+    private static Measure rmse() {
+        return new Measure(new RMSECalculator());
+    }
+
+    private static Measure rrse(final String mean) {
+        return new Measure(new RRSECalculator(), RRSECalculatorArguments.mean(mean));
+    }
+
+    private static Measure rSquare() {
+        return new Measure(new RSquareCalculator());
+    }
+
+    /**
      * The model of a part predicts the mean of its training rows for every held-out row.
      */
     private static Map<EStructuralFeature, PredictedValues> meanModel(final Part part) {
-        final double mean = Arrays.stream(part.training()).mapToDouble(i -> ACTUAL[i]).average().orElseThrow();
-        final double[] actual = Arrays.stream(part.heldOut()).mapToDouble(i -> ACTUAL[i]).toArray();
+        return meanModel(ACTUAL, part);
+    }
+
+    /**
+     * The model of a part predicts the mean of its training rows for every held-out row, and keeps
+     *   this mean as the mean of its training rows.
+     */
+    private static Map<EStructuralFeature, PredictedValues> meanModel(final double[] values, final Part part) {
+        final double mean = Arrays.stream(part.training()).mapToDouble(i -> values[i]).average().orElseThrow();
+        final double[] actual = Arrays.stream(part.heldOut()).mapToDouble(i -> values[i]).toArray();
         final double[] predicted = new double[actual.length];
         Arrays.fill(predicted, mean);
+        final double[] means = predicted.clone();
 
-        return Map.of(Y, new PredictedValues(actual, predicted));
+        return Map.of(Y, new PredictedValues(actual, predicted, Optional.empty(), Optional.of(means)));
     }
 
     /**
@@ -96,12 +125,12 @@ public class PooledGoodnessOfFitTest {
      *
      * @return Measure → value.
      */
-    private static Map<String, Object> assess(final Map<EStructuralFeature, PredictedValues> predictions, final SurrogateInformationCalculator... measures) {
+    private static Map<String, Object> assess(final Map<EStructuralFeature, PredictedValues> predictions, final Measure... measures) {
         final InterpreterState state = new InterpreterState();
         GoodnessOfFit.of(state).assess(SCHEME, Stream::empty, predictions);
 
-        for(final SurrogateInformationCalculator measure : measures) {
-            measure.call(state, new Object[0]);
+        for(final Measure measure : measures) {
+            measure.calculator().call(state, measure.arguments());
         }
 
         final Map<String, Object> result = new LinkedHashMap<>();
@@ -142,7 +171,7 @@ public class PooledGoodnessOfFitTest {
 
         // when
         final Map<EStructuralFeature, PredictedValues> pooled = PredictedValues.pool(List.of(first, second));
-        final Map<String, Object> values = assess(pooled, new PICPCalculator(), new MPIWCalculator());
+        final Map<String, Object> values = assess(pooled, new Measure(new PICPCalculator()), new Measure(new MPIWCalculator()));
 
         // then
         Assertions.assertArrayEquals(new double[]{0.0, 2.2, 1.5}, pooled.get(Y).bounds().orElseThrow().lower());
@@ -172,13 +201,46 @@ public class PooledGoodnessOfFitTest {
         final double n = ACTUAL.length;
 
         // when
-        final Map<String, Object> single = assess(meanModel(parts.get(0)), new RRSECalculator(), new RSquareCalculator());
-        final Map<String, Object> pooled = assess(pooledMeanModel(parts), new RRSECalculator(), new RSquareCalculator());
+        final Map<String, Object> single = assess(meanModel(parts.get(0)), rrse("assessment"), rSquare());
+        final Map<String, Object> pooled = assess(pooledMeanModel(parts), rrse("assessment"), rSquare());
 
         // then
         Assertions.assertEquals(Map.of(), single);
         Assertions.assertEquals(n / (n - 1), (Double) pooled.get(RRSE), 1e-12);
         Assertions.assertEquals(1.0 - (n / (n - 1)) * (n / (n - 1)), (Double) pooled.get(R_SQUARE), 1e-12);
+    }
+
+    @Test
+    public void leaveOneOutWithTheTrainingMeanHasAValuePerPartAndAPooledValueOfTheBook() {
+        // given: the residual of row i is a_i - mean(a without a_i), so the mean model is as good as its means
+        final List<Part> parts = new LeaveOneOutCrossValidation().parts(rows());
+        final double n = ACTUAL.length;
+
+        // when
+        final Map<String, Object> single = assess(meanModel(parts.get(0)), rrse("training"));
+        final Map<String, Object> pooled = assess(pooledMeanModel(parts), rrse("assessment"), rrse("training"));
+
+        // then: the book's pooled value is (n - 1) / n times the one with the mean of the assessed values
+        Assertions.assertEquals(1.0, (Double) single.get(RRSE_TRAINING), 1e-12);
+        Assertions.assertEquals(1.0, (Double) pooled.get(RRSE_TRAINING), 1e-12);
+        Assertions.assertEquals((n - 1) / n * (Double) pooled.get(RRSE), (Double) pooled.get(RRSE_TRAINING), 1e-12);
+    }
+
+    @Test
+    public void aHeldOutValueAtTheMeanOfItsPartHasNoValueWithTheTrainingMean() {
+        // given: 3 is held out, the mean of 1, 2, 4 and 5 is 3
+        final double[] values = {1.0, 2.0, 3.0, 4.0, 5.0};
+        final Part middle = new Part(new int[] {0, 1, 3, 4}, new int[] {2});
+        final Part first = new Part(new int[] {1, 2, 3, 4}, new int[] {0});
+
+        // when
+        final Map<String, Object> single = assess(meanModel(values, middle), rrse("training"));
+        final Map<String, Object> pooled = assess(PredictedValues.pool(List.of(meanModel(values, middle), meanModel(values, first))),
+                                                  rrse("training"));
+
+        // then: the other part makes the pooled value defined
+        Assertions.assertEquals(Map.of(), single);
+        Assertions.assertEquals(1.0, (Double) pooled.get(RRSE_TRAINING), 1e-12);
     }
 
     @Test
@@ -188,12 +250,12 @@ public class PooledGoodnessOfFitTest {
         final List<Part> kFold = new KFoldCrossValidation(ACTUAL.length, RandomService.withSeed(42).random("k-fold")).parts(rows());
 
         // when
-        final Map<String, Object> first = assess(pooledMeanModel(leaveOneOut), new RMSECalculator(), new RRSECalculator(), new RSquareCalculator());
-        final Map<String, Object> second = assess(pooledMeanModel(kFold), new RMSECalculator(), new RRSECalculator(), new RSquareCalculator());
+        final Map<String, Object> first = assess(pooledMeanModel(leaveOneOut), rmse(), rrse("assessment"), rrse("training"), rSquare());
+        final Map<String, Object> second = assess(pooledMeanModel(kFold), rmse(), rrse("assessment"), rrse("training"), rSquare());
 
         // then
         Assertions.assertEquals(first.keySet(), second.keySet());
-        for(final String measure : List.of(RMSE, RRSE, R_SQUARE)) {
+        for(final String measure : List.of(RMSE, RRSE, RRSE_TRAINING, R_SQUARE)) {
             Assertions.assertEquals((Double) first.get(measure), (Double) second.get(measure), 1e-12, measure);
         }
     }

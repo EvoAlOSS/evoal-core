@@ -27,6 +27,8 @@ public abstract class GoodnessOfFitMeasure extends SurrogateInformationCalculato
 
     @Override
     public final Optional<Object> calculate(final InterpreterState context, final Object[] arguments) {
+        readArguments(arguments);
+
         final String dataSet = goodnessOfFit.dataSet();
         final Optional<Map<EStructuralFeature, PredictedValues>> predictions = goodnessOfFit.predictions();
         final Map<EStructuralFeature, PredictedValues> values = predictions.orElseGet(() -> PredictedValues.collect(functionData, assessedData()));
@@ -57,7 +59,8 @@ public abstract class GoodnessOfFitMeasure extends SurrogateInformationCalculato
     }
 
     /**
-     * @return The qualified name of the DL function of the measure, the key of its values.
+     * @return The key of the values of the measure: the qualified name of its DL function, followed by
+     *   its argument for a measure with a parameter, e.g. {@code de.evoal.surrogate.ml.rrse(training)}.
      */
     protected abstract String qualifiedName();
 
@@ -68,6 +71,16 @@ public abstract class GoodnessOfFitMeasure extends SurrogateInformationCalculato
      * @return The value, or empty if the measure is undefined for these values.
      */
     protected abstract OptionalDouble measure(final PredictedValues values);
+
+    /**
+     * Reads the arguments of the call before the measure runs, e.g. the mean of {@code rrse}. A
+     *   measure without parameters has nothing to read: {@code evoal-lang} rejects a call with
+     *   arguments.
+     *
+     * @param arguments The values of the arguments of the call.
+     */
+    protected void readArguments(final Object[] arguments) {
+    }
 
     /**
      * @return Why the measure can be undefined, for the warning.

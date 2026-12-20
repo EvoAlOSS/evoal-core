@@ -33,8 +33,12 @@ module training {
 		'tie-breaking' := 'stone' {};
 	}
 
+	// rrse compares the error of the surrogate with that of predicting a mean: the mean of the
+	// assessed values, or the mean of the rows the model learned from (Witten, Frank and Hall).
 	specify gof begin
 		'rmse'();
 		'R²'();
+		'rrse'('reference-mean.assessment');
+		'rrse'('reference-mean.training');
 	end
 }

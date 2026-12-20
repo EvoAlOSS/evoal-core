@@ -59,6 +59,20 @@ seed 42:
 | bootstrap                        |      1.43 |                    0.61 |        1.55 |    0.96 |      0.96 |
 | block cross-validation           |      6.80 |                    4.94 |        8.13 |   −1.78 |     −0.08 |
 
+`rrse` compares the error of the surrogate with the error of predicting a mean, with the mean of the
+assessed values (`'reference-mean.assessment'`) or with the mean of the rows that the model of a part
+learned from (`'reference-mean.training'`, as in Witten, Frank and Hall 2011,
+https://doi.org/10.1016/B978-0-12-374856-0.00005-5, and in Weka). `output/gof.json` holds them as
+`de.evoal.surrogate.ml.rrse(assessment)` and `de.evoal.surrogate.ml.rrse(training)`:
+
+| Data set                         | assessment mean | assessment pooled | training mean | training pooled |
+|----------------------------------|----------------:|------------------:|--------------:|----------------:|
+| training                         |               0 |                   |             0 |                 |
+| k-fold cross-validation          |            0.11 |              0.12 |          0.10 |            0.12 |
+| leave-one-out cross-validation   |                 |             0.069 |         0.031 |           0.068 |
+| bootstrap                        |            0.19 |              0.20 |          0.17 |            0.19 |
+| block cross-validation           |            1.65 |              1.04 |          0.68 |            0.84 |
+
 - The resampled errors estimate the error between the training points; the bootstrap error is
   larger because a bootstrap sample contains only about 63 % of the points.
 - Leave-one-out holds out one point, whose two neighbours are tied. Their mean misses
@@ -77,4 +91,10 @@ seed 42:
   once. Its pooled R² (also called Q²) uses all 41 cross-validated predictions, and its pooled
   RMSE is √(PRESS / n) with the prediction sum of squares PRESS (Allen 1974,
   https://doi.org/10.1080/00401706.1974.10489157) of the n = 41 rows.
+- `rrse` with `'reference-mean.assessment'` is √(1 − R²) on every data set. With
+  `'reference-mean.training'` it is at most that on every part, because the held-out rows are
+  further from the mean of the training rows than from their own mean. A single held-out row of
+  leave-one-out has a value then, and the pooled value is 40/41 of the one with the mean of the
+  assessed values. The values of a block lie far from the mean of the other blocks, so a block
+  has a much smaller value with that mean than with its own (0.68 against 1.65 on average).
 - `output/model.pson` stores the same values with each output feature.

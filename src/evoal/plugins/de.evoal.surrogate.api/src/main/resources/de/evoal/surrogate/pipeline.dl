@@ -239,9 +239,11 @@ module 'de.evoal.surrogate.pipeline' {
 	/**
 	 * Stores the model with its prediction pipeline and its goodness-of-fit values: one entry
 	 * per output feature and measure, named by the qualified measure, with the value of each
-	 * data set, e.g. <code>de.evoal.surrogate.ml.rmse</code> → { training: 0.1, test: 0.3 }; the
-	 * value of a resampling scheme is an object with its mean, standard deviation, pooled value
-	 * and values (see <code>'resampling-scheme'</code>).
+	 * data set, e.g. <code>de.evoal.surrogate.ml.rmse</code> → { training: 0.1, test: 0.3 }. The
+	 * name of a measure with an argument ends with it, e.g.
+	 * <code>de.evoal.surrogate.ml.rrse(training)</code>. The value of a resampling scheme is an
+	 * object with its mean, standard deviation, pooled value and values (see
+	 * <code>'resampling-scheme'</code>).
 	 * If the learning task names a goodness-of-fit file
 	 * (<code>serialise to "model.pson" and "gof.json"</code>), the values are written to it as
 	 * JSON as well. Storing again writes all values recorded so far.
@@ -266,9 +268,11 @@ module 'de.evoal.surrogate.pipeline' {
 	 * For k-fold, leave-one-out and block cross-validation every row is held out once, so it is
 	 * the measure on the cross-validated predictions. For leave-one-out, the pooled rmse is
 	 * √(PRESS / n) with the prediction sum of squares PRESS (Allen 1974) of the n rows. The
-	 * mean over the parts differs from the pooled value if the parts are small: R² and rrse of
-	 * a part compare with the mean of the part's rows, and the mean of the parts' rmse is not
-	 * the rmse of all predictions, because rmse is the root of a mean. For R² and rrse, the
+	 * mean over the parts differs from the pooled value if the parts are small: R² and
+	 * <code>rrse('reference-mean.assessment')</code> of a part compare with the mean of the part's
+	 * held-out rows, <code>rrse('reference-mean.training')</code> with the mean of its training
+	 * rows, which gives very large values for held-out rows close to it. The mean of the parts'
+	 * rmse is not the rmse of all predictions, because rmse is the root of a mean. For R² and rrse, the
 	 * pooled value is the better estimate: Hawinkel, Waegeman and Maere (2024) show that the
 	 * mean of R² over the folds is biased downwards and varies strongly for few rows. Forman
 	 * and Scholz (2010) recommend the pooled value for the F-measure. A plain mean such as the
@@ -299,8 +303,10 @@ module 'de.evoal.surrogate.pipeline' {
 	/**
 	 * Leave-one-out cross-validation (Stone 1974; Arlot and Celisse 2010): each row is held
 	 * out once, so there are as many parts as rows. Measures that are undefined on a single
-	 * row (R², rrse) give no values of the parts, only a pooled value (R² of the pooled values
-	 * is also called Q²).
+	 * row (R², <code>rrse('reference-mean.assessment')</code>) give no values of the parts, only a
+	 * pooled value (R² of the pooled values is also called Q²).
+	 * <code>rrse('reference-mean.training')</code> has a value per part, and its pooled value is
+	 * (n - 1) / n times the one of <code>rrse('reference-mean.assessment')</code> for n rows.
 	 */
 	@Literature { keys := ["stone1974crossvalidatory", "arlot2010survey", "allen1974relationship"]; }
 	type 'leave-one-out-cross-validation' extends 'resampling-scheme' {}

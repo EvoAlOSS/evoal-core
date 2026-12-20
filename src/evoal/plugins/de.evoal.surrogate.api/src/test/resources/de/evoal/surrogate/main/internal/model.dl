@@ -13,6 +13,12 @@ module 'de.evoal.surrogate.main.internal.model' {
 	type 'test-preparation' extends 'preparation-step' {}
 
 	/**
+	 * Takes the natural logarithm of its features, a non-linear preparation step that can be
+	 * undone, as a plugin can add it.
+	 */
+	type 'test-logarithm' extends 'invertible-preparation-step' {}
+
+	/**
 	 * Records its value, for the tests of the variables of the use cases.
 	 */
 	def void trace(expression 'value');

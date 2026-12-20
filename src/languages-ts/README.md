@@ -363,7 +363,9 @@ array, the operand of an operator, the bounds of a loop, the number of samples, 
 or the condition of a `@MultiVariateConstraint`. A mismatch is reported at the innermost expression,
 e.g. "'rate' expects a real, but the value is the string "a"." An `int` is also a real, and an
 instance of a subtype fits its supertype. A call has as many arguments as the function has
-parameters. Another real that is only known during the run where an `int` is expected, e.g. a loop
+parameters. The message of a call with too few names the missing parameters and what they take, e.g.
+"'rrse' expects 1 argument, but gets 0. Missing: 'mean' (one of 'reference-mean.assessment',
+'reference-mean.training')." Another real that is only known during the run where an `int` is expected, e.g. a loop
 variable over reals as the number of samples, is an information, since a run accepts it if it is
 whole. A variable of a loop has the type that all elements of the loop have: plain `data` for
 different data and the nearest common supertype for instances. A comparison with `=` or `!=` whose

@@ -88,6 +88,9 @@ interface LearningModule {
 
     /** The use cases, empty for a module whose use cases are derived. */
     readonly useCases?: string;
+
+    /** Further imports of the module. */
+    readonly imports?: string;
 }
 
 /**
@@ -114,10 +117,12 @@ async function moduleDiagnostics({
     task = '',
     sections = '',
     goodnessOfFit,
-    useCases = ''
+    useCases = '',
+    imports = ''
 }: LearningModule): Promise<string[]> {
     workspace.write({
         'test.mll': `${IMPORTS}
+            ${imports}
             import "definitions" from 'models';
             module 'test' {
                 specify learning-task {
@@ -762,6 +767,38 @@ describe.each([
 
         // then
         expect(diagnostics).toEqual([`error: The file name '${fileName}' ${problem}`]);
+    });
+});
+
+describe("given a call of 'rrse' of ml.dl in 'specify gof'", () => {
+    const imports = `
+        import "definitions" from 'de.evoal.pipeline.misc';
+        import "definitions" from 'de.evoal.surrogate.ml';`;
+    const expectsLiteral = "error: The parameter 'mean' of 'rrse' expects a literal of the enum 'reference-mean', but";
+
+    test.each([
+        ["'rrse'('reference-mean.assessment');"],
+        ["'rrse'('reference-mean.training');"],
+        ["'rrse'('reference-mean.assessment'); 'rrse'('reference-mean.training');"]
+    ])('%s is valid', async goodnessOfFit => {
+        // when
+        const diagnostics = await moduleDiagnostics({ imports, goodnessOfFit });
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ["'rrse'();", "error: 'rrse' expects 1 argument, but gets 0. Missing: 'mean' (one of "
+                      + "'reference-mean.assessment', 'reference-mean.training')."],
+        ["'rrse'(\"assessment\");", `${expectsLiteral} the value is the string "assessment".`],
+        ["'rrse'('row-reaction.drop');", `${expectsLiteral} 'drop' is a literal of 'row-reaction'.`]
+    ])('%s is an error', async (goodnessOfFit, message) => {
+        // when
+        const diagnostics = await moduleDiagnostics({ imports, goodnessOfFit });
+
+        // then
+        expect(diagnostics).toEqual([message]);
     });
 });
 

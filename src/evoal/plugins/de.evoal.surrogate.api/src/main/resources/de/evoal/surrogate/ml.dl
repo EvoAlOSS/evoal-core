@@ -93,9 +93,10 @@ module de.evoal.surrogate.ml {
      *   </mrow>
      * </math>
      *
-     * with the symbols of {@code rrse}. 1 is a perfect surrogate, 0 is as good as predicting
-     * the mean, and worse surrogates give negative values. On the same data
-     * <i>R²</i> = 1 − <i>rrse</i>². If all values of a feature are equal, the measure is
+     * with the symbols of {@code rrse}, where <i>ȳ</i> is the mean of the assessed values. 1 is
+     * a perfect surrogate, 0 is as good as predicting the mean, and worse surrogates give
+     * negative values. On the same data <i>R²</i> = 1 − <i>rrse</i>² with
+     * {@code 'reference-mean.assessment'}. If all values of a feature are equal, the measure is
      * undefined and is not written (a warning is logged).
      */
     @Literature { keys := ["alexander2015beware", "kvalseth1985cautionary"]; }
@@ -155,6 +156,24 @@ module de.evoal.surrogate.ml {
 	def void rmse();
 
 	/**
+	 * The mean that {@code rrse} compares the predictions with:
+	 *   'assessment' is the mean of the assessed values, as in the R packages Metrics and
+	 *   mlr3measures and in TorchMetrics. Alexander, Tropsha and Winkler (2015) use it for
+	 *   <i>R²</i>, so <i>R²</i> = 1 − <i>rrse</i>² holds on every data set.
+	 *   'training' is the mean of the outputs of the rows that the model learned from, in the
+	 *   original unit of the output, as in Witten, Frank and Hall (2011) and in Weka. In a
+	 *   resampling scheme it is the mean of the training rows of each part.
+	 *
+	 * Both are the same on the training data. On the test data and on a part of a resampling
+	 *   scheme, the value with 'training' is at most the value with 'assessment': the squared
+	 *   distances from the mean of the training rows are those from the mean of the assessed
+	 *   values plus <i>n</i> times the squared distance of the two means. The pooled value of
+	 *   leave-one-out cross-validation with 'training' is (<i>n</i> − 1) / <i>n</i> times the one
+	 *   with 'assessment'.
+	 */
+	nominal enum 'reference-mean' ( assessment, training );
+
+	/**
 	 * Calculates the <i>root relative squared error</i> (Witten, Frank and Hall 2011) of every
 	 * output feature on the assessed data set (the training data while learning, the test data
 	 * while testing):
@@ -193,18 +212,23 @@ module de.evoal.surrogate.ml {
      * </math>
 	 *
 	 * where <i>y<sub>i</sub></i> are the values of the data set, <i>ŷ<sub>i</sub></i> the
-	 * predictions of the surrogate and <i>ȳ</i> the mean of the values <i>y<sub>i</sub></i>. It
-	 * compares the error of the surrogate with the error of always predicting the mean: 0 is a
-	 * perfect surrogate, 1 is as good as the mean. The value is a ratio, not a percentage. If
-	 * all values of a feature are equal, the measure is undefined and is not written (a warning
-	 * is logged).
+	 * predictions of the surrogate and <i>ȳ</i> the mean that {@code mean} names, e.g.
+	 * {@code rrse('reference-mean.assessment')}. It compares the error of the surrogate with the
+	 * error of always predicting this mean: 0 is a perfect surrogate, 1 is as good as the mean.
+	 * The value is a ratio, not a percentage. The values are stored per mean, as
+	 * {@code de.evoal.surrogate.ml.rrse(assessment)} and {@code de.evoal.surrogate.ml.rrse(training)},
+	 * so one {@code specify gof} can calculate both.
 	 *
-	 * Witten, Frank and Hall compare with the mean of the training data. EvoAl takes the mean of
-	 * the assessed data, as Alexander, Tropsha and Winkler (2015) do for <i>R²</i>. Both are the
-	 * same if the training data is assessed.
+	 * The measure is undefined and is not written (a warning is logged) if the error of predicting
+	 * the mean is 0: with 'reference-mean.assessment' if all values of a feature are equal, with
+	 * 'reference-mean.training' if every value equals the mean it is compared with, apart from
+	 * rounding. An example of the latter is leave-one-out cross-validation on the values 1, 2, 3,
+	 * 4 and 5 with 3 held out. A part of a resampling scheme with few held-out values close to the
+	 * mean of its training rows gives a very large value with 'reference-mean.training', so its
+	 * pooled value is the better estimate.
 	 */
 	@Literature { keys := ["witten2011credibility", "alexander2015beware"]; }
-	def void rrse();
+	def void rrse(enum 'reference-mean' mean);
 
 	/**
 	 * Calculates the <i>prediction interval coverage probability</i> of every output feature on

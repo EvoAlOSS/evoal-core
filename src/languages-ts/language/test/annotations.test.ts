@@ -224,7 +224,7 @@ describe('given annotations', () => {
 
         // then
         expect(diagnostics).toEqual([
-            "error: 'weigh' expects 2 arguments, but gets 1.",
+            "error: 'weigh' expects 2 arguments, but gets 1. Missing: 'weight' (a real).",
             "error: 'weigh' expects 2 arguments, but gets 3.",
             "error: The parameter 'weight' of 'weigh' is 1.5, but must be <= 1.0."
         ]);

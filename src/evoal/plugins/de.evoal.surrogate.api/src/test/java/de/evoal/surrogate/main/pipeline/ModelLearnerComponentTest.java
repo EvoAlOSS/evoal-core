@@ -40,6 +40,7 @@ import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.pipeline.ConcreteStep;
@@ -278,6 +279,129 @@ public class ModelLearnerComponentTest {
                    .learn();
             final ModelFunctionData model = (ModelFunctionData) context.getByName("model-function");
             Assertions.assertTrue(model.pipeline().definition().isPresent());
+        }
+    }
+
+    @Nested
+    @DisplayName("given rows whose outputs passed preparation steps")
+    class PreparedOutputs {
+        private final InterpreterState context = new InterpreterState();
+
+        private final PipelineSteps steps = new PipelineSteps();
+
+        private EAttribute x;
+
+        private EAttribute y;
+
+        private Space space;
+
+        /**
+         * Configures the learner of y:0 from x:0. Predicting runs the step on y:0, so the prediction
+         *   pipeline undoes it after the prediction.
+         */
+        private void configure(final ConcreteStep stepOfOutput) throws Exception {
+            final PipelineDefinition predicting = PipelineSteps.pipeline("predicting", stepOfOutput, steps.prediction());
+            final NamedVariable variable = ExecutionFactory.eINSTANCE.createNamedVariable();
+            variable.setName("predicting");
+            context.put(variable, predicting);
+
+            final ModelFunction function = Mockito.mock(ModelFunction.class);
+            Mockito.when(function.getInput())
+                   .thenReturn(space.subSpace(List.of(x)));
+            Mockito.when(function.getOutput())
+                   .thenReturn(space.subSpace(List.of(y)));
+            final ModelLearner modelLearner = Mockito.mock(ModelLearner.class);
+            Mockito.when(modelLearner.toFunction())
+                   .thenReturn(function);
+            final ModelLearnerFactory learners = Mockito.mock(ModelLearnerFactory.class);
+            Mockito.when(learners.create(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+                   .thenReturn(modelLearner);
+            inject("factory", learners);
+            final ModelFunctionFactory functions = Mockito.mock(ModelFunctionFactory.class);
+            Mockito.when(functions.create(ArgumentMatchers.any(), ArgumentMatchers.any()))
+                   .thenReturn(new ModelFunctionData(function, Optional.empty(), Optional.empty()));
+            inject("functionFactory", functions);
+
+            final EObject configuration = modelLearner();
+            PreparationStepOfPredicting.set(configuration, "model", multiModel());
+            PreparationStepOfPredicting.set(configuration, "model-file", "model.pson");
+            PreparationStepOfPredicting.set(configuration, "input-features", List.of(x));
+            PreparationStepOfPredicting.set(configuration, "output-features", List.of(y));
+            learner.setFeatures(space, space, space);
+            learner.init(configuration);
+            learner.setContext(context);
+        }
+
+        @BeforeEach
+        public void createSpace() {
+            x = PreparationStepOfPredicting.attribute("x:0");
+            y = PreparationStepOfPredicting.attribute("y:0");
+            final EClass row = EcoreFactory.eINSTANCE.createEClass();
+            row.setName("row");
+            row.getEStructuralFeatures()
+               .addAll(List.of(x, y));
+            final EPackage rows = EcoreFactory.eINSTANCE.createEPackage();
+            rows.getEClassifiers()
+                .add(row);
+            space = new Space(row);
+        }
+
+        /**
+         * Learns from rows with the given values of y:0, as the preparation steps left them.
+         *
+         * @return The mean of y:0 that the model keeps.
+         */
+        private double trainingMeanOf(final double... preparedValues) {
+            for(final double value : preparedValues) {
+                final TypedEObject row = space.newEObject();
+                row.eSet(x, 1.0);
+                row.eSet(y, value);
+                learner.apply(row);
+            }
+
+            try(final MockedStatic<BeanFactory> components = steps.components()) {
+                learner.close();
+            }
+
+            final ModelFunctionData model = (ModelFunctionData) context.getByName("model-function");
+
+            return model.trainingMeans().get(y);
+        }
+
+        @Test
+        public void theMeanIsInTheOriginalUnitOfALinearStep() throws Exception {
+            // given: z = (y - 10) / 2
+            configure(steps.preparation(PipelineSteps.Z_SCORE, List.of(y), Map.of("μ", List.of(10.0), "σ", List.of(2.0))));
+
+            // when: y = 8, 10 and 18
+            final double mean = trainingMeanOf(-1.0, 0.0, 4.0);
+
+            // then
+            Assertions.assertEquals(12.0, mean, 1e-12);
+        }
+
+        @Test
+        public void everyValueIsRestoredBeforeTheMeanOfANonLinearStep() throws Exception {
+            // given
+            configure(steps.preparation(PipelineSteps.TEST_LOGARITHM, List.of(y), Map.of()));
+
+            // when: y = 1 and e², the mean of the logarithms would give e
+            final double mean = trainingMeanOf(0.0, 2.0);
+
+            // then
+            Assertions.assertEquals((1.0 + Math.exp(2.0)) / 2.0, mean, 1e-12);
+        }
+
+        @Test
+        public void withoutStepsTheMeanIsThatOfTheValues() throws Exception {
+            // given
+            configure(steps.preparation(PipelineSteps.TEST_PREPARATION, List.of(x), Map.of()));
+
+            // when
+            final double mean = trainingMeanOf(1.0, 2.0, 6.0);
+
+            // then
+            Assertions.assertEquals(3.0, mean, 1e-15);
         }
     }
 

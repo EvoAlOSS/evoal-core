@@ -162,7 +162,7 @@ describe('given a @MultiVariateConstraint', () => {
         ["self.'n' > \"a\"", "The operator '>' expects a number, but the value is the string \"a\"."],
         ["1 < self.'n' < 3", "The operator '<' expects a number, but the value on its left is the boolean of the "
                              + 'comparison before it.'],
-        ["count() > 1", "'count' expects 1 argument, but gets 0."]
+        ["count() > 1", "'count' expects 1 argument, but gets 0. Missing: 'selection' (a path)."]
     ])('the condition %s with a wrong type is no error at the instances', async (text, message) => {
         // given
         const uses = "const instance 'T' 'i' := 'T' { 'n' := 4; }; const instance 'T' 'j' := 'T' { 'n' := 5; };";

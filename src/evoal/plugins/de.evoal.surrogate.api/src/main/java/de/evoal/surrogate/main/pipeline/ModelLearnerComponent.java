@@ -31,8 +31,10 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import java.io.File;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 @Dependent
 @Slf4j
@@ -53,12 +55,18 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
 
     private Space outputSpace;
 
+    /**
+     * Output feature → the values of the rows the model learns from, after the preparation steps.
+     */
+    private final Map<EStructuralFeature, List<Double>> outputs = new LinkedHashMap<>();
+
     @Inject
     private EAnnotationHelper annotationsHelper;
 
     @Override
     public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
         learner.add(object);
+        outputs.forEach((feature, values) -> values.add(object.eGetAsDouble(feature)));
 
         return object;
     }
@@ -77,6 +85,7 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
 
         final Space inputSpace = getPipelineSpace().subSpace(inputFeatures);
         outputSpace = getPipelineSpace().subSpace(outputFeatures);
+        outputSpace.forEach(feature -> outputs.put(feature, new ArrayList<>()));
 
         log.info("Creating model learner.");
         modelURI = new File(filename).toURI();
@@ -96,7 +105,8 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
     }
 
     /**
-     * Learns the model from the collected rows and gives it its prediction pipeline.
+     * Learns the model from the collected rows and gives it its prediction pipeline and the means of
+     *   the outputs it learned from.
      *
      * @throws IllegalStateException before the model is learned, if predicting runs a preparation step
      *   that learning did not run (see {@link PredictionPipeline#executable}).
@@ -110,8 +120,11 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
 
         learner.learn();
         final ModelFunction function = learner.toFunction();
+        final PredictionPipeline pipeline = PredictionPipeline.of(executable, getPipelineSpace(), function);
+        final Map<EStructuralFeature, Double> means = trainingMeans(pipeline);
         final ModelFunctionData data = functionFactory.create(modelURI, function)
-                                                     .withPipeline(PredictionPipeline.of(executable, getPipelineSpace(), function));
+                                                     .withPipeline(pipeline)
+                                                     .withTrainingMeans(means);
 
         final NamedVariable variable = ExecutionFactory.eINSTANCE.createNamedVariable();
         variable.setName("model-function");
@@ -119,5 +132,24 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         // the outermost state, so that the testing use case sees the model as well; it predicts
         // through the executable prediction pipeline, which 'store-model' writes
         getContext().root().put(variable, data);
+    }
+
+    /**
+     * Calculates the mean of every output of the rows the model learned from, for
+     *   {@code rrse('reference-mean.training')}. Each value is restored to the original unit of the
+     *   output before the mean is taken, because a preparation step of a plugin can be non-linear.
+     *
+     * @param pipeline The prediction pipeline of the model, whose steps after the prediction
+     *   restore the values.
+     * @return Output feature → mean, without the features of a model that learned from no row.
+     */
+    private Map<EStructuralFeature, Double> trainingMeans(final PredictionPipeline pipeline) {
+        final Map<EStructuralFeature, Double> result = new LinkedHashMap<>();
+        outputs.forEach((feature, values) -> values.stream()
+                                                   .mapToDouble(value -> pipeline.restore(feature, value))
+                                                   .average()
+                                                   .ifPresent(mean -> result.put(feature, mean)));
+
+        return result;
     }
 }

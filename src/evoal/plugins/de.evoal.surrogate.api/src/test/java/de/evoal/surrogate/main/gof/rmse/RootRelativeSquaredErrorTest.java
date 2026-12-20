@@ -100,4 +100,74 @@ public class RootRelativeSquaredErrorTest {
                     () -> RootRelativeSquaredError.of(ACTUAL, new double[] {1.0}));
         }
     }
+
+    @Nested
+    @DisplayName("given a mean of the training rows per value")
+    class TrainingMeans {
+        @Test
+        public void theErrorOfTheModelIsComparedWithThatOfTheMeans() {
+            // given: model error 1, error of the means 1 + 0 + 1 + 4
+            final double[] predicted = {1.0, 2.0, 3.0, 5.0};
+            final double[] means = {2.0, 2.0, 2.0, 2.0};
+
+            // when
+            final OptionalDouble rrse = RootRelativeSquaredError.of(ACTUAL, predicted, means);
+
+            // then
+            Assertions.assertEquals(Math.sqrt(1.0 / 6.0), rrse.orElseThrow(), 1e-15);
+        }
+
+        @Test
+        public void onTheTestDataItIsAtMostTheValueWithTheMeanOfTheActualValues() {
+            // given
+            final double[] predicted = {1.5, 2.0, 3.5, 3.0};
+            final double[] means = {3.5, 3.5, 3.5, 3.5};
+
+            // when
+            final double training = RootRelativeSquaredError.of(ACTUAL, predicted, means).orElseThrow();
+            final double assessment = RootRelativeSquaredError.of(ACTUAL, predicted).orElseThrow();
+
+            // then
+            Assertions.assertTrue(training < assessment, training + " < " + assessment);
+        }
+
+        @Test
+        public void theMeanOfTheActualValuesGivesTheSameValueAsWithoutMeans() {
+            // given
+            final double[] predicted = {1.5, 2.0, 3.5, 3.0};
+            final double[] means = {2.5, 2.5, 2.5, 2.5};
+
+            // when
+            final double withMeans = RootRelativeSquaredError.of(ACTUAL, predicted, means).orElseThrow();
+            final double withoutMeans = RootRelativeSquaredError.of(ACTUAL, predicted).orElseThrow();
+
+            // then
+            Assertions.assertEquals(withoutMeans, withMeans, 1e-15);
+        }
+
+        @Test
+        public void valuesThatEqualTheirMeansApartFromRoundingGiveNoValue() {
+            // given: 0.15 and the rounded mean of 0.1 and 0.2
+            final double[] actual = {0.15, 0.15};
+            final double[] means = {(0.1 + 0.2) / 2.0, 0.15};
+
+            // when
+            final OptionalDouble rrse = RootRelativeSquaredError.of(actual, new double[] {0.1, 0.2}, means);
+
+            // then
+            Assertions.assertTrue(rrse.isEmpty());
+        }
+
+        @Test
+        public void aSingleValueAwayFromItsMeanHasAValue() {
+            // given: leave-one-out holds out 1 of 1, 2, 3, 4 and 5, the mean of the others is 3.5
+            final double[] actual = {1.0};
+
+            // when
+            final OptionalDouble rrse = RootRelativeSquaredError.of(actual, new double[] {2.0}, new double[] {3.5});
+
+            // then
+            Assertions.assertEquals(1.0 / 2.5, rrse.orElseThrow(), 1e-15);
+        }
+    }
 }
