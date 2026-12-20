@@ -266,11 +266,7 @@ describe('given the preparation steps of learning and predicting', () => {
         ['derived resampling that prepares, while learning and predicting do not', {
             preparation: MIN_MAX, learning: execute(LOADER, LEARNER), predicting: PREDICTION,
             task: "assessing with ['leave-one-out-cross-validation' {}]"
-        }, 'Resampling runs the preparation step', 'predicting'],
-        ['a call in the learning use case', {
-            preparation: MIN_MAX,
-            learning: execute(LOADER, PREPARATION, LEARNER) + resample([LEARNER])
-        }, 'but resampling does not', 'learning']
+        }, 'Resampling runs the preparation step', 'predicting']
     ])('%s is an error', async (_, module, message, place) => {
         // when
         const diagnostics = await marked(module);
@@ -439,16 +435,6 @@ describe('given resampling schemes', () => {
          { resampling: resample([LEARNER], [], K_FOLD) + resample([LEARNER], [], OTHER_K_FOLD) },
          `'resample' is called with the scheme 'k-fold-cross-validation', which another call uses as well, ${keptOnce}`,
          OTHER_K_FOLD],
-        ['a scheme in calls of two use cases', {
-            learning: execute(LOADER, LEARNER) + resample([LEARNER], [], K_FOLD),
-            resampling: resample([LEARNER], [], OTHER_K_FOLD)
-        }, "'resample' is called with the scheme 'k-fold-cross-validation', which another call uses as well, "
-           + keptOnce, OTHER_K_FOLD],
-        ['a scheme that the derived use case resamples', {
-            task: `assessing with [${K_FOLD}]`,
-            learning: execute(LOADER, LEARNER) + resample([LEARNER], [], OTHER_K_FOLD)
-        }, "'resample' is called with the scheme 'k-fold-cross-validation', which 'assessing with' states as well, "
-           + keptOnce, OTHER_K_FOLD],
         ['a call in a loop', { resampling: `for i in [1, 2] begin ${resample([LEARNER])} end` },
          `'resample' is called in a loop, ${NAMES_DATA_SET}, so only the last values of a scheme are kept. Call it `
          + 'once for each scheme, outside of the loop.', "'resample'"]
@@ -506,6 +492,89 @@ describe('given resampling schemes', () => {
         expect(ownFeature).toEqual([]);
         expect(input).toEqual([[messageFor('x'), "data 'x'"]]);
         expect(output).toEqual([[messageFor('y'), "data 'y'"]]);
+    });
+});
+
+describe("given a call of 'resample'", () => {
+    const misplaced = "error: 'resample' can only be called in 'specify resampling'. Move the call there, or name the "
+                      + "scheme in 'assessing with'.";
+    const inOtherFile = "error: 'resample' can only be called in 'specify resampling' of an MLL file, since it "
+                        + 'assesses the learning of a training. Remove the call.';
+    const call = resample([LEARNER]);
+    const learning = execute(LOADER, LEARNER);
+
+    test.each<[string, LearningModule]>([
+        ['learning', { learning: learning + call }],
+        ['testing', { task: TESTING_DATA, testing: execute(TEST_LOADER) + call }],
+        ['specify gof', { goodnessOfFit: `'rmse'(); ${call}` }],
+        ['specify gof that resampling calls', { goodnessOfFit: `'rmse'(); ${call}`, resampling: GOF }],
+        ['a loop of learning', { learning: `${learning} for i in [1, 2] begin ${call} end` }],
+        ['learning with other steps than predicting', {
+            preparation: MIN_MAX, learning: execute(LOADER, PREPARATION, LEARNER) + resample([LEARNER], [MIN_MAX])
+        }],
+        ['learning with a scheme of resampling', { learning: learning + call, resampling: call }],
+        ["learning with a scheme of 'assessing with'", {
+            task: "assessing with ['bootstrap' { 'repetitions' := 5; }]", learning: learning + call
+        }]
+    ])('one in %s is one error', async (_, module) => {
+        // when
+        const diagnostics = await marked(module);
+
+        // then
+        expect(diagnostics).toEqual([[misplaced, "'resample'"]]);
+    });
+
+    test('one in resampling is valid', async () => {
+        // when
+        const diagnostics = await diagnosticsOf({ resampling: `${call} 'store-model'();` });
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('one in a generator file is an error', async () => {
+        // given
+        workspace.write({
+            'test.generator': `
+                import "definitions" from 'de.evoal.surrogate.ml';
+                import "definitions" from 'de.evoal.surrogate.pipeline';
+                module 'test' { begin ${resample([LEARNER], [])} end }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('test.generator');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([inOtherFile]);
+    });
+
+    test('one in the value of an attribute of an OL file is an error', async () => {
+        // given
+        const value = call.slice(0, -1);
+        workspace.write({
+            'problem.dl': `module 'problem' {
+                type 'function' {}
+                type 'task' { size : int; }
+            }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.surrogate.pipeline';
+                import "definitions" from 'problem';
+                import "data" from 'data';
+                module 'test' {
+                    specify 'task' 'p' {
+                        search for data 'x'
+                        map with 'function' {}
+                        and minimise data 'y'
+                        given 'task' { size := ${value}; }
+                    }
+                }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('test.ol');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toContain(inOtherFile);
     });
 });
 

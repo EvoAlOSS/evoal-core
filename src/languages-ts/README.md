@@ -230,7 +230,8 @@ name can be the misspelled one of the attribute.
   - A preparation step does not state `inverse`. It states all of its parameters, with one value for
     each feature, or none. The parameters are the optional array attributes of its type.
   - A `'test-data-loader'` has files, from `'testing-files'` or from `testing with`.
-  - The feature of `'given-blocks'` is no feature of the learning task.
+  - The feature of `'given-blocks'` is no feature of the learning task, in `assessing with` and in a call of
+    `'resample'`.
 - The rules between the steps and the use cases of an MLL file (`src/checks/use-case-checks.ts`):
   - Learning and predicting run the same preparation steps in the same order. Only the same step of
     the file counts, in practice through `pipeline 'preparation'`, also if a copy states the same
@@ -241,6 +242,8 @@ name can be the misspelled one of the attribute.
     testing, and none is an assessment step of `'resample'`, since the prediction prepares the rows.
   - A learning use case with `'gof-calculator'` has an `'assessment-data'` step for the data set
     `"training"`, and a testing use case with `'gof-calculator'` one for another data set.
+  - `'resample'` is called only in `specify resampling`, and in no file of another language, since it
+    assesses the learning of a training.
   - `assessing with` states each resampling scheme once. The calls of `'resample'` use each scheme
     once, and none is in a loop, since the name of the scheme is the name of its data set.
 

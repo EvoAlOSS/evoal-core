@@ -10,7 +10,9 @@ import {
     isConcreteStep,
     isForStatement,
     isInstance,
+    isMachineLearningModule,
     isPipelineDefinition,
+    type Call,
     type ConcreteStep,
     type EvoalAstType,
     type Expression,
@@ -18,6 +20,8 @@ import {
 } from '../generated/ast.js';
 import { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import {
+    calls,
+    RESAMPLE,
     resampleCallsOf,
     stepsOfPipeline,
     TEST_DATA_SET,
@@ -46,10 +50,14 @@ interface LearningSteps {
 
 /**
  * Registers the checks of the rules between the steps and the use cases of an MLL module with the language. Java
- *   derives the use cases that the module leaves out (`UseCaseDerivation`) and does not check these rules.
+ *   derives the use cases that the module leaves out (`UseCaseDerivation`) and does not check these rules. The place of
+ *   `'resample'` is checked in the files of all languages.
  */
 export function registerUseCaseChecks(services: LangiumCoreServices): void {
-    services.validation.ValidationRegistry.register<EvoalAstType>({ MachineLearningModule: checkModule });
+    services.validation.ValidationRegistry.register<EvoalAstType>({
+        Call: checkPlaceOfResample,
+        MachineLearningModule: checkModule
+    });
 }
 
 /**
@@ -180,12 +188,33 @@ function checkRecordedRows({ withStatements }: UseCases, accept: ValidationAccep
 }
 
 /**
- * Reports each call of `'resample'` in a loop, and each whose scheme another call uses already, also one of the
- *   derived use case for `assessing with`: only the values of the last one are kept.
+ * Reports a call of `'resample'` outside of the written-out resampling use case. A training loads the data that a scheme
+ *   names only for this use case (`EClassProvider` of Java), and a run of another file has no learning to assess.
+ */
+function checkPlaceOfResample(call: Call, accept: ValidationAcceptor): void {
+    if(!calls(call, RESAMPLE)) {
+        return;
+    }
+
+    const module = AstUtils.findRootNode(call);
+    const isLearningFile = isMachineLearningModule(module);
+    if(isLearningFile && resampleCallsOf(module).includes(call)) {
+        return;
+    }
+
+    const message = isLearningFile
+                    ? "'resample' can only be called in 'specify resampling'. Move the call there, or name the scheme "
+                      + "in 'assessing with'."
+                    : "'resample' can only be called in 'specify resampling' of an MLL file, since it assesses the "
+                      + 'learning of a training. Remove the call.';
+    accept('error', message, { node: call, property: 'function' });
+}
+
+/**
+ * Reports each call of `'resample'` in a loop, and each whose scheme another call uses already: only the values of the
+ *   last one are kept.
  */
 function checkResampleCalls(module: MachineLearningModule, accept: ValidationAcceptor): void {
-    const isDerived = module.resamplingUseCase === undefined;
-    const derived = new Set(isDerived ? module.task?.resampling.map(schemeNameOf) : []);
     const called = new Set<string>();
     for(const call of resampleCallsOf(module)) {
         if(AstUtils.hasContainerOfType(call, isForStatement)) {
@@ -201,11 +230,10 @@ function checkResampleCalls(module: MachineLearningModule, accept: ValidationAcc
             continue;
         }
 
-        const other = called.has(name) ? 'another call uses as well' : "'assessing with' states as well";
-        if(called.has(name) || derived.has(name)) {
+        if(called.has(name)) {
             accept('error',
-                   `'resample' is called with the scheme '${name}', which ${other}, but ${NAMES_DATA_SET}, so only the `
-                   + 'last values are kept. Use each scheme once.',
+                   `'resample' is called with the scheme '${name}', which another call uses as well, but `
+                   + `${NAMES_DATA_SET}, so only the last values are kept. Use each scheme once.`,
                    { node: call, property: 'parameters', index: 0 });
         }
 

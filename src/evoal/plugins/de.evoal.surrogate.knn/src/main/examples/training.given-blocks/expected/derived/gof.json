@@ -1,0 +1,22 @@
+{
+  "y:0" : {
+    "de.evoal.surrogate.ml.rmse" : {
+      "training" : 0.0,
+      "block-cross-validation" : {
+        "mean" : 1.007622981820331,
+        "standard-deviation" : 1.0105747054737417,
+        "pooled" : 1.334634781503914,
+        "values" : [ 2.384848003542364, 0.25, 0.25, 1.14564392373896 ]
+      }
+    },
+    "de.evoal.surrogate.ml.R²" : {
+      "training" : 1.0,
+      "block-cross-validation" : {
+        "mean" : 0.9688736267645719,
+        "standard-deviation" : 0.03437467460818696,
+        "pooled" : 0.9679144385026738,
+        "values" : [ 0.9407552083333334, 0.9989754098360656, 0.9982638888888888, 0.9375 ]
+      }
+    }
+  }
+}

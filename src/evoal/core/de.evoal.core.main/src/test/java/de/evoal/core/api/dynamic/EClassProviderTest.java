@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,10 +25,23 @@ import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.definitions.RepresentationType;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.languages.v202704.base.definitions.UntypedBaseDataDescription;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
+import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.languages.v202704.ddl.DdlFactory;
+import de.evoal.languages.v202704.execution.Block;
+import de.evoal.languages.v202704.execution.CallStatement;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.generator.ConcreteStep;
+import de.evoal.languages.v202704.generator.GeneratorFactory;
+import de.evoal.languages.v202704.mll.MachineLearningModule;
+import de.evoal.languages.v202704.mll.MllFactory;
+import de.evoal.languages.v202704.mll.TaskDescription;
 import de.evoal.languages.v202704.ol.MinimiseGoal;
 import de.evoal.languages.v202704.ol.OLFactory;
 import de.evoal.languages.v202704.ol.ProblemInstance;
@@ -42,6 +56,19 @@ public class EClassProviderTest {
     private static final int NUMBER_OF_DESCRIPTIONS = 30;
 
     private final EClassProvider provider = new EClassProvider();
+
+    /**
+     * @return The call statement of a function with the arguments, e.g. {@code 'resample'(scheme, [...], [...])}.
+     */
+    private static CallStatement callOf(final Expression... arguments) {
+        final Call call = ExpressionsFactory.eINSTANCE.createCall();
+        call.getParameters().addAll(List.of(arguments));
+
+        final CallStatement statement = ExecutionFactory.eINSTANCE.createCallStatement();
+        statement.setCall(call);
+
+        return statement;
+    }
 
     private static List<String> declaredNames(final String prefix) {
         return IntStream.range(0, NUMBER_OF_DESCRIPTIONS)
@@ -61,6 +88,19 @@ public class EClassProviderTest {
         description.setRepresentation(RepresentationType.REAL);
 
         return description;
+    }
+
+    /**
+     * @return An instance with one attribute of the value, e.g. {@code 'given-blocks' { feature := data 'b'; }}.
+     */
+    private static Instance instanceWith(final Expression value) {
+        final Attribute attribute = ExpressionsFactory.eINSTANCE.createAttribute();
+        attribute.setValue(value);
+
+        final Instance instance = ExpressionsFactory.eINSTANCE.createInstance();
+        instance.getAttributes().add(attribute);
+
+        return instance;
     }
 
     private static TypeDefinitionReference reference(final DataDescription description) {
@@ -226,6 +266,61 @@ public class EClassProviderTest {
             // then
             final List<String> featureNames = featureNames(spaces.getSecond());
             Assertions.assertEquals(goalNames, featureNames);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a machine learning module whose resampling schemes name data outside the learning task")
+    class ResamplingSchemesOfAMachineLearningModule {
+        private final DataDescription input = description("x");
+
+        private final DataDescription output = description("y");
+
+        private final DataDescription ofAssessingWith = description("a");
+
+        private final DataDescription ofUseCase = description("b");
+
+        private final DataDescription ofStep = description("c");
+
+        private final MachineLearningModule module = MllFactory.eINSTANCE.createMachineLearningModule();
+
+        @BeforeEach
+        public void setUp() {
+            final TaskDescription task = MllFactory.eINSTANCE.createTaskDescription();
+            task.getInputs().add(input);
+            task.getOutputs().add(output);
+            // assessing with ['block-cross-validation' { blocks := 'given-blocks' { feature := data 'a'; }; }]
+            task.getResampling().add(instanceWith(instanceWith(reference(ofAssessingWith))));
+            module.setTask(task);
+        }
+
+        @Test
+        public void aWrittenOutUseCaseAddsItsDataAfterTheDataOfAssessingWith() {
+            // given
+            final ConcreteStep step = GeneratorFactory.eINSTANCE.createConcreteStep();
+            step.getReads().add(reference(ofStep));
+            final ArrayExpression learning = ExpressionsFactory.eINSTANCE.createArrayExpression();
+            learning.getValues().add(step);
+
+            final Block resampling = ExecutionFactory.eINSTANCE.createBlock();
+            resampling.getStatements().add(callOf(instanceWith(instanceWith(reference(ofUseCase))), learning,
+                                                  ExpressionsFactory.eINSTANCE.createArrayExpression()));
+            module.setResamplingUseCase(resampling);
+
+            // when
+            final EClass eClass = provider.eClassFor(module);
+
+            // then
+            Assertions.assertEquals(List.of("x", "y", "a", "b"), featureNames(eClass));
+        }
+
+        @Test
+        public void withoutAWrittenOutUseCaseTheDataOfAssessingWithFollowsTheTask() {
+            // when
+            final EClass eClass = provider.eClassFor(module);
+
+            // then
+            Assertions.assertEquals(List.of("x", "y", "a"), featureNames(eClass));
         }
     }
 

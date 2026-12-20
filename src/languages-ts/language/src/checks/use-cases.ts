@@ -20,6 +20,9 @@ import { EXECUTE } from './execute-checks.js';
 import { Settings } from './settings.js';
 import { SURROGATE_PIPELINE_MODULE } from './type-checker.js';
 
+/** The function that assesses the learning with a resampling scheme. */
+export const RESAMPLE = `${SURROGATE_PIPELINE_MODULE}.resample`;
+
 /** The data set of the training rows, as `GoodnessOfFit.TRAINING` of Java. */
 export const TRAINING_DATA_SET = 'training';
 
@@ -76,7 +79,7 @@ export interface UseCase {
     /** The steps of each `'execute'`, also of those in `specify gof` if the use case calls `'gof-calculator'`. */
     readonly executions: readonly (readonly ExecutedStep[])[];
 
-    /** The calls of `'resample'`. */
+    /** The calls of `'resample'`, which only resampling has. */
     readonly resamplings: readonly Resampling[];
 }
 
@@ -102,12 +105,17 @@ export function calls(call: Call, qualifiedName: string): boolean {
 }
 
 /**
- * @returns The calls of `'resample'` in the module, in the order of the file.
+ * @returns The calls of `'resample'` in the written-out resampling use case, in the order of the file. Every other call
+ *   of the function is an error.
  */
 export function resampleCallsOf(module: MachineLearningModule): Call[] {
-    return AstUtils.streamAllContents(module)
+    if(module.resamplingUseCase === undefined) {
+        return [];
+    }
+
+    return AstUtils.streamAllContents(module.resamplingUseCase)
                    .filter(isCall)
-                   .filter(call => calls(call, `${SURROGATE_PIPELINE_MODULE}.resample`))
+                   .filter(call => calls(call, RESAMPLE))
                    .toArray();
 }
 
@@ -300,11 +308,11 @@ function writtenUseCase(name: UseCase['name'], block: Block, module: MachineLear
     const { calls: callsOfUseCase, goodnessOfFit } = callsIn(block, module);
     const executions = callsOfUseCase.filter(call => calls(call, EXECUTE))
                                      .map(call => stepsOfArgument(call.parameters[0], module));
-    const resamplings = callsOfUseCase.filter(call => calls(call, `${SURROGATE_PIPELINE_MODULE}.resample`))
-                                      .map(({ parameters }) => ({
-                                          learning: stepsOfArgument(parameters[1], module),
-                                          assessment: stepsOfArgument(parameters[2], module)
-                                      }));
+    const resampleCalls = name === 'resampling' ? resampleCallsOf(module) : [];
+    const resamplings = resampleCalls.map(({ parameters }) => ({
+        learning: stepsOfArgument(parameters[1], module),
+        assessment: stepsOfArgument(parameters[2], module)
+    }));
 
     return { name, block, goodnessOfFit, executions, resamplings };
 }

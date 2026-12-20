@@ -379,8 +379,9 @@ module 'de.evoal.surrogate.pipeline' {
 	/**
 	 * The training data names the block of each row: rows with the same value of
 	 * <code>feature</code> form a block. The feature is read from the training files in
-	 * addition to the features of the learning task. It must not be an input or output
-	 * feature, and it can be neither an enum nor structured data.
+	 * addition to the features of the learning task, in <code>assessing with</code> and in a
+	 * call of <code>'resample'</code> in a written-out resampling use case. It must not be an
+	 * input or output feature, and it can be neither an enum nor structured data.
 	 */
 	@RequiresRepresentation { representations := ['representation.real', 'representation.integer',
 	                                              'representation.boolean', 'representation.string'];
@@ -402,10 +403,11 @@ module 'de.evoal.surrogate.pipeline' {
 	 * recorded in the data set of the scheme. The final model, its fitted preparation and its
 	 * other values are not changed; <code>'store-model'</code> stores them with the new values.
 	 * In an MLL file, the derived resampling use case calls it for each scheme of
-	 * <code>assessing with [...]</code>. The calls of a module use each scheme at most once, and
-	 * none is in a loop, because the name of a scheme is the name of its data set. The
-	 * <code>assessment</code> steps contain no preparation step, since the prediction prepares the
-	 * rows.
+	 * <code>assessing with [...]</code>. A written-out resampling use case calls it itself and
+	 * needs no <code>assessing with</code>. It can be called nowhere else. The calls use each
+	 * scheme at most once, and none is in a loop, because the name of a scheme is the name of its
+	 * data set. The <code>assessment</code> steps contain no preparation step, since the prediction
+	 * prepares the rows.
 	 */
 	def void 'resample'(instance 'resampling-scheme' scheme, array literal 'learning', array literal 'assessment');
 

@@ -3,6 +3,7 @@ package de.evoal.core.api.dynamic;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.math3.util.Pair;
 
 import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -142,6 +144,24 @@ public class EClassProvider {
     public EClassProvider(final DynamicEClassProvider dynamicClasses, final EcoreModels ecoreModels) {
         this.dynamicClasses = dynamicClasses;
         this.ecoreModels = ecoreModels;
+    }
+
+    /**
+     * Adds the data that the elements and their contents name ({@code data 'x'}), in the order of
+     *   their occurrence. The contents of steps are left out: the standard steps of an MLL module
+     *   name only features of the learning task.
+     */
+    private static void addNamedData(final Collection<? extends EObject> elements, final Set<DataDescription> data) {
+        final TreeIterator<EObject> contents = EcoreUtil.getAllContents(elements, true);
+        while(contents.hasNext()) {
+            final EObject element = contents.next();
+            if(element instanceof Step) {
+                contents.prune();
+            } else if(element instanceof TypeDefinitionReference reference
+                      && reference.getDefinition() instanceof DataDescription description) {
+                data.add(description);
+            }
+        }
     }
 
     /**
@@ -304,8 +324,10 @@ public class EClassProvider {
     /**
      * Returns the class for the data of a machine learning module's task: first
      *   the inputs, then the outputs, each in the order of the task definition,
-     *   then the data that its resampling schemes name (e.g. the feature of
-     *   {@code 'given-blocks'}), in the order of their occurrence.
+     *   then the data that the resampling schemes of {@code assessing with} name,
+     *   then the data that a written-out resampling use case names outside its
+     *   steps (e.g. the feature of {@code 'given-blocks'} in both), each in the
+     *   order of its occurrence.
      *
      * @param module The machine learning module.
      * @return The cached or newly created class.
@@ -325,13 +347,13 @@ public class EClassProvider {
                         )
                       .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        EcoreUtil.<Object>getAllContents(module.getTask().getResampling(), true)
-                 .forEachRemaining(element -> {
-                     if(element instanceof TypeDefinitionReference reference
-                             && reference.getDefinition() instanceof DataDescription description) {
-                         references.add(description);
-                     }
-                 });
+        addNamedData(module.getTask().getResampling(), references);
+
+        // after the schemes of assessing with, so that the features of no other module change their order
+        final Block resampling = module.getResamplingUseCase();
+        if(resampling != null) {
+            addNamedData(List.of(resampling), references);
+        }
 
         final EClass result = eClassOf(references);
 
