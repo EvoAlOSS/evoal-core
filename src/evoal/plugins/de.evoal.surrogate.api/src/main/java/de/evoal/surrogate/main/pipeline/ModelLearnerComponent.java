@@ -51,6 +51,8 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
 
     private URI modelURI;
 
+    private Space outputSpace;
+
     @Inject
     private EAnnotationHelper annotationsHelper;
 
@@ -74,7 +76,7 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         final List<EStructuralFeature> outputFeatures = helper.lookup(configuration, "output-features");
 
         final Space inputSpace = getPipelineSpace().subSpace(inputFeatures);
-        final Space outputSpace = getPipelineSpace().subSpace(outputFeatures);
+        outputSpace = getPipelineSpace().subSpace(outputFeatures);
 
         log.info("Creating model learner.");
         try {
@@ -95,12 +97,21 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         return this;
     }
 
+    /**
+     * Learns the model from the collected rows and gives it its prediction pipeline.
+     *
+     * @throws IllegalStateException before the model is learned, if predicting runs a preparation step
+     *   that learning did not run (see {@link PredictionPipeline#executable}).
+     */
     @Override
     public void close() {
+        // all rows passed the preparation steps, so they have fitted their parameters
+        final PipelineDefinition predicting = (PipelineDefinition) getContext().getByName("predicting");
+        final FittedParameters fitted = FittedParameters.of(getContext());
+        final PipelineDefinition executable = PredictionPipeline.executable(predicting, fitted, outputSpace);
+
         learner.learn();
         final ModelFunction function = learner.toFunction();
-        final PipelineDefinition predicting = (PipelineDefinition) getContext().getByName("predicting");
-        final PipelineDefinition executable = PredictionPipeline.executable(predicting, FittedParameters.of(getContext()), function.getOutput());
         final ModelFunctionData data = functionFactory.create(modelURI, function)
                                                      .withPipeline(PredictionPipeline.of(executable, getPipelineSpace(), function));
 

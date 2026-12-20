@@ -231,25 +231,44 @@ public class MLLModelConverter extends GeneratorSwitch<Object> {
 
         final Map<DataDescription, EStructuralFeature> featureMap = helper.featuresOf(space.getEClass());
 
+        final String name = step.getInstance().getDefinition().getName();
+
         step.getReads()
                 .stream()
-                .map(TypeDefinitionReference::getDefinition)
-                .map(DataDescription.class::cast)
-                .map(featureMap::get)
+                .map(reference -> featureOf(featureMap, reference, "The step '" + name + "' reads"))
                 .forEach(result.getReads()::add);
 
         step.getWrites()
                 .stream()
-                .map(TypeDefinitionReference::getDefinition)
-                .map(DataDescription.class::cast)
-                .map(featureMap::get)
+                .map(reference -> featureOf(featureMap, reference, "The step '" + name + "' writes"))
                 .forEach(result.getWrites()::add);
 
         return result;
     }
 
+    /**
+     * @param features The features of the space by their data.
+     * @param reference The data that a step reads or writes.
+     * @param use The start of the message for unknown data, e.g. {@code The step 'condition-filter' reads}.
+     * @return The feature of the data.
+     * @throws IllegalArgumentException if the space has no feature for the data.
+     */
+    private static EStructuralFeature featureOf(final Map<DataDescription, EStructuralFeature> features,
+                                                final TypeDefinitionReference reference, final String use) {
+        final DataDescription data = (DataDescription) reference.getDefinition();
+        final EStructuralFeature feature = features.get(data);
+        if(feature == null) {
+            throw new IllegalArgumentException(use + " '" + data.getName()
+                                               + "', which is no feature of the learning task.");
+        }
+
+        return feature;
+    }
+
     @Override
     public Object defaultCase(EObject object) {
-        throw new UnsupportedOperationException("Not supported yet: " + object);
+        final String type = object.eClass().getName();
+        throw new UnsupportedOperationException("An MLL module cannot contain a pipeline step of the type '" + type
+                                                + "'.");
     }
 }

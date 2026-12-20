@@ -2,6 +2,7 @@ package de.evoal.surrogate.api.function;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.surrogate.api.io.ModelReader;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.api.io.ModelStorageFactory;
@@ -126,8 +127,11 @@ public class ModelFunctionFactory {
     /**
      * Loads the model of a storage. The writer is only looked up if the model type has one for
      *   the format; a loaded model is not stored again, and a foreign ONNX model has none.
+     *
+     * @throws IllegalStateException naming the model file if its prediction pipeline cannot run, e.g.
+     *   because a preparation step has no parameters.
      */
-    private ModelFunctionData load(final ModelStorage storage) {
+    private ModelFunctionData load(final URI location, final ModelStorage storage) {
         final String modelName = storage.getModelName();
         final Optional<ModelReader> reader = reader(storage, modelName);
         final Optional<ModelWriter> writer = writableFormats(modelName).contains(storage.getStorageExtension())
@@ -138,13 +142,25 @@ public class ModelFunctionFactory {
         final ModelFunctionData data = new ModelFunctionData(function, reader, writer);
 
         return storage.getPredictionPipeline()
-                      .map(pipeline -> data.withPipeline(PredictionPipeline.of(pipeline, storage.getPipelineSpace(), function)))
+                      .map(pipeline -> pipelineOf(location, storage, pipeline, function))
+                      .map(data::withPipeline)
                       .orElse(data);
+    }
+
+    private static PredictionPipeline pipelineOf(final URI location, final ModelStorage storage,
+                                                 final PipelineDefinition pipeline, final ModelFunction function) {
+        final Space space = storage.getPipelineSpace();
+        try {
+            return PredictionPipeline.of(pipeline, space, function);
+        } catch(final IllegalStateException e) {
+            throw new IllegalStateException("Cannot use the model file '" + location.getPath() + "'. "
+                                            + e.getMessage(), e);
+        }
     }
 
     public ModelFunctionData load(final URI location, final Space inputSpace, final Space outputSpace) {
         final ModelStorage storage = factory.create(location, inputSpace, outputSpace);
 
-        return load(storage);
+        return load(location, storage);
     }
 }

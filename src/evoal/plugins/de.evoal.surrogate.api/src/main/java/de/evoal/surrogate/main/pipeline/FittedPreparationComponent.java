@@ -7,6 +7,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineStreamProcessor;
 import de.evoal.surrogate.api.function.FittedParameters;
+import de.evoal.surrogate.api.function.PredictionPipeline;
 import jakarta.inject.Inject;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,8 @@ import java.util.stream.Stream;
  *   {@code features} with parameters of that feature. If the configuration states the
  *   parameters, the step applies them row by row; otherwise it collects the whole stream, fits
  *   the parameters on it, records them ({@link FittedParameters}) and passes the transformed
- *   rows on. With {@code inverse}, the step undoes the transformation.
+ *   rows on. It only fits while learning: {@link PredictionPipeline} rejects a step without
+ *   parameters. With {@code inverse}, the step undoes the transformation.
  */
 @Slf4j
 public abstract class FittedPreparationComponent extends PipelineComponentImpl implements PipelineStreamProcessor {

@@ -94,10 +94,12 @@ module 'de.evoal.surrogate.pipeline' {
 	 * parameters while learning if the module does not state them; stated parameters are kept,
 	 * and stating only some of them is an error. Predicting and testing never refit: the model
 	 * file stores the steps with their fitted parameters in its prediction pipeline, which
-	 * prepares the inputs, predicts and undoes the steps on the outputs. The step reads and
+	 * prepares the inputs, predicts and undoes the steps on the outputs. A training stops with
+	 * an error before it learns the model if predicting runs a step whose parameters learning
+	 * did not fit, and a model file with such a step is rejected. The step reads and
 	 * writes the features it names. The optional attributes of a preparation step are its
 	 * fitted parameters, arrays with one value per feature in the order of
-	 * <code>features</code>.
+	 * <code>features</code>. A step whose type has none has nothing to fit.
 	 */
 	@InvertibleOnOutputs {}
 	abstract type 'preparation-step' extends Processor {

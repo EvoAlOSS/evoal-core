@@ -36,6 +36,10 @@ import java.util.Optional;
  *
  * <p>A model without stored pipeline (a foreign ONNX model) has the implicit pipeline that only
  *   predicts with the model function.</p>
+ *
+ * <p>No step fits its parameters while predicting: a preparation step without them is an error, when the
+ *   pipeline is built after learning ({@link #executable}) and when it is read from a model file
+ *   ({@link #of}).</p>
  */
 @Slf4j
 public final class PredictionPipeline {
@@ -96,8 +100,12 @@ public final class PredictionPipeline {
      * @param space The space of the rows: all input and output features of the model.
      * @param function The model function that {@code 'model-prediction'} applies.
      * @return The pipeline.
+     * @throws IllegalStateException if a preparation step has no parameters, e.g. in an old model file,
+     *   or if the pipeline has no {@code 'model-prediction'}.
      */
     public static PredictionPipeline of(final @NonNull PipelineDefinition definition, final @NonNull Space space, final @NonNull ModelFunction function) {
+        requireParameters(definition, "The model would fit them on the first predicted row. Train it again.");
+
         final List<Step> steps = flatten(definition);
         final int prediction = indexOfPrediction(steps);
 
@@ -133,6 +141,8 @@ public final class PredictionPipeline {
      * @param fitted The fitted parameters of the preparation steps.
      * @param outputs The output features of the model.
      * @return A new, self-contained pipeline.
+     * @throws IllegalStateException if a preparation step has neither fitted nor stated parameters,
+     *   because learning did not run it.
      */
     public static PipelineDefinition executable(final @NonNull PipelineDefinition predicting, final @NonNull FittedParameters fitted,
                                                 final @NonNull Collection<EStructuralFeature> outputs) {
@@ -142,6 +152,8 @@ public final class PredictionPipeline {
 
         Collections.reverse(inverses);
         result.getSteps().addAll(inverses);
+        requireParameters(result, "Learning did not run them. State them in 'specify preparation', and run pipeline "
+                                  + "'preparation' before every 'model-learner' and in predicting.");
 
         log.info("Executable prediction pipeline: {}.", describe(result));
         return result;
@@ -157,9 +169,7 @@ public final class PredictionPipeline {
             final EObject configuration = ((ConcreteStep) step).getConfiguration();
             final StringBuilder text = new StringBuilder("'").append(configuration.eClass().getName()).append("'");
             if(DynamicEClassProvider.isInstanceOf(configuration, PREPARATION_STEP)) {
-                text.append(' ').append(featuresOf(configuration).stream()
-                                                                 .map(f -> ((EStructuralFeature) f).getName())
-                                                                 .toList());
+                text.append(' ').append(featureNamesOf(configuration));
                 final EStructuralFeature inverse = configuration.eClass().getEStructuralFeature("inverse");
                 if(inverse != null && Boolean.TRUE.equals(configuration.eGet(inverse))) {
                     text.append(" (inverse)");
@@ -224,6 +234,79 @@ public final class PredictionPipeline {
 
     private static List<?> featuresOf(final EObject configuration) {
         return (List<?>) configuration.eGet(configuration.eClass().getEStructuralFeature("features"));
+    }
+
+    /**
+     * Checks that every preparation step of a pipeline has its parameters, because a step without them
+     *   would fit them on the first predicted row.
+     *
+     * @param definition The pipeline.
+     * @param explanation The end of the message: the cause and what to do.
+     * @throws IllegalStateException naming the steps without parameters and their features.
+     */
+    private static void requireParameters(final PipelineDefinition definition, final String explanation) {
+        final List<String> incomplete = flatten(definition).stream()
+                                                           .map(step -> ((ConcreteStep) step).getConfiguration())
+                                                           .filter(PredictionPipeline::lacksParameters)
+                                                           .map(PredictionPipeline::describeMissingParameters)
+                                                           .distinct()
+                                                           .toList();
+        if(incomplete.isEmpty()) {
+            return;
+        }
+
+        final String steps = String.join(", ", incomplete);
+        throw new IllegalStateException("The prediction pipeline has preparation steps without parameters: " + steps
+                                        + ". " + explanation);
+    }
+
+    private static boolean lacksParameters(final EObject configuration) {
+        return DynamicEClassProvider.isInstanceOf(configuration, PREPARATION_STEP)
+                && !missingParametersOf(configuration).isEmpty();
+    }
+
+    /**
+     * Finds the parameters that a preparation step would have to fit. The parameters of a step are the
+     *   optional array attributes of its type, with one value per feature (see {@code 'preparation-step'} in
+     *   {@code pipeline.dl}). A type without such attributes, or a step that names no features, has nothing to
+     *   fit.
+     *
+     * @param configuration The configuration of a preparation step.
+     * @return The names of the parameters without values.
+     */
+    private static List<String> missingParametersOf(final EObject configuration) {
+        if(featuresOf(configuration).isEmpty()) {
+            return List.of();
+        }
+
+        return configuration.eClass()
+                            .getEAllStructuralFeatures()
+                            .stream()
+                            .filter(EStructuralFeature::isMany)
+                            .filter(DynamicEClassProvider::isOptional)
+                            .filter(parameter -> !configuration.eIsSet(parameter))
+                            .map(EStructuralFeature::getName)
+                            .toList();
+    }
+
+    /**
+     * @return The type, the features and the missing parameters of a preparation step, e.g.
+     *   {@code 'min-max-normalisation' of [x:0] (minimum, maximum)}.
+     */
+    private static String describeMissingParameters(final EObject configuration) {
+        final String type = configuration.eClass().getName();
+        final List<String> features = featureNamesOf(configuration);
+        final List<String> missing = missingParametersOf(configuration);
+        final String parameters = String.join(", ", missing);
+
+        return "'" + type + "' of " + features + " (" + parameters + ")";
+    }
+
+    private static List<String> featureNamesOf(final EObject configuration) {
+        return featuresOf(configuration).stream()
+                                        .map(EStructuralFeature.class::cast)
+                                        .map(EStructuralFeature::getName)
+                                        .toList();
     }
 
     /**

@@ -171,7 +171,7 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
         while(!parser.hasToken(JsonToken.END_ARRAY)) {
             final String featureName = parser.getValueAsString();
             //log.info("Using feature '{}'.", featureName);
-            final EStructuralFeature feature = space.getEClass().getEStructuralFeature(featureName);
+            final EStructuralFeature feature = featureOf(featureName);
 
             features.add(feature);
             parser.nextValue();
@@ -215,14 +215,26 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
     private Object featuresOf(final JsonNode data) {
         final List<EStructuralFeature> features = new ArrayList<>();
         for(final JsonNode name : data) {
-            final EStructuralFeature feature = space.getEClass().getEStructuralFeature(name.asString());
-            if(feature == null) {
-                throw new IllegalStateException("The model file refers to the unknown feature '" + name.asString() + "'.");
-            }
+            final String featureName = name.asString();
+            final EStructuralFeature feature = featureOf(featureName);
             features.add(feature);
         }
 
         return features;
+    }
+
+    /**
+     * @param name The name of a feature in the model file.
+     * @return The feature of the space.
+     * @throws IllegalStateException if the space has no feature of this name.
+     */
+    private EStructuralFeature featureOf(final String name) {
+        final EStructuralFeature feature = space.getEClass().getEStructuralFeature(name);
+        if(feature == null) {
+            throw new IllegalStateException("The model file refers to the unknown feature '" + name + "'.");
+        }
+
+        return feature;
     }
 
     private static Object valueOf(final JsonNode value) {
@@ -241,8 +253,18 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
         return value.asString();
     }
 
+    /**
+     * @param name The qualified name of the DL type of a pipeline step.
+     * @return The type.
+     * @throws IllegalStateException if the name has no module, or the module has no such type.
+     * @throws IllegalArgumentException if the module is not found.
+     */
     private ClassDefinition findClassDefinition(final String name) {
         final int index = name.lastIndexOf(".");
+        if(index < 0) {
+            throw unknownType(name);
+        }
+
         final String packageName = name.substring(0, index);
         final String className = name.substring(index + 1);
 
@@ -256,7 +278,12 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
                 .stream()
                 .filter(d -> className.equals(d.getName()))
                 .findFirst()
-                .get();
+                .orElseThrow(() -> unknownType(name));
+    }
+
+    private static IllegalStateException unknownType(final String name) {
+        return new IllegalStateException("The model file refers to the unknown type '" + name
+                                         + "' of a pipeline step.");
     }
 
     private void assertArrayStart(final JsonParser parser) {
