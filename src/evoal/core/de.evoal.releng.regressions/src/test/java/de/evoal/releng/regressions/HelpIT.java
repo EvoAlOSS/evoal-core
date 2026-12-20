@@ -84,7 +84,7 @@ public class HelpIT {
     public void theSearchListsItsParameters() {
         assertParameters("heuristic-search",
                          "optimisation:optimisation-configuration-file", "optimisation:evaluation-output-folder",
-                         "surrogate:pre-trained", "surrogate:training-data-file");
+                         "surrogate:training-data-file");
     }
 
     @Test
@@ -92,7 +92,7 @@ public class HelpIT {
         assertParameters("heuristic-search-evaluation",
                          "optimisation:optimisation-configuration-file", "optimisation:evaluation-output-folder",
                          "optimisation:evaluation-iterations", "optimisation:target-points-file",
-                         "surrogate:pre-trained", "surrogate:training-data-file");
+                         "surrogate:training-data-file");
     }
 
     @Test

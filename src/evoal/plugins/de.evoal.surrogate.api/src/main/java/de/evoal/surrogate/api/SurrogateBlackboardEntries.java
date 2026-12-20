@@ -24,13 +24,6 @@ public class SurrogateBlackboardEntries implements BlackboardEntries {
     public static final String SURROGATE_CONFIGURATION_FILE = "surrogate:configuration-file";
 
     /**
-     * File containing a pre-trained surrogate.
-     */
-    @Commandline(main = {HeuristicSearchMain.NAME, HeuristicSearchEvaluation.NAME}, name = "surrogate:pre-trained",
-                 doc = "File containing a pre-trained surrogate function written by \"surrogate-training\".")
-    public static final String SURROGATE_PRETRAINED_FILE = "surrogate:pre-trained";
-
-    /**
      * File containing the training data; read into {@link #SURROGATE_TRAINING_DATA} when a
      *   'training-population' without 'training-file' needs it.
      */

@@ -1218,7 +1218,7 @@ same for 1 or 64 threads.
 | Option | Meaning |
 |---|---|
 | `-Bcore:evaluation-threads=<n>` | number of threads that evaluate (default: number of processors) |
-| `EVOAL_THREADS=<n>` | the same for the start scripts (`evoal-search.sh`, `evoal-evaluate-search.sh`, `evoal-search-with-surrogate.sh`) |
+| `EVOAL_THREADS=<n>` | the same for the start scripts (`evoal-search.sh`, `evoal-evaluate-search.sh`) |
 
 The number of threads is logged, but not recorded in the memory model.
 
