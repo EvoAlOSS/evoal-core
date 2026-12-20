@@ -50,10 +50,10 @@ Every run records its provenance in `provenance/<generator file>/` of the execut
 (`RunRecord` of core, written by core's main class after the run): `environment.json`,
 `files.json` (configuration files, the files of `reader`, `writer`, `template` and `'csv-writer'`
 and every file that `'memory-model-reader'` opens, with their SHA-256) and copies of the configuration files. `PipelineRunner` writes the literature
-of the pipelines' components into the same folder (`citations.bib`, `ConfigurationLiterature` of
-core over the pipeline, execution and expression packages of the runtime model); a
-`'trained-model'` step also cites the types its model file records (`SurrogateLiterature` of
-surrogate.api).
+of the pipelines' components and of the functions that the program calls into the same folder
+(`citations.bib`, `ConfigurationLiterature` of core over the pipeline, execution and expression
+packages of the runtime model). A `'trained-model'` step also cites the types its model file records
+(`SurrogateLiterature` of surrogate.api).
 
 ### Variables in file names
 

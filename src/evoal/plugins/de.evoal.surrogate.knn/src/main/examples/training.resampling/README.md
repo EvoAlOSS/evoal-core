@@ -17,11 +17,13 @@ on parts of the training data and assesses the rows it held out; EvoAl derives t
 `resampling` use case for them, and the final model is the same as without them:
 
 - `'k-fold-cross-validation' { 'k' := 5; }`: five folds of shuffled rows, each held out once
-  (Stone 1974, https://doi.org/10.1111/j.2517-6161.1974.tb00994.x; Arlot and Celisse 2010,
+  (Geisser 1975, https://doi.org/10.1080/01621459.1975.10479865, and Arlot and Celisse 2010,
   https://doi.org/10.1214/09-SS054).
-- `'leave-one-out-cross-validation' {}`: each row held out once.
+- `'leave-one-out-cross-validation' {}`: each row held out once (Stone 1974,
+  https://doi.org/10.1111/j.2517-6161.1974.tb00994.x).
 - `'bootstrap' { 'repetitions' := 50; }`: 50 times 41 rows drawn with replacement, assessed on
-  the rows not drawn (Efron 1979, https://doi.org/10.1214/aos/1176344552).
+  the rows not drawn (Efron 1979, https://doi.org/10.1214/aos/1176344552, and Efron 1983,
+  https://doi.org/10.1080/01621459.1983.10477973).
 - `'block-cross-validation' { blocks := 'grid-blocks' { intervals := 4; }; }`: the range of
   x is cut into four intervals, each held out once, so the surrogate predicts a quarter of the
   range it never saw (Roberts et al. 2017, https://doi.org/10.1111/ecog.02881).
@@ -73,6 +75,6 @@ seed 42:
   large errors of the outer blocks more than the mean of the four block RMSEs does.
 - Leave-one-out has no R² per part: on a single held-out row R² is undefined, and the log warns
   once. Its pooled R² (also called Q²) uses all 41 cross-validated predictions, and its pooled
-  RMSE is the root of the PRESS statistic (Allen 1974,
-  https://doi.org/10.1080/00401706.1974.10489157) divided by the number of rows.
+  RMSE is √(PRESS / n) with the prediction sum of squares PRESS (Allen 1974,
+  https://doi.org/10.1080/00401706.1974.10489157) of the n = 41 rows.
 - `output/model.pson` stores the same values with each output feature.

@@ -13,7 +13,7 @@ module 'de.evoal.surrogate.pipeline' {
      */
 	type 'trained-model' extends Processor {
 	    /**
-	     * Name of the pson file storing surrogate model.
+	     * The model file of the surrogate, a PSON or an ONNX file.
 	     **/
 	    'model-file' : string;
 	}
@@ -264,26 +264,30 @@ module 'de.evoal.surrogate.pipeline' {
 	 * The pooled value is the measure on the held-out rows of all parts together, each with
 	 * the prediction of its part's model; it is left out if the measure is undefined on them.
 	 * For k-fold, leave-one-out and block cross-validation every row is held out once, so it is
-	 * the measure on the cross-validated predictions; for leave-one-out, rmse is the root of
-	 * the PRESS statistic (Allen 1974) divided by the number of rows. The mean over the parts
-	 * differs from it if the parts are small: R² and rrse of a part compare with the mean of
-	 * the part's rows, and the mean of the parts' rmse is not the rmse of all predictions,
-	 * because rmse is the root of a mean (Forman and Scholz 2010 show this for the F-measure
-	 * and recommend computing it from the counts of all folds; a plain mean such as the error
-	 * rate gives the same value either way when the parts have equal size). For the bootstrap,
-	 * a row counts as often as it is out of bag.
-	 * The splits use the random stream <code>de.evoal.surrogate.pipeline.resample/&lt;scheme&gt;</code>
-	 * of the run (<code>core:seed</code>), so the same seed gives the same parts.
+	 * the measure on the cross-validated predictions. For leave-one-out, the pooled rmse is
+	 * √(PRESS / n) with the prediction sum of squares PRESS (Allen 1974) of the n rows. The
+	 * mean over the parts differs from the pooled value if the parts are small: R² and rrse of
+	 * a part compare with the mean of the part's rows, and the mean of the parts' rmse is not
+	 * the rmse of all predictions, because rmse is the root of a mean. For R² and rrse, the
+	 * pooled value is the better estimate: Hawinkel, Waegeman and Maere (2024) show that the
+	 * mean of R² over the folds is biased downwards and varies strongly for few rows. Forman
+	 * and Scholz (2010) recommend the pooled value for the F-measure. A plain mean such as the
+	 * error rate gives the same value either way if the parts have equal size. For the
+	 * bootstrap, a row counts as often as it is out of bag.
+	 * The splits use the random stream
+	 * <code>de.evoal.surrogate.pipeline.resample/&lt;scheme&gt;@&lt;path of the instance&gt;</code>
+	 * of the run (<code>core:seed</code>), so the same seed gives the same parts. The path is the
+	 * place of the scheme in the MLL file.
 	 */
-	@Literature { keys := ["allen1974relationship", "forman2010apples"]; }
+	@Literature { keys := ["allen1974relationship", "forman2010apples", "hawinkel2024outofsample"]; }
 	abstract type 'resampling-scheme' {}
 
 	/**
-	 * k-fold cross-validation (Stone 1974; Arlot and Celisse 2010): shuffles the rows and
-	 * splits them into <code>'k'</code> folds whose sizes differ by at most one; each fold is
-	 * held out once.
+	 * k-fold cross-validation (Geisser 1975, called V-fold by Arlot and Celisse 2010): shuffles
+	 * the rows and splits them into <code>'k'</code> folds whose sizes differ by at most one.
+	 * Each fold is held out once.
 	 */
-	@Literature { keys := ["stone1974crossvalidatory", "arlot2010survey"]; }
+	@Literature { keys := ["geisser1975predictive", "arlot2010survey"]; }
 	type 'k-fold-cross-validation' extends 'resampling-scheme' {
 		/**
 		 * The number of folds, at most the number of rows.
@@ -302,11 +306,12 @@ module 'de.evoal.surrogate.pipeline' {
 	type 'leave-one-out-cross-validation' extends 'resampling-scheme' {}
 
 	/**
-	 * Bootstrap (Efron 1979): each repetition draws as many rows as there are with
-	 * replacement, learns on the drawn rows and assesses the rows that were not drawn (out of
-	 * bag). A repetition without out-of-bag rows is skipped with a warning.
+	 * Bootstrap (Efron 1979) with the error on the rows that were not drawn (Efron 1983): each
+	 * repetition draws as many rows as there are with replacement, learns on the drawn rows and
+	 * assesses the rows that were not drawn (out of bag). A repetition without out-of-bag rows
+	 * is skipped with a warning.
 	 */
-	@Literature { keys := ["efron1979bootstrap"]; }
+	@Literature { keys := ["efron1979bootstrap", "efron1983estimating"]; }
 	type 'bootstrap' extends 'resampling-scheme' {
 		/**
 		 * The number of repetitions.
@@ -316,9 +321,11 @@ module 'de.evoal.surrogate.pipeline' {
 	}
 
 	/**
-	 * Block cross-validation (Roberts et al. 2017): the folds are blocks of rows, e.g. regions
-	 * of the input space, and each block is held out once. The surrogate then predicts rows
-	 * outside the region it learned from, so the estimate is the extrapolation error.
+	 * Block cross-validation (Roberts et al. 2017): the folds are blocks of rows, and each block
+	 * is held out once. The blocks decide what the estimate means. With regions of the input
+	 * space (<code>'k-means-blocks'</code> and <code>'grid-blocks'</code>), the surrogate predicts
+	 * rows outside the region it learned from, so it is the extrapolation error. With
+	 * <code>'given-blocks'</code>, it is the error on the rows of a new block.
 	 */
 	@Literature { keys := ["roberts2017crossvalidation"]; }
 	type 'block-cross-validation' extends 'resampling-scheme' {
@@ -336,9 +343,9 @@ module 'de.evoal.surrogate.pipeline' {
 	/**
 	 * Clusters the rows by their input features with k-means (Lloyd 1982): the inputs are
 	 * min-max normalised on the training data, the k-means++ seeding (Arthur and Vassilvitskii
-	 * 2007) chooses the initial centres, and Lloyd iterations move them until no row changes its cluster. Each
-	 * non-empty cluster is a block. The seeding uses the random stream
-	 * <code>de.evoal.surrogate.pipeline.resample/block-cross-validation/k-means-blocks</code>.
+	 * 2007) chooses the initial centres, and Lloyd iterations move them until no row changes its
+	 * cluster. Each non-empty cluster is a block. The seeding uses the random stream
+	 * <code>de.evoal.surrogate.pipeline.resample/block-cross-validation/k-means-blocks@&lt;path of the instance&gt;</code>.
 	 */
 	@Literature { keys := ["lloyd1982least", "arthur2007kmeans"]; }
 	type 'k-means-blocks' extends 'block-definition' {

@@ -284,10 +284,9 @@ module 'de.evoal.core.constraints' {
      *   module it depends on, and the build fails for a key without an entry. A type also
      *   has the literature of its super types. A run lists the literature of the types its
      *   configuration uses in <tt>citations.bib</tt>. A search also cites the functions that
-     *   its problem calls, e.g. {@code correlation} or {@code 'building-block'}. A training
-     *   run does not follow calls, so the literature of a function that an MLL file calls is
-     *   listed by the credits (<tt>--credits</tt>) only. It has no checker: values are not
-     *   checked against it.
+     *   its problem calls, e.g. {@code correlation} or {@code 'building-block'}. A training and
+     *   a pipeline run also cite the functions that the statements of their file call, e.g.
+     *   {@code rrse}. It has no checker: values are not checked against it.
      */
     type Literature extends Constraint {
         /**

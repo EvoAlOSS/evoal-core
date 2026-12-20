@@ -1,11 +1,14 @@
 package de.evoal.surrogate.main.gof.rsquare;
 
-import de.evoal.core.api.math.EvoalMath;
-
 import java.util.OptionalDouble;
 
+import de.evoal.core.api.math.EvoalMath;
+
+import de.evoal.surrogate.main.gof.AssessedValues;
+
 /**
- * The coefficient of determination R² of predicted values:
+ * The coefficient of determination R² of predicted values (Kvålseth 1985, Alexander, Tropsha and
+ *   Winkler 2015):
  *
  * <pre>
  *   R² = 1 - Σ (a_i - p_i)² / Σ (a_i - mean(a))²
@@ -30,6 +33,10 @@ public final class CoefficientOfDetermination {
             throw new IllegalArgumentException("Got " + actual.length + " actual but " + predicted.length + " predicted values.");
         }
 
+        if (AssessedValues.areAllEqual(actual)) {
+            return OptionalDouble.empty();
+        }
+
         double sum = 0.0;
         for (final double value : actual) {
             sum += value;
@@ -41,10 +48,6 @@ public final class CoefficientOfDetermination {
         for (int i = 0; i < actual.length; ++i) {
             unexplainedVariation += EvoalMath.square(actual[i] - predicted[i]);
             totalVariation += EvoalMath.square(actual[i] - mean);
-        }
-
-        if (totalVariation == 0.0) {
-            return OptionalDouble.empty();
         }
 
         return OptionalDouble.of(1.0 - unexplainedVariation / totalVariation);

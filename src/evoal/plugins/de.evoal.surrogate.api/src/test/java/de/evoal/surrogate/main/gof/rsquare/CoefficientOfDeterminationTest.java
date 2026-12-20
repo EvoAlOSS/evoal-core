@@ -61,4 +61,19 @@ public class CoefficientOfDeterminationTest {
             Assertions.assertTrue(rSquare.isEmpty());
         }
     }
+
+    @Nested
+    @DisplayName("given actual values that are three times 0.1, whose mean is rounded")
+    class ConstantActualValuesWithARoundedMean {
+        private final double[] actual = {0.1, 0.1, 0.1};
+
+        @Test
+        public void coefficientIsUndefined() {
+            // when
+            final OptionalDouble rSquare = CoefficientOfDetermination.of(actual, new double[] {0.1, 0.2, 0.3});
+
+            // then
+            Assertions.assertTrue(rSquare.isEmpty());
+        }
+    }
 }

@@ -14,19 +14,41 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.expressions.Attribute;
+import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ExpressionsPackage;
 import de.evoal.languages.v202704.base.expressions.Instance;
+import de.evoal.languages.v202704.execution.Block;
+import de.evoal.languages.v202704.execution.CallStatement;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.ExecutionPackage;
+import de.evoal.models.v202704.optimisation.model.ModelPackage;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 
 /**
  * The definitions that {@link ConfigurationLiterature} finds in instance literals that are not
- *   converted into configurations, e.g. the arguments of a builtin function (#334).
+ *   converted into configurations, e.g. the arguments of a builtin function (#334), and in calls.
  */
 public class ConfigurationLiteratureTest {
+    private static Call call(final FunctionDefinition function) {
+        final Call call = ExpressionsFactory.eINSTANCE.createCall();
+        call.setFunction(function);
+
+        return call;
+    }
+
+    private static FunctionDefinition function(final String name) {
+        final FunctionDefinition function = DefinitionsFactory.eINSTANCE.createFunctionDefinition();
+        function.setName(name);
+
+        return function;
+    }
+
     private static Instance instance(final ClassDefinition type) {
         final Instance instance = ExpressionsFactory.eINSTANCE.createInstance();
         instance.setDefinition(type);
@@ -95,6 +117,57 @@ public class ConfigurationLiteratureTest {
 
             // then
             Assertions.assertEquals(List.of(scheme, blocks), definitions);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a statement of a training that calls 'resample' with a scheme")
+    public class GivenACallInATrainingRun {
+        @Test
+        public void theFunctionAndTheTypesOfItsArgumentsAreAdded() {
+            // given
+            final FunctionDefinition resample = function("resample");
+            final ClassDefinition scheme = type("leave-one-out-cross-validation");
+            final Call call = call(resample);
+            call.getParameters().add(instance(scheme));
+            final CallStatement statement = ExecutionFactory.eINSTANCE.createCallStatement();
+            statement.setCall(call);
+            final Block block = ExecutionFactory.eINSTANCE.createBlock();
+            block.getStatements().add(statement);
+
+            final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
+            final Set<EPackage> packages = Set.of(ExecutionPackage.eINSTANCE, ExpressionsPackage.eINSTANCE);
+            final ConfigurationLiterature walker = new ConfigurationLiterature(evaluator, packages, t -> false, List.of());
+
+            // when
+            final List<Definition> definitions = walker.definitions(block);
+
+            // then
+            Assertions.assertEquals(List.of(resample, scheme), definitions);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an algorithm of a search with a call in an attribute value")
+    public class GivenACallInASearch {
+        @Test
+        public void onlyTheTypeOfTheAlgorithmIsAdded() {
+            // given
+            final ClassDefinition algorithmType = type("local-search");
+            final Attribute attribute = ExpressionsFactory.eINSTANCE.createAttribute();
+            attribute.setValue(call(function("size")));
+            final Instance algorithm = instance(algorithmType);
+            algorithm.getAttributes().add(attribute);
+
+            final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
+            final Set<EPackage> packages = Set.of(ModelPackage.eINSTANCE);
+            final ConfigurationLiterature walker = new ConfigurationLiterature(evaluator, packages, t -> false, List.of());
+
+            // when
+            final List<Definition> definitions = walker.definitions(algorithm);
+
+            // then
+            Assertions.assertEquals(List.of(algorithmType), definitions);
         }
     }
 }

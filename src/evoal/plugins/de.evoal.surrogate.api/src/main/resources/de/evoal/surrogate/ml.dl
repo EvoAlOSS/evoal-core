@@ -57,7 +57,8 @@ module de.evoal.surrogate.ml {
 
     /**
      * Calculates the coefficient of determination <i>R²</i> of every output feature on the
-     * assessed data set (the training data while learning, the test data while testing):
+     * assessed data set (the training data while learning, the test data while testing), with the
+     * formula that Kvålseth (1985) and Alexander, Tropsha and Winkler (2015) recommend:
      *
      * <math display="block">
      *   <mrow>
@@ -93,10 +94,11 @@ module de.evoal.surrogate.ml {
      * </math>
      *
      * with the symbols of {@code rrse}. 1 is a perfect surrogate, 0 is as good as predicting
-     * the mean, worse surrogates give negative values; on the same data
+     * the mean, and worse surrogates give negative values. On the same data
      * <i>R²</i> = 1 − <i>rrse</i>². If all values of a feature are equal, the measure is
      * undefined and is not written (a warning is logged).
      */
+    @Literature { keys := ["alexander2015beware", "kvalseth1985cautionary"]; }
 	def void 'R²'();
 
 	/**
@@ -126,7 +128,7 @@ module de.evoal.surrogate.ml {
      *             <mo form="prefix" stretchy="false" lspace="0em" rspace="0em">(</mo>
      *             <msub>
      *               <mi>y</mi>
-     *               <mi>t</mi>
+     *               <mi>i</mi>
      *             </msub>
      *             <mo>−</mo>
      *             <msub>
@@ -134,7 +136,7 @@ module de.evoal.surrogate.ml {
      *                 <mi>y</mi>
      *                 <mo stretchy="false" class="tml-xshift" style="math-style:normal;math-depth:0;">^</mo>
      *               </mover>
-     *               <mi>t</mi>
+     *               <mi>i</mi>
      *             </msub>
      *             <msup>
      *               <mo form="postfix" stretchy="false">)</mo>
@@ -147,13 +149,15 @@ module de.evoal.surrogate.ml {
      *     </msqrt>
      *   </mrow>
      * </math>
+	 *
+	 * with the symbols of {@code rrse}.
 	 */
 	def void rmse();
 
 	/**
-	 * Calculates the <i>root relative squared error</i> of every output feature on the
-	 * assessed data set (the training data while learning, the test data while testing; Witten, Frank and Hall, <i>Data Mining</i>, section "Evaluating numeric
-	 * prediction"):
+	 * Calculates the <i>root relative squared error</i> (Witten, Frank and Hall 2011) of every
+	 * output feature on the assessed data set (the training data while learning, the test data
+	 * while testing):
 	 *
 	 * <math display="block">
      *   <mrow>
@@ -189,11 +193,17 @@ module de.evoal.surrogate.ml {
      * </math>
 	 *
 	 * where <i>y<sub>i</sub></i> are the values of the data set, <i>ŷ<sub>i</sub></i> the
-	 * predictions of the surrogate and <i>ȳ</i> the mean of the values. It compares the error
-	 * of the surrogate with the error of always predicting the mean: 0 is a perfect surrogate,
-	 * 1 is as good as the mean. The value is a ratio, not a percentage. If all values of a
-	 * feature are equal, the measure is undefined and is not written (a warning is logged).
+	 * predictions of the surrogate and <i>ȳ</i> the mean of the values <i>y<sub>i</sub></i>. It
+	 * compares the error of the surrogate with the error of always predicting the mean: 0 is a
+	 * perfect surrogate, 1 is as good as the mean. The value is a ratio, not a percentage. If
+	 * all values of a feature are equal, the measure is undefined and is not written (a warning
+	 * is logged).
+	 *
+	 * Witten, Frank and Hall compare with the mean of the training data. EvoAl takes the mean of
+	 * the assessed data, as Alexander, Tropsha and Winkler (2015) do for <i>R²</i>. Both are the
+	 * same if the training data is assessed.
 	 */
+	@Literature { keys := ["witten2011credibility", "alexander2015beware"]; }
 	def void rrse();
 
 	/**
@@ -225,6 +235,7 @@ module de.evoal.surrogate.ml {
 	 * measure needs a surrogate that predicts an interval; for another surrogate, or an empty
 	 * data set, it is undefined and is not written (a warning is logged).
 	 */
+	@Literature { keys := ["khosravi2011comprehensive"]; }
 	def void picp();
 
 	/**
@@ -258,5 +269,6 @@ module de.evoal.surrogate.ml {
 	 * wide. The measure needs a surrogate that predicts an interval; for another surrogate, or an
 	 * empty data set, it is undefined and is not written (a warning is logged).
 	 */
+	@Literature { keys := ["khosravi2011comprehensive"]; }
 	def void mpiw();
 }

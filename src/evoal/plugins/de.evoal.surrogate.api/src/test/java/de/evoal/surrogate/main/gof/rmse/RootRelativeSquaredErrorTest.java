@@ -76,6 +76,21 @@ public class RootRelativeSquaredErrorTest {
     }
 
     @Nested
+    @DisplayName("given actual values that are three times 0.1, whose mean is rounded")
+    class ConstantActualValuesWithARoundedMean {
+        private final double[] actual = {0.1, 0.1, 0.1};
+
+        @Test
+        public void errorIsUndefined() {
+            // when
+            final OptionalDouble rrse = RootRelativeSquaredError.of(actual, new double[] {0.1, 0.2, 0.3});
+
+            // then
+            Assertions.assertTrue(rrse.isEmpty());
+        }
+    }
+
+    @Nested
     @DisplayName("given fewer predicted than actual values")
     class DifferentLengths {
         @Test

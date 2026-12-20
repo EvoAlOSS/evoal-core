@@ -22,6 +22,7 @@ import de.evoal.core.api.dynamic.DynamicDefinitions;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.Definition;
+import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.Instance;
 
 /**
@@ -29,7 +30,9 @@ import de.evoal.languages.v202704.base.expressions.Instance;
  *   of a DL type adds its definition ({@code @Literature} with that of its super types, and the
  *   citations of its module) and then the values of all its attributes, as the components read
  *   them (defaults applied, {@link AttributeEvaluator#readAttribute}). Objects of the given
- *   runtime model packages are entered through their references. An instance literal that is
+ *   runtime model packages are entered through their references, and a call among them adds the
+ *   declaration of its function. A search does not name the package of the calls, so a call in an
+ *   attribute value adds nothing there. An instance literal that is
  *   not converted into a configuration (e.g. an argument of a builtin function) adds the
  *   definition of its DL type, and its attribute values are entered. Other objects (e.g. data
  *   descriptions) are not entered. Every {@link LiteratureContributor} may add further
@@ -150,6 +153,10 @@ public final class ConfigurationLiterature {
             instance.getAttributes()
                     .forEach(attribute -> walkValue(attribute.getValue(), list, visited));
         } else if(runtimePackages.contains(object.eClass().getEPackage())) {
+            if(object instanceof Call call && call.getFunction() != null) {
+                list.add(call.getFunction());
+            }
+
             for(final EReference reference : object.eClass().getEAllReferences()) {
                 walkValue(object.eGet(reference), list, visited);
             }

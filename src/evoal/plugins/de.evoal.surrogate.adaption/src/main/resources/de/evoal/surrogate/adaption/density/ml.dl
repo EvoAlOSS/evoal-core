@@ -8,9 +8,6 @@ module de.evoal.surrogate.adaption.density.ml {
 	 *   f(x) = 1/n · Σ φ_h(x − x_i). The model stores h and the training values. It needs at
 	 *   least two complete training rows.
 	 *
-	 * The literature is listed by the credits (--credits). A training run does not cite it,
-	 *   because it does not follow the functions that an MLL file calls.
-	 *
 	 * @param bandwidth The bandwidth h, the standard deviation of the Gaussian kernel, in
 	 *   the unit of each feature, greater than 0.
 	 */

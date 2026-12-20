@@ -73,7 +73,8 @@ import de.evoal.surrogate.main.internal.MLLProgramExecutionSwitch;
 @Named("de.evoal.surrogate.pipeline.resample")
 public class ResampleFunction implements EvoalBuiltinFunction {
     /**
-     * The prefix of the random streams of the schemes.
+     * The prefix of the random streams of the schemes. The name of a stream ends with
+     *   {@code @} and the path of the instance ({@link RandomService#streamName}).
      */
     static final String STREAM = "de.evoal.surrogate.pipeline.resample/";
 

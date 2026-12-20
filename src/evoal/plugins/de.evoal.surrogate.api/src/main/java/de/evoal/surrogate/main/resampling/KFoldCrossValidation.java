@@ -9,8 +9,8 @@ import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
 /**
- * k-fold cross-validation (Stone 1974): shuffles the row indices and splits them into k folds
- *   whose sizes differ by at most one; each fold is held out once.
+ * k-fold cross-validation (Geisser 1975): shuffles the row indices and splits them into k folds
+ *   whose sizes differ by at most one. Each fold is held out once.
  */
 public final class KFoldCrossValidation implements ResamplingScheme {
     public static final String NAME = "k-fold-cross-validation";

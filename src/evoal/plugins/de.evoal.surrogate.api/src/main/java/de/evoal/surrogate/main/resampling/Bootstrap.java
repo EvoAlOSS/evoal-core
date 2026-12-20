@@ -10,9 +10,9 @@ import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
 /**
- * Bootstrap (Efron 1979): each repetition draws n of the n rows with replacement to learn
- *   from and holds out the rows that were not drawn (out of bag). A repetition without
- *   out-of-bag rows is skipped with a warning.
+ * Bootstrap (Efron 1979) with the error on the rows that were not drawn (Efron 1983): each
+ *   repetition draws n of the n rows with replacement to learn from and holds out the rows that
+ *   were not drawn (out of bag). A repetition without out-of-bag rows is skipped with a warning.
  */
 @Slf4j
 public final class Bootstrap implements ResamplingScheme {
