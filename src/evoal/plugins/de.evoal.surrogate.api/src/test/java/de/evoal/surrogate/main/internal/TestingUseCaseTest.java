@@ -148,7 +148,8 @@ public class TestingUseCaseTest {
             final MachineLearningModule module = load("written-testing.mll");
 
             // then
-            Assertions.assertEquals(List.of("de.evoal.surrogate.pipeline.gof-calculator"),
+            Assertions.assertEquals(List.of("de.evoal.pipeline.base.execute",
+                                            "de.evoal.surrogate.pipeline.gof-calculator"),
                                     module.getTestingUseCase().getStatements().stream().map(TestingUseCaseTest::nameOf).toList());
         }
 
@@ -158,7 +159,7 @@ public class TestingUseCaseTest {
             final MachineLearningModule module = loadAndDerive("written-testing.mll");
 
             // then
-            Assertions.assertEquals(1, module.getTestingUseCase().getStatements().size());
+            Assertions.assertEquals(2, module.getTestingUseCase().getStatements().size());
         }
     }
 }

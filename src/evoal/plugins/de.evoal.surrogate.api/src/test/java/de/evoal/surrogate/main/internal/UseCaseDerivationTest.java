@@ -308,49 +308,8 @@ public class UseCaseDerivationTest {
     }
 
     @Nested
-    @DisplayName("given features outside the learning task")
-    class OutsideFeatures {
-        @Test
-        public void theModuleIsRejectedWithEveryWrongFeature() {
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                     () -> loadAndDerive("outside-features.mll"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("Module 'outside-features', use case 'predicting', step 'model-prediction': 'reads' contains 'z:0'"), e.getMessage());
-            Assertions.assertTrue(e.getMessage().contains("Module 'outside-features', use case 'learning', step 'model-learner': 'input-features' contains 'y:0'"), e.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given a written-out testing use case without test data")
-    class TestingWithoutData {
-        @Test
-        public void theModuleIsRejected() {
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                     () -> loadAndDerive("testing-without-data.mll"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("use case 'testing', step 'test-data-loader': no test data"), e.getMessage());
-        }
-    }
-
-    @Nested
     @DisplayName("given a written-out learning use case that assesses the training data")
     class WrittenOutLearning {
-        @Test
-        public void withoutRecordingTheTrainingRowsItIsRejected() {
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                     () -> loadAndDerive("learning-without-training-rows.mll"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("Module 'learning-without-training-rows', use case 'learning': 'gof-calculator' assesses the "
-                                                          + "training rows, but no step records them; add step { component 'assessment-data' { "
-                                                          + "'data-set' := \"training\"; } } after pipeline 'validation'."), e.getMessage());
-        }
-
         @Test
         public void withTheRecordingStepItIsKept() {
             // when
@@ -362,7 +321,7 @@ public class UseCaseDerivationTest {
         }
 
         @Test
-        public void aRecordingStepInAnExecutedPipelineCounts() {
+        public void aNamedPipelineThatRecordsTheTrainingRowsIsKept() {
             // given
             final MachineLearningModule module = load("executed-pipeline.mll");
             final DefinitionModuleLoader loader = ConfigurationModules.loaderOf(module);
@@ -373,15 +332,6 @@ public class UseCaseDerivationTest {
             // then
             final String printed = new UseCasePrinter().print(module);
             Assertions.assertTrue(printed.contains("'execute'('validation');"), printed);
-        }
-
-        @Test
-        public void withoutTheGofCalculatorNoRecordingIsNeeded() {
-            // when
-            final MachineLearningModule module = loadAndDerive("derived-settings.mll");
-
-            // then
-            Assertions.assertEquals(1, module.getLearningUseCase().getStatements().size());
         }
     }
 
@@ -518,48 +468,6 @@ public class UseCaseDerivationTest {
 
             // then
             Assertions.assertNull(withoutSchemes.getResamplingUseCase());
-        }
-    }
-
-    @Nested
-    @DisplayName("given wrong resampling schemes")
-    class WrongResamplingSchemes {
-        @Test
-        public void aSchemeStatedTwiceIsRejected() {
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                     () -> loadAndDerive("resampling-twice.mll"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("'k-fold-cross-validation' is stated twice"), e.getMessage());
-        }
-
-        @Test
-        public void blocksNamedByAFeatureOfTheTaskAreRejected() {
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                     () -> loadAndDerive("given-blocks-on-input.mll"));
-
-            // then
-            Assertions.assertTrue(e.getMessage().contains("the feature 'x:1' of 'given-blocks' is a feature of the learning task"), e.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("given wrong preparation steps")
-    class WrongPreparationSteps {
-        @Test
-        public void theModuleIsRejectedWithEveryError() {
-            // when
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                                                                     () -> loadAndDerive("wrong-preparation.mll"));
-
-            // then
-            final String where = "Module 'wrong-preparation', pipeline 'preparation', step ";
-            Assertions.assertTrue(e.getMessage().contains(where + "'min-max-normalisation': 'features' contains 'z:0'"), e.getMessage());
-            Assertions.assertTrue(e.getMessage().contains(where + "'min-max-normalisation': 'inverse' is derived"), e.getMessage());
-            Assertions.assertTrue(e.getMessage().contains(where + "'z-score-normalisation': 'μ' has 2 values but the step has 1 features."), e.getMessage());
-            Assertions.assertTrue(e.getMessage().contains(where + "'z-score-normalisation': states 'μ' but not 'σ'"), e.getMessage());
         }
     }
 }

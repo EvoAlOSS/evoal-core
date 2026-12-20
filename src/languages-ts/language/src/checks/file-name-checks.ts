@@ -14,6 +14,7 @@ import { qualifiedNameOf } from '../names.js';
 import { supertypesOf } from '../scope-provider.js';
 import { isNumberType, withoutOpenType, type EvoalType } from '../types/evoal-type.js';
 import { typeOf, typeOfVariable } from '../types/type-inference.js';
+import { EXECUTE } from './execute-checks.js';
 import { Settings } from './settings.js';
 import { valueNodeOf } from './types/step-data.js';
 
@@ -28,9 +29,6 @@ export const FILE_NAME_ATTRIBUTES: ReadonlyMap<string, string> = new Map([
     ['de.evoal.pipeline.io.writer', 'filename'],
     ['de.evoal.pipeline.optimisation.memory-model-reader', 'folder']
 ]);
-
-/** The function that runs the steps of its argument where it is called, with the variables of the loops around it. */
-const EXECUTE = 'de.evoal.pipeline.base.execute';
 
 /** The kinds of types whose values can never be a part of a file name. */
 const UNUSABLE_KINDS: ReadonlySet<EvoalType['kind']> = new Set(['array', 'data', 'instance', 'step', 'void']);

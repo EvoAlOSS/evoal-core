@@ -34,6 +34,8 @@ import { registerFileNameChecks } from './checks/file-name-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
+import { registerStepDataChecks } from './checks/types/learning-task-features.js';
+import { registerUseCaseChecks } from './checks/use-case-checks.js';
 import { EvoalCompletionProvider } from './completion-provider.js';
 import type { DefinitionSource } from './definition-source.js';
 import { EvoalDocumentBuilder } from './document-builder.js';
@@ -196,7 +198,9 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerFileNameChecks(language);
         registerProblemChecks(language);
         registerSectionChecks(language);
+        registerStepDataChecks(language);
         registerTypeCheckers(language);
+        registerUseCaseChecks(language);
         shared.ServiceRegistry.register(language);
 
         return language;

@@ -267,7 +267,12 @@ public class OptionalSectionsTest {
     @Nested
     @DisplayName("given a step with a variable in its file name")
     public class GivenAVariableInAFileName {
-        private static final String EXECUTE = "'execute'([step { component 'training-data-loader' {} }]);";
+        /**
+         * Runs one step, whose component the test replaces. The step records the training rows, which a learning
+         *   use case with 'gof-calculator' needs.
+         */
+        private static final String EXECUTE =
+                "'execute'([step { component 'assessment-data' { 'data-set' := \"training\"; } }]);";
 
         private final List<String> files = new ArrayList<>();
 
@@ -376,7 +381,7 @@ public class OptionalSectionsTest {
     }
 
     /**
-     * Delivers two rows, in place of the 'training-data-loader'.
+     * Delivers two rows, in place of the component of a step.
      */
     private static class TwoRows extends PipelineComponentImpl implements PipelineSource {
         @Override

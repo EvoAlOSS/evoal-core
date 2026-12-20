@@ -219,6 +219,35 @@ name can be the misspelled one of the attribute.
   and `'csv-writer'` and `template` have no `reads` and `writes`. Each `constraint` of the DDL
   modules of the data that a step with `'constraint-validation'` reads compares only read data and is
   no equality, since generated data almost never satisfies one exactly.
+- The rules for one DL type that apply only in an MLL file (also in `src/checks/type-checkers.ts`):
+  - A standard step of `de.evoal.surrogate.pipeline`, e.g. `'model-learner'` or a preparation step,
+    names only features of the learning task in `reads`, `writes`, `'input-features'`,
+    `'output-features'` and `'features'`.
+  - A preparation step does not state `inverse`. It states all of its parameters, with one value for
+    each feature, or none. The parameters are the optional array attributes of its type.
+  - A `'test-data-loader'` has files, from `'testing-files'` or from `testing with`.
+  - The feature of `'given-blocks'` is no feature of the learning task.
+- The rules between the steps and the use cases of an MLL file (`src/checks/use-case-checks.ts`):
+  - Learning and predicting run the same preparation steps in the same order. Only the same step of
+    the file counts, in practice through `pipeline 'preparation'`, also if a copy states the same
+    parameters: EvoAl finds the fitted parameters by the step. In learning, the steps before
+    `'model-learner'` in the same `'execute'` count, and the learning steps of `'resample'`. In
+    predicting, all steps count. The error is at the use case that the file writes out.
+  - No preparation step runs before `'assessment-data'` in the same `'execute'` of learning or
+    testing, and none is an assessment step of `'resample'`, since the prediction prepares the rows.
+  - A learning use case with `'gof-calculator'` has an `'assessment-data'` step for the data set
+    `"training"`, and a testing use case with `'gof-calculator'` one for another data set.
+  - `assessing with` states each resampling scheme once. The calls of `'resample'` use each scheme
+    once, and none is in a loop, since the name of the scheme is the name of its data set.
+
+  The checks follow the pipelines that a use case names, and `specify gof` where a use case calls
+  `'gof-calculator'`. A use case that the file leaves out has the steps that `UseCaseDerivation` of
+  Java gives it. `useCasesOf` (`src/checks/use-cases.ts`) knows them, so both change together.
+- Every step of an MLL file, also one of another module such as a `'condition-filter'` in
+  `specify validation`, names only data of a row of the module in `reads` and `writes`: the features
+  of the learning task and the data that `assessing with` and a written-out `specify resampling` name
+  outside their steps, e.g. the feature of `'given-blocks'`, as `EClassProvider` of Java gives the
+  class of a row (`src/checks/types/learning-task-features.ts`).
 - The data of a module with a `write` is not structured, since a data file cannot hold models, and
   neither are the features of a learning task whose use case for learning or testing is derived
   (`src/checks/data-file-checks.ts`).
@@ -297,6 +326,9 @@ Where these checks differ from Java:
   and of the statistics writers have a wording of their own, where Java has a generic one
   (`'Problem.optimisationFunction' requires a configuration of type …`) or fails with a
   `ClassCastException`.
+- Java does not check the rules of the steps and the use cases of an MLL file. A run still stops when
+  a component finds no test files, no recorded training rows, a wrong number of parameters, e.g. from
+  a model file, or a step of the prediction without parameters.
 
 ### Expressions
 

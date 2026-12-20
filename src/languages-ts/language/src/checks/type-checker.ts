@@ -18,3 +18,6 @@ export interface TypeChecker {
 
 /** The module of the types of an optimisation. */
 export const OPTIMISATION_MODULE = 'de.evoal.optimisation.core';
+
+/** The module of the standard steps and the functions of the use cases of an MLL file. */
+export const SURROGATE_PIPELINE_MODULE = 'de.evoal.surrogate.pipeline';

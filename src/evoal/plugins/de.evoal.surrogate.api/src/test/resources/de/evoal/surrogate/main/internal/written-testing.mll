@@ -57,6 +57,16 @@ module 'written-testing' {
 
 	  specify testing
 	  begin
+		'execute'([
+			step {
+				component 'test-data-loader' {}
+			},
+			pipeline 'validation',
+			step {
+				component 'assessment-data' { 'data-set' := "test"; }
+			}
+		]);
+
 		'gof-calculator'();
 	  end;
 	end

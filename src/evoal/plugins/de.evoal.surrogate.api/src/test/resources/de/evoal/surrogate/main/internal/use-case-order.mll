@@ -25,7 +25,7 @@ module 'use-case-order' {
 	use cases
 	  specify learning
 	  begin
-		'gof-calculator'();
+		'store-model'();
 	  end;
 
 	  specify predicting

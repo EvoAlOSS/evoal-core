@@ -8,8 +8,16 @@ import { ALGORITHM } from './types/algorithm.js';
 import { CONSTRAINT_VALIDATION } from './types/constraint-validation.js';
 import { CSV_WRITER, READER, TEMPLATE, WRITER } from './types/data-files.js';
 import { TEST_DATA_LOADER, TRAINING_DATA_LOADER } from './types/data-loaders.js';
+import { GIVEN_BLOCKS } from './types/given-blocks.js';
+import {
+    ASSESSMENT_DATA,
+    MODEL_LEARNER,
+    MODEL_PREDICTION,
+    TRAINED_MODEL
+} from './types/learning-task-features.js';
 import { MEMORY_MODEL_READER } from './types/memory-model-reader.js';
 import { MIXED_FUNCTION } from './types/mixed-function.js';
+import { PREPARATION_STEP } from './types/preparation-step.js';
 import { TREE_MEASURES } from './types/tree-measures.js';
 
 /**
@@ -17,13 +25,19 @@ import { TREE_MEASURES } from './types/tree-measures.js';
  */
 export const TYPE_CHECKERS: readonly TypeChecker[] = [
     ALGORITHM,
+    ASSESSMENT_DATA,
     CONSTRAINT_VALIDATION,
     CSV_WRITER,
+    GIVEN_BLOCKS,
     MEMORY_MODEL_READER,
     MIXED_FUNCTION,
+    MODEL_LEARNER,
+    MODEL_PREDICTION,
+    PREPARATION_STEP,
     READER,
     TEMPLATE,
     TEST_DATA_LOADER,
+    TRAINED_MODEL,
     TRAINING_DATA_LOADER,
     TREE_MEASURES,
     WRITER

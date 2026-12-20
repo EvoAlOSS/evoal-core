@@ -8,6 +8,7 @@ import {
     type MachineLearningModule
 } from '../generated/ast.js';
 import { loaderMessage, noModelsMessage, structuredNamesOf } from './structured-data.js';
+import { useCasesOf } from './use-cases.js';
 
 /**
  * Registers the checks that the data files of `write` and of a derived use case hold no models with the language.
@@ -21,7 +22,7 @@ export function registerDataFileChecks(services: LangiumCoreServices): void {
 
 /**
  * Reports the structured features of the learning task if a use case that the module lacks reads them from the data
- *   files. The derived use case of learning or testing starts with a loader, as `UseCaseDerivation` of Java says.
+ *   files. The derived use case of learning or testing starts with a loader (`useCasesOf`).
  */
 function checkDerivedUseCase(module: MachineLearningModule, accept: ValidationAcceptor): void {
     const { task } = module;
@@ -75,11 +76,9 @@ function dataAround(statement: ApplyStatement): unknown[] {
  * @returns The loader of the first use case that EvoAl derives for the module, `undefined` if none reads a file.
  */
 function derivedLoaderOf(module: MachineLearningModule): string | undefined {
-    if(module.learningUseCase === undefined) {
-        return 'training-data-loader';
-    }
-
-    const isTested = (module.task?.testingData.length ?? 0) > 0;
-
-    return module.testingUseCase === undefined && isTested ? 'test-data-loader' : undefined;
+    return useCasesOf(module).withStatements
+                             .filter(({ block }) => block === undefined)
+                             .flatMap(({ executions }) => executions.flat())
+                             .map(({ kind, step }) => step === undefined ? kind : undefined)
+                             .find(kind => kind === 'training-data-loader' || kind === 'test-data-loader');
 }

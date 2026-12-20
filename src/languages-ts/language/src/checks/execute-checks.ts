@@ -13,7 +13,7 @@ import { textOfExpression } from '../interpreter/expression-text.js';
 import { qualifiedNameOf } from '../names.js';
 
 /** The function that runs a pipeline or an array of steps. */
-const EXECUTE = 'de.evoal.pipeline.base.execute';
+export const EXECUTE = 'de.evoal.pipeline.base.execute';
 
 /**
  * Registers the check of the argument of `'execute'` in an MLL file with the language. Java checks the same when it

@@ -99,7 +99,9 @@ module 'de.evoal.surrogate.pipeline' {
 	 * did not fit, and a model file with such a step is rejected. The step reads and
 	 * writes the features it names. The optional attributes of a preparation step are its
 	 * fitted parameters, arrays with one value per feature in the order of
-	 * <code>features</code>. A step whose type has none has nothing to fit.
+	 * <code>features</code>. A step whose type has none has nothing to fit. Learning and
+	 * predicting run the same steps in the same order, not copies of them, since the fitted
+	 * parameters belong to the step: <code>pipeline 'preparation'</code> in both use cases.
 	 */
 	@InvertibleOnOutputs {}
 	abstract type 'preparation-step' extends Processor {
@@ -210,8 +212,11 @@ module 'de.evoal.surrogate.pipeline' {
 	 * records the test rows (<code>"test"</code>). The step keeps copies of the rows and passes
 	 * them on unchanged, so later steps such as <code>preparation</code> do not change the
 	 * collected rows. In an MLL file, a step without <code>reads</code> reads the input and
-	 * output features of the learning task, and a learning use case that calls
-	 * <code>'gof-calculator'()</code> must contain the step with <code>"training"</code>.
+	 * output features of the learning task. A learning use case that calls
+	 * <code>'gof-calculator'()</code> must contain the step with <code>"training"</code>, and a
+	 * testing use case that calls it the step with another data set. No preparation step runs
+	 * before the step in the same <code>'execute'</code>, since the prediction prepares the rows
+	 * itself.
 	 */
 	type 'assessment-data' extends Processor {
 		/**
@@ -381,7 +386,10 @@ module 'de.evoal.surrogate.pipeline' {
 	 * recorded in the data set of the scheme. The final model, its fitted preparation and its
 	 * other values are not changed; <code>'store-model'</code> stores them with the new values.
 	 * In an MLL file, the derived resampling use case calls it for each scheme of
-	 * <code>assessing with [...]</code>.
+	 * <code>assessing with [...]</code>. The calls of a module use each scheme at most once, and
+	 * none is in a loop, because the name of a scheme is the name of its data set. The
+	 * <code>assessment</code> steps contain no preparation step, since the prediction prepares the
+	 * rows.
 	 */
 	def void 'resample'(instance 'resampling-scheme' scheme, array literal 'learning', array literal 'assessment');
 

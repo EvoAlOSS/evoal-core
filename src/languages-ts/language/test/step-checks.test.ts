@@ -91,10 +91,11 @@ interface LearningModule {
 }
 
 /**
- * @returns The diagnostics of an MLL module with the statements as its learning use case.
+ * @returns The diagnostics of an MLL module with the statements as its learning use case. Its steps can name all data,
+ *   since all of them are features of the learning task.
  */
 async function learningDiagnostics(sections: string, statements: string): Promise<string[]> {
-    return moduleDiagnostics({ sections, useCases: learning(statements) });
+    return moduleDiagnostics({ inputs: "'x', 'i', 'j', 'nodes', 'tree'", sections, useCases: learning(statements) });
 }
 
 /**
@@ -390,14 +391,16 @@ describe.each(['training-data-loader', 'test-data-loader'])("given a step with a
      * @returns The diagnostics of a module whose learning use case executes the loader.
      */
     async function loaderDiagnostics(attributes: string, module: LearningModule): Promise<string[]> {
-        const step = `step { component '${loader}' { ${attributes} } writes [data 'x']; }`;
+        const files = loader === 'test-data-loader' ? '\'testing-files\' := ["test.csv"];' : '';
+        const step = `step { component '${loader}' { ${attributes} ${files} } writes [data 'x']; }`;
 
         return moduleDiagnostics({ ...module, useCases: learning(`execute([${step}]);`) });
     }
 
     test.each([
         ['', {}],
-        ["'input-features' := [data 'x']; 'output-features' := [data 'y'];", { inputs: "'tree'", outputs: "'tree'" }]
+        ["'input-features' := [data 'x']; 'output-features' := [data 'y'];",
+         { inputs: "'tree', 'x'", outputs: "'tree', 'y'" }]
     ])('the attributes "%s" without structured data in %o are valid', async (attributes, module) => {
         // when
         const diagnostics = await loaderDiagnostics(attributes, module);
@@ -424,7 +427,8 @@ describe.each(['training-data-loader', 'test-data-loader'])("given a step with a
 
     test('a name that links to nothing gives no second error', async () => {
         // when
-        const diagnostics = await loaderDiagnostics("'input-features' := [data 'missing'];", { inputs: "'tree'" });
+        const diagnostics = await loaderDiagnostics("'input-features' := [data 'missing'];",
+                                                    { inputs: "'tree', 'x'" });
 
         // then
         expect(diagnostics).toHaveLength(1);
@@ -638,10 +642,10 @@ describe("given the file name of a 'write'", () => {
 
     test('an MLL file has the check as well', async () => {
         // when
-        const diagnostics = await learningDiagnostics(
-            "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
-            'write "${n}.csv" with 1 samples from executing [\'validation\'];'
-        );
+        const diagnostics = await moduleDiagnostics({
+            sections: "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
+            useCases: learning('write "${n}.csv" with 1 samples from executing [\'validation\'];')
+        });
 
         // then
         expect(diagnostics).toEqual([`error: The file name '\${n}.csv' uses the variable 'n', ${UNKNOWN}`]);
@@ -719,13 +723,15 @@ describe.each([
     'write NAME with 1 samples from executing [\'validation\'];'
 ])("given the file name of %s in 'specify gof'", statement => {
     /**
-     * @param calling The statements of the learning use case.
+     * @param calling The statements of the learning use case after the one that records the training rows.
      */
     async function goodnessOfFitDiagnostics(goodnessOfFit: string, calling: string): Promise<string[]> {
+        const recording = "execute([step { component 'assessment-data' { 'data-set' := \"training\"; } }]);";
+
         return moduleDiagnostics({
             sections: "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
             goodnessOfFit,
-            useCases: learning(calling)
+            useCases: learning(`${recording} ${calling}`)
         });
     }
 

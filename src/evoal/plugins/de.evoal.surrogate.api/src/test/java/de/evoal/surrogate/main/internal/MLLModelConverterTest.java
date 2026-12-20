@@ -33,7 +33,8 @@ import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
  */
 public class MLLModelConverterTest {
     /**
-     * A module whose validation uses data. The learning task has x:0 and y:0.
+     * A module whose validation uses data. The learning task has x:0 and y:0, and the blocks of its resampling
+     *   scheme z:0.
      */
     private static final String MODULE = """
             import "definitions" from 'de.evoal.pipeline.base';
@@ -50,6 +51,7 @@ public class MLLModelConverterTest {
                     output features 'y:0'
 
                     learning from ["training.json"]
+                    assessing with ['block-cross-validation' { blocks := 'given-blocks' { feature := data 'z:0'; }; }]
                     serialise to "output/model.pson"
                 }
 
@@ -89,7 +91,7 @@ public class MLLModelConverterTest {
     }
 
     @Nested
-    @DisplayName("given a step with data outside the learning task")
+    @DisplayName("given a step with data that a row does not have")
     class DataOutsideTheTask {
         @ParameterizedTest
         @ValueSource(strings = {"reads", "writes"})
@@ -97,6 +99,10 @@ public class MLLModelConverterTest {
             // given
             final String text = MODULE.formatted(use);
             final MachineLearningModule module = LanguageHelper.parse("test.mll", text);
+            // evoal-lang accepts the step, since a row has the feature of the blocks: without the scheme it has not
+            module.getTask()
+                  .getResampling()
+                  .clear();
             final EClass type = new EClassProvider().eClassFor(module);
             final MLLModelConverter converter = converter(new Space(type));
 

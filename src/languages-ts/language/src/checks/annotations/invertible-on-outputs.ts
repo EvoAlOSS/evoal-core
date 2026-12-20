@@ -11,19 +11,17 @@ import {
 import { qualifiedNameOf } from '../../names.js';
 import { supertypesOf } from '../../scope-provider.js';
 import { configured, notCheckable, satisfied, violated, type AnnotationChecker } from '../annotation-checker.js';
-
-/** The module of the preparation steps. */
-const PIPELINE_MODULE = 'de.evoal.surrogate.pipeline';
+import { SURROGATE_PIPELINE_MODULE } from '../type-checker.js';
 
 /** The DL type of the preparation steps whose effect can be undone. */
-const INVERTIBLE_STEP = `${PIPELINE_MODULE}.invertible-preparation-step`;
+const INVERTIBLE_STEP = `${SURROGATE_PIPELINE_MODULE}.invertible-preparation-step`;
 
 /**
  * `@InvertibleOnOutputs` on a preparation step: a step that cannot be undone names no output feature of the learning
  *   task of its MLL module in its `features`, since a prediction would keep the effect.
  */
 export const INVERTIBLE_ON_OUTPUTS: AnnotationChecker = {
-    annotation: `${PIPELINE_MODULE}.InvertibleOnOutputs`,
+    annotation: `${SURROGATE_PIPELINE_MODULE}.InvertibleOnOutputs`,
     configure: () => configured(step => {
         if(!isInstance(step)) {
             return notCheckable('it is not a parsed step');
