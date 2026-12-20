@@ -41,25 +41,6 @@ public class TrainingTaskHelper {
     @Inject
     private EAnnotationHelper provider;
 
-    private List<File> collectInputFiles(final List<String> inputConfiguration) {
-        // TODO collect all from directories and stuff
-
-        List<File> inputs = inputConfiguration
-                .stream()
-                .map(File::new)
-                .toList();
-
-        inputs.stream()
-                .filter(File::isDirectory)
-                .forEach(f -> log.warn("Ignoring input {} since it is a directory", f));
-
-        inputs = inputs.stream()
-                .filter(File::isFile)
-                .toList();
-
-        return inputs;
-    }
-
     /**
      * Loads the training data again, e.g. for the parts of a resampling scheme: the files and
      *   features that {@code 'training-data-loader'} loaded, or the training data of the
@@ -70,6 +51,7 @@ public class TrainingTaskHelper {
      * @param context The state of the interpreter, which holds the learning task.
      * @param additional Features to read in addition to the loaded ones.
      * @return The data objects of all training files, file after file.
+     * @throws IllegalArgumentException if a file is missing, a folder or cannot be read.
      * @throws IllegalStateException if the learning task has structured data and no loader ran,
      *   before a file is opened.
      */
@@ -105,6 +87,7 @@ public class TrainingTaskHelper {
      * @param files The files to read, relative to the working folder.
      * @param features The features to read.
      * @return The data objects of all files, file after file.
+     * @throws IllegalArgumentException if a file is missing, a folder or cannot be read.
      */
     public Stream<TypedEObject> loadTrainingData(final InterpreterState context, final @NonNull List<String> files, final @NonNull List<EStructuralFeature> features) {
         final NamedVariable variable = ExecutionFactory.eINSTANCE.createNamedVariable();
@@ -121,6 +104,7 @@ public class TrainingTaskHelper {
      * @param files The files to read, relative to the working folder.
      * @param features The features to read.
      * @return The data objects of all files, file after file.
+     * @throws IllegalArgumentException if a file is missing, a folder or cannot be read.
      * @throws IllegalStateException if no file is given.
      */
     public Stream<TypedEObject> loadTestData(final InterpreterState context, final @NonNull List<String> files, final @NonNull List<EStructuralFeature> features) {
@@ -133,9 +117,17 @@ public class TrainingTaskHelper {
 
     /**
      * Loads the given files for the given features.
+     *
+     * @throws IllegalArgumentException naming the first file that is missing or a folder.
      */
     private Stream<TypedEObject> load(final InterpreterState context, final List<String> files, final List<EStructuralFeature> features) {
-        return loadFiles(collectInputFiles(files), context.getSpace().subSpace(features));
+        final List<File> inputs = files.stream()
+                                       .map(File::new)
+                                       .toList();
+        final Space space = context.getSpace()
+                                   .subSpace(features);
+
+        return loadFiles(inputs, space);
     }
 
     private Stream<TypedEObject> loadFiles(final List<File> files, final Space space) {

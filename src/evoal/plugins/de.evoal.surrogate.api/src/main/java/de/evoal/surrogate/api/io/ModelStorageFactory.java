@@ -6,7 +6,9 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import java.io.File;
 import java.net.URI;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -62,11 +64,24 @@ public class ModelStorageFactory {
     }
 
     /**
-     * @return The file extension of the location, which names its format (e.g. {@code pson}).
+     * @param location The location of a model file.
+     * @return The extension of the file name in lower case, which names its format (e.g. {@code pson}
+     *   for {@code Model.PSON}). A dot in the name of a folder starts no extension.
+     * @throws IllegalArgumentException if the file name has no extension. {@code evoal-lang} reports a
+     *   name without one before the run ({@code model-file-checks.ts}).
      */
     public static @NonNull String extensionOf(final @NonNull URI location) {
-        final String [] parts = location.getPath().split("\\.");
+        final File file = new File(location.getPath());
+        final String name = file.getName();
+        final int dot = name.lastIndexOf('.');
+        final boolean hasNoExtension = dot < 0 || dot == name.length() - 1;
+        if(hasNoExtension) {
+            throw new IllegalArgumentException("The name of the model file '" + file + "' has no extension that names "
+                                               + "its format. Add one, e.g. '.pson' or '.onnx'.");
+        }
 
-        return parts[parts.length - 1];
+        final String extension = name.substring(dot + 1);
+
+        return extension.toLowerCase(Locale.ROOT);
     }
 }

@@ -31,6 +31,7 @@ import { registerDataReferenceChecks } from './checks/data-reference-checks.js';
 import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
 import { registerExecuteChecks } from './checks/execute-checks.js';
 import { registerFileNameChecks } from './checks/file-name-checks.js';
+import { registerModelFileChecks } from './checks/model-file-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
@@ -196,6 +197,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerEcoreTypeChecks(language);
         registerExecuteChecks(language);
         registerFileNameChecks(language);
+        registerModelFileChecks(language);
         registerProblemChecks(language);
         registerSectionChecks(language);
         registerStepDataChecks(language);

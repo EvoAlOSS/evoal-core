@@ -808,7 +808,7 @@ describe('given enums and data types', () => {
         ['test/literal.ol', "configure 'A' for 'p' { 'a' := 'e.v'; }"],
         ['test/literal.generator', "pipeline 'p' [ step { component 'A' { 'a' := 'e.v'; } } ] begin end"],
         ['test/literal.mll', "specify learning-task { input features 'x' output features 'z' learning from [\"d\"] "
-                             + "serialise to \"m\" } specify model 'A' { 'a' := 'e.v'; }"]
+                             + "serialise to \"m.pson\" } specify model 'A' { 'a' := 'e.v'; }"]
     ])('the literal of an imported enum is found in %s', async (path, content) => {
         // given
         const text = `

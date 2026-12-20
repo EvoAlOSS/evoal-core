@@ -14,6 +14,7 @@ import {
 } from '../../generated/ast.js';
 import { ConstantEvaluator } from '../../interpreter/constant-evaluator.js';
 import { isList, type Value } from '../../interpreter/values.js';
+import { checkModelFile } from '../model-file-checks.js';
 import { SURROGATE_PIPELINE_MODULE, type TypeChecker } from '../type-checker.js';
 import { stepOf, valueNodeOf } from './step-data.js';
 
@@ -44,14 +45,20 @@ const STEP_DATA = ['reads', 'writes'] as const;
 /** The step `'assessment-data'` of an MLL file names only features of the learning task. */
 export const ASSESSMENT_DATA = learningStep('assessment-data');
 
-/** The step `'model-learner'` of an MLL file names only features of the learning task. */
-export const MODEL_LEARNER = learningStep('model-learner');
+/**
+ * The step `'model-learner'` of an MLL file names only features of the learning task, and its `'model-file'` has an
+ *   extension.
+ */
+export const MODEL_LEARNER = learningStep('model-learner', checkModelFile);
 
 /** The step `'model-prediction'` of an MLL file names only features of the learning task. */
 export const MODEL_PREDICTION = learningStep('model-prediction');
 
-/** The step `'trained-model'` of an MLL file names only features of the learning task. */
-export const TRAINED_MODEL = learningStep('trained-model');
+/**
+ * The `'model-file'` of the step `'trained-model'` has an extension, and in an MLL file the step names only features of
+ *   the learning task.
+ */
+export const TRAINED_MODEL = learningStep('trained-model', checkModelFile);
 
 /**
  * Reports each data in `reads`, `writes`, `'input-features'`, `'output-features'` and `features` of a step of an MLL
@@ -194,12 +201,16 @@ function dataOfStep(step: ConcreteStep, keyword: (typeof STEP_DATA)[number]): Na
 
 /**
  * @param name The name of the step's type.
- * @returns The checker of the features of the step.
+ * @param checkFile Checks the model file of the step.
+ * @returns The checker of the features of the step and of its model file.
  */
-function learningStep(name: string): TypeChecker {
+function learningStep(name: string, checkFile?: TypeChecker['check']): TypeChecker {
     return {
         type: `${SURROGATE_PIPELINE_MODULE}.${name}`,
-        check: (instance, accept) => checkFeaturesOfTask(instance, accept)
+        check: (instance, accept) => {
+            checkFeaturesOfTask(instance, accept);
+            checkFile?.(instance, accept);
+        }
     };
 }
 

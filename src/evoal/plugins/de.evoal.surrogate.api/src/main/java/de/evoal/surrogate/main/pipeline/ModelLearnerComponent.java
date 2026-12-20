@@ -29,8 +29,8 @@ import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import java.io.File;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,16 +79,14 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         outputSpace = getPipelineSpace().subSpace(outputFeatures);
 
         log.info("Creating model learner.");
-        try {
-            modelURI = new URI(filename);
-        } catch (final URISyntaxException e) {
-            throw new InitializationException("Failed to create model URI.", e);
-        }
+        modelURI = new File(filename).toURI();
 
         // before the training: the model type must have a writer for the format of the file
         try {
-            functionFactory.requireWriter(DynamicEClassProvider.dlTypeOf(modelConfiguration), ModelStorageFactory.extensionOf(modelURI));
-        } catch (final IllegalStateException e) {
+            final String modelType = DynamicEClassProvider.dlTypeOf(modelConfiguration);
+            final String format = ModelStorageFactory.extensionOf(modelURI);
+            functionFactory.requireWriter(modelType, format);
+        } catch(final IllegalArgumentException | IllegalStateException e) {
             throw new InitializationException(e.getMessage(), e);
         }
 

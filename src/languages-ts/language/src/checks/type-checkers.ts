@@ -18,6 +18,7 @@ import {
 import { MEMORY_MODEL_READER } from './types/memory-model-reader.js';
 import { MIXED_FUNCTION } from './types/mixed-function.js';
 import { PREPARATION_STEP } from './types/preparation-step.js';
+import { SURROGATE } from './types/surrogate.js';
 import { TREE_MEASURES } from './types/tree-measures.js';
 
 /**
@@ -35,6 +36,7 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     MODEL_PREDICTION,
     PREPARATION_STEP,
     READER,
+    SURROGATE,
     TEMPLATE,
     TEST_DATA_LOADER,
     TRAINED_MODEL,

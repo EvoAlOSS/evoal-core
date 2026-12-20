@@ -219,6 +219,10 @@ name can be the misspelled one of the attribute.
   and `'csv-writer'` and `template` have no `reads` and `writes`. Each `constraint` of the DDL
   modules of the data that a step with `'constraint-validation'` reads compares only read data and is
   no equality, since generated data almost never satisfies one exactly.
+- The name of a model file has an extension, since it names the format: in `serialise to` of an MLL
+  file and in the `'model-file'` of `surrogate`, `'trained-model'` and `'model-learner'`
+  (`src/checks/model-file-checks.ts`). A dot in the name of a folder starts no extension. An unknown
+  extension is found only by Java, which knows the formats of the installed plugins.
 - The rules for one DL type that apply only in an MLL file (also in `src/checks/type-checkers.ts`):
   - A standard step of `de.evoal.surrogate.pipeline`, e.g. `'model-learner'` or a preparation step,
     names only features of the learning task in `reads`, `writes`, `'input-features'`,

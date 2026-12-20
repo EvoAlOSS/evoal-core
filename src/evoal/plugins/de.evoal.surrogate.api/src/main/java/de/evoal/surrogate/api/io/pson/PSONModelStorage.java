@@ -5,6 +5,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.surrogate.api.io.FeatureNames;
+import de.evoal.surrogate.api.io.ModelFiles;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
 import lombok.Getter;
@@ -94,6 +95,12 @@ public class PSONModelStorage implements ModelStorage {
         this.configuration = Optional.of(configuration);
     }
 
+    /**
+     * Writes the configuration into the model file and creates its missing folders. A storage in memory
+     *   keeps it.
+     *
+     * @throws IllegalStateException if the folder of the file cannot be created.
+     */
     @SneakyThrows
     public void store(final SurrogateConfiguration configuration) {
         if(inMemory) {
@@ -102,6 +109,7 @@ public class PSONModelStorage implements ModelStorage {
         }
 
         log.info("Storing predictive configuration from {}.", file);
+        ModelFiles.createFolderOf(file);
         RunRecord.current().output(file.toPath());
 
         SurrogateConfigurations.writer()

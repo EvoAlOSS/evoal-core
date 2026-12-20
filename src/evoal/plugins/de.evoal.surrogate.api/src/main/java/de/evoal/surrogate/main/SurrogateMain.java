@@ -32,6 +32,7 @@ import de.evoal.optimisation.main.constraints.ImportedDataModules;
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.surrogate.main.cdi.MachineLearningModuleLoader;
+import de.evoal.surrogate.main.internal.DataFileCheck;
 import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
 import de.evoal.surrogate.main.internal.MLLProgramExecutionSwitch;
 import de.evoal.surrogate.main.internal.UseCaseDerivation;
@@ -123,6 +124,9 @@ public class SurrogateMain implements MainClass {
                 MllPackage.eINSTANCE.getMachineLearningModule_TestingUseCase(),
                 MllPackage.eINSTANCE.getMachineLearningModule_ResamplingUseCase());
         final PipelineModule pModule = transformer.transform(module, space, useCases, dlLoader, helper);
+
+        // before anything is learned or written, since a model of a part of the data is wrong
+        new DataFileCheck().requireFiles(pModule);
 
         writeLiterature(pModule);
 

@@ -25,6 +25,7 @@ const MODELS = `
         const string 'the-test' := "test";
         const array real 'two-values' := [1.0, 2.0];
         const array string 'no-files' := [];
+        const string 'folder' := "out.put/";
     }`;
 
 const DATA = `
@@ -60,6 +61,7 @@ interface LearningModule {
     /** Further attributes of the learning task. */
     readonly task?: string;
     readonly inputs?: string;
+    readonly modelFile?: string;
     readonly validation?: string;
     readonly preparation?: string;
     readonly goodnessOfFit?: string;
@@ -100,6 +102,7 @@ function resample(learning: string[],
  */
 function textOf(module: LearningModule): string {
     const { task = '', inputs = "'x'", validation, preparation, goodnessOfFit = "'rmse'();" } = module;
+    const { modelFile = 'model.pson' } = module;
     const useCases = (['learning', 'predicting', 'testing', 'resampling'] as const)
         .filter(name => module[name] !== undefined)
         .map(name => `specify ${name} begin ${module[name]} end;`);
@@ -117,7 +120,7 @@ function textOf(module: LearningModule): string {
                 output features 'y'
                 learning from [ "training.csv" ]
                 ${task}
-                serialise to "model.pson"
+                serialise to "${modelFile}"
             }
             specify validation steps [${validation ?? ''}]
             specify preparation steps [${preparation ?? ''}]
@@ -762,4 +765,105 @@ describe("given a 'test-data-loader'", () => {
         // then
         expect(diagnostics).toEqual([]);
     });
+});
+
+describe('given the name of a model file', () => {
+    /**
+     * @returns The message for a name without an extension.
+     */
+    function problem(name: string): string {
+        return `error: The name of the model file '${name}' has no extension that names its format. Add one, e.g. `
+               + "'.pson' or '.onnx'.";
+    }
+
+    /**
+     * @param file The expression of the `'model-file'`.
+     * @returns A learning use case whose learner states the file.
+     */
+    function learnerOf(file: string): string {
+        return execute(LOADER, `step { component 'model-learner' { 'model-file' := ${file}; } }`);
+    }
+
+    test.each(['model', 'output/model', 'out.put/model', '../model', 'model.', 'output/'])(
+        "'serialise to \"%s\"' is an error",
+        async modelFile => {
+            // when
+            const diagnostics = await marked({ modelFile });
+
+            // then
+            expect(diagnostics).toEqual([[problem(modelFile), `"${modelFile}"`]]);
+        }
+    );
+
+    test.each(['model.pson', 'out.put/model.onnx', 'Model.PSON', 'my model #1.pson', 'model.v2.pson'])(
+        "'serialise to \"%s\"' is valid",
+        async modelFile => {
+            // when
+            const diagnostics = await diagnosticsOf({ modelFile });
+
+            // then
+            expect(diagnostics).toEqual([]);
+        }
+    );
+
+    test.each([
+        ['"model"', 'model'],
+        ['"out.put/model"', 'out.put/model'],
+        ["'the-training'", 'training'],
+        ["'folder' + \"model\"", 'out.put/model']
+    ])("the 'model-file' %s of a learner is an error", async (file, name) => {
+        // when
+        const diagnostics = await marked({ learning: learnerOf(file) });
+
+        // then
+        expect(diagnostics).toEqual([[problem(name), file]]);
+    });
+
+    test.each([['"model.pson"'], ["'folder' + \"model.pson\""]])(
+        "the 'model-file' %s of a learner is valid",
+        async file => {
+            // when
+            const diagnostics = await diagnosticsOf({ learning: learnerOf(file) });
+
+            // then
+            expect(diagnostics).toEqual([]);
+        }
+    );
+
+    test('a name that links to nothing has no second error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf({ learning: learnerOf("'missing'") });
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+
+    test.each([['"out.put/model"', [problem('out.put/model')]], ['"model.pson"', []]])(
+        "the 'model-file' %s of a 'trained-model' in a generator file is checked",
+        async (file, messages) => {
+            // given
+            workspace.write({
+                'test.generator': `
+                    import "definitions" from 'de.evoal.surrogate.pipeline';
+                    import "data" from 'data';
+                    module 'test' {
+                        pipeline 'p' [
+                            step {
+                                component 'trained-model' { 'model-file' := ${file}; }
+                                reads [data 'x'];
+                                writes [data 'y'];
+                            }
+                        ]
+                        begin end
+                    }`
+            });
+
+            // when
+            const diagnostics = await workspace.validate('test.generator');
+
+            // then
+            expect(diagnostics.map(describeDiagnostic)).toEqual(messages);
+        }
+    );
 });

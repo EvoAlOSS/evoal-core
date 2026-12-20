@@ -306,6 +306,31 @@ describe("given the 'minimum-samples' of the best candidate so far", () => {
     });
 });
 
+describe("given the 'model-file' of a surrogate", () => {
+    test.each(['m', 'out.put/m'])('"%s" without an extension is an error', async file => {
+        // given
+        const evaluated = SURROGATE_FUNCTION.replace('m.pson', file);
+
+        // when
+        const diagnostics = await searchDiagnostics({ mapping: evaluated.replaceAll("'y'", "'y', data 'z'") });
+
+        // then
+        expect(diagnostics).toContain(`error: The name of the model file '${file}' has no extension that names its `
+                                      + "format. Add one, e.g. '.pson' or '.onnx'.");
+    });
+
+    test.each(['m.pson', 'out.put/m.ONNX'])('"%s" has no error', async file => {
+        // given
+        const evaluated = SURROGATE_FUNCTION.replace('m.pson', file);
+
+        // when
+        const diagnostics = await searchDiagnostics({ mapping: evaluated.replaceAll("'y'", "'y', data 'z'") });
+
+        // then
+        expect(diagnostics.filter(diagnostic => diagnostic.includes('model file'))).toEqual([]);
+    });
+});
+
 describe('given the registered DL types', () => {
     // step-checks.test.ts has the types of the pipelines
     const names = TYPE_CHECKERS.map(checker => checker.type)
@@ -319,7 +344,7 @@ describe('given the registered DL types', () => {
 
         // when
         const types: string[] = [];
-        for(const path of [OPTIMISATION, SURROGATE_PIPELINE]) {
+        for(const path of [OPTIMISATION, SURROGATE, SURROGATE_PIPELINE]) {
             const document = await workspace.build(path);
             const root = document.parseResult.value;
             types.push(...isDefinitionModule(root) ? root.types.map(type => `${root.name}.${type.name}`) : []);

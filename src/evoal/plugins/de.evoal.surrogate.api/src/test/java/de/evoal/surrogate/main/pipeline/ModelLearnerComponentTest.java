@@ -1,6 +1,8 @@
 package de.evoal.surrogate.main.pipeline;
 
+import java.io.File;
 import java.lang.reflect.Field;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +21,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -35,6 +40,7 @@ import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.ExecutionFactory;
 import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
@@ -124,7 +130,11 @@ public class ModelLearnerComponentTest {
     @Nested
     @DisplayName("given a predicting use case with a preparation step")
     class PreparationStepOfPredicting {
+        private EObject configuration;
+
         private final InterpreterState context = new InterpreterState();
+
+        private final ModelFunctionFactory functions = Mockito.mock(ModelFunctionFactory.class);
 
         private final ModelLearner modelLearner = Mockito.mock(ModelLearner.class);
 
@@ -167,12 +177,11 @@ public class ModelLearnerComponentTest {
             Mockito.when(learners.create(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
                    .thenReturn(modelLearner);
             inject("factory", learners);
-            final ModelFunctionFactory functions = Mockito.mock(ModelFunctionFactory.class);
             Mockito.when(functions.create(ArgumentMatchers.any(), ArgumentMatchers.any()))
                    .thenReturn(new ModelFunctionData(function, Optional.empty(), Optional.empty()));
             inject("functionFactory", functions);
 
-            final EObject configuration = modelLearner();
+            configuration = modelLearner();
             final EObject model = multiModel();
             set(configuration, "model", model);
             set(configuration, "model-file", "model.pson");
@@ -208,6 +217,48 @@ public class ModelLearnerComponentTest {
                                                    + "Learning did not run them."), message);
             Mockito.verify(modelLearner, Mockito.never())
                    .learn();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"my model.pson", "model #1?.pson", "100%25/Model.PSON", "out.put/model.v2.pson"})
+        public void theModelFileHasTheStatedName(final String name) throws InitializationException {
+            // given
+            final Map<String, List<Double>> parameters = Map.of("minimum", List.of(0.0), "maximum", List.of(10.0));
+            FittedParameters.of(context)
+                            .record(normalisation.getConfiguration(), parameters);
+            set(configuration, "model-file", name);
+            learner.init(configuration);
+
+            // when
+            try(final MockedStatic<BeanFactory> components = new PipelineSteps().components()) {
+                learner.close();
+            }
+
+            // then
+            final ArgumentCaptor<URI> location = ArgumentCaptor.forClass(URI.class);
+            Mockito.verify(functions)
+                   .create(location.capture(), ArgumentMatchers.any());
+            final String path = location.getValue()
+                                        .getPath();
+            Assertions.assertEquals(new File(name).getAbsoluteFile(), new File(path));
+            Mockito.verify(functions, Mockito.atLeastOnce())
+                   .requireWriter(ArgumentMatchers.any(), ArgumentMatchers.eq("pson"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"model", "out.put/model"})
+        public void aModelFileWithoutAnExtensionIsRejectedBeforeTheTraining(final String name) {
+            // given
+            set(configuration, "model-file", name);
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                                                                      () -> learner.init(configuration));
+
+            // then
+            final String path = new File(name).getAbsolutePath();
+            Assertions.assertEquals("The name of the model file '" + path + "' has no extension that names its "
+                                    + "format. Add one, e.g. '.pson' or '.onnx'.", e.getMessage());
         }
 
         @Test

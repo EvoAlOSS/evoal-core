@@ -198,6 +198,36 @@ public class TrainingTaskHelperTest {
     }
 
     @Test
+    public void aMissingFileIsNotSkipped() throws IOException {
+        // given
+        final File stated = file("stated.json");
+        final File missing = new File(directory, "missing.json");
+        final List<String> files = List.of(stated.getPath(), missing.getPath());
+
+        // when
+        final IllegalArgumentException e =
+                Assertions.assertThrows(IllegalArgumentException.class,
+                                        () -> helper.loadTrainingData(context, files, List.of(x, y)));
+
+        // then
+        Assertions.assertEquals("The data file '" + missing + "' does not exist.", e.getMessage());
+    }
+
+    @Test
+    public void aFolderIsNotSkipped() {
+        // given
+        final List<String> files = List.of(directory.getPath());
+
+        // when
+        final IllegalArgumentException e =
+                Assertions.assertThrows(IllegalArgumentException.class,
+                                        () -> helper.loadTestData(context, files, List.of(x, y)));
+
+        // then
+        Assertions.assertEquals("The data file '" + directory + "' is a directory.", e.getMessage());
+    }
+
+    @Test
     public void theTestDataLoaderNeedsFiles() {
         // when / then
         Assertions.assertThrows(IllegalStateException.class,

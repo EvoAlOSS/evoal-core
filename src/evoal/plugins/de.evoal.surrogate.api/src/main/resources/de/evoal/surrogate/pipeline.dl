@@ -26,7 +26,8 @@ module 'de.evoal.surrogate.pipeline' {
 	type 'training-data-loader' extends configuration {
 		/**
 		 * The files to read, relative to the working folder; derived from
-		 * <code>learning from [...]</code> if left out.
+		 * <code>learning from [...]</code> if left out. A missing file stops a training before
+		 * its first use case.
 		 */
 		'training-files' : optional array string;
 
@@ -56,7 +57,8 @@ module 'de.evoal.surrogate.pipeline' {
          'model' : optional instance surrogate;
 
 	    /**
-	     * Location for storing the model; derived from <code>serialise to</code> if left out.
+	     * The file for storing the model, derived from <code>serialise to</code> if left out. The
+	     * extension of its name is the format, in any case. Missing folders are created.
 	     */
 	    'model-file' : optional string;
 
@@ -185,7 +187,8 @@ module 'de.evoal.surrogate.pipeline' {
 	type 'test-data-loader' extends configuration {
 		/**
 		 * The files to read, relative to the working folder; derived from
-		 * <code>testing with [...]</code> if left out.
+		 * <code>testing with [...]</code> if left out. A missing file stops a training before
+		 * its first use case.
 		 */
 		'testing-files' : optional array string;
 

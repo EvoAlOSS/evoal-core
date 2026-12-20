@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -138,6 +139,20 @@ public class SurrogateLiteratureTest {
             // then
             final Set<String> names = SurrogateLiterature.namesIn(model.orElseThrow());
             Assertions.assertEquals(List.of("de.evoal.surrogate.smile.ml.gradient-boosting"), List.copyOf(names));
+        }
+
+        @Test
+        public void theExtensionOfAnOnnxModelFileCanBeInUpperCase(@TempDir final Path folder) throws IOException {
+            // given
+            final File lowerCase = onnx(folder, Optional.empty());
+            final Path upperCase = folder.resolve("upper.ONNX");
+            Files.copy(lowerCase.toPath(), upperCase);
+
+            // when
+            final Optional<JsonNode> model = SurrogateLiterature.modelInformation(upperCase.toFile());
+
+            // then
+            Assertions.assertTrue(model.isEmpty());
         }
 
         @Test

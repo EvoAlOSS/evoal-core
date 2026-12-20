@@ -32,6 +32,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.surrogate.api.io.FeatureNames;
+import de.evoal.surrogate.api.io.ModelFiles;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.api.io.pson.Parameter;
 import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
@@ -122,14 +123,16 @@ public class ONNXModelStorage implements ModelStorage {
     }
 
     /**
-     * Writes the model with its model information.
+     * Writes the model with its model information and creates the missing folders of the file.
      *
      * @param configuration The model information.
      * @param onnx The ONNX model.
+     * @throws IllegalStateException if the file or its folder cannot be written.
      */
     public void store(final SurrogateConfiguration configuration, final OnnxConfiguration onnx) {
         log.info("Storing the ONNX model to {}.", source());
         if(!inMemory) {
+            ModelFiles.createFolderOf(file);
             RunRecord.current().output(file.toPath());
         }
 

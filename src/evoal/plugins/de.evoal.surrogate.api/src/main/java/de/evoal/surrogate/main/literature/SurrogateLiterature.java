@@ -32,6 +32,7 @@ import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.utils.FQNProvider;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import de.evoal.surrogate.api.io.ModelStorageFactory;
 import de.evoal.surrogate.api.io.onnx.ONNXModelStorage;
 import de.evoal.surrogate.protobuf.ModelProto;
 
@@ -113,7 +114,7 @@ public class SurrogateLiterature implements LiteratureContributor {
             final Set<String> names = namesIn(model.get());
 
             return definitionsNamed(names);
-        } catch(final JacksonException | IOException e) {
+        } catch(final IllegalArgumentException | JacksonException | IOException e) {
             log.warn("Cannot read the literature of the model file '{}'.", modelFile, e);
             return List.of();
         }
@@ -176,10 +177,12 @@ public class SurrogateLiterature implements LiteratureContributor {
     /**
      * @return The model information of a model file: a PSON file is the model information, an
      *   ONNX file stores it in its metadata. It is empty for an ONNX file without it (a foreign model).
+     * @throws IllegalArgumentException if the file name has no extension.
      */
     static Optional<JsonNode> modelInformation(final File modelFile) throws IOException {
         final JsonMapper mapper = JsonMapper.builder().build();
-        if(!modelFile.getName().endsWith(".onnx")) {
+        final String format = ModelStorageFactory.extensionOf(modelFile.toURI());
+        if(!"onnx".equals(format)) {
             return Optional.of(mapper.readTree(modelFile));
         }
 

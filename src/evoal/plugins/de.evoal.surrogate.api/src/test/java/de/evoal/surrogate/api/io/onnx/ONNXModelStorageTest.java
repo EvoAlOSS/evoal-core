@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +23,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -174,7 +177,11 @@ public class ONNXModelStorageTest {
     }
 
     private File store() {
-        final File file = folder.resolve("model.onnx").toFile();
+        return store("model.onnx");
+    }
+
+    private File store(final String name) {
+        final File file = folder.resolve(name).toFile();
         final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer);
         storage.setLocation(file.toURI()).setSpaces(input, output);
 
@@ -384,6 +391,32 @@ public class ONNXModelStorageTest {
 
         // when / then
         Assertions.assertThrows(IllegalStateException.class, () -> load(file, output).getPredictionPipeline());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"my model.onnx", "model #1.onnx", "missing/sub folder/model.onnx"})
+    public void theFileHasItsNameAndItsFoldersAreCreated(final String name) {
+        // when
+        final File file = store(name);
+
+        // then
+        Assertions.assertTrue(file.isFile());
+        Assertions.assertEquals(MODEL, load(file, output).getModelName());
+    }
+
+    @Test
+    public void aFileInPlaceOfTheFolderIsNamed() throws IOException {
+        // given
+        final Path wrongFolder = Files.createFile(folder.resolve("models"));
+
+        // when
+        final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                                                                () -> store("models/model.onnx"));
+
+        // then
+        Assertions.assertEquals("Cannot create the folder '" + wrongFolder + "' for the model file 'model.onnx'. "
+                                + "Check that no file has the name of the folder and that the folder above it is "
+                                + "writable.", e.getMessage());
     }
 
     @Test
