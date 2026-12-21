@@ -922,7 +922,7 @@ number (`toNumber`). It compares enums by their qualified names, since a file ca
 - A given candidate without a value for an enum stops the run (`GivenInitialCandidates`). EMF returns
   the first literal for an enum that is not set, so only `eIsSet` finds a missing value.
 - `'search-space-distance'` takes the difference of the positions of an ordinal enum, and 0 or 1 for a
-  nominal one.
+  nominal one. A boolean has the distance 0 for the target value and 1 for the other.
 - `correlation(…)` and `'correlation-statistics'` use the positions of an ordinal enum.
 - The memory model gives a feature of an enum the type `enum` and lists its `literals` in their order.
   A missing value is `null`.

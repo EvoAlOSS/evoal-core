@@ -10,6 +10,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -33,7 +34,8 @@ import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionI
  *   {@code 'search-space-distance'}): every {@code mapping} writes the absolute difference
  *   between the {@code target} value of its {@code input} and the value of the candidate into
  *   its {@code output}. The difference of two literals is that of their positions in an ordinal
- *   enum, and 0 or 1 in a nominal one (the overlap metric of HEOM, Wilson and Martinez 1997).
+ *   enum, and 0 or 1 in a nominal one (the overlap metric of HEOM, Wilson and Martinez 1997). The
+ *   difference of two booleans is 0 or 1 as well.
  */
 @Dependent
 @Named("de.evoal.optimisation.core.search-space-distance")
@@ -77,8 +79,9 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
      * @return The distance of the two values of the input.
      */
     private static Number distance(final EStructuralFeature input, final Object target, final Object actual) {
-        final boolean isEnum = input.getEType() instanceof EEnum;
-        if(isEnum && FeatureScales.scaleOf(input) == ScaleType.NOMINAL) {
+        final EClassifier type = input.getEType();
+        final boolean isNominalEnum = type instanceof EEnum && FeatureScales.scaleOf(input) == ScaleType.NOMINAL;
+        if(isNominalEnum || EClassifierHelper.isBoolean(type)) {
             return target.equals(actual) ? 0 : 1;
         }
 
@@ -111,8 +114,8 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
      * Reads the target and the mappings.
      *
      * @throws InitializationException if the target or the mappings name a data more than
-     *   once, if a mapped input has no target value, or if the target value of an enum is no
-     *   literal of it.
+     *   once, if a mapped input has no target value, if the target value of an enum is no literal
+     *   of it, or if the target value of a boolean is no boolean.
      */
     @Override
     public OptimisationFunction init(final EObject config) throws InitializationException {
@@ -214,17 +217,16 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
 
     /**
      * @return The target value of the entry, the literal of the feature for an enum.
-     * @throws InitializationException if the value of an enum is no literal of it.
+     * @throws InitializationException if the value of an enum is no literal of it, or if the value
+     *   of a boolean is no boolean.
      */
     private Object targetValueOf(final EStructuralFeature feature, final EObject entry)
             throws InitializationException {
         final Object value = attributes.lookup(entry, "val");
-        if(!(feature.getEType() instanceof EEnum eEnum)) {
-            return value;
-        }
+        final EClassifier type = feature.getEType();
 
         try {
-            return EClassifierHelper.toLiteral(eEnum, value);
+            return toTargetValue(type, value);
         } catch(final IllegalArgumentException e) {
             throw new InitializationException("The 'target' of 'search-space-distance' has an invalid value for the"
                                               + " data '" + feature.getName() + "': " + e.getMessage(), e);
@@ -238,6 +240,25 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
         return array.stream()
                     .collect(Collectors.toMap(entry -> dataOf(sources, entry, "input"),
                                               entry -> dataOf(targets, entry, "output")));
+    }
+
+    /**
+     * @return The value, the literal of the type for an enum.
+     * @throws IllegalArgumentException if the type is an enum and the value no literal of it, or if
+     *   the type is a boolean and the value is none.
+     */
+    private static Object toTargetValue(final EClassifier type, final Object value) {
+        if(type instanceof EEnum eEnum) {
+            return EClassifierHelper.toLiteral(eEnum, value);
+        }
+
+        final boolean isBooleanExpected = EClassifierHelper.isBoolean(type);
+        if(isBooleanExpected && !(value instanceof Boolean)) {
+            final String description = EClassifierHelper.describe(value);
+            throw new IllegalArgumentException("Expected a boolean but got '" + description + "'.");
+        }
+
+        return value;
     }
 
     private Map<EStructuralFeature, Object> toValueMap(final Map<DataDescription, EStructuralFeature> sources,

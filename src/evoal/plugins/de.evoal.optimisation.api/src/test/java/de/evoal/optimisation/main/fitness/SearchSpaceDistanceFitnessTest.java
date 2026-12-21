@@ -62,10 +62,10 @@ public class SearchSpaceDistanceFitnessTest {
     /**
      * Configures the targets of the given values of {@code x}.
      */
-    private void configureTargets(final double... values) {
+    private void configureTargets(final Object... values) {
         final List<EObject> targets = new ArrayList<>();
 
-        for(final double value : values) {
+        for(final Object value : values) {
             final EObject target = Mockito.mock(EObject.class);
             Mockito.<Object>when(attributes.lookup(target, "var"))
                    .thenReturn(x);
@@ -176,6 +176,61 @@ public class SearchSpaceDistanceFitnessTest {
             final boolean namesTheList = message.contains("'target'");
             Assertions.assertTrue(namesTheData, message);
             Assertions.assertTrue(namesTheList, message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a boolean as input")
+    class BooleanInput {
+        @BeforeEach
+        public void setUp() {
+            x.setEType(EcorePackage.Literals.EBOOLEAN);
+        }
+
+        @ParameterizedTest
+        @CsvSource({"true, true, 0", "true, false, 1", "false, false, 0", "false, true, 1"})
+        public void theDistanceIsZeroOnlyForTheTarget(final boolean target, final boolean actual,
+                                                      final double expected) throws Exception {
+            // given
+            configureTargets(target);
+            function.init(configuration);
+            final TypedEObject candidate = searchSpace.newEObject();
+            candidate.eSet(x, actual);
+
+            // when
+            final TypedEObject objectives = function.evaluate(candidate);
+
+            // then
+            final Object distance = objectives.eGet(y);
+            Assertions.assertEquals(expected, distance);
+        }
+
+        @Test
+        public void aNumberAsTargetIsRejected() {
+            // given
+            configureTargets(1);
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                    () -> function.init(configuration));
+
+            // then
+            Assertions.assertEquals("The 'target' of 'search-space-distance' has an invalid value for the data 'x': "
+                                    + "Expected a boolean but got '1'.", e.getMessage());
+        }
+
+        @Test
+        public void aStringAsTargetIsRejected() {
+            // given
+            configureTargets("true");
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                    () -> function.init(configuration));
+
+            // then
+            Assertions.assertEquals("The 'target' of 'search-space-distance' has an invalid value for the data 'x': "
+                                    + "Expected a boolean but got 'true'.", e.getMessage());
         }
     }
 
