@@ -49,7 +49,17 @@ They lower the temperature T of simulated annealing or the threshold after every
 second by its slope. `'linear-decrease'` must reach 0 within the run if an `'iteration-count'`
 bounds it.
 
-## Neighbourhood
+## Neighbourhoods
+
+| DL type | A neighbour changes | Use it for |
+|---|---|---|
+| `'moore-neighbourhood'` | any number of variables | few numbers that have to change together, e.g. in a narrow diagonal valley |
+| `'one-exchange-neighbourhood'` | exactly one variable | enums, booleans and many variables |
+
+`'neighbour-order'` of both is `random` (a new order in every iteration, the default) or `fixed`. The
+neighbours are created lazily, only as many as the search evaluates.
+
+### `'moore-neighbourhood'`
 
 `'moore-neighbourhood'` decreases every numeric variable by its step size, keeps it or increases
 it. An ordinal enum moves by its step size in the order of its literals. All combinations except
@@ -64,8 +74,37 @@ the unchanged candidate are neighbours, so m variables that can change give 3^m 
   as 3^20 does not fit into an `int`.
 - `evoal-lang` checks the entries and the step sizes of numbers before the run (`@RequiresOneEntryPerData`,
   `@FitsRepresentation`).
-- `'neighbour-order'` is `random` (a new order in every iteration, the default) or `fixed`. The
-  neighbours are created lazily, only as many as the search evaluates.
+
+### `'one-exchange-neighbourhood'`
+
+Every neighbour differs from the candidate in exactly one variable, so the number of neighbours is the sum
+over the variables. There is no limit on the number of variables.
+
+| Variable | Neighbours |
+|---|---|
+| nominal enum | every other literal |
+| ordinal enum | the next and the previous literal |
+| boolean | the other value |
+| integer or real with `'fixed-steps'` | one step up and one step down |
+| integer or real with `'gaussian-samples'` | `count` random values around the current one |
+
+- `'number-neighbours'` is one choice for all numbers. A search space without numbers does not need it.
+- `'fixed-steps'` needs exactly one `'step'` above 0 for every number and none for other data. The step of
+  an integer is a whole number. A step above 1 leaves some values of an integer unreachable.
+- `'gaussian-samples'` draws normally distributed values as Hutter et al. (2011) do. `'standard-deviation'`
+  is a share of the range of the variable, so the numbers need both boundaries and a cardinal scale. A value
+  outside the boundaries is drawn again. The same value can be drawn twice.
+- With `'gaussian-samples'`, an integer that rounds to its current value moves by 1 instead. A number with
+  only one value within its boundaries has no neighbours, nor has one that starts outside its boundaries.
+  These three rules are EvoAl's own.
+- With `'gaussian-samples'`, hill climbing ends when none of the drawn neighbours is better. The candidate is
+  then not necessarily a local optimum.
+- With `'fixed-steps'`, neighbours outside the boundaries are skipped. A step that is too small to change a
+  real gives no neighbour.
+- With `fixed`, the neighbours of the first variable come first. A number goes up before it goes down.
+- Simulated annealing draws uniformly from all neighbours, so a nominal enum with many literals changes more
+  often than a boolean.
+- `evoal-lang` checks the rules of the configuration before the run, with annotations of the DL types.
 
 ## The end of the search
 
@@ -84,7 +123,9 @@ effect only with simulated annealing.
 
 | Stream | Used for |
 |---|---|
-| `de.evoal.optimisation.local_search.optimisation.manual-strategy@<path>` | the order of the neighbours, the random neighbour |
+| `de.evoal.optimisation.local_search.optimisation.manual-strategy@<path>` | the order of the neighbours, the random neighbour of `'moore-neighbourhood'` |
+| `de.evoal.optimisation.local_search.optimisation.one-exchange-neighbourhood@<path>` | the order of the neighbours, the random neighbour of `'one-exchange-neighbourhood'` |
+| `de.evoal.optimisation.local_search.optimisation.gaussian-samples@<path>` | the values of `'gaussian-samples'` |
 | `de.evoal.optimisation.local_search.optimisation.simulated-annealing@<path>` | the decision of simulated annealing |
 
 `<path>` is the path of the component in the configuration. The first stream has the name that
@@ -103,7 +144,10 @@ type that extends the base type and a CDI bean with its name that implements the
 | `'decreasing-strategy'` | `api.cooling.DecreasingFunction` |
 | `'probability-acceptance-function'` | `api.probability.AcceptanceProbabilityFunction` |
 
+The types of `'number-neighbours'` are fixed, their interface is internal to the plugin.
+
 ## Examples
 
 `local-search-hill-climbing`, `local-search-simulated-annealing` and
 `local-search-threshold-accepting` solve the same problem with each accepting strategy.
+`local-search-enums` searches over two enums and a number with `'one-exchange-neighbourhood'`.

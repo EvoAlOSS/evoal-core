@@ -153,14 +153,162 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-     * Order of the neighbours of the 'moore-neighbourhood'.
+     * The one-exchange neighbourhood: every neighbour differs from the candidate in the value of
+     *   exactly one variable. The name follows algorithm configuration (Hutter et al. 2009, Hutter et
+     *   al. 2011). Hoos and Stützle (2005) call it the 1-exchange neighbourhood, the k-exchange
+     *   neighbourhood for k = 1.
+     *   The neighbours of the candidate are, for each variable:
+     *   - nominal enum: every other literal,
+     *   - ordinal enum: the next and the previous literal,
+     *   - boolean: the other value,
+     *   - integer and real: the values of 'number-neighbours'.
+     *
+     * The strict definition allows every other value of an ordinal enum, too. Only the neighbouring
+     *   literals are used here, since the order says that they are closer. Two variables never change
+     *   together, so they do not swap their values either.
+     *
+     * The number of neighbours is the sum over the variables, so there is no limit on the number of
+     *   variables, as 'moore-neighbourhood' has. Neighbours outside the boundaries of a variable
+     *   (@LowerBoundary, @UpperBoundary) are skipped. A search without any neighbour ends.
+     *
+     * Simulated annealing draws one neighbour uniformly from all neighbours (van Laarhoven, Aarts and
+     *   Lenstra 1992). A variable with more neighbours therefore changes more often, e.g. a nominal
+     *   enum with many literals more often than a boolean.
+     */
+    @RequiresRepresentation {
+        representations := ['representation.real', 'representation.integer', 'representation.boolean',
+                            'representation.enum'];
+        features := path "/algorithm/problem/searchSpace";
+    }
+    @RequiresOneEntryPerData {
+        features := path "/algorithm/problem/searchSpace";
+        entries := path "number-neighbours/step-size";
+        'data' := path "var";
+        when := path "number-neighbours[fixed-steps]";
+        'applies-to' := ['representation.real', 'representation.integer'];
+    }
+    @Literature {
+        keys := ["hutter2009paramils", "hutter2011sequential", "hoos2005introduction", "laarhoven1992job"];
+    }
+    type 'one-exchange-neighbourhood' extends 'choosing-strategy' {
+        /**
+         * The neighbours of the integer and real variables, one choice for all of them. A search space
+         *   without numbers does not need it. With numbers, the empty list of the default is an error,
+         *   since every number needs a step.
+         */
+        'number-neighbours' : instance 'number-neighbours' := 'fixed-steps' { 'step-size' := []; };
+
+        /**
+         * Order in which the neighbours are offered to the accepting strategy. The local
+         *   search moves to the first neighbour that is accepted. Simulated annealing tests a
+         *   single random neighbour per iteration and does not use the order.
+         */
+        'neighbour-order' : enum 'neighbour-order' := 'neighbour-order.random';
+    }
+
+    /**
+     * Base type of the neighbours of integer and real variables in 'one-exchange-neighbourhood'.
+     */
+    abstract type 'number-neighbours' extends configuration {}
+
+    /**
+     * One step up and one step down for each number. Compass search does the same with one step length
+     *   for all variables (Kolda, Lewis and Torczon 2003), but also halves it when no neighbour is
+     *   better, while the steps here stay as they are. In a search space that has only numbers, it is
+     *   the von Neumann neighbourhood of cellular automata (Zaitsev 2017).
+     *
+     * A step above 1 leaves some values of an integer unreachable. A step that is too small to change
+     *   the value of a real gives no neighbour.
+     */
+    @RequiresScale {
+        minimum := 'measurement-scale.ordinal';
+        features := path "/algorithm/problem/searchSpace";
+        'applies-to' := ['representation.real', 'representation.integer'];
+    }
+    @Literature { keys := ["kolda2003optimization", "zaitsev2017generalized"]; }
+    type 'fixed-steps' extends 'number-neighbours' {
+        /**
+         * The step of every integer and real variable of the search space, with exactly one entry for
+         *   each of them and none for other data.
+         */
+        'step-size' : array instance 'step';
+    }
+
+    /**
+     * The step of a number.
+     */
+    @FitsRepresentation {
+        'data' := path "var";
+        value := path "size";
+        'applies-to' := ['representation.integer'];
+    }
+    type 'step' {
+        /**
+         * The integer or real variable.
+         */
+        var : data;
+
+        /**
+         * How far the value moves up and down. That of an integer has to be a whole number.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        size : real;
+    }
+
+    /**
+     * Random values around the current one for each number, as Hutter et al. (2011) use them. They are
+     *   normally distributed with the current value as mean. A value outside the boundaries is drawn
+     *   again. New values are drawn in every iteration, and the same one can be drawn twice.
+     *
+     * The value of an integer is rounded. One that rounds to the current value moves by 1 in the
+     *   direction of the draw instead, so that an integer with a small range has neighbours, too. A
+     *   variable with only one value within its boundaries has no neighbours, nor has one that starts
+     *   outside its boundaries. The move by 1 and the two cases without neighbours are EvoAl's own rules.
+     *
+     * Hill climbing ends when none of the drawn neighbours is better. Another draw could still find a
+     *   better one, so its last candidate is not necessarily a local optimum.
+     */
+    @RequiresScale {
+        minimum := 'measurement-scale.cardinal';
+        features := path "/algorithm/problem/searchSpace";
+        'applies-to' := ['representation.real', 'representation.integer'];
+    }
+    @RequiresBoundaries {
+        lower := true;
+        upper := true;
+        features := path "/algorithm/problem/searchSpace";
+        'applies-to' := ['representation.real', 'representation.integer'];
+    }
+    @Literature { keys := ["hutter2011sequential"]; }
+    type 'gaussian-samples' extends 'number-neighbours' {
+        /**
+         * The number of values for each integer and real variable. The default is that of Hutter et al.
+         *   (2011).
+         */
+        @LowerBoundary { boundary := 1; }
+        count : int := 4;
+
+        /**
+         * The standard deviation as a share of the range between the boundaries of the variable. The
+         *   default is that of Hutter et al. (2011).
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0; }
+        'standard-deviation' : real := 0.2;
+    }
+
+    /**
+     * Order of the neighbours of 'moore-neighbourhood' and 'one-exchange-neighbourhood'.
      *
      *   random: a new random order in every iteration. Threshold accepting then
      *           accepts a random acceptable neighbour, hill climbing moves to a
      *           random improving neighbour.
-     *   fixed:  always the same order, the first variable changes fastest. Threshold
-     *           accepting then tends to walk in the direction of the first
-     *           neighbours, because it accepts worse neighbours, too.
+     *   fixed:  always the same order. In 'moore-neighbourhood', the first variable changes
+     *           fastest. In 'one-exchange-neighbourhood', the neighbours of the first variable
+     *           come first: a number goes up before it goes down, literals have the order of
+     *           their enum and random values that of their draws. Threshold accepting then
+     *           tends to walk in the direction of the first neighbours, because it accepts
+     *           worse neighbours, too.
      *
      * Simulated annealing does not use the order.
      */

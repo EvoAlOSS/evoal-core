@@ -1,0 +1,14 @@
+individual-id,generation,frame,size,gears,frame-distance,size-distance,gears-distance
+0,0,bamboo,large,18,1.0,3.0,7.0
+3,1,aluminium,large,18,0.0,3.0,7.0
+7,2,aluminium,large,17,0.0,3.0,6.0
+10,3,aluminium,large,16,0.0,3.0,5.0
+11,4,aluminium,medium,16,0.0,2.0,5.0
+15,5,aluminium,small,16,0.0,1.0,5.0
+19,6,aluminium,extra small,16,0.0,0.0,5.0
+21,7,aluminium,extra small,15,0.0,0.0,4.0
+26,8,aluminium,extra small,14,0.0,0.0,3.0
+30,9,aluminium,extra small,13,0.0,0.0,2.0
+33,10,aluminium,extra small,12,0.0,0.0,1.0
+38,11,aluminium,extra small,11,0.0,0.0,0.0
+47,12,aluminium,extra small,11,0.0,0.0,0.0

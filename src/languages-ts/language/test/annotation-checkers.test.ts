@@ -1321,6 +1321,192 @@ describe('given the lists of an optimisation with values of data', () => {
     });
 });
 
+describe("given a 'one-exchange-neighbourhood'", () => {
+    /** The name of the neighbourhood, where the mistakes of the whole search space are reported. */
+    const NEIGHBOURHOOD = "'one-exchange-neighbourhood'";
+
+    /**
+     * @returns The errors of a local search over the data with the attributes of the neighbourhood, each with the text
+     *   that it is at.
+     */
+    async function neighbourhoodErrors(data: string[], attributes: string): Promise<string[]> {
+        const searchSpace = data.map(name => `data '${name}'`).join(', ');
+        const text = `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
+            import "data" from 'search';
+            module 'test' {
+                specify problem 'p' {
+                    search for ${searchSpace}
+                    map with 'unknown-function' {}
+                    and minimise data 'y'
+                }
+                configure 'local-search' for 'p' {
+                    'neighbour-choosing-strategy' := ${NEIGHBOURHOOD} { ${attributes} };
+                    'accepting-strategy' := 'hill-climber' {};
+                    'initialisation' := 'random-population' {};
+                    'comparator' := 'numeric-comparator' {};
+                    'optimisation-function' := 'problem-function' {};
+                    'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                }
+            }`;
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'de/evoal/optimisation/local_search/optimisation.dl':
+                coreDefinitions('plugins/de.evoal.optimisation.local_search',
+                                'de/evoal/optimisation/local_search/optimisation.dl'),
+            'types.dl': "module 'types' { type 'plain' {} }",
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                import "definitions" from 'types';
+                module 'search' {
+                    types:
+                        nominal enum 'colour' (red, green, blue);
+                        ordinal enum 'size' (small, medium, large);
+                        @LowerBoundary { boundary := 0; }
+                        @UpperBoundary { boundary := 10; }
+                        quotient type 'bounded';
+                    data:
+                        integer data 'n' of type 'bounded';
+                        real data 'x' of type 'bounded';
+                        boolean data 'b';
+                        data 'c' of enum 'colour';
+                        data 's' of enum 'size';
+                        string data 'word';
+                        data 'structure' of instance 'plain';
+                        @LowerBoundary { boundary := 0; }
+                        @UpperBoundary { boundary := 10; }
+                        integer data 'nominal';
+                        @LowerBoundary { boundary := 0; }
+                        @UpperBoundary { boundary := 10; }
+                        ordinal integer data 'level';
+                        @LowerBoundary { boundary := 0; }
+                        quotient real data 'half-open';
+                        quotient integer data 'y';
+                }`,
+            'test.ol': text
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(diagnostic => `${describeDiagnostic(diagnostic)} at ${textAt(diagnostic, text)}`);
+    }
+
+    /**
+     * @param entries The attributes of the steps, e.g. `var := data 'n'; size := 1;`.
+     */
+    function fixedSteps(...entries: string[]): string {
+        const steps = entries.map(entry => `'step' { ${entry} }`).join(', ');
+
+        return `'number-neighbours' := 'fixed-steps' { 'step-size' := [${steps}]; };`;
+    }
+
+    /**
+     * @param attributes The attributes of the samples.
+     */
+    function gaussianSamples(attributes = ''): string {
+        return `'number-neighbours' := 'gaussian-samples' { ${attributes} };`;
+    }
+
+    test.each([
+        ['no numbers and no setting', ['b', 'c', 's'], ''],
+        ['a step for each number', ['n', 'x', 'b', 'c', 's'],
+         fixedSteps("var := data 'n'; size := 1;", "var := data 'x'; size := 0.5;")],
+        ['a step for an ordinal number', ['level', 'c'], fixedSteps("var := data 'level'; size := 2.0;")],
+        ['samples of numbers', ['n', 'x', 'b', 'c', 's'], gaussianSamples()],
+        ['samples without numbers', ['b', 'c'], gaussianSamples("count := 1; 'standard-deviation' := 1.0;")]
+    ])('%s have no error', async (_, data, attributes) => {
+        // when
+        const errors = await neighbourhoodErrors(data, attributes);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test.each([
+        ['a string', ['b', 'word'], '',
+         "needs real or integer or boolean or enum data, but 'word' is string data", NEIGHBOURHOOD],
+        ['structured data', ['b', 'structure'], '',
+         "needs real or integer or boolean or enum data, but 'structure' is structured data", NEIGHBOURHOOD],
+        ['numbers without the setting', ['n', 'x', 'c'], '',
+         "needs an entry in 'step-size' of 'number-neighbours' for 'n' and 'x'", NEIGHBOURHOOD],
+        ['a missing step', ['n', 'x', 'c'], fixedSteps("var := data 'x'; size := 0.5;"),
+         "needs an entry in 'step-size' of 'number-neighbours' for 'n'", NEIGHBOURHOOD],
+        ['a repeated step', ['x'], fixedSteps("var := data 'x'; size := 0.5;", "var := data 'x'; size := 1;"),
+         "has more than one entry in 'step-size' of 'number-neighbours' for 'x'",
+         "'step' { var := data 'x'; size := 1; }"],
+        ['a step for data outside the search space', ['b'], fixedSteps("var := data 'n'; size := 1;"),
+         "has an entry in 'step-size' of 'number-neighbours' for 'n', but path \"/algorithm/problem/searchSpace\" does "
+         + 'not select it', "'step' { var := data 'n'; size := 1; }"],
+        ['a step for a nominal enum', ['c'], fixedSteps("var := data 'c'; size := 1;"),
+         "has an entry in 'step-size' of 'number-neighbours' for 'c', but only real and integer data needs one",
+         "'step' { var := data 'c'; size := 1; }"],
+        ['a step for an ordinal enum', ['s'], fixedSteps("var := data 's'; size := 1.5;"),
+         "has an entry in 'step-size' of 'number-neighbours' for 's', but only real and integer data needs one",
+         "'step' { var := data 's'; size := 1.5; }"]
+    ])('%s is rejected', async (_, data, attributes, message, place) => {
+        // when
+        const errors = await neighbourhoodErrors(data, attributes);
+
+        // then
+        expect(errors).toEqual([`error: ${NEIGHBOURHOOD} ${message}. at ${place}`]);
+    });
+
+    test.each([
+        ['0', "'size' is 0, but must be > 0.0", '0'],
+        ['-0.5', "'size' is -0.5, but must be > 0.0", '-0.5']
+    ])('the step %s is rejected', async (size, message, place) => {
+        // when
+        const errors = await neighbourhoodErrors(['x'], fixedSteps(`var := data 'x'; size := ${size};`));
+
+        // then
+        expect(errors).toEqual([`error: ${message}. at ${place}`]);
+    });
+
+    test('a step of an integer that is no whole number is rejected', async () => {
+        // when
+        const errors = await neighbourhoodErrors(['n'], fixedSteps("var := data 'n'; size := 0.5;"));
+
+        // then
+        expect(errors).toEqual([
+            "error: 'step' has the value 0.5 for 'n', but integer data needs a whole number in the range of int. at 'step'"
+        ]);
+    });
+
+    test.each([
+        ['a nominal number with steps', 'nominal', fixedSteps("var := data 'nominal'; size := 1;"),
+         "'fixed-steps' needs data of at least ordinal scale, but 'nominal' is nominal", "'fixed-steps'"],
+        ['a nominal number with samples', 'nominal', gaussianSamples(),
+         "'gaussian-samples' needs data of at least cardinal scale, but 'nominal' is nominal", "'gaussian-samples'"],
+        ['an ordinal number with samples', 'level', gaussianSamples(),
+         "'gaussian-samples' needs data of at least cardinal scale, but 'level' is ordinal", "'gaussian-samples'"],
+        ['a number without an upper boundary with samples', 'half-open', gaussianSamples(),
+         "'gaussian-samples' needs a lower and an upper boundary for its data, but 'half-open' has no upper boundary",
+         "'gaussian-samples'"],
+        ['no sample', 'x', gaussianSamples('count := 0;'), "'count' is 0, but must be >= 1", '0'],
+        ['the standard deviation 0', 'x', gaussianSamples("'standard-deviation' := 0.0;"),
+         "'standard-deviation' is 0.0, but must be > 0.0", '0.0'],
+        ['a standard deviation above 1', 'x', gaussianSamples("'standard-deviation' := 1.5;"),
+         "'standard-deviation' is 1.5, but must be <= 1.0", '1.5']
+    ])('%s is rejected', async (_, data, attributes, message, place) => {
+        // when: the enums need neither a cardinal scale nor boundaries
+        const errors = await neighbourhoodErrors(['c', 's', 'b', data], attributes);
+
+        // then
+        expect(errors).toEqual([`error: ${message}. at ${place}`]);
+    });
+
+    test('a nominal number without the setting has only the error of its missing step', async () => {
+        // when
+        const errors = await neighbourhoodErrors(['nominal'], '');
+
+        // then
+        expect(errors).toEqual([
+            `error: ${NEIGHBOURHOOD} needs an entry in 'step-size' of 'number-neighbours' for 'nominal'. at `
+            + NEIGHBOURHOOD
+        ]);
+    });
+});
+
 describe('given @InvertibleOnOutputs', () => {
     /**
      * @returns The diagnostics of an MLL module with a preparation step of the type.

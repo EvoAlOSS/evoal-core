@@ -1,0 +1,8 @@
+individual-id,generation,c,s,b,c-distance,s-distance,b-distance
+0,0,red,tiny,false,1.0,3.0,1.0
+2,1,red,tiny,true,1.0,3.0,0.0
+3,2,red,small,true,1.0,2.0,0.0
+6,3,blue,small,true,0.0,2.0,0.0
+11,4,blue,medium,true,0.0,1.0,0.0
+12,5,blue,large,true,0.0,0.0,0.0
+19,6,blue,large,true,0.0,0.0,0.0

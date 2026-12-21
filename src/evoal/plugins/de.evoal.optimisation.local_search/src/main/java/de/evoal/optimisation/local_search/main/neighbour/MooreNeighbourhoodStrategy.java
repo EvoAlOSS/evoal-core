@@ -186,24 +186,6 @@ public class MooreNeighbourhoodStrategy implements NeighbourChoosingStrategy {
         return NumericConversions.toDouble(stepValue) != 0.0;
     }
 
-    private boolean isWithinBoundaries(final EStructuralFeature feature, final double value) {
-        final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-        final double lower = bounds.lower().doubleValue();
-        final double upper = bounds.upper().doubleValue();
-
-        return (bounds.lowerIncluded() ? lower <= value : lower < value)
-            && (bounds.upperIncluded() ? value <= upper : value < upper);
-    }
-
-    private boolean isWithinBoundaries(final EStructuralFeature feature, final long value) {
-        final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-        final long lower = bounds.lower().longValue();
-        final long upper = bounds.upper().longValue();
-
-        return (bounds.lowerIncluded() ? lower <= value : lower < value)
-            && (bounds.upperIncluded() ? value <= upper : value < upper);
-    }
-
     @Override
     public Stream<TypedEObject> neighbours(final TypedEObject candidate) {
         return neighbours(candidate, randomOrder);
@@ -239,33 +221,10 @@ public class MooreNeighbourhoodStrategy implements NeighbourChoosingStrategy {
             return Optional.ofNullable(eEnum.getEEnumLiteral(position));
         }
 
-        final Object stepValue = stepValues.eGet(feature);
+        final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
+        final Object step = stepValues.eGet(feature);
 
-        if(EClassifierHelper.isReal(type)) {
-            final double step = NumericConversions.toDouble(stepValue);
-            final double value = NumericConversions.toDouble(base) + operation * step;
-            if(!isWithinBoundaries(feature, value)) {
-                return Optional.empty();
-            }
-
-            return Optional.of(NumericConversions.toType(value, type));
-        }
-
-        final long baseValue = NumericConversions.toLong(base);
-        final long step = NumericConversions.toLong(stepValue);
-        final long value;
-        try {
-            // long arithmetic does not overflow silently like int arithmetic
-            value = Math.addExact(baseValue, operation * step);
-        } catch(final ArithmeticException e) {
-            return Optional.empty();
-        }
-
-        if(!isWithinBoundaries(feature, value)) {
-            return Optional.empty();
-        }
-
-        return Optional.of(NumericConversions.toType(value, type));
+        return NumberSteps.move(feature, bounds, base, operation, step);
     }
 
     /**
