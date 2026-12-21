@@ -33,7 +33,8 @@ import {
 } from './use-cases.js';
 
 /** What to do if learning and predicting run different preparation steps. */
-const RUN_PREPARATION = "Write the preparation steps in 'specify preparation' and run pipeline 'preparation' in both.";
+const RUN_PREPARATION = "Write the preparation steps in 'specify preparation steps [...]' and run pipeline "
+                        + "'preparation' in both.";
 
 /** What to do with a preparation step before `'assessment-data'`. */
 const ASSESS_FIRST = "Run 'assessment-data' before the preparation steps.";
@@ -271,7 +272,7 @@ function adviceFor(step: ConcreteStep, module: MachineLearningModule, solution: 
         return solution;
     }
 
-    return step.$container === module.preparation ? ASSESS_FIRST : "Move it to 'specify preparation'.";
+    return step.$container === module.preparation ? ASSESS_FIRST : "Move it to 'specify preparation steps [...]'.";
 }
 
 /**

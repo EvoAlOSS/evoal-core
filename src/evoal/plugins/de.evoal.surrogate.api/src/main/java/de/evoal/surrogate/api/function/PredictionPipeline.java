@@ -158,8 +158,8 @@ public final class PredictionPipeline {
 
         Collections.reverse(inverses);
         result.getSteps().addAll(inverses);
-        requireParameters(result, "Learning did not run them. State them in 'specify preparation', and run pipeline "
-                                  + "'preparation' before every 'model-learner' and in predicting.");
+        requireParameters(result, "Learning did not run them. State them in 'specify preparation steps [...]', and run "
+                                  + "pipeline 'preparation' before every 'model-learner' and in predicting.");
 
         log.info("Executable prediction pipeline: {}.", describe(result));
         return result;

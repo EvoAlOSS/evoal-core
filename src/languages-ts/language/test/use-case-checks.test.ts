@@ -51,7 +51,8 @@ const Z_SCORE = "step { component 'z-score-normalisation' { 'features' := [data 
 const GOF = "'gof-calculator'();";
 const TESTING_DATA = 'testing with [ "test.csv" ]';
 
-const RUN_PREPARATION = "Write the preparation steps in 'specify preparation' and run pipeline 'preparation' in both.";
+const RUN_PREPARATION = "Write the preparation steps in 'specify preparation steps [...]' and run pipeline "
+                        + "'preparation' in both.";
 const PREPARED_TWICE = 'so the assessed rows are prepared twice, since the prediction prepares them as well.';
 const ASSESS_FIRST = "Run 'assessment-data' before the preparation steps.";
 const NAMES_DATA_SET = 'but each scheme names its data set';
@@ -322,7 +323,7 @@ describe('given a preparation step before the assessed rows', () => {
             validation: MIN_MAX,
             task: `${TESTING_DATA} assessing with ['leave-one-out-cross-validation' {}]`
         }, `The preparation step 'min-max-normalisation' runs before 'assessment-data', ${PREPARED_TWICE} Move it to `
-           + "'specify preparation'.", "'min-max-normalisation'"],
+           + "'specify preparation steps [...]'.", "'min-max-normalisation'"],
         ['the pipeline in validation', {
             validation: PREPARATION, preparation: MIN_MAX, learning: execute(LOADER, VALIDATION, RECORDING, LEARNER)
         }, `The pipeline 'preparation' runs before 'assessment-data', ${PREPARED_TWICE} ${ASSESS_FIRST}`, PREPARATION],

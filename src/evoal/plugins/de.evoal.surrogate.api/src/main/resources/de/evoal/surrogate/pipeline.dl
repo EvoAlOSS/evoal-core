@@ -93,9 +93,9 @@ module 'de.evoal.surrogate.pipeline' {
 
     /**
      * A preparation step transforms the features it names with parameters that are fitted on
-     * the training data. In <code>specify preparation</code> of an MLL file, a step fits its
-     * parameters while learning if the module does not state them. Stated parameters are kept,
-     * and stating only some of them is an error. Predicting and testing never refit: the model
+     * the training data. In <code>specify preparation steps [...]</code> of an MLL file, a step
+     * fits its parameters while learning if the module does not state them. Stated parameters are
+     * kept, and stating only some of them is an error. Predicting and testing never refit: the model
      * file stores the steps with their fitted parameters in its prediction pipeline, which
      * prepares the inputs, predicts and undoes the steps on the outputs. A training stops with
      * an error before it learns the model if predicting runs a step whose parameters learning
