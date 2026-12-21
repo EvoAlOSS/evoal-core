@@ -35,7 +35,7 @@ const EXPECTED_KINDS: ReadonlyMap<ExpectedType['kind'], string> = new Map<Expect
     ['array', 'an array'],
     ['boolean', 'a boolean'],
     ['data', 'data'],
-    ['int', 'an int'],
+    ['int', 'an integer'],
     ['literal', 'a literal'],
     ['number', 'a number'],
     ['ordered', 'a number or a literal of an ordinal enum'],
@@ -104,7 +104,7 @@ export class TypeChecks {
             const isOpen = type.kind === 'real' && evaluation.kind === 'notComputable' && !evaluation.isIncomplete;
             if(isOpen && !isDivision) {
                 accept('info',
-                       `${subject} expects an int, but the value is a real that is only known during the run. `
+                       `${subject} expects an integer, but the value is a real that is only known during the run. `
                        + `A run ${whatRunDoes}.`,
                        { node: expression });
             }
@@ -120,7 +120,7 @@ export class TypeChecks {
         const whole = Math.trunc(toDouble(value));
         const isCut = isDivision && fitsInt({ kind: 'real', value: whole });
         if(!isCut) {
-            accept('error', `${subject} expects an int, but the value is ${describeNumber(value)}.`,
+            accept('error', `${subject} expects an integer, but the value is ${describeNumber(value)}.`,
                    { node: expression });
         }
     }
@@ -252,7 +252,7 @@ function checkNumberOfArguments(call: Call, accept: ValidationAcceptor): void {
 
 /**
  * @returns The parameter and what it takes for a message, e.g. `'mean' (one of 'reference-mean.assessment',
- *   'reference-mean.training')` or `'k' (an int)`.
+ *   'reference-mean.training')` or `'k' (an integer)`.
  */
 function describeParameter(parameter: Parameter): string {
     const type = declaredType(parameter.type);
@@ -318,14 +318,14 @@ function describeMismatch(expression: Expression, actual: EvoalType, expected: E
  */
 function describeNumber(value: NumberValue): string {
     return Number.isInteger(toDouble(value))
-           ? `${textOfValue(value)}, which is beyond the range of an int`
+           ? `${textOfValue(value)}, which is beyond the range of an integer`
            : textOfValue(value);
 }
 
 /**
- * @returns Whether a value of the type can be used where the other one is expected: an int is also a real, an
- *   instance of a subtype one of its supertype, and an `expression` is anything. A real fits an int here, since
- *   its value decides.
+ * @returns Whether a value of the type can be used where the other one is expected: an integer is also a real,
+ *   an instance of a subtype one of its supertype, and an `expression` is anything. A real fits an integer here,
+ *   since its value decides.
  */
 function fits(actual: EvoalType, expected: ExpectedType): boolean {
     const isOpen = actual.kind === 'unknown' || actual.kind === 'literal' || actual.kind === 'expression';

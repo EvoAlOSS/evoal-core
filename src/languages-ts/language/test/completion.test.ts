@@ -1,4 +1,5 @@
-import type { LangiumServices } from 'langium/lsp';
+import type { LangiumDocument } from 'langium';
+import type { CompletionProvider, LangiumServices } from 'langium/lsp';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { uriOf, Workspace } from './workspace.js';
@@ -23,6 +24,9 @@ const MODULES = {
 /** The cursor in the texts of the tests. */
 const CURSOR = '|';
 
+/** An item of a completion, a name or a keyword. */
+type CompletionItem = NonNullable<Awaited<ReturnType<CompletionProvider['getCompletion']>>>['items'][number];
+
 /** A proposal: the text that it writes, and the type and the full name of the node. */
 interface Proposal {
     readonly newText: string;
@@ -36,25 +40,36 @@ beforeAll(() => {
 });
 
 /**
- * Writes the file without the cursor, builds it and asks for the proposals at the cursor.
+ * Writes the file without the cursor, builds it and asks for the completion at the cursor.
+ *
+ * @returns The document and the items of the completion, names and keywords.
+ */
+async function completionAt(path: string, textWithCursor: string): Promise<{ document: LangiumDocument;
+                                                                           items: CompletionItem[] }> {
+    const offset = textWithCursor.indexOf(CURSOR);
+    const document = await workspace.write({ [path]: textWithCursor.replace(CURSOR, '') }).build(path);
+    const language = workspace.services.shared.ServiceRegistry.getServices(uriOf(path)) as LangiumServices;
+    const list = await language.lsp.CompletionProvider!.getCompletion(document, {
+        textDocument: { uri: document.uri.toString() },
+        position: document.textDocument.positionAt(offset)
+    });
+
+    return { document, items: list?.items ?? [] };
+}
+
+/**
+ * Asks for the proposals of names at the cursor of the file.
  *
  * @returns The proposals of names, without keywords, and the text after each proposal was
  *   applied, by the text that the proposal writes.
  */
 async function proposalsAt(path: string, textWithCursor: string): Promise<{ proposals: Proposal[];
                                                                          applied: Map<string, string> }> {
-    const offset = textWithCursor.indexOf(CURSOR);
-    const text = textWithCursor.replace(CURSOR, '');
-    const document = await workspace.write({ [path]: text }).build(path);
-    const language = workspace.services.shared.ServiceRegistry.getServices(uriOf(path)) as LangiumServices;
-    const list = await language.lsp.CompletionProvider!.getCompletion(document, {
-        textDocument: { uri: document.uri.toString() },
-        position: document.textDocument.positionAt(offset)
-    });
-    const items = (list?.items ?? []).filter(item => item.detail !== 'Keyword');
+    const { document, items } = await completionAt(path, textWithCursor);
+    const text = document.textDocument.getText();
     const proposals: Proposal[] = [];
     const applied = new Map<string, string>();
-    for(const item of items) {
+    for(const item of items.filter(item => item.detail !== 'Keyword')) {
         const edit = item.textEdit!;
         const range = 'range' in edit ? edit.range : edit.replace;
         const start = document.textDocument.offsetAt(range.start);
@@ -64,6 +79,16 @@ async function proposalsAt(path: string, textWithCursor: string): Promise<{ prop
     }
 
     return { proposals, applied };
+}
+
+/**
+ * @returns The keywords that are proposed at the cursor of the file.
+ */
+async function keywordsAt(path: string, textWithCursor: string): Promise<string[]> {
+    const { items } = await completionAt(path, textWithCursor);
+
+    return items.filter(item => item.detail === 'Keyword')
+                .map(item => item.label);
 }
 
 /**
@@ -113,6 +138,35 @@ describe('given names that need quotes', () => {
         // then
         expect(applied.get("'learning-task'")).toBe(
             "import \"definitions\" from 'de.x.n'; module 'test' { type 'T' extends 'learning-task' }");
+    });
+});
+
+describe('given the type of whole numbers', () => {
+    test.each([
+        ['attribute', `type 'T' { 'a' : ${CURSOR} }`],
+        ['element', `type 'T' { 'a' : array ${CURSOR} }`],
+        ['constant', `const ${CURSOR}`],
+        ['function', `def ${CURSOR}`],
+        ['parameter', `def real 'f'(${CURSOR})`],
+        ['begun', `type 'T' { 'a' : int${CURSOR} }`]
+    ])('integer is proposed and its old name int is not: %s', async (name, definition) => {
+        // when
+        const keywords = await keywordsAt(`test/type-${name}.dl`, `module 'test' { ${definition} }`);
+
+        // then
+        expect(keywords).toContain('integer');
+        expect(keywords).not.toContain('int');
+    });
+
+    test('a type with the name integer is proposed in quotes', async () => {
+        // given
+        const text = `module 'test' { type 'integer' {} type 'T' extends ${CURSOR} }`;
+
+        // when
+        const { proposals } = await proposalsAt('test/integer.dl', text);
+
+        // then
+        expect(textsOf(proposals)).toEqual(["'integer'", 'T', "test.'integer'", 'test.T'].toSorted());
     });
 });
 

@@ -20,14 +20,14 @@ import de.evoal.languages.v202704.execution.ForStatement;
 
 public class ProgramExecutionSwitchTest {
     @Nested
-    @DisplayName("given a call of a function with int parameters")
+    @DisplayName("given a call of a function with integer parameters")
     public class GivenIntParameters {
         @Test
         public void theFractionOfADivisionOfIntegersIsCut() {
             // given
             final DefinitionModule module = LanguageHelper.parse("test.dl", """
                     module test {
-                        def real 'f'(int 'n', real 'r', array int 'ns', real 'x');
+                        def real 'f'(integer 'n', real 'r', array integer 'ns', real 'x');
                         const real 'probe' := 'f'(5 / 2, 5 / 2, [5 / 2, 1], 5 / 2);
                     }
                     """);

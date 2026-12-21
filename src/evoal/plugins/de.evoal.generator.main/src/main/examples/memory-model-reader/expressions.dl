@@ -18,7 +18,7 @@ module 'expressions' {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 9; }
-        'value' : int;
+        'value' : integer;
     }
 
     /**

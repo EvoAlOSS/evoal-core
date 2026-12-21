@@ -28,7 +28,7 @@ const FILES = {
         module 'de.evoal.core.constraints' {
             abstract type Constraint {}
             type MultiVariateConstraint extends Constraint { 'expression' : expression; }
-            def int count(path selection);
+            def integer count(path selection);
             def boolean exists(path selection);
             def real max(path selection);
             def real min(path selection);
@@ -39,19 +39,19 @@ const FILES = {
             type 'test-problem' {}
             type 'test-function' {}
             abstract type criterion {}
-            type 'count-criterion' extends criterion { 'maximum' : int := 10; }
+            type 'count-criterion' extends criterion { 'maximum' : integer := 10; }
             type 'any-of' extends criterion { 'criteria' : array instance criterion; }
             type 'all-of' extends criterion { 'criteria' : array instance criterion; }
             abstract type mover {}
             type 'basic-mover' extends mover {}
             type 'special-mover' extends 'basic-mover' {}
-            type 'swarm' { 'size' : int := 5; 'limit' : optional real; }
+            type 'swarm' { 'size' : integer := 5; 'limit' : optional real; }
             @MultiVariateConstraint {
                 'expression' := count(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]") = 0
                                 OR self.'iterations'
                                    <= min(path "/algorithm/criteria([any-of]/criteria)*[count-criterion]/maximum");
             }
-            type 'decrease' { 'iterations' : int; }
+            type 'decrease' { 'iterations' : integer; }
             type 'test-algorithm' {
                 'swarm' : instance 'swarm';
                 'mover' : instance mover;

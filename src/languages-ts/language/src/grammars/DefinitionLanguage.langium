@@ -71,8 +71,11 @@ ExpressionTypeRule returns ExpressionType:
     {ExpressionType} 'expression'
 ;
 
+/*
+ * The type of whole numbers. 'int' is its old name, which a check reports as deprecated.
+ */
 IntTypeRule returns IntType:
-    {IntType} 'int'
+    {IntType} ('integer' | 'int')
 ;
 
 RealTypeRule returns RealType:

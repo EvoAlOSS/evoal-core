@@ -54,7 +54,7 @@ module de.evoal.surrogate.smile.ml {
 		 * Order of the polynomial.
 		 */
 		@LowerBoundary{ boundary := 1; }
-		'degree'        : int;
+		'degree'        : integer;
 		
 		/**
 		 * Scale of the inner product.
@@ -418,7 +418,7 @@ module de.evoal.surrogate.smile.ml {
          *   stays in [1e-5, 1e5]; the smoothness ν of a Matérn kernel is not fitted.
          */
         @LowerBoundary{ boundary := 0; }
-        'iterations' : int;
+        'iterations' : integer;
     }
 
     /**
@@ -464,7 +464,7 @@ module de.evoal.surrogate.smile.ml {
          * The number of trees of each of the three models.
          */
         @LowerBoundary{ boundary := 1; }
-        'number-trees' : int;
+        'number-trees' : integer;
 
         /**
          * The weight of each tree (learning rate). A smaller value needs more trees and
@@ -478,20 +478,20 @@ module de.evoal.surrogate.smile.ml {
          * The maximum depth of a tree.
          */
         @LowerBoundary{ boundary := 2; }
-        'max-depth' : int;
+        'max-depth' : integer;
 
         /**
          * The maximum number of leaves of a tree.
          */
         @LowerBoundary{ boundary := 2; }
-        'max-nodes' : int;
+        'max-nodes' : integer;
 
         /**
          * The minimum number of training rows in a leaf. The bounds are quantiles of the rows
          *   in a leaf, so a leaf needs enough rows for them, e.g. 5 or more.
          */
         @LowerBoundary{ boundary := 1; }
-        'node-size' : int;
+        'node-size' : integer;
 
         /**
          * The share of the training rows each tree is fitted on, drawn without replacement for

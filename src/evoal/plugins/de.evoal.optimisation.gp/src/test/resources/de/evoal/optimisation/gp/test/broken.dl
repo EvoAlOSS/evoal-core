@@ -18,7 +18,7 @@ module 'de.evoal.optimisation.gp.test.broken' {
         /**
          * The value.
          */
-        'value' : int;
+        'value' : integer;
     }
 
     /**

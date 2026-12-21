@@ -296,7 +296,7 @@ describe('given documents whose imports were found with a definition source', ()
 describe('given a document that imports a file through another one, without names that link to it', () => {
     const base = 'de/x/base.dl';
     const middle = 'de/x/middle.dl';
-    const changedBase = "module 'de.x.base' { type 'B' { 'b' : int; } }";
+    const changedBase = "module 'de.x.base' { type 'B' { 'b' : integer; } }";
     let workspace: Workspace;
 
     /**

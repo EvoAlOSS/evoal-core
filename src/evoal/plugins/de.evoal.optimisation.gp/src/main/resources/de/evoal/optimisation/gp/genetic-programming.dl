@@ -257,6 +257,6 @@ module de.evoal.optimisation.gp.'genetic-programming' {
          * The smallest number of different inputs the expression uses.
          */
         @LowerBoundary { boundary := 1; }
-        count : int := 1;
+        count : integer := 1;
     }
 }

@@ -24,7 +24,7 @@ module 'de.evoal.core.test.models.annotated' {
         /**
          * An integer without annotations.
          */
-        count : int;
+        count : integer;
 
         /**
          * An enum with the scale of its enum.
@@ -35,7 +35,7 @@ module 'de.evoal.core.test.models.annotated' {
          * An optional bounded integer.
          */
         @LowerBoundary { boundary := 1; }
-        limit : optional int;
+        limit : optional integer;
     }
 
     /**
@@ -63,7 +63,7 @@ module 'de.evoal.core.test.models.annotated' {
          * Numbers with an element count.
          */
         @MaximumNumberOfElements { bound := 2; }
-        numbers : array int;
+        numbers : array integer;
     }
 
     /**

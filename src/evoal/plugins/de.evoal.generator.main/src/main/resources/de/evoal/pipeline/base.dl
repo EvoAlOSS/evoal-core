@@ -37,7 +37,7 @@ module 'de.evoal.pipeline.base' {
          *   satisfies the condition.
          */
         @LowerBoundary { boundary := 1; }
-        'maximum-consecutive-rejections' : int;
+        'maximum-consecutive-rejections' : integer;
     }
 
     /**
@@ -75,7 +75,7 @@ module 'de.evoal.pipeline.base' {
      *   filters. If a component with @Finite has no more rows before, the run stops.
      * @param pipelines The pipelines to execute for data generation.
      */
-    def void generate(string filename, @LowerBoundary { boundary := 0; inclusive := true; } int count, array literal pipelines);
+    def void generate(string filename, @LowerBoundary { boundary := 0; inclusive := true; } integer count, array literal pipelines);
 
     /**
      * Function for calling the pipeline-based generator: <code>write ... with all samples</code>.

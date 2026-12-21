@@ -54,7 +54,7 @@ with `EcoreUtil.equals` and exchanges whole models, so the genotype, the variati
 All genes of a chromosome share a `ModelGenes.Context`: the type tables (`ModelTypes`), the
 value drawer, the boundaries, the boundary handling and the root types. `GenotypeFactory`
 rejects a model chromosome whose features are not structured, whose models cannot be built (the
-problems of `'random-population'`) or whose types have an int or real attribute without both
+problems of `'random-population'`) or whose types have an integer or real attribute without both
 boundaries, its own or those of data (`@WithinBoundariesOf`). The boundaries of a number can depend on its
 object, so the operators and `handleBoundaries` read them per slot (`ModelGenes.Context.integerBounds(Slot)`
 and `realBounds(Slot)`).
@@ -70,9 +70,9 @@ and `check` rejects a mutation that applies to no attribute of the model types:
 
 | Mutation | Attributes of a model |
 |---|---|
-| `'random-reset-mutation'` | boolean, int, real, enum, string marked with `@AttributeName`, reference to data of the problem marked with `@OneOf` (drawn as by `'random-population'`) |
+| `'random-reset-mutation'` | boolean, integer, real, enum, string marked with `@AttributeName`, reference to data of the problem marked with `@OneOf` (drawn as by `'random-population'`) |
 | `'gaussian-mutation'`, `'polynomial-mutation'` | real, scale at least cardinal |
-| `'creep-mutation'` | int and enum, scale at least ordinal; an enum moves along its literals, the boundary handling keeps it among them |
+| `'creep-mutation'` | integer and enum, scale at least ordinal, an enum moves along its literals, the boundary handling keeps it among them |
 | `'bit-flip-mutation'` | boolean |
 
 An attribute without `@Scale` is nominal. The structural operators (`main.operators.model`,

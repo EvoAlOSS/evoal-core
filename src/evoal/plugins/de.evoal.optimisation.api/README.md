@@ -361,7 +361,7 @@ file lives in `src/main/resources/<module path>.dl`, e.g.
 module de.evoal.optimisation.random_search.optimisation {
 	type 'random-search' extends 'algorithm' {
 		@LowerBoundary { boundary := 1; }
-		'samples-per-iteration' : int;
+		'samples-per-iteration' : integer;
 	}
 }
 ```

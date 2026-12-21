@@ -134,7 +134,7 @@ module 'de.evoal.optimisation.test.imported.types' {
         @AttributeName { 'problem-data' := "inputs"; }
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 2; }
-        index : int;
+        index : integer;
     }
 
     /**

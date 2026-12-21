@@ -176,10 +176,10 @@ public class LiteratureSourcesTest {
                         @Literature { keys := ["a", "b\\"c", "\\u0041"]; } // "line"
                         abstract type 'base type' {
                             @Literature { keys := ["attribute"]; }
-                            'value' : int := 2;
+                            'value' : integer := 2;
                         }
 
-                        const int 'constant' := 2 * (3 + 4);
+                        const integer 'constant' := 2 * (3 + 4);
 
                         @'de.evoal.core.constraints'.Literature { 'keys' := ["d", "a", "d"]; }
                         type derived extends 'base type' {}

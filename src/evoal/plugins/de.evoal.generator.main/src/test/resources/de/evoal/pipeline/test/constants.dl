@@ -2,5 +2,5 @@ module 'de.evoal.pipeline.test.constants' {
     /**
      * A constant with the name of a loop variable.
      */
-    const int 'i' := 42;
+    const integer 'i' := 42;
 }

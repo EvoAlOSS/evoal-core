@@ -13,7 +13,7 @@ const DEFINITIONS = {
     'de/x/m.dl': `
         module 'de.x.m' {
             type 'N' { 'n' : real; }
-            type 'A' extends 'N' { 'a' : int := 2; 'b' : optional array instance 'N'; }
+            type 'A' extends 'N' { 'a' : integer := 2; 'b' : optional array instance 'N'; }
             type 'P' {}
             const real 'c' := 1.0;
             def void 'f'(real 'x');
@@ -565,6 +565,26 @@ describe('given a syntax tree that the metamodels do not know', () => {
     });
 });
 
+describe('given the type of whole numbers with its name and its old name', () => {
+    test('the exported models are the same', async () => {
+        // given
+        const textWith = (type: string) => `module 'test' {
+            type 'T' { 'a' : ${type}; 'b' : optional array ${type} := [1]; }
+            const ${type} 'c' := 1;
+            def ${type} 'f'(array ${type} 'p');
+        }`;
+
+        // when
+        const [withInteger] = await exportFiles({ 'test.dl': textWith('integer') });
+        const [withInt] = await exportFiles({ 'test.dl': textWith('int') });
+
+        // then
+        const xmi = new TextDecoder().decode(withInteger.xmi);
+        expect(xmi).toContain('IntType');
+        expect(new TextDecoder().decode(withInt.xmi)).toBe(xmi);
+    });
+});
+
 describe('given the bounds of the features of the metamodels', () => {
     // 'abstract', 'optional', the literal of a boolean, the prefix of a number and the sections of an MLL file are
     // required, but a file can leave them out
@@ -579,7 +599,7 @@ describe('given the bounds of the features of the metamodels', () => {
             specify model 'P' {}
         }`],
         ['a DL file with false and a number without a prefix', 'test.dl',
-         "module 'test' { type 'T' { 'x' : real; } const boolean 'b' := false; const int 'i' := 1; }"]
+         "module 'test' { type 'T' { 'x' : real; } const boolean 'b' := false; const integer 'i' := 1; }"]
     ])('%s has a value for each required feature in its models', async (_, path, text) => {
         // given
         const models = await exportFiles({ [path]: text });

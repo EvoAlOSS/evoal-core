@@ -285,7 +285,7 @@ module 'de.evoal.pipeline.distributions' {
 		 * The number of trials, not negative.
 		 */
 		@LowerBoundary { boundary := 0; }
-		'n' : int;
+		'n' : integer;
 
 		/**
 		 * The success probability of a trial, in [0, 1].

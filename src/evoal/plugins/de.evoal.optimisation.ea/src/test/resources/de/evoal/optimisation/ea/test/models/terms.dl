@@ -48,7 +48,7 @@ module 'de.evoal.optimisation.ea.test.models.terms' {
         @Scale { scale := 'measurement-scale.ordinal'; }
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 2; }
-        index : int;
+        index : integer;
     }
 
     /**
@@ -69,6 +69,6 @@ module 'de.evoal.optimisation.ea.test.models.terms' {
         @MaximumNumberOfElements { bound := 3; }
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 5; }
-        weights : array int;
+        weights : array integer;
     }
 }

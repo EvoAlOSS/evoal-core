@@ -298,7 +298,7 @@ module 'de.evoal.surrogate.pipeline' {
          * The number of folds, at most the number of rows.
          */
         @LowerBoundary { boundary := 2; }
-        'k' : int;
+        'k' : integer;
     }
 
     /**
@@ -324,7 +324,7 @@ module 'de.evoal.surrogate.pipeline' {
          * The number of repetitions.
          */
         @LowerBoundary { boundary := 1; }
-        'repetitions' : int;
+        'repetitions' : integer;
     }
 
     /**
@@ -360,7 +360,7 @@ module 'de.evoal.surrogate.pipeline' {
          * The number of clusters, at most the number of rows.
          */
         @LowerBoundary { boundary := 2; }
-        'k' : int;
+        'k' : integer;
     }
 
     /**
@@ -374,7 +374,7 @@ module 'de.evoal.surrogate.pipeline' {
          * The number of intervals per input feature.
          */
         @LowerBoundary { boundary := 1; }
-        intervals : int;
+        intervals : integer;
     }
 
     /**

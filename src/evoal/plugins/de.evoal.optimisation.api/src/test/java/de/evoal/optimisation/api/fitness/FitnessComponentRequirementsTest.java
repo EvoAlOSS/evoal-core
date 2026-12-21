@@ -57,7 +57,7 @@ public class FitnessComponentRequirementsTest {
     private static final String FOREIGN = """
             module foreign {
                 type RequiresFitnessComponents {
-                    minimum : int;
+                    minimum : integer;
                 }
 
                 @RequiresFitnessComponents { minimum := 5; }

@@ -12,5 +12,5 @@ module 'de.evoal.pipeline.test.probe' {
     /**
      * A function that returns a number, for a call that a run cannot evaluate in an expression.
      */
-    def int 'number'();
+    def integer 'number'();
 }

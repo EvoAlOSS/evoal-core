@@ -89,8 +89,8 @@ module de.evoal.optimisation.core {
     }
 
     /**
-     * Marks an int or real attribute whose values keep the boundaries of data that the problem gives,
-     *   e.g. the threshold of a signal (see @OneOf). On an array, every element keeps them.
+     * Marks an integer or real attribute whose values keep the boundaries of data that the problem
+     *   gives, e.g. the threshold of a signal (see @OneOf). On an array, every element keeps them.
      *
      * 'feature' names an attribute of the type data: one of the problem data with its type, e.g.
      *   {@code 'stl-problem'.time}, or one of the same object, e.g. {@code self.signal}. An attribute of the
@@ -99,9 +99,9 @@ module de.evoal.optimisation.core {
      *
      * The data is numeric and has a lower and an upper boundary. If the attribute has @LowerBoundary or
      *   @UpperBoundary as well, the tighter boundary of each side applies, at equal values the exclusive
-     *   one. For an int, the boundaries are rounded inwards to whole numbers and cut to the range of int.
-     *   The boundaries have to leave a value. The scale does not follow the data: 'gaussian-mutation' and
-     *   'polynomial-mutation' change the attribute only with a @Scale of at least cardinal,
+     *   one. For an integer, the boundaries are rounded inwards to whole numbers and cut to the range of
+     *   int. The boundaries have to leave a value. The scale does not follow the data: 'gaussian-mutation'
+     *   and 'polynomial-mutation' change the attribute only with a @Scale of at least cardinal,
      *   'creep-mutation' with one of at least ordinal. On an attribute outside of a model, the annotation
      *   has no effect.
      *
@@ -336,7 +336,7 @@ module de.evoal.optimisation.core {
          * The number of evaluations of a candidate.
          */
         @LowerBoundary { boundary := 2; }
-        samples : int;
+        samples : integer;
 
         /**
          * How the samples are aggregated.
@@ -368,7 +368,7 @@ module de.evoal.optimisation.core {
          * The number of evaluations of a new candidate.
          */
         @LowerBoundary { boundary := 1; }
-        samples : int := 1;
+        samples : integer := 1;
 
         /**
          * How the samples are aggregated.
@@ -419,7 +419,7 @@ module de.evoal.optimisation.core {
          *   its 'samples', so a larger number is reported as a warning.
          */
         @LowerBoundary { boundary := 1; }
-        'minimum-samples' : int := 1;
+        'minimum-samples' : integer := 1;
     }
 
     /**
@@ -457,7 +457,7 @@ module de.evoal.optimisation.core {
          *   'samples', so a larger number is reported as a warning.
          */
         @LowerBoundary { boundary := 2; }
-        'minimum-samples' : int := 2;
+        'minimum-samples' : integer := 2;
     }
 
     /**
@@ -567,7 +567,7 @@ module de.evoal.optimisation.core {
          *   'resample', or the repair is tried for the reaction 'repair'.
          */
         @LowerBoundary { boundary := 1; }
-        'maximum-attempts' : int := 10;
+        'maximum-attempts' : integer := 10;
     }
 
     /**
@@ -585,7 +585,7 @@ module de.evoal.optimisation.core {
          * The highest age a candidate may have.
          */
         @LowerBoundary { boundary := 0; }
-        iterations : int;
+        iterations : integer;
     }
 
     /**
@@ -711,7 +711,7 @@ module de.evoal.optimisation.core {
          * The largest number of objects of a model.
          */
         @LowerBoundary { boundary := 1; }
-        size : int;
+        size : integer;
 
         /**
          * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs.
@@ -745,7 +745,7 @@ module de.evoal.optimisation.core {
          * The largest depth of an object of a model.
          */
         @LowerBoundary { boundary := 0; }
-        depth : int;
+        depth : integer;
 
         /**
          * The reaction if the model still exceeds the limit after 'maximum-attempts' repairs.
@@ -1190,7 +1190,7 @@ module de.evoal.optimisation.core {
          * The largest number of objects of a model. Without it, the size is not limited.
          */
         @LowerBoundary { boundary := 1; }
-        'maximum-size' : optional int;
+        'maximum-size' : optional integer;
 
         /**
          * The probability that an optional attribute (also an 'optional instance') of a model
@@ -1269,7 +1269,7 @@ module de.evoal.optimisation.core {
          *   crossover.
          */
         @LowerBoundary { boundary := 0; }
-        limit : int;
+        limit : integer;
     }
 
     /**
@@ -1302,7 +1302,7 @@ module de.evoal.optimisation.core {
          * The depth limit of the models.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-depth' : int;
+        'maximum-depth' : integer;
     }
 
     /**
@@ -1317,7 +1317,7 @@ module de.evoal.optimisation.core {
          * The depth limit of the models.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-depth' : int;
+        'maximum-depth' : integer;
     }
 
     /**
@@ -1331,13 +1331,13 @@ module de.evoal.optimisation.core {
          * The smallest depth limit.
          */
         @LowerBoundary { boundary := 0; }
-        'minimum-depth' : int;
+        'minimum-depth' : integer;
 
         /**
          * The largest depth limit.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-depth' : int;
+        'maximum-depth' : integer;
     }
 
     /**
@@ -1878,7 +1878,7 @@ module de.evoal.optimisation.core {
          *   the value n records the iterations 0 to n.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-iterations' : int;
+        'maximum-iterations' : integer;
     }
 
     /**
@@ -1921,7 +1921,7 @@ module de.evoal.optimisation.core {
          * Maximum number of counted evaluations.
          */
         @LowerBoundary { boundary := 1; }
-        'maximum-evaluations' : int;
+        'maximum-evaluations' : integer;
 
         /**
          * Which evaluations use the budget.
@@ -1988,7 +1988,7 @@ module de.evoal.optimisation.core {
          * The number of iterations without improvement after which the run stops.
          */
         @LowerBoundary { boundary := 1; }
-        iterations : int;
+        iterations : integer;
 
         /**
          * The smallest improvement that counts, in units of the fitness.

@@ -12,11 +12,11 @@ const DEFINITIONS = `
     nominal enum 'colour' ('red', 'green');
     ordinal enum 'size' ('small', 'large');
     ordinal enum 'other' ('small', 'large');
-    const int 'three' := 3;
-    const int 'first' := 'second' + 1;
-    const int 'second' := 'first' + 1;
-    type 'T' { 'a' : int; }
-    def int 'f'();`;
+    const integer 'three' := 3;
+    const integer 'first' := 'second' + 1;
+    const integer 'second' := 'first' + 1;
+    type 'T' { 'a' : integer; }
+    def integer 'f'();`;
 
 /**
  * @param definitions More definitions that the expression uses.

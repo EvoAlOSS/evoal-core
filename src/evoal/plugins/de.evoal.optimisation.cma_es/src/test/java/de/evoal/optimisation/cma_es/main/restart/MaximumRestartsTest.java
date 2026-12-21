@@ -34,7 +34,7 @@ public class MaximumRestartsTest {
     private final EClass restartType = provider.toEClass(createRestartType());
 
     /**
-     * Creates {@code type 'restart' { 'population-factor' : real; 'maximum-restarts' : optional int; }}.
+     * Creates {@code type 'restart' { 'population-factor' : real; 'maximum-restarts' : optional integer; }}.
      */
     private static ClassDefinition createRestartType() {
         final DefinitionModule module = DlFactory.eINSTANCE.createDefinitionModule();

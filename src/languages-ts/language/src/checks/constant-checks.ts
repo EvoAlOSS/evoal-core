@@ -48,7 +48,7 @@ function checkConstantIsAcyclic(constant: ConstantDefinition, accept: Validation
 
 /**
  * Reports a negative number of samples, with the message of Java. The check of the types reports a number that is no
- *   `int`.
+ *   `integer`.
  */
 function checkNumberOfSamples(statement: ApplyStatement,
                               evaluator: ConstantEvaluator,

@@ -191,7 +191,7 @@ describe('given types', () => {
 
     test('an attribute of a type in a cycle is not reported as defined in a supertype', async () => {
         // given
-        const text = definitions("type 'A' extends 'B' { 'x' : int; } type 'B' extends 'A' {}");
+        const text = definitions("type 'A' extends 'B' { 'x' : integer; } type 'B' extends 'A' {}");
 
         // when
         const diagnostics = await diagnosticsOf('cycle-attributes/test.dl', text);
@@ -205,7 +205,7 @@ describe('given types', () => {
 
     test('an attribute that the type defines twice is an error', async () => {
         // given
-        const text = definitions("type 'A' { 'x' : real; 'x' : int; }");
+        const text = definitions("type 'A' { 'x' : real; 'x' : integer; }");
 
         // when
         const diagnostics = await diagnosticsOf('twice/test.dl', text);
@@ -420,7 +420,7 @@ describe('given literals', () => {
 
     test('an integer larger than an int of Java is an error', async () => {
         // given
-        const text = definitions("const int 'v' := 2147483648;");
+        const text = definitions("const integer 'v' := 2147483648;");
 
         // when
         const diagnostics = await diagnosticsOf('integer/test.dl', text);

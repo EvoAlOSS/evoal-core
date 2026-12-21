@@ -104,7 +104,7 @@ module 'de.evoal.optimisation.test.references.references' {
          * A level.
          */
         @WithinBoundariesOf { feature := self.signal; }
-        level : int;
+        level : integer;
 
         /**
          * Some levels.
@@ -112,7 +112,7 @@ module 'de.evoal.optimisation.test.references.references' {
         @WithinBoundariesOf { feature := self.signal; }
         @MinimumNumberOfElements { bound := 1; }
         @MaximumNumberOfElements { bound := 4; }
-        levels : array int;
+        levels : array integer;
     }
 
     /**

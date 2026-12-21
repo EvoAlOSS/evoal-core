@@ -39,7 +39,7 @@ module de.evoal.optimisation.pso.optimisation {
          * The number of particles of the swarm.
          */
         @LowerBoundary { boundary := 1; }
-        'size-of-population'  : int;
+        'size-of-population'  : integer;
 
         /**
          * The number of particles a particle learns from in the ring topology, the particle
@@ -47,7 +47,7 @@ module de.evoal.optimisation.pso.optimisation {
          *   use it.
          */
         @LowerBoundary { boundary := 1; }
-        'neighborhood-size' : int;
+        'neighborhood-size' : integer;
         'mover' : instance 'pso-mover';
         'topology' : enum topology := topology.global;
     }
@@ -128,7 +128,7 @@ module de.evoal.optimisation.pso.optimisation {
          *   'inertia-end' afterwards.
          */
         @LowerBoundary { boundary := 1; }
-        'inertia-iterations' : int;
+        'inertia-iterations' : integer;
 
         /**
          * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.
@@ -211,7 +211,7 @@ module de.evoal.optimisation.pso.optimisation {
          *   'inertia-end' afterwards.
          */
         @LowerBoundary { boundary := 1; }
-        'inertia-iterations' : int;
+        'inertia-iterations' : integer;
 
         /**
          * Parameter c1 of basic PSO kinematic equation. Weights influence of individual memory.

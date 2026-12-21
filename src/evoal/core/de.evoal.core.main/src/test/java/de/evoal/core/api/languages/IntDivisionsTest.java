@@ -31,9 +31,9 @@ import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 
 /**
- * The fraction of a division of integers is cut where an {@code int} is expected, as in the Langium packages
+ * The fraction of a division of integers is cut where an {@code integer} is expected, as in the Langium packages
  *   ({@code types.test.ts}, {@code interpreter.test.ts}): only the value of the whole expression is cut, a whole
- *   value keeps its type, and an array of {@code int} cuts each element ({@link IntDivisions}).
+ *   value keeps its type, and an array of {@code integer} cuts each element ({@link IntDivisions}).
  */
 public class IntDivisionsTest {
     /**
@@ -41,19 +41,19 @@ public class IntDivisionsTest {
      */
     private static final String MODULE = """
             module test {
-                const int 'three' := 3;
+                const integer 'three' := 3;
                 const real 'half' := 0.5;
-                const int 'cut' := 5 / 2;
-                const int 'whole' := 10 / 2;
+                const integer 'cut' := 5 / 2;
+                const integer 'whole' := 10 / 2;
                 const real 'fraction' := 5 / 2;
-                const array int 'cuts' := [5 / 2, 1];
-                const int 'negative' := 0 - 5 / 2;
-                const int 'top' := 1 / 2 * 4;
-                def int 'count'();
+                const array integer 'cuts' := [5 / 2, 1];
+                const integer 'negative' := 0 - 5 / 2;
+                const integer 'top' := 1 / 2 * 4;
+                def integer 'count'();
 
                 type 't' {
-                    'n' : int;
-                    'ns' : array int;
+                    'n' : integer;
+                    'ns' : array integer;
                     'r' : real;
                 }
 
@@ -80,7 +80,7 @@ public class IntDivisionsTest {
      */
     private static String typeOf(final String probe) {
         if(probe.startsWith("[") || "'cuts'".equals(probe)) {
-            return "array int";
+            return "array integer";
         }
 
         return probe.startsWith("\"") ? "string" : "real";
@@ -109,7 +109,7 @@ public class IntDivisionsTest {
     }
 
     @Nested
-    @DisplayName("given a value where an int is expected")
+    @DisplayName("given a value where an integer is expected")
     public class GivenAValue {
         @Test
         public void aFractionIsCutTowardsZero() {
@@ -170,7 +170,7 @@ public class IntDivisionsTest {
     }
 
     @Nested
-    @DisplayName("given an attribute of type int (ValueConverter)")
+    @DisplayName("given an attribute of type integer (ValueConverter)")
     public class GivenAnIntAttribute {
         private static EStructuralFeature feature(final boolean isMany) {
             final EStructuralFeature feature = EcoreFactory.eINSTANCE.createEAttribute();
@@ -222,7 +222,7 @@ public class IntDivisionsTest {
     }
 
     @Nested
-    @DisplayName("given an annotation or a default of type int")
+    @DisplayName("given an annotation or a default of type integer")
     public class GivenAnnotationsAndDefaults {
         private final DefinitionModule module = LanguageHelper.parse("test.dl", """
                 import "definitions" from 'de.evoal.core.constraints';
@@ -230,8 +230,8 @@ public class IntDivisionsTest {
                 module test {
                     type 't' {
                         @MaximumNumberOfElements { bound := 5 / 2; }
-                        'ns' : array int;
-                        'n' : int := 7 / 2;
+                        'ns' : array integer;
+                        'n' : integer := 7 / 2;
                         'r' : real := 7 / 2;
                     }
                 }
@@ -265,7 +265,7 @@ public class IntDivisionsTest {
     }
 
     @Nested
-    @DisplayName("given a path to an attribute of type int (PathEvaluator)")
+    @DisplayName("given a path to an attribute of type integer (PathEvaluator)")
     public class GivenAPath {
         private final Instance instance = (Instance) constant(module("1"), "instance").getValue();
 

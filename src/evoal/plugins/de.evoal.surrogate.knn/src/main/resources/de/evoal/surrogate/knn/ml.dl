@@ -26,7 +26,7 @@ module de.evoal.surrogate.knn.ml {
          * The number of neighbours to take into account.
          */
         @LowerBoundary{ inclusive := true; boundary := 1; }
-        'k' : int;
+        'k' : integer;
 
         /**
          * How the training rows that lie at the same distance as the k-th nearest row count

@@ -88,10 +88,10 @@ public class ValueConverterTest {
     }
 
     @Nested
-    @DisplayName("given an attribute of type array array int")
+    @DisplayName("given an attribute of type array array integer")
     public class GivenAnArrayOfArraysOfInt {
         /**
-         * The DL module with {@code type 'counter' { 'counts' : array array int; }}.
+         * The DL module with {@code type 'counter' { 'counts' : array array integer; }}.
          */
         private final ClassDefinition counter = counterType();
 
@@ -119,7 +119,7 @@ public class ValueConverterTest {
         }
 
         /**
-         * @return {@code type 'counter' { 'counts' : array array int; }} in a module of its own.
+         * @return {@code type 'counter' { 'counts' : array array integer; }} in a module of its own.
          */
         private static ClassDefinition counterType() {
             final DefinitionModule module = DlFactory.eINSTANCE.createDefinitionModule();

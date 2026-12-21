@@ -53,7 +53,7 @@ module de.evoal.optimisation.cma_es.optimisation {
          *   equation (48) of the tutorial. Restarts change it.
          */
         @LowerBoundary { boundary := 2; }
-        'population-size' : optional int;
+        'population-size' : optional integer;
 
         /**
          * The number mu of parents of the configured population size, at most
@@ -61,7 +61,7 @@ module de.evoal.optimisation.cma_es.optimisation {
          *   size use floor(lambda / 2).
          */
         @LowerBoundary { boundary := 1; }
-        'parent-number' : optional int;
+        'parent-number' : optional integer;
 
         /**
          * The covariance matrix: 'full-covariance' or 'diagonal-covariance' (sep-CMA-ES).
@@ -143,7 +143,7 @@ module de.evoal.optimisation.cma_es.optimisation {
          * The largest number of restarts; no limit by default.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-restarts' : optional int;
+        'maximum-restarts' : optional integer;
     }
 
     /**
@@ -168,7 +168,7 @@ module de.evoal.optimisation.cma_es.optimisation {
          *   default.
          */
         @LowerBoundary { boundary := 0; }
-        'maximum-restarts' : optional int;
+        'maximum-restarts' : optional integer;
     }
 
     /**
@@ -311,7 +311,7 @@ module de.evoal.optimisation.cma_es.optimisation {
          * The number of iterations.
          */
         @LowerBoundary { boundary := 1; }
-        iterations : int;
+        iterations : integer;
     }
 
     /**

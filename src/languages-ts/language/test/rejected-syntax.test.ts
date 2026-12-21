@@ -91,6 +91,30 @@ const CASES: SyntaxCase[] = [
         rejected: ['type']
     },
     {
+        // #409: 'integer' is a keyword, as the old name 'int' of the type
+        situation: 'the name of a type of the DL as a name',
+        fileName: 'test.dl',
+        module: 'module test { type %s { %s : real; } const real %s := 1.0; }',
+        accepted: ["'integer'", "'int'"],
+        rejected: ['integer', 'int']
+    },
+    {
+        // #409: 'integer' is a keyword, as the old name 'int' of the type
+        situation: 'the name of a type of the DL as a literal of an enum',
+        fileName: 'test.dl',
+        module: 'module test { nominal enum kind (%s, other); }',
+        accepted: ["'integer'", "'int'"],
+        rejected: ['integer', 'int']
+    },
+    {
+        // #409: 'integer' and its old name 'int' are the same type
+        situation: 'the type of whole numbers in the DL',
+        fileName: 'test.dl',
+        module: "module test { type t { a : %s; b : array %s; } const %s 'c' := 1; def %s f(%s p); }",
+        accepted: ['integer', 'int'],
+        rejected: ['Integer', "'integer'", 'ints']
+    },
+    {
         // #398: former keywords are names
         situation: 'the name of a generator module and its pipeline',
         fileName: 'test.generator',
@@ -312,7 +336,7 @@ const CASES: SyntaxCase[] = [
         // #397: only the arguments of call statements contain steps
         situation: 'an array in the DL',
         fileName: 'test.dl',
-        module: 'module test { const int c := %s; }',
+        module: 'module test { const integer c := %s; }',
         accepted: ['[1]'],
         rejected: ["[pipeline 'main']", "[step { component 'a' {} }]"]
     },

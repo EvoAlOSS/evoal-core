@@ -112,7 +112,7 @@ module 'de.evoal.core.constraints' {
      * The number of objects and values the path expression selects, e.g.
      *   {@code count(path "../features")}.
      */
-    def int count(path selection);
+    def integer count(path selection);
 
     /**
      * Whether the path expression selects anything.
@@ -138,7 +138,7 @@ module 'de.evoal.core.constraints' {
         /**
          * The minimum number of elements
          */
-        bound : int;
+        bound : integer;
     }
 
     /**
@@ -151,7 +151,7 @@ module 'de.evoal.core.constraints' {
         /**
          * The maximum number of elements
          */
-        bound : int;
+        bound : integer;
     }
 
     /**
@@ -348,13 +348,13 @@ module 'de.evoal.core.constraints' {
          * The smallest number of fitness components.
          */
         @LowerBoundary { boundary := 1; }
-        minimum : int := 1;
+        minimum : integer := 1;
 
         /**
          * The largest number of fitness components, no limit if it is not set.
          */
         @LowerBoundary { boundary := 1; }
-        maximum : optional int;
+        maximum : optional integer;
     }
 
     /**

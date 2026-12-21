@@ -35,7 +35,7 @@ beforeAll(async () => {
         'work/search.dl': [
             "import \"definitions\" from 'lib.wrong';",
             "module 'search' {",
-            "    const real 'b' := \"text\"; const int 'a' := true;",
+            "    const real 'b' := \"text\"; const integer 'a' := true;",
             '}'
         ].join('\n'),
         'work/lib/wrong.dl': "module 'wrong' { const string 'c' := 1; }",
@@ -45,8 +45,9 @@ beforeAll(async () => {
             module 'warning' {
                 type 'T' { 'a' : optional real := 1.0; }
                 def real 'ratio'();
-                const int 'i' := 'ratio'();
+                const integer 'i' := 'ratio'();
             }`,
+        'work/deprecated.dl': "module 'deprecated' { type 'T' { 'a' : array int; 'b' : integer; } }",
         'work/text.txt': '',
         'first/both.dl': "module 'both' { type 'First' {} }",
         'second/both.dl': "module 'both' { type 'Second' {} }",
@@ -127,7 +128,7 @@ describe('given a configuration to check', () => {
         expect(stdout).toEqual([
             "lib/wrong.dl:1:38: error: 'c' expects a string, but the value is a number.",
             "search.dl:3:23: error: 'b' expects a real, but the value is the string \"text\".",
-            "search.dl:3:48: error: 'a' expects an int, but the value is a boolean."
+            "search.dl:3:52: error: 'a' expects an integer, but the value is a boolean."
         ]);
         expect({ code, stderr }).toEqual({ code: 1, stderr: '' });
     }, TIMEOUT);
@@ -175,6 +176,15 @@ describe('given a configuration to check', () => {
             "warning.dl:4:34: warning: The optional attribute 'a' has a default value, which is used when no value "
             + 'is given.'
         ]);
+        expect(code).toBe(0);
+    }, TIMEOUT);
+
+    test('the old name of the type integer is a warning', async () => {
+        // when
+        const { code, stdout } = await run('check', 'deprecated.dl');
+
+        // then
+        expect(stdout).toEqual(["deprecated.dl:1:46: warning: 'int' is deprecated, use 'integer'."]);
         expect(code).toBe(0);
     }, TIMEOUT);
 

@@ -9,7 +9,7 @@ module 'de.evoal.pipeline.test.trees' {
         /**
          * The value of the node.
          */
-        'value' : int;
+        'value' : integer;
 
         /**
          * The child nodes.

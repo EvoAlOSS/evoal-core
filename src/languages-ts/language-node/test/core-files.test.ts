@@ -50,6 +50,9 @@ const UNLINKED_NAMES_ON_PURPOSE: ReadonlyMap<string, UnlinkedName> = new Map([
 /** The severity of an error in LSP. */
 const ERROR = 1;
 
+/** The tag of deprecated syntax in LSP. */
+const DEPRECATED = 2;
+
 /** The start of Langium's message of a name that links to nothing. */
 const LINKING_ERROR = 'Could not resolve reference';
 
@@ -225,6 +228,16 @@ function errorsOf(document: LangiumDocument, generatedImports: string[]): string
 }
 
 /**
+ * @returns The deprecated syntax of the document, e.g. `types.dl:3 'int' is deprecated, use 'integer'.`.
+ */
+function deprecationsOf(document: LangiumDocument): string[] {
+    const file = relative(REPOSITORY, document.uri.fsPath);
+    const deprecations = (document.diagnostics ?? []).filter(diagnostic => diagnostic.tags?.includes(DEPRECATED));
+
+    return deprecations.map(({ message, range }) => `${file}:${range.start.line + 1} ${String(message)}`);
+}
+
+/**
  * Exports the document with the files that it imports, loads the XMI again and compares the models.
  *
  * @returns Nothing if each model is the same after loading, otherwise the file and what is wrong, e.g.
@@ -300,7 +313,8 @@ function occurrencesIn(file: string, name: string): number {
 }
 
 describe('given the DSL files, the examples and the regressions of core', () => {
-    test.each([...filesByWorkspaceFolder])('in %s every name links and no check fails', async (folder, files) => {
+    test.each([...filesByWorkspaceFolder])('in %s every name links, no check fails and nothing is deprecated',
+                                           async (folder, files) => {
         // given
         const services = servicesFor(folder);
         const generatedImports = GENERATED_IMPORTS.get(folder) ?? [];
@@ -311,11 +325,13 @@ describe('given the DSL files, the examples and the regressions of core', () => 
         const unlinkedNames = documents.flatMap(unlinkedNamesOf);
         const errors = documents.flatMap(document => errorsOf(document, generatedImports));
         const errorsOnPurpose = files.flatMap(errorsOnPurposeIn);
+        const deprecations = documents.flatMap(deprecationsOf);
 
         // then
         expect(missingImports).toEqual([]);
         expect(unlinkedNames).toEqual([]);
         expect(errors).toEqual(errorsOnPurpose);
+        expect(deprecations).toEqual([]);
     });
 });
 

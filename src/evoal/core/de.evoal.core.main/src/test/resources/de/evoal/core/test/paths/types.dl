@@ -16,7 +16,7 @@ module 'de.evoal.core.test.paths.types' {
         /**
          * The largest count.
          */
-        'maximum' : int := 10;
+        'maximum' : integer := 10;
     }
 
     /**
@@ -61,7 +61,7 @@ module 'de.evoal.core.test.paths.types' {
         /**
          * The number of particles.
          */
-        'size' : int := 5;
+        'size' : integer := 5;
     }
 
     /**
@@ -75,7 +75,7 @@ module 'de.evoal.core.test.paths.types' {
         /**
          * The value that the constraint bounds by the maxima of the count criteria.
          */
-        'iterations' : int;
+        'iterations' : integer;
     }
 
     /**

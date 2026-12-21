@@ -43,8 +43,8 @@ describe('given the boundaries of an attribute', () => {
         ['@UpperBoundary { boundary := 1.0; }', 'real', '1'],
         ['@UpperBoundary { boundary := 5 / 2; }', 'real', '2.5'],
         ['@LowerBoundary { boundary := 0; } @UpperBoundary { boundary := 1; }', 'array real', '[0, 0.5, 1]'],
-        ['@LowerBoundary { boundary := 0; }', 'array array int', '[[1], [], [0]]'],
-        ['@UpperBoundary { boundary := 2; }', 'int', '5 / 2 - 0.5'],
+        ['@LowerBoundary { boundary := 0; }', 'array array integer', '[[1], [], [0]]'],
+        ['@UpperBoundary { boundary := 2; }', 'integer', '5 / 2 - 0.5'],
         // a value that is only known during the run
         ['@LowerBoundary { boundary := 0; }', 'real', "'f'()"]
     ])('%s accepts the %s %s', async (annotations, type, value) => {
@@ -63,8 +63,9 @@ describe('given the boundaries of an attribute', () => {
         ['@UpperBoundary { boundary := 1.0; }', 'real', '1.3', 'is 1.3, but must be <= 1.0'],
         ['@UpperBoundary { boundary := 1.0; inclusive := false; }', 'real', '1', 'is 1, but must be < 1.0'],
         ['@LowerBoundary { boundary := 0; }', 'real', '-1.0E-5', 'is -1.0E-5, but must be >= 0'],
-        ['@LowerBoundary { boundary := 0; inclusive := false; }', 'int', '0', 'is 0, but must be > 0'],
-        ['@LowerBoundary { boundary := 0; }', 'array int', '[1, -2, -3]', 'has the element [1] = -2, but must be >= 0'],
+        ['@LowerBoundary { boundary := 0; inclusive := false; }', 'integer', '0', 'is 0, but must be > 0'],
+        ['@LowerBoundary { boundary := 0; }', 'array integer', '[1, -2, -3]',
+         'has the element [1] = -2, but must be >= 0'],
         ['@UpperBoundary { boundary := 4; }', 'array array real', '[[1], [5.0]]',
          'has the element [1][0] = 5.0, but must be <= 4'],
         ['@LowerBoundary { boundary := 1m; }', 'real', '1µ', 'is 1.0E-6, but must be >= 0.001']
@@ -76,9 +77,9 @@ describe('given the boundaries of an attribute', () => {
         expect(diagnostics).toEqual([`error: 'x' ${message}.`]);
     });
 
-    test('the integer result of a division is compared where an int is expected', async () => {
+    test('the integer result of a division is compared where an integer is expected', async () => {
         // when
-        const diagnostics = await valueDiagnostics('@LowerBoundary { boundary := 3; }', 'int', '5 / 2');
+        const diagnostics = await valueDiagnostics('@LowerBoundary { boundary := 3; }', 'integer', '5 / 2');
 
         // then
         expect(diagnostics).toContain("error: 'x' is 2, but must be >= 3.");
@@ -92,7 +93,7 @@ describe('given the number of elements of an attribute', () => {
         ['@MaximumNumberOfElements { bound := 2; }', '[1, 2, 3]', 'has 3 elements, but may have at most 2']
     ])('%s rejects %s', async (annotation, value, message) => {
         // when
-        const diagnostics = await valueDiagnostics(annotation, 'array int', value);
+        const diagnostics = await valueDiagnostics(annotation, 'array integer', value);
 
         // then
         expect(diagnostics).toEqual([`error: 'x' ${message}.`]);
@@ -103,7 +104,7 @@ describe('given the number of elements of an attribute', () => {
         ['@MaximumNumberOfElements { bound := 2; }', '[]']
     ])('%s accepts %s', async (annotation, value) => {
         // when
-        const diagnostics = await valueDiagnostics(annotation, 'array int', value);
+        const diagnostics = await valueDiagnostics(annotation, 'array integer', value);
 
         // then
         expect(diagnostics).toEqual([]);
@@ -116,7 +117,7 @@ describe('given annotations', () => {
         const annotation = '@UpperBoundary { boundary := 1; severity := Severity.warning; }';
 
         // when
-        const diagnostics = await valueDiagnostics(annotation, 'int', '2');
+        const diagnostics = await valueDiagnostics(annotation, 'integer', '2');
 
         // then
         expect(diagnostics).toEqual(["warning: 'x' is 2, but must be <= 1."]);
@@ -124,7 +125,7 @@ describe('given annotations', () => {
 
     test('a violation is reported at the value', async () => {
         // given
-        const text = `${typeWith('@UpperBoundary { boundary := 1; }', 'int')}
+        const text = `${typeWith('@UpperBoundary { boundary := 1; }', 'integer')}
             const instance 'T' 'i' := 'T' { 'x' := 1 + 1; };`;
         const path = 'position/test.dl';
         const module = `import "definitions" from 'de.evoal.core.constraints'; module 'test' { ${text} }`;
@@ -138,7 +139,7 @@ describe('given annotations', () => {
 
     test('an inherited attribute keeps its annotations', async () => {
         // given
-        const text = `${typeWith('@UpperBoundary { boundary := 1; }', 'int')}
+        const text = `${typeWith('@UpperBoundary { boundary := 1; }', 'integer')}
             type 'U' extends 'T' {}
             const instance 'U' 'i' := 'U' { 'x' := 2; };`;
 
@@ -151,7 +152,8 @@ describe('given annotations', () => {
 
     test('the default of an attribute is checked in its type, not at each instance', async () => {
         // given
-        const text = "type 'T' { @UpperBoundary { boundary := 1; } 'x' : int := 2; } const instance 'T' 'i' := 'T' {};";
+        const type = typeWith('@UpperBoundary { boundary := 1; }', 'integer := 2');
+        const text = `${type} const instance 'T' 'i' := 'T' {};`;
 
         // when
         const diagnostics = await diagnosticsOf(text);
@@ -166,7 +168,7 @@ describe('given annotations', () => {
     ])('the default of an attribute is checked against %s in its type, not at each instance',
        async (annotation, value, message) => {
            // given
-           const text = `type 'T' { ${annotation} 'x' : array int := ${value}; } const instance 'T' 'i' := 'T' {};`;
+           const text = `type 'T' { ${annotation} 'x' : array integer := ${value}; } const instance 'T' 'i' := 'T' {};`;
 
            // when
            const diagnostics = await diagnosticsOf(text);
@@ -176,8 +178,9 @@ describe('given annotations', () => {
        });
 
     test.each([
-        ['@UpperBoundary { boundary := 1; severity := Severity.warning; }', 'int', '2', "'x' is 2, but must be <= 1"],
-        ['@MinimumNumberOfElements { bound := 1; severity := Severity.warning; }', 'array int', '[]',
+        ['@UpperBoundary { boundary := 1; severity := Severity.warning; }', 'integer', '2',
+         "'x' is 2, but must be <= 1"],
+        ['@MinimumNumberOfElements { bound := 1; severity := Severity.warning; }', 'array integer', '[]',
          "'x' has 0 elements, but needs at least 1"]
     ])('a default that violates %s gives a warning', async (annotation, type, value, message) => {
         // given
@@ -201,7 +204,7 @@ describe('given annotations', () => {
     test('the arguments of a call are checked against the annotations of the parameters', async () => {
         // given
         const text = `
-            def int 'weigh'(@UpperBoundary { boundary := 1.0; } real 'weight', real 'other');
+            def integer 'weigh'(@UpperBoundary { boundary := 1.0; } real 'weight', real 'other');
             const expression 'first' := 'weigh'(1.5, 2.0);
             const expression 'valid' := 'weigh'(0.5, 2.0);`;
 
@@ -215,7 +218,7 @@ describe('given annotations', () => {
     test('only the arguments with a parameter are checked', async () => {
         // given
         const text = `
-            def int 'weigh'(real 'other', @UpperBoundary { boundary := 1.0; } real 'weight');
+            def integer 'weigh'(real 'other', @UpperBoundary { boundary := 1.0; } real 'weight');
             const expression 'few' := 'weigh'(2.0);
             const expression 'many' := 'weigh'(2.0, 1.5, 3.0);`;
 
@@ -233,7 +236,7 @@ describe('given annotations', () => {
     test('an argument is checked against each annotation of its parameter', async () => {
         // given
         const text = `
-            def int 'weigh'(@LowerBoundary { boundary := 0.0; } @UpperBoundary { boundary := 1.0; } real 'weight');
+            def integer 'weigh'(@LowerBoundary { boundary := 0.0; } @UpperBoundary { boundary := 1.0; } real 'weight');
             const expression 'low' := 'weigh'(-0.5);
             const expression 'valid' := 'weigh'(0.5);
             const expression 'high' := 'weigh'(1.5);`;
@@ -251,7 +254,7 @@ describe('given annotations', () => {
     test('an invalid annotation of a parameter is reported once, where it is written, not at the calls', async () => {
         // given
         const text = `
-            def int 'f'(@UpperBoundary { boundary := "a"; } real 'x');
+            def integer 'f'(@UpperBoundary { boundary := "a"; } real 'x');
             const expression 'first' := 'f'(2.0);
             const expression 'second' := 'f'(3.0);`;
         const module = `import "definitions" from 'de.evoal.core.constraints'; module 'test' { ${text} }`;
@@ -284,7 +287,7 @@ describe('given annotations', () => {
             'functions.dl': `
                 import "definitions" from 'de.evoal.core.constraints';
                 module 'functions' {
-                    def void 'group'(@MinimumNumberOfElements { bound := 2; } array int 'values');
+                    def void 'group'(@MinimumNumberOfElements { bound := 2; } array integer 'values');
                     def void 'weigh'(@UpperBoundary { boundary := 1.0; } real 'weight');
                 }`,
             'test.generator': `
@@ -319,7 +322,7 @@ describe('given annotations', () => {
         // given
         const definitions = `
             import "definitions" from 'de.evoal.core.constraints';
-            module 'types' { ${typeWith('@UpperBoundary { boundary := "a"; }', 'int')} }`;
+            module 'types' { ${typeWith('@UpperBoundary { boundary := "a"; }', 'integer')} }`;
         workspace.write({ 'types.dl': definitions, 'use.dl': `
             import "definitions" from 'types';
             module 'use' {
@@ -342,7 +345,7 @@ describe('given annotations', () => {
     test.each([
         ["@LowerBoundary { boundary := data 'x'; }", "'boundary' expects a literal, but the value is the data 'x'."],
         ['@LowerBoundary { boundary := [1]; }', "'boundary' expects a literal, but the value is an array."],
-        ['@MinimumNumberOfElements { bound := 1.5; }', "'bound' expects an int, but the value is 1.5."]
+        ['@MinimumNumberOfElements { bound := 1.5; }', "'bound' expects an integer, but the value is 1.5."]
     ])('%s has only the error of its type', async (annotation, message) => {
         // given
         workspace.write({
@@ -361,10 +364,11 @@ describe('given annotations', () => {
     });
 
     test.each([
-        ['@LowerBoundary { boundary := 1; }', 'int', '0.5', "'x' expects an int, but the value is 0.5."],
-        ['@LowerBoundary { boundary := 1; }', 'array int', '[0, 0.5]', "'x' expects an int, but the value is 0.5."],
-        ['@MinimumNumberOfElements { bound := 3; }', 'array int', '[1, "a"]',
-         '\'x\' expects an int, but the value is the string "a".']
+        ['@LowerBoundary { boundary := 1; }', 'integer', '0.5', "'x' expects an integer, but the value is 0.5."],
+        ['@LowerBoundary { boundary := 1; }', 'array integer', '[0, 0.5]',
+         "'x' expects an integer, but the value is 0.5."],
+        ['@MinimumNumberOfElements { bound := 3; }', 'array integer', '[1, "a"]',
+         '\'x\' expects an integer, but the value is the string "a".']
     ])('%s is not checked for a value of %s with a wrong type: %s', async (annotation, type, value, message) => {
         // when
         const diagnostics = await valueDiagnostics(annotation, type, value);
@@ -376,20 +380,20 @@ describe('given annotations', () => {
     test('a wrong type inside an instance does not hide the annotations of its container', async () => {
         // when
         const diagnostics = await diagnosticsOf(`
-            type 'part' { 'n' : int; }
+            type 'part' { 'n' : integer; }
             type 'T' { @MinimumNumberOfElements { bound := 2; } 'x' : array instance 'part'; }
             const instance 'T' 'i' := 'T' { 'x' := ['part' { 'n' := "a"; }]; };`);
 
         // then
         expect(diagnostics).toEqual([
             "error: 'x' has 1 element, but needs at least 2.",
-            'error: \'n\' expects an int, but the value is the string "a".'
+            'error: \'n\' expects an integer, but the value is the string "a".'
         ]);
     });
 
     test('an annotation without its value has only the error of the missing value', async () => {
         // when
-        const diagnostics = await valueDiagnostics('@UpperBoundary {}', 'int', '2');
+        const diagnostics = await valueDiagnostics('@UpperBoundary {}', 'integer', '2');
 
         // then
         expect(diagnostics).toEqual(["error: The attribute 'boundary' of 'UpperBoundary' needs a value."]);
@@ -398,7 +402,7 @@ describe('given annotations', () => {
     test('an annotation with a misspelled attribute has only the error of the name', async () => {
         // when
         const diagnostics = await valueDiagnostics('@UpperBoundary { boundary := 1; severty := Severity.warning; }',
-                                                   'int', '2');
+                                                   'integer', '2');
 
         // then
         expect(diagnostics).toHaveLength(1);
@@ -410,7 +414,7 @@ describe('given annotations', () => {
         const diagnostics = await diagnosticsOf(`
             @MultiVariateConstraint { 'expression' := self.'v' > 1; }
             @C { 'v' := self.'v'; }
-            type C extends Constraint { 'v' : int; }`);
+            type C extends Constraint { 'v' : integer; }`);
 
         // then
         expect(diagnostics).toEqual(["hint: The language packages have no check for @C."]);
@@ -420,7 +424,7 @@ describe('given annotations', () => {
         // given
         const definitionsWith = (boundary: number) => `
             import "definitions" from 'de.evoal.core.constraints';
-            module 'types' { ${typeWith(`@UpperBoundary { boundary := ${boundary}; }`, 'int')} }`;
+            module 'types' { ${typeWith(`@UpperBoundary { boundary := ${boundary}; }`, 'integer')} }`;
         workspace.write({
             'types.dl': definitionsWith(1),
             'use.dl': `
@@ -443,9 +447,9 @@ describe('given annotations', () => {
         const definitionsWith = (value: number) => `
             import "definitions" from 'de.evoal.core.constraints';
             module 'types' {
-                ${typeWith('@UpperBoundary { boundary := 5; }', 'int')}
-                const int 'base' := ${value};
-                const int 'next' := 'base' + 1;
+                ${typeWith('@UpperBoundary { boundary := 5; }', 'integer')}
+                const integer 'base' := ${value};
+                const integer 'next' := 'base' + 1;
             }`;
         workspace.write({
             'types.dl': definitionsWith(5),
@@ -470,7 +474,7 @@ describe('given annotation types without a check', () => {
 
     test('an unknown one gets a hint where the annotation is written, not at the values', async () => {
         // when
-        const diagnostics = await diagnosticsOf(`${definition} ${typeWith('@Documented {}', 'int')}
+        const diagnostics = await diagnosticsOf(`${definition} ${typeWith('@Documented {}', 'integer')}
             const instance 'T' 'i' := 'T' { 'x' := 2; };`);
 
         // then
@@ -482,7 +486,7 @@ describe('given annotation types without a check', () => {
         const { LangiumDocumentFactory, LangiumDocuments, DocumentBuilder } = workspace.services.shared.workspace;
         const uri = URI.from({ scheme: JAR_SCHEME, path: '/core.jar!test.dl' });
         const text = `import "definitions" from 'de.evoal.core.constraints'; module 'test' {
-            ${definition} ${typeWith('@Documented {}', 'int')} }`;
+            ${definition} ${typeWith('@Documented {}', 'integer')} }`;
         const document = LangiumDocumentFactory.fromString(text, uri);
         LangiumDocuments.addDocument(document);
 

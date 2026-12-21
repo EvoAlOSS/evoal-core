@@ -25,7 +25,7 @@ module 'de.evoal.optimisation.test.models.kinds' {
         /**
          * An integer number.
          */
-        count : int;
+        count : integer;
 
         /**
          * A truth value.
@@ -55,7 +55,7 @@ module 'de.evoal.optimisation.test.models.kinds' {
         /**
          * An integer number.
          */
-        count : optional int;
+        count : optional integer;
 
         /**
          * A truth value.

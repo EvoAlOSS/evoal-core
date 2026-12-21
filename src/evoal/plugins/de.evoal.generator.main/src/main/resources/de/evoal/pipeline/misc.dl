@@ -96,6 +96,6 @@ module 'de.evoal.pipeline.misc' {
     }
 
     type 'limit' extends configuration {
-        count : int;
+        count : integer;
     }
 }

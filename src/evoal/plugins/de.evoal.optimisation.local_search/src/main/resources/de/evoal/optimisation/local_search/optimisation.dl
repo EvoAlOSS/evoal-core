@@ -286,7 +286,7 @@ module de.evoal.optimisation.local_search.optimisation {
          *   (2011).
          */
         @LowerBoundary { boundary := 1; }
-        count : int := 4;
+        count : integer := 4;
 
         /**
          * The standard deviation as a share of the range between the boundaries of the variable. The
@@ -343,7 +343,7 @@ module de.evoal.optimisation.local_search.optimisation {
          * Number of iterations until the value reaches 0.
          */
         @LowerBoundary { boundary := 1; }
-        'iterations' : int;
+        'iterations' : integer;
     }
 
     /**

@@ -61,7 +61,7 @@ async function expectValue(expression: string, expected: string): Promise<void> 
 describe('given the generated visitor', () => {
     test('a node visits its class, then the supertypes, then the default', async () => {
         // given
-        const module = await moduleOf("type 'T' { 'a' : int; }");
+        const module = await moduleOf("type 'T' { 'a' : integer; }");
         const attribute = module.types[0].attributes[0];
         const visitor = new RecordingSwitch(undefined);
 
@@ -75,7 +75,7 @@ describe('given the generated visitor', () => {
 
     test('the first method with a result ends the visit', async () => {
         // given
-        const module = await moduleOf("type 'T' { 'a' : int; }");
+        const module = await moduleOf("type 'T' { 'a' : integer; }");
         const attribute = module.types[0].attributes[0];
         const visitor = new RecordingSwitch('ValueDefinition');
 
@@ -204,9 +204,10 @@ describe('given constants that use others', () => {
      * @returns The definitions of `c0` to `c30`. Each but the first is the sum of the one before and itself.
      */
     function chain(first: string): string {
-        const others = Array.from({ length: 30 }, (_, index) => `const int 'c${index + 1}' := 'c${index}' + 'c${index}';`);
+        const others = Array.from({ length: 30 },
+                                  (_, index) => `const integer 'c${index + 1}' := 'c${index}' + 'c${index}';`);
 
-        return `const int 'c0' := ${first}; ${others.join(' ')}`;
+        return `const integer 'c0' := ${first}; ${others.join(' ')}`;
     }
 
     test('each is evaluated once', async () => {

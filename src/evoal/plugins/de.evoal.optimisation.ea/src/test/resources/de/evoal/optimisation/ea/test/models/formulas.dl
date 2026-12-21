@@ -18,7 +18,7 @@ module 'de.evoal.optimisation.ea.test.models.formulas' {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 9; }
-        index : int;
+        index : integer;
     }
 
     /**

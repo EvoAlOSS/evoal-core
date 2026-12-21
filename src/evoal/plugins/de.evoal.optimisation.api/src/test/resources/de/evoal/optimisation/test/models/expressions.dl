@@ -46,7 +46,7 @@ module 'de.evoal.optimisation.test.models.expressions' {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 2; }
-        index : int;
+        index : integer;
     }
 
     /**
@@ -63,6 +63,6 @@ module 'de.evoal.optimisation.test.models.expressions' {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 10; }
-        weight : optional int;
+        weight : optional integer;
     }
 }

@@ -9,8 +9,8 @@ const DEFINITIONS = `
         type 'problem' {}
         type 'function' extends 'optimisation-function' {}
         type 'measure' extends 'target-distance' {}
-        const int 'minus' := -1;
-        const int 'endless' := 'endless' + 1;
+        const integer 'minus' := -1;
+        const integer 'endless' := 'endless' + 1;
         def real 'unknown'();
     }`;
 
@@ -142,7 +142,7 @@ describe('given the number of samples of a write', () => {
 
         // then
         expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]).toContain('The number of samples expects an int');
+        expect(diagnostics[0]).toContain('The number of samples expects an integer');
     });
 });
 
@@ -156,17 +156,18 @@ describe('given constants that use others', () => {
 
     beforeEach(() => {
         workspace.write({
-            'other.dl': "import \"definitions\" from 'test'; module 'other' { const int 'far' := 'near' + 1; }"
+            'other.dl': "import \"definitions\" from 'test'; module 'other' { const integer 'far' := 'near' + 1; }"
         });
     });
 
     test.each([
-        ["const int 'a' := 'a' + 1; const int 'near' := 1;", ["The constant 'a' uses itself: a, a."]],
-        ["const int 'b' := 'c'; const int 'c' := 2 * 'b'; const int 'near' := 1;",
+        ["const integer 'a' := 'a' + 1; const integer 'near' := 1;", ["The constant 'a' uses itself: a, a."]],
+        ["const integer 'b' := 'c'; const integer 'c' := 2 * 'b'; const integer 'near' := 1;",
          ["The constant 'b' uses itself: b, c, b.", "The constant 'c' uses itself: c, b, c."]],
-        ["const int 'near' := 'far';", ["The constant 'near' uses itself: near, far, near."]],
+        ["const integer 'near' := 'far';", ["The constant 'near' uses itself: near, far, near."]],
         // the division and the real would be information, and a chain that meets a cycle is no part of it
-        ["const real 'r' := 'r' + 0.5; const int 'u' := 'r'; const int 'v' := 'u' / 2; const int 'near' := 1;",
+        ["const real 'r' := 'r' + 0.5; const integer 'u' := 'r'; const integer 'v' := 'u' / 2; "
+         + "const integer 'near' := 1;",
          ["The constant 'r' uses itself: r, r."]]
     ])('%s has an error at each constant of the cycle', async (text, messages) => {
         // when
@@ -178,7 +179,7 @@ describe('given constants that use others', () => {
 
     test('a cycle over two files is an error in both', async () => {
         // given
-        await definitionDiagnostics("const int 'near' := 'far';");
+        await definitionDiagnostics("const integer 'near' := 'far';");
 
         // when
         const diagnostics = await workspace.validate('other.dl');
@@ -192,7 +193,8 @@ describe('given constants that use others', () => {
     test('constants that use others without a cycle have no error', async () => {
         // when
         const diagnostics = await definitionDiagnostics(
-            "const int 'c' := 'a' + 'b'; const int 'b' := 'a'; const int 'a' := 1; const int 'near' := 'b';");
+            "const integer 'c' := 'a' + 'b'; const integer 'b' := 'a'; const integer 'a' := 1; "
+            + "const integer 'near' := 'b';");
 
         // then
         expect(diagnostics).toEqual([]);

@@ -478,8 +478,8 @@ function problemOfAttribute(annotation: Instance, attribute: AttributeDefinition
 
     return isIntType(elements) || isRealType(elements)
            ? undefined
-           : '@WithinBoundariesOf is only allowed on an attribute of the type int or real, or on an array of them, '
-             + `which '${attribute.name}' is not.`;
+           : '@WithinBoundariesOf is only allowed on an attribute of the type integer or real, or on an array of '
+             + `them, which '${attribute.name}' is not.`;
 }
 
 /**

@@ -38,7 +38,7 @@ describe('given an annotation on an attribute', () => {
                     type 'x-problem' extends 'problem-data' {
                         signals : array data;
                         time : data;
-                        size : int;
+                        size : integer;
                     }
                     type other { list : array data; single : data; }
                     ${definitions}
@@ -54,7 +54,7 @@ describe('given an annotation on an attribute', () => {
         SIGNAL,
         "@OneOf { values := 'x-problem'.signals; } signal : optional data;",
         `${SIGNAL} @WithinBoundariesOf { feature := self.signal; } threshold : real;`,
-        `${SIGNAL} @WithinBoundariesOf { feature := self.signal; } threshold : optional int;`,
+        `${SIGNAL} @WithinBoundariesOf { feature := self.signal; } threshold : optional integer;`,
         `@WithinBoundariesOf { feature := self.signal; } threshold : real; ${SIGNAL}`,
         "@WithinBoundariesOf { feature := 'x-problem'.time; } times : array real;"
     ])('"%s" has no error', async attributes => {
@@ -94,8 +94,8 @@ describe('given an annotation on an attribute', () => {
 
             // then
             expect(diagnostics).toEqual([
-                'error: @WithinBoundariesOf is only allowed on an attribute of the type int or real, or on an array '
-                + "of them, which 'threshold' is not."
+                'error: @WithinBoundariesOf is only allowed on an attribute of the type integer or real, or on an '
+                + "array of them, which 'threshold' is not."
             ]);
         });
 
@@ -418,7 +418,7 @@ describe('given the data of a problem', () => {
                 @LowerBoundary { boundary := 0; }
                 threshold : real;
                 @WithinBoundariesOf { feature := 'x-problem'.time; }
-                start : int;
+                start : integer;
             }
             type unrelated {
                 @WithinBoundariesOf { feature := 'x-problem'.pause; }

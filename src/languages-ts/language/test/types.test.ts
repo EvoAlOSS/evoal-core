@@ -21,7 +21,7 @@ const MODULES = {
             type 'stopper' {}
             type 'problem' {}
             type 'holder' {
-                'i' : optional int;
+                'i' : optional integer;
                 'r' : optional real;
                 's' : optional string;
                 'b' : optional boolean;
@@ -31,21 +31,21 @@ const MODULES = {
                 'd' : optional data;
                 'm' : optional instance 'mover';
                 'c' : optional enum 'colour';
-                'ints' : optional array int;
+                'ints' : optional array integer;
                 'movers' : optional array instance 'mover';
                 'grid' : optional array array real;
             }
-            const int 'three' := 3;
+            const integer 'three' := 3;
             const real 'half' := 0.5;
             const string 'text' := "a";
-            const array int 'sizes' := [1, 2];
+            const array integer 'sizes' := [1, 2];
             const array string 'names' := ["a"];
             def void 'nothing'();
             const real 'whole' := 1.0;
-            def int 'number'();
+            def integer 'number'();
             def real 'ratio'();
-            def void 'take'(int 'n', real 'r');
-            def void 'one'(int 'n');
+            def void 'take'(integer 'n', real 'r');
+            def void 'one'(integer 'n');
             def void 'use'(data 'd');
             def void 'move'(instance 'mover' 'm');
             def void 'brake'(instance 'stopper' 's');
@@ -83,7 +83,7 @@ beforeAll(() => {
 });
 
 /**
- * @returns The diagnostics of the file, e.g. `error: 'i' expects an int, but …`.
+ * @returns The diagnostics of the file, e.g. `error: 'i' expects an integer, but …`.
  */
 async function diagnosticsOf(path: string, text: string): Promise<string[]> {
     const diagnostics = await workspace.write({ [path]: text }).validate(path);
@@ -248,15 +248,15 @@ describe('given values of attributes', () => {
     });
 
     test.each([
-        ['i', '2.5', 'an int, but the value is 2.5'],
-        ['i', '5G', 'an int, but the value is 5.0E9, which is beyond the range of an int'],
-        ['i', '1.0 / 4', 'an int, but the value is 0.25'],
-        ['i', '2 ^ -1', 'an int, but the value is 0.5'],
-        ['i', '1 / 0', 'an int, but the value is Infinity'],
-        ['i', "'half'", 'an int, but the value is 0.5'],
-        ['i', '"a"', 'an int, but the value is the string "a"'],
-        ['i', "data 'int'", "an int, but the value is the data 'int'"],
-        ['i', 'path "a"', 'an int, but the value is a path'],
+        ['i', '2.5', 'an integer, but the value is 2.5'],
+        ['i', '5G', 'an integer, but the value is 5.0E9, which is beyond the range of an integer'],
+        ['i', '1.0 / 4', 'an integer, but the value is 0.25'],
+        ['i', '2 ^ -1', 'an integer, but the value is 0.5'],
+        ['i', '1 / 0', 'an integer, but the value is Infinity'],
+        ['i', "'half'", 'an integer, but the value is 0.5'],
+        ['i', '"a"', 'an integer, but the value is the string "a"'],
+        ['i', "data 'int'", "an integer, but the value is the data 'int'"],
+        ['i', 'path "a"', 'an integer, but the value is a path'],
         ['r', '"a"', 'a real, but the value is the string "a"'],
         ['r', "'text'", 'a real, but the value is a string'],
         ['r', 'true', 'a real, but the value is a boolean'],
@@ -364,7 +364,7 @@ describe('given values of attributes', () => {
     });
 });
 
-describe('given a division where an int is expected', () => {
+describe('given a division where an integer is expected', () => {
     test.each([
         ['5 / 2'],
         ['-5 / 2'],
@@ -388,8 +388,8 @@ describe('given a division where an int is expected', () => {
     });
 
     test.each([
-        ["const int 'c' := 5 / 2;"],
-        ["const array int 'c' := [4 / 2, 3 / 2];"]
+        ["const integer 'c' := 5 / 2;"],
+        ["const array integer 'c' := [4 / 2, 3 / 2];"]
     ])('the constant of %s is cut without a message', async text => {
         // when
         const diagnostics = await definitionDiagnostics(text);
@@ -415,8 +415,8 @@ describe('given a division where an int is expected', () => {
         ["'cuts'", '[2, 1]']
     ])('the constant %s has the value %s', async (text, expected) => {
         // given
-        const constants = "const int 'cut' := 5 / 2; const int 'whole' := 10 / 2; const real 'real' := 5 / 2; "
-                          + "const array int 'cuts' := [5 / 2, 1];";
+        const constants = "const integer 'cut' := 5 / 2; const integer 'whole' := 10 / 2; const real 'real' := 5 / 2; "
+                          + "const array integer 'cuts' := [5 / 2, 1];";
 
         // when
         const evaluation = await evaluate(text, constants);
@@ -426,8 +426,8 @@ describe('given a division where an int is expected', () => {
     });
 });
 
-describe('given a real where an int is expected', () => {
-    const open = 'expects an int, but the value is a real that is only known during the run.';
+describe('given a real where an integer is expected', () => {
+    const open = 'expects an integer, but the value is a real that is only known during the run.';
     const runStops = 'A run stops at a fraction.';
 
     test.each([
@@ -446,7 +446,7 @@ describe('given a real where an int is expected', () => {
 
     test('a run does not stop at a constant with a fraction', async () => {
         // when
-        const diagnostics = await definitionDiagnostics("const int 'c' := 'ratio'();");
+        const diagnostics = await definitionDiagnostics("const integer 'c' := 'ratio'();");
 
         // then
         expect(diagnostics).toEqual([`information: 'c' ${open} A run uses the constant with its fraction.`]);
@@ -547,7 +547,7 @@ describe('given operators', () => {
 
 describe('given other contexts with a type', () => {
     test.each([
-        ["const int 'c' := \"a\";", 'error: \'c\' expects an int, but the value is the string "a".'],
+        ["const integer 'c' := \"a\";", 'error: \'c\' expects an integer, but the value is the string "a".'],
         ["type 'T' { 'a' : real := true; }", "error: 'a' expects a real, but the value is a boolean."],
         ["type 'T' { 'm' : instance 'mover' := 'stopper' {}; }",
          "error: 'm' expects an instance of 'mover', but 'stopper' is not a subtype of it."]
@@ -562,23 +562,24 @@ describe('given other contexts with a type', () => {
     test.each([
         ["'take'(1, \"a\");",
          'error: The parameter \'r\' of \'take\' expects a real, but the value is the string "a".'],
+        ["'take'();", "error: 'take' expects 2 arguments, but gets 0. Missing: 'n' (an integer), 'r' (a real)."],
         ["'take'(1);", "error: 'take' expects 2 arguments, but gets 1. Missing: 'r' (a real)."],
         ["'one'(1, true);", "error: 'one' expects 1 argument, but gets 2."],
         ["'nothing'(1);", "error: 'nothing' expects 0 arguments, but gets 1."],
         ["for 'n' in [\"a\" to 2 increment by 1] begin end",
-         'error: The start of a loop expects an int, but the value is the string "a".'],
+         'error: The start of a loop expects an integer, but the value is the string "a".'],
         ["for 'n' in [1 to 2.5 increment by 1] begin end",
-         'error: The end of a loop expects an int, but the value is 2.5.'],
+         'error: The end of a loop expects an integer, but the value is 2.5.'],
         ["for 'n' in [1 to 2 increment by true] begin end",
-         'error: The increment of a loop expects an int, but the value is a boolean.'],
+         'error: The increment of a loop expects an integer, but the value is a boolean.'],
         ["write \"a.csv\" with \"a\" samples from executing ['p'];",
-         'error: The number of samples expects an int, but the value is the string "a".'],
+         'error: The number of samples expects an integer, but the value is the string "a".'],
         ["for 's' in [\"a\", \"b\"] begin 'one'('s'); end",
-         "error: The parameter 'n' of 'one' expects an int, but the value is a string."],
+         "error: The parameter 'n' of 'one' expects an integer, but the value is a string."],
         ["for 'f' in [data 'real', data 'int'] begin 'one'('f'); end",
-         "error: The parameter 'n' of 'one' expects an int, but the value is data."],
+         "error: The parameter 'n' of 'one' expects an integer, but the value is data."],
         ["for 'f' in [data 'real', data 'real'] begin 'one'('f'); end",
-         "error: The parameter 'n' of 'one' expects an int, but the value is the data 'real'."],
+         "error: The parameter 'n' of 'one' expects an integer, but the value is the data 'real'."],
         ["for 'm' in ['fast-mover' {}, 'slow-mover' {}] begin 'brake'('m'); end",
          "error: The parameter 's' of 'brake' expects an instance of 'stopper', but 'mover' is not a subtype of it."],
         ["for 'm' in ['fast-mover' {}, 'faster-mover' {}] begin 'brake'('m'); end",
@@ -641,7 +642,7 @@ describe('given other contexts with a type', () => {
             type 'range' { 'lower' : real; 'name' : string; }
             type 'annotation' { 'condition' : expression; }
             @'annotation' { 'condition' := self.'range'.'name' - self.'n' > 1; }
-            type 'T' { 'range' : instance 'range'; 'n' : int; }`);
+            type 'T' { 'range' : instance 'range'; 'n' : integer; }`);
 
         // then
         expect(diagnostics).toContain("error: The operator '-' expects a number, but the value is a string.");

@@ -28,6 +28,6 @@ module de.evoal.optimisation.random_search.optimisation {
          *   Without 'candidate-checks', it does not change which candidates are sampled.
          */
         @LowerBoundary { boundary := 1; }
-        'samples-per-iteration' : int;
+        'samples-per-iteration' : integer;
     }
 }

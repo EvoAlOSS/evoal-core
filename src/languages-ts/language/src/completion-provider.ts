@@ -15,6 +15,7 @@ import {
     type NextFeature
 } from 'langium/lsp';
 
+import { DEPRECATED_INTEGER } from './checks/deprecation-checks.js';
 import { qualifiedNameOf } from './names.js';
 import { isSameNode, type CrossReferenceInfo } from './scope-provider.js';
 
@@ -117,6 +118,13 @@ export class EvoalCompletionProvider extends DefaultCompletionProvider {
         const detail = fullName === undefined ? item.detail : `${nodeDescription.type} ${fullName}`;
 
         return { ...item, detail, filterText: newText, textEdit: { newText, range } };
+    }
+
+    /**
+     * @returns Whether the keyword is proposed. The deprecated name of the type `integer` is not.
+     */
+    protected override filterKeyword(context: CompletionContext, keyword: GrammarAST.Keyword): boolean {
+        return keyword.value !== DEPRECATED_INTEGER && super.filterKeyword(context, keyword);
     }
 
     /**

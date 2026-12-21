@@ -554,7 +554,7 @@ describe("given a call of 'resample'", () => {
         workspace.write({
             'problem.dl': `module 'problem' {
                 type 'function' {}
-                type 'task' { size : int; }
+                type 'task' { size : integer; }
             }`,
             'test.ol': `
                 import "definitions" from 'de.evoal.surrogate.pipeline';

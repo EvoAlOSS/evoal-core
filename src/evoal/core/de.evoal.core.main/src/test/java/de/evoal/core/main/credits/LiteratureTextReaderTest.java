@@ -32,7 +32,7 @@ public class LiteratureTextReaderTest {
                         abstract type base {}
 
                         @Literature { keys := ["b"]; }
-                        type derived extends de.example.base { 'value' : int := 2 * (3 + 4); }
+                        type derived extends de.example.base { 'value' : integer := 2 * (3 + 4); }
 
                         const instance base 'constant' := base { 'value' := [1, 2.5 k]; };
 
@@ -64,10 +64,10 @@ public class LiteratureTextReaderTest {
                     module de.example {
                         type outer {
                             @Literature { keys := ["attribute"]; }
-                            'value' : int;
+                            'value' : integer;
                         }
 
-                        def void call(@Literature { keys := ["parameter"]; } int value);
+                        def void call(@Literature { keys := ["parameter"]; } integer value);
                     }
                     """;
 
@@ -111,7 +111,7 @@ public class LiteratureTextReaderTest {
             final String text = """
                     module de.'module'.x {
                         @Literature { keys := ["a"]; }
-                        type 'type' { 'type' : int; 'def' : int; }
+                        type 'type' { 'type' : integer; 'def' : integer; }
                     }
                     """;
 
@@ -226,7 +226,7 @@ public class LiteratureTextReaderTest {
             assertProblem("the '{' in line 1 is not closed", "module a {\n type b {}\n");
             assertProblem("the '{' in line 2 is not closed", "module a {\n type b {\n");
             assertProblem("the '{' in line 2 is not closed", "module a {\n @Literature { keys := [\"b\"];\n");
-            assertProblem("the '(' in line 2 is not closed", "module a {\n def void b(int c;\n");
+            assertProblem("the '(' in line 2 is not closed", "module a {\n def void b(integer c;\n");
         }
 
         @Test

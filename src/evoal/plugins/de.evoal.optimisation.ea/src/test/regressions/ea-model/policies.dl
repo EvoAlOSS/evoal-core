@@ -21,7 +21,7 @@ module policies {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 3; }
-        action : int;
+        action : integer;
     }
 
     /**
@@ -33,7 +33,7 @@ module policies {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 3; }
-        action : int;
+        action : integer;
 
         /**
          * The condition.
@@ -109,7 +109,7 @@ module policies {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 3; }
-        direction : int;
+        direction : integer;
     }
 
     /**
@@ -156,7 +156,7 @@ module policies {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 3; }
-        direction : int;
+        direction : integer;
     }
 
     /**

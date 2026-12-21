@@ -50,7 +50,7 @@ module 'de.evoal.optimisation.ea.test.models.references' {
          */
         @WithinBoundariesOf { feature := self.signal; }
         @Scale { scale := 'measurement-scale.cardinal'; }
-        level : int;
+        level : integer;
 
         /**
          * Further numbers.

@@ -18,8 +18,8 @@ module de.evoal.optimisation.ea.optimisation {
      *   other data.
      *   redraw:              a number outside the new boundaries is drawn again, one that fits is
      *                        kept.
-     *   rescale:             the number keeps its relative position between the boundaries. An int is
-     *                        rounded. If the old boundaries allowed a single value, the number becomes
+     *   rescale:             the number keeps its relative position between the boundaries. An integer
+     *                        is rounded. If the old boundaries allowed a single value, the number becomes
      *                        the middle of the new ones.
      *   'boundary-handling': the mutation keeps the number, and the 'boundary-handling' of the
      *                        algorithm brings it back.
@@ -54,13 +54,13 @@ module de.evoal.optimisation.ea.optimisation {
          * The number of candidates in the population (N).
          */
         @LowerBoundary { boundary := 1; }
-        'size-of-population' : int;
+        'size-of-population' : integer;
 
         /**
          * The number of children per generation (lambda).
          */
         @LowerBoundary { boundary := 1; }
-        'number-of-offspring' : int;
+        'number-of-offspring' : integer;
 
         /**
          * How the features are mapped to chromosomes; every chromosome lists its
@@ -160,7 +160,7 @@ module de.evoal.optimisation.ea.optimisation {
          */
         @LowerBoundary { boundary := 1; }
         @UpperBoundary { boundary := 52; }
-        precision : int := 16;
+        precision : integer := 16;
     }
 
     /**
@@ -176,7 +176,7 @@ module de.evoal.optimisation.ea.optimisation {
          */
         @LowerBoundary { boundary := 1; }
         @UpperBoundary { boundary := 52; }
-        precision : int := 16;
+        precision : integer := 16;
     }
 
     /**
@@ -194,7 +194,7 @@ module de.evoal.optimisation.ea.optimisation {
      *   'array-reorder-mutation') change the trees; plugins can add their own. The gene-exchange
      *   recombinations exchange whole models if the chromosome has several features.
      *
-     * The models must be buildable as for 'random-population', and every int and real attribute
+     * The models must be buildable as for 'random-population', and every integer and real attribute
      *   of their types needs a lower and an upper boundary, of its own or of data of the problem
      *   (@WithinBoundariesOf). The 'boundary-handling' keeps the
      *   values within them. The operators keep no size or depth limit: 'maximum-size' and
@@ -265,7 +265,7 @@ module de.evoal.optimisation.ea.optimisation {
          * The number of cut points; at most the number of genes minus 1.
          */
         @LowerBoundary { boundary := 1; }
-        points : int := 2;
+        points : integer := 2;
     }
 
     /**
@@ -354,7 +354,7 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Random reset mutation: a mutated gene gets a value drawn uniformly from the
      *   boundaries of its feature, an enum one of its literals. On a 'model-chromosome' it
-     *   changes every boolean, int, real and enum attribute and every string attribute marked
+     *   changes every boolean, integer, real and enum attribute and every string attribute marked
      *   with @AttributeName, drawn as by 'random-population': a marked attribute gets one of the
      *   names of the run. It also changes the references to data of the problem (@OneOf), which get
      *   one of the data of their list. It resets all these attributes, the constants as well as the
@@ -424,7 +424,7 @@ module de.evoal.optimisation.ea.optimisation {
      * Creep mutation: a mutated gene changes by a value drawn uniformly from -step, ...,
      *   -1, 1, ..., step. An ordinal enum moves by the change in the order of its literals, and
      *   the 'boundary-handling' keeps it among them (wrap joins the first and the last literal).
-     *   On a 'model-chromosome' it changes the int and enum attributes of at least ordinal
+     *   On a 'model-chromosome' it changes the integer and enum attributes of at least ordinal
      *   scale.
      */
     @Requires {
@@ -436,7 +436,7 @@ module de.evoal.optimisation.ea.optimisation {
          * The largest change of a gene.
          */
         @LowerBoundary { boundary := 1; }
-        step : int := 1;
+        step : integer := 1;
     }
 
     /**
@@ -587,7 +587,7 @@ module de.evoal.optimisation.ea.optimisation {
          *   a changed feature, n follows chains of up to n correlations.
          */
         @LowerBoundary { boundary := 1; }
-        'propagation-depth' : int := 1;
+        'propagation-depth' : integer := 1;
     }
 
     /**
@@ -674,7 +674,7 @@ module de.evoal.optimisation.ea.optimisation {
          * The number of candidates in a tournament.
          */
         @LowerBoundary { boundary := 1; }
-        size : int := 2;
+        size : integer := 2;
     }
 
     /**
@@ -688,7 +688,7 @@ module de.evoal.optimisation.ea.optimisation {
          * The number of best candidates that are always selected.
          */
         @LowerBoundary { boundary := 0; }
-        count : int;
+        count : integer;
 
         /**
          * Selects the remaining candidates.
@@ -864,7 +864,7 @@ module de.evoal.optimisation.ea.optimisation {
          *   the size of the population.
          */
         @LowerBoundary { boundary := 1; }
-        sweeps : optional int;
+        sweeps : optional integer;
 
         /**
          * How the penalty of a candidate is measured.

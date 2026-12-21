@@ -44,6 +44,6 @@ module terms {
          */
         @LowerBoundary { boundary := 0; }
         @UpperBoundary { boundary := 1; }
-        index : int;
+        index : integer;
     }
 }

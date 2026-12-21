@@ -232,8 +232,8 @@ export abstract class AbstractExpressionEvaluator extends AstSwitch<Evaluation> 
     /**
      * @param expression The expression, `undefined` if the file lacks it after a syntax error.
      * @param type The type that the context declares, e.g. that of an attribute.
-     * @returns The evaluation of the expression where the type is expected: where an `int` is expected, the
-     *   fraction of a division of integers is cut, e.g. `5 / 2` is 2.
+     * @returns The evaluation of the expression where the type is expected: where an `integer` is expected,
+     *   the fraction of a division of integers is cut, e.g. `5 / 2` is 2.
      */
     evaluateAs(expression: Expression | undefined, type: Type | undefined): Evaluation {
         if(isArrayType(type) && isArrayExpression(expression)) {
@@ -247,7 +247,7 @@ export abstract class AbstractExpressionEvaluator extends AstSwitch<Evaluation> 
 
     /**
      * @param expression The expression, `undefined` if the file lacks it after a syntax error.
-     * @returns The evaluation of the expression where an `int` is expected, see {@link evaluateAs}.
+     * @returns The evaluation of the expression where an `integer` is expected, see {@link evaluateAs}.
      */
     evaluateAsInt(expression: Expression | undefined): Evaluation {
         const evaluation = this.evaluate(expression);

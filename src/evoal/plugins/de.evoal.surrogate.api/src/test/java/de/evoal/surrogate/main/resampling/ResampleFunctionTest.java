@@ -15,12 +15,12 @@ import de.evoal.languages.v202704.dl.DefinitionModule;
  */
 public class ResampleFunctionTest {
     @Nested
-    @DisplayName("given an attribute of type int whose value divides integers")
+    @DisplayName("given an attribute of type integer whose value divides integers")
     public class GivenADivisionOfIntegers {
         private final Instance instance = (Instance) LanguageHelper.<DefinitionModule>parse("test.dl", """
                 module test {
                     type 'scheme' {
-                        'k' : int;
+                        'k' : integer;
                         'share' : real;
                     }
 

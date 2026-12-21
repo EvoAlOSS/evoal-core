@@ -72,12 +72,12 @@ files and report the same messages:
   path, e.g. `my/steps.dl` with `module steps`, is therefore found as `my.steps` and not as `steps`.
   This also holds for the names in a model file, which are the declared ones: a model file that
   names a type of `steps` does not find the module in `my/steps.dl`.
-- Where an `int` is expected (a constant, an attribute or a parameter of type `int`, an element
+- Where an `integer` is expected (a constant, an attribute or a parameter of type `integer`, an element
   of an array of them, the bounds of a loop, the number of samples of `write`), a run cuts the
   fraction of a division of integers as the editor does (`IntDivisions` of
   `de.evoal.languages`): `5 / 2` is 2. The intermediate results are computed as reals and
   only the value of the whole expression is cut: `1 / 2 * 4` is 2.0, which is whole, so it is
-  kept, and an `int` target makes it 2.
+  kept, and an `integer` target makes it 2.
 
 General parameters:
 

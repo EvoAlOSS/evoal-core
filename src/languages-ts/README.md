@@ -192,6 +192,9 @@ name can be the misspelled one of the attribute.
   - An enum defines a literal once.
   - An optional attribute has no default value (warning: the default is used when no value is
     given).
+- The type of whole numbers in a DL file is written `integer`. The old name `int` gives the same type and a
+  warning with the tag `Deprecated` of LSP, so that an editor strikes it through
+  (`src/checks/deprecation-checks.ts`).
 - The checks of numbers and strings, whose rules the grammars do not state:
   - The SI prefix of a number is one of the 24 symbols, from `Q` to `q`, with `µ` or `μ` for micro.
   - An integer is at most 2147483647, the largest `int` of Java.
@@ -269,8 +272,8 @@ name can be the misspelled one of the attribute.
 - The references to data of the problem (`src/checks/data-reference-checks.ts`):
   - `@OneOf` is on a single attribute of the type `data`, and its `values` names an attribute of the
     type `array data` of a type that extends `'problem-data'`.
-  - `@WithinBoundariesOf` is on an attribute of the type `int` or `real` or on an array of them, and
-    its `feature` names an attribute of the type `data`: one of a type that extends `'problem-data'`,
+  - `@WithinBoundariesOf` is on an attribute of the type `integer` or `real` or on an array of them,
+    and its `feature` names an attribute of the type `data`: one of a type that extends `'problem-data'`,
     or one of the same object that has `@OneOf` and is not optional.
   - The data of a problem fits the annotations of all types that its models can contain: the problem
     gives data of the type, the list names at least one data and no name twice, and the data of
@@ -353,10 +356,10 @@ Where these checks differ from Java:
 - A number keeps its Java kind, `int`, `long` or `real`, so `10 / 2` is the real `5.0`, an `int`
   overflows as in Java and a message names `1.0E-4`.
 
-Where an `int` is expected, the fraction of a division of integers is cut, so `5 / 2` is 2 there.
+Where an `integer` is expected, the fraction of a division of integers is cut, so `5 / 2` is 2 there.
 The intermediate results are computed as reals and only the value of the whole expression is cut:
-`1 / 2 * 4` is 2.0, which is whole, so it is kept, and an `int` target makes it 2. A run cuts in the
-same places (`IntDivisions` of `de.evoal.languages`).
+`1 / 2 * 4` is 2.0, which is whole, so it is kept, and an `integer` target makes it 2. A run cuts in
+the same places (`IntDivisions` of `de.evoal.languages`).
 
 ### Types
 
@@ -364,11 +367,11 @@ same places (`IntDivisions` of `de.evoal.languages`).
 asks for (`expectationOf`): the type of an attribute, a constant, a parameter or an element of an
 array, the operand of an operator, the bounds of a loop, the number of samples, the target of a goal
 or the condition of a `@MultiVariateConstraint`. A mismatch is reported at the innermost expression,
-e.g. "'rate' expects a real, but the value is the string "a"." An `int` is also a real, and an
-instance of a subtype fits its supertype. A call has as many arguments as the function has
+e.g. "'rate' expects a real, but the value is the string "a"." An `integer` is also a real, and
+an instance of a subtype fits its supertype. A call has as many arguments as the function has
 parameters. The message of a call with too few names the missing parameters and what they take, e.g.
 "'rrse' expects 1 argument, but gets 0. Missing: 'mean' (one of 'reference-mean.assessment',
-'reference-mean.training')." Another real that is only known during the run where an `int` is expected, e.g. a loop
+'reference-mean.training')." Another real that is only known during the run where an `integer` is expected, e.g. a loop
 variable over reals as the number of samples, is an information, since a run accepts it if it is
 whole. A variable of a loop has the type that all elements of the loop have: plain `data` for
 different data and the nearest common supertype for instances. A comparison with `=` or `!=` whose
@@ -679,7 +682,8 @@ its services for a connection.
 - Completion proposes only names that link where they are written: no short name that two imports
   share or that a name of the module hides, and after `instance` only structured data. It writes a
   name with the quotes it needs: a part of a qualified name that is a keyword or no identifier is
-  quoted (e.g. `test.'data'.s`), and after an opening quote the whole name goes into the quotes.
+  quoted (e.g. `test.'data'.s`), and after an opening quote the whole name goes into the quotes. It does not
+  propose the deprecated keyword `int`.
 - Rename is off, since it does not handle qualified names yet.
 
 The server does not handle changes of the workspace folders (`workspace/didChangeWorkspaceFolders`),

@@ -213,7 +213,8 @@ public class DynamicEClassProviderTest {
 
     /**
      * Creates {@code type base { rate : real := 1; }} and
-     *   {@code type component extends base { count : int := 10; topology : enum topology := topology.star; name : string; }}.
+     *   {@code type component extends base { count : integer := 10; topology : enum topology := topology.star;
+     *   name : string; }}.
      */
     static ClassDefinition createTypeWithDefaults() {
         final ClassDefinition component = createTypeWithEnum();
@@ -281,8 +282,8 @@ public class DynamicEClassProviderTest {
     }
 
     /**
-     * Creates {@code type component { count : optional int; rate : optional real;
-     *   enabled : optional boolean; size : optional int := 3; steps : int; }}.
+     * Creates {@code type component { count : optional integer; rate : optional real;
+     *   enabled : optional boolean; size : optional integer := 3; steps : integer; }}.
      */
     private static ClassDefinition createTypeWithOptionalAttributes() {
         final DefinitionModule module = DlFactory.eINSTANCE.createDefinitionModule();

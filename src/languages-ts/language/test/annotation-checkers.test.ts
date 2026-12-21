@@ -80,8 +80,8 @@ async function stepDiagnostics(annotations: string, instance: string): Promise<s
                     'features' : optional array data;
                     'feature' : optional data;
                     'children' : optional array instance 'part';
-                    'n' : int := 3;
-                    'm' : optional int;
+                    'n' : integer := 3;
+                    'm' : optional integer;
                     'text' : optional string;
                 }
                 type 'sub-component' extends 'component' {}
@@ -151,7 +151,7 @@ describe('given a @MultiVariateConstraint', () => {
 
     test('a condition that is no boolean is an error where it is written', async () => {
         // when
-        const diagnostics = await diagnosticsOf(`${condition("self.'n' + 1")} type 'T' { 'n' : int; }`);
+        const diagnostics = await diagnosticsOf(`${condition("self.'n' + 1")} type 'T' { 'n' : integer; }`);
 
         // then
         expect(diagnostics).toEqual(["error: 'expression' expects a boolean, but the value is a number."]);
@@ -168,7 +168,7 @@ describe('given a @MultiVariateConstraint', () => {
         const uses = "const instance 'T' 'i' := 'T' { 'n' := 4; }; const instance 'T' 'j' := 'T' { 'n' := 5; };";
 
         // when
-        const diagnostics = await diagnosticsOf(`${condition(text)} type 'T' { 'n' : int; } ${uses}`);
+        const diagnostics = await diagnosticsOf(`${condition(text)} type 'T' { 'n' : integer; } ${uses}`);
 
         // then
         expect(diagnostics).toEqual([`error: ${message}`]);
@@ -176,7 +176,7 @@ describe('given a @MultiVariateConstraint', () => {
 
     test('an instance with a wrong type in a value has only the error of the type', async () => {
         // given
-        const text = `${condition("self.'n' < 4")} type 'T' { 'n' : int; }
+        const text = `${condition("self.'n' < 4")} type 'T' { 'n' : integer; }
                       const instance 'T' 'i' := 'T' { 'n' := "a"; }; const instance 'T' 'j' := 'T' { 'n' := 4.5; };`;
 
         // when
@@ -184,8 +184,8 @@ describe('given a @MultiVariateConstraint', () => {
 
         // then
         expect(diagnostics).toEqual([
-            'error: \'n\' expects an int, but the value is the string "a".',
-            "error: 'n' expects an int, but the value is 4.5."
+            'error: \'n\' expects an integer, but the value is the string "a".',
+            "error: 'n' expects an integer, but the value is 4.5."
         ]);
     });
 
@@ -193,10 +193,10 @@ describe('given a @MultiVariateConstraint', () => {
         ["self.'n' = 2", []],
         ["self.'n' = 2.5", ["error: 'T' violates 'self.'n' = 2.5'."]],
         ["self.'r' = 2.5", []]
-    ])('the condition %s reads the integer result of 5 / 2 in an int and the real one in a real',
+    ])('the condition %s reads the integer result of 5 / 2 in an integer and the real one in a real',
        async (text, expected) => {
            // given
-           const types = "type 'T' { 'n' : int; 'r' : real; }";
+           const types = "type 'T' { 'n' : integer; 'r' : real; }";
            const instance = "const instance 'T' 'i' := 'T' { 'n' := 5 / 2; 'r' := 5 / 2; };";
 
            // when
@@ -654,7 +654,7 @@ describe("given a requirement with 'applies-to'", () => {
         const annotation = `@${type} { ${settings} features := path "n"; 'applies-to' := []; }`;
 
         // when
-        const diagnostics = await diagnosticsOf(`${annotation} type 'T' { 'n' : int := 3; 'm' : optional int; }
+        const diagnostics = await diagnosticsOf(`${annotation} type 'T' { 'n' : integer := 3; 'm' : optional integer; }
                                                  const instance 'T' 'i' := 'T' {};`);
 
         // then
@@ -1013,7 +1013,7 @@ describe('given @FitsRepresentation', () => {
     test("an empty 'applies-to' is the only error, where it is written", async () => {
         // given
         const text = `@FitsRepresentation { 'data' := path "n"; value := path "n"; 'applies-to' := []; }
-                      type 'T' { 'n' : int := 3; } const instance 'T' 'i' := 'T' {};`;
+                      type 'T' { 'n' : integer := 3; } const instance 'T' 'i' := 'T' {};`;
 
         // when
         const diagnostics = await diagnosticsOf(text);
@@ -1165,7 +1165,7 @@ describe('given an annotation whose paths start at an instance', () => {
 
     test.each(annotations)('@%s is invalid on an attribute', async (type, settings) => {
         // when
-        const diagnostics = await diagnosticsOf(`type 'T' { @${type} { ${settings} } 'n' : int; }`);
+        const diagnostics = await diagnosticsOf(`type 'T' { @${type} { ${settings} } 'n' : integer; }`);
 
         // then
         expect(diagnostics).toEqual([invalid(type)]);

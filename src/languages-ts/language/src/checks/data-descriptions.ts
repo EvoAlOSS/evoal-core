@@ -37,11 +37,11 @@ export interface Boundaries {
 type Choice = (first: Bound, second: Bound) => Bound;
 
 /**
- * @param attribute An int or real attribute of a DL type, or an array of them.
+ * @param attribute An integer or real attribute of a DL type, or an array of them.
  * @param ofData The boundaries of the data whose boundaries the attribute keeps.
  * @returns The boundaries of the values of the attribute as Java's `DataReferences`: its own and those of the data, the
- *   tighter one on each side. For an int, they are rounded inwards to whole numbers and cut to the range of `int`. They
- *   are incomplete if a boundary of the attribute is no number, and `undefined` if they leave no value.
+ *   tighter one on each side. For an integer, they are rounded inwards to whole numbers and cut to the range of `int`.
+ *   They are incomplete if a boundary of the attribute is no number, and `undefined` if they leave no value.
  */
 export function dependentBoundariesOf(attribute: AttributeDefinition,
                                       ofData: Boundaries): Evaluation<Boundaries | undefined> {
