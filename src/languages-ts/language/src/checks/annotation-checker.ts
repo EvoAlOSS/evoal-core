@@ -1,3 +1,5 @@
+import type { AstNode } from 'langium';
+
 import type { Instance } from '../generated/ast.js';
 import type { KnownTypes } from '../interpreter/path-evaluator.js';
 import type { Value } from '../interpreter/values.js';
@@ -14,6 +16,12 @@ export interface Violated {
 
     /** The message after the subject, without a full stop, e.g. `is 1.3, but must be <= 1.0`. */
     readonly message: string;
+
+    /**
+     * What is wrong inside the value, e.g. an entry of a list. It is the place of the message if it is in the file with
+     *   the value.
+     */
+    readonly node?: AstNode;
 }
 
 /** The value is only known during the run, or the file is not finished. Nothing is reported. */
@@ -106,8 +114,9 @@ export function satisfied(): Satisfied {
 
 /**
  * @param message The message after the subject, without a full stop.
+ * @param node What is wrong inside the value, e.g. an entry of a list.
  * @returns The result of a wrong value.
  */
-export function violated(message: string): Violated {
-    return { kind: 'violated', message };
+export function violated(message: string, node?: AstNode): Violated {
+    return { kind: 'violated', message, node };
 }

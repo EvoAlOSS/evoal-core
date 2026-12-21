@@ -120,14 +120,26 @@ module de.evoal.optimisation.local_search.optimisation {
      *   beyond the first or the last literal of an enum are skipped. A search without any
      *   neighbour ends.
      */
+    @RequiresOneEntryPerData {
+        features := path "/algorithm/problem/searchSpace";
+        entries := path "step-size";
+        'data' := path "var";
+    }
+    @FitsRepresentation {
+        entries := path "step-size";
+        'data' := path "var";
+        value := path "val";
+        'applies-to' := ['representation.real', 'representation.integer'];
+    }
     @Literature { keys := ["zaitsev2017generalized", "lewis1999pattern"]; }
     type 'moore-neighbourhood' extends 'choosing-strategy' {
         /**
-         * The step size of every variable of the search space. It has to fit the type of the
-         *   variable, e.g., integer variables require integral step sizes. A variable with a
-         *   step size of 0 stays fixed. The step size of an ordinal enum is a number of literals,
-         *   e.g., {@code val := 1;}, and that of a nominal enum has to be 0. Other variables need
-         *   an entry as well, its value is not used. At most 19 variables are supported.
+         * The step size of every variable of the search space, with exactly one entry for each
+         *   variable and none for other data. It has to fit the type of the variable: a whole
+         *   number for an integer variable and a number for a real one. A variable with a step size
+         *   of 0 stays fixed. The step size of an ordinal enum is a number of literals, e.g.,
+         *   {@code val := 1;}, and that of a nominal enum has to be 0. Other variables need an entry
+         *   as well, its value is not used. At most 19 variables are supported.
          */
         @MaximumNumberOfElements { bound := 19; }
         'step-size' : array instance variable;

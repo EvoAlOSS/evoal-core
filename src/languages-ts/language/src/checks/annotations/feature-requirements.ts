@@ -14,9 +14,11 @@ import {
     type CheckContext,
     type CheckResult,
     type ConfiguredChecker,
-    type InvalidAnnotation
+    type InvalidAnnotation,
+    type Violated
 } from '../annotation-checker.js';
 import type { Settings } from '../settings.js';
+import { dataFilterOf, type DataFilter } from './representations.js';
 
 /** Checks whether a selected data meets the requirement. */
 export type DataCheck = (data: DataDescription) => CheckResult;
@@ -24,11 +26,13 @@ export type DataCheck = (data: DataDescription) => CheckResult;
 /**
  * Evaluates the path in the `features` of a requirement, e.g. of `@RequiresScale`, and checks each data that it
  *   selects. The path starts at the annotated instance, or at the data of an argument for an annotation on a
- *   parameter, e.g. `features := path "."` for the data itself.
+ *   parameter, e.g. `features := path "."` for the data itself. With `'applies-to'`, only data with one of its
+ *   representations is checked.
  */
 export function configureRequirement(settings: Settings, check: DataCheck): ConfiguredChecker | InvalidAnnotation {
     const path = settings.pathOf('features');
-    if(path === undefined) {
+    const filter = dataFilterOf(settings);
+    if(path === undefined || filter === undefined) {
         return REPORTED_ELSEWHERE;
     }
 
@@ -43,17 +47,30 @@ export function configureRequirement(settings: Settings, check: DataCheck): Conf
             return notCheckable('it is only known during the run');
         }
 
-        const results = starts.map(start => checkFrom(start, path, context, check));
+        const results = starts.map(start => checkFrom(start, path, filter, context, check));
 
         return results.find(result => result.kind !== 'satisfied') ?? satisfied();
     });
 }
 
 /**
+ * @param selected What the path selects, which is no data.
+ * @param path The path in the `features` of a requirement.
+ * @returns The violation of a path that has to select data.
+ */
+export function selectsNoData(selected: Value, path: string): Violated {
+    return violated(`selects ${textOfValue(selected)} with 'features' path "${path}", which is no data`);
+}
+
+/**
  * @returns The result for the data that the path selects from the node: that of the first data that does not meet
  *   the requirement.
  */
-function checkFrom(start: AstNode, path: string, context: CheckContext, check: DataCheck): CheckResult {
+function checkFrom(start: AstNode,
+                   path: string,
+                   filter: DataFilter,
+                   context: CheckContext,
+                   check: DataCheck): CheckResult {
     const selection = evaluatePath(path, start, context.knownTypes);
     if(selection.kind === 'invalid') {
         return violated(`has an invalid 'features' path: ${selection.message}`);
@@ -65,14 +82,21 @@ function checkFrom(start: AstNode, path: string, context: CheckContext, check: D
 
     for(const selected of selection.value) {
         const result = isDataDescription(selected)
-                       ? check(selected)
-                       : violated(`selects ${textOfValue(selected)} with 'features' path "${path}", which is no data`);
+                       ? checkData(selected, filter, check)
+                       : selectsNoData(selected, path);
         if(result.kind !== 'satisfied') {
             return result;
         }
     }
 
     return satisfied();
+}
+
+/**
+ * @returns The result for the data. Data that the annotation is not for meets the requirement.
+ */
+function checkData(data: DataDescription, filter: DataFilter, check: DataCheck): CheckResult {
+    return filter.accepts(data) ? check(data) : satisfied();
 }
 
 /**

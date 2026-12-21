@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { ANNOTATION_CHECKERS, ANNOTATIONS_WITHOUT_CHECK } from '../src/checks/index.js';
 import { isDefinitionModule } from '../src/generated/ast.js';
 import { CONSTRAINTS, coreDefinitions } from './core-definitions.js';
-import { describeDiagnostic, Workspace } from './workspace.js';
+import { describeDiagnostic, Workspace, type Diagnostic } from './workspace.js';
 
 /** The URL of the folder of the modules and plugins of EvoAl. */
 const EVOAL_URL = new URL('../../../evoal/', import.meta.url);
@@ -559,6 +559,765 @@ describe('given requirements on data', () => {
 
         // then
         expect(diagnostics.map(describeDiagnostic)).toEqual([`error: ${message}.`]);
+    });
+});
+
+describe("given a requirement with 'applies-to'", () => {
+    const numbers = "'applies-to' := ['representation.real', 'representation.integer'];";
+
+    /**
+     * @returns The diagnostics of a component with the data as its features and with the annotation.
+     */
+    function featureDiagnostics(annotation: string, data: string[]): Promise<string[]> {
+        const features = data.map(name => `data '${name}'`).join(', ');
+
+        return stepDiagnostics(annotation, `'component' { 'features' := [${features}]; }`);
+    }
+
+    /** The annotations with their settings apart from `features` and `'applies-to'`. */
+    const annotations = [
+        ['RequiresScale', "minimum := 'measurement-scale.cardinal';"],
+        ['RequiresRepresentation', "representations := ['representation.integer'];"],
+        ['RequiresBoundaries', 'lower := true; upper := true;']
+    ];
+
+    test.each(annotations)('@%s accepts data of another representation', async (type, settings) => {
+        // given
+        const annotation = `@${type} { ${settings} features := path "features"; ${numbers} }`;
+
+        // when
+        const diagnostics = await featureDiagnostics(annotation, ['whole', 'word', 'structure', 'size', 'flag']);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ...annotations.map(([type, settings]) => [type, settings, numbers]),
+        ...annotations.map(([type, settings]) => [type, settings, ''])
+    ])("@%s { %s %s } rejects the data that it is for", async (type, settings, appliesTo) => {
+        // given
+        const annotation = `@${type} { ${settings} features := path "features"; ${appliesTo} }`;
+
+        // when
+        const diagnostics = await featureDiagnostics(annotation, ['whole', 'plain']);
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain("but 'plain' ");
+    });
+
+    test('data of an enum is selected by its representation', async () => {
+        // given
+        const annotation = "@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path \"features\"; "
+                           + "'applies-to' := ['representation.enum']; }";
+
+        // when
+        const diagnostics = await featureDiagnostics(annotation, ['plain', 'size']);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'component' needs data of at least cardinal scale, but 'size' is ordinal."
+        ]);
+    });
+
+    test('a parameter respects it', async () => {
+        // given
+        workspace.write({
+            'functions.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'functions' {
+                    def void 'all'(@RequiresScale {
+                        minimum := 'measurement-scale.ordinal'; features := path "."; ${numbers}
+                    } array data 'features');
+                }`,
+            'calls.ddl': `
+                import "definitions" from 'functions';
+                import "data" from 'data';
+                module 'calls' { constraints: 'all'([data 'level', data 'word']); 'all'([data 'plain']); }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('calls.ddl');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: The parameter 'features' of 'all' needs data of at least ordinal scale, but 'plain' is nominal."
+        ]);
+    });
+
+    test.each([
+        ...annotations,
+        ['RequiresOneEntryPerData', 'entries := path "m"; \'data\' := path "var";']
+    ])('an empty list of @%s is the only error, where it is written', async (type, settings) => {
+        // given
+        const annotation = `@${type} { ${settings} features := path "n"; 'applies-to' := []; }`;
+
+        // when
+        const diagnostics = await diagnosticsOf(`${annotation} type 'T' { 'n' : int := 3; 'm' : optional int; }
+                                                 const instance 'T' 'i' := 'T' {};`);
+
+        // then
+        expect(diagnostics).toEqual(["error: 'applies-to' has 0 elements, but needs at least 1."]);
+    });
+});
+
+/** The types of the tests of lists with an entry for each data. */
+const LISTS = `
+    abstract type 'steps' {}
+    type 'fixed' extends 'steps' { 'sizes' : array instance 'entry'; }
+    type 'random' extends 'steps' {}
+    type 'entry' { 'var' : data; 'val' : optional literal; }
+    type 'other' { 'var' : data; }
+    def array instance 'entry' 'made'();
+    def instance 'entry' 'made-entry'();`;
+
+/**
+ * @returns The diagnostics of a generator step with the instance, each with the text that it is at. The type of the
+ *   instance has the annotations. Its default for `'steps'` is a list without entries.
+ *
+ * @param constants Constants that the instance can use. Their DL file imports the data, which is an error of that file,
+ *   since only such a constant can name data.
+ */
+async function listDiagnostics(annotations: string, instance: string, constants = ''): Promise<string[]> {
+    const text = `
+        import "definitions" from 'constants';
+        import "definitions" from 'lists';
+        import "definitions" from 'types';
+        import "data" from 'data';
+        module 'test' {
+            pipeline 'p' [ step { component ${instance} } ]
+            begin
+            end
+        }`;
+    workspace.write({
+        'lists.dl': `
+            import "definitions" from 'de.evoal.core.constraints';
+            module 'lists' {
+                ${LISTS}
+                ${annotations}
+                type 'component' {
+                    'features' : optional array data;
+                    'entries' : optional array instance 'entry';
+                    'steps' : instance 'steps' := 'fixed' { 'sizes' := []; };
+                }
+            }`,
+        'constants.dl': `
+            import "definitions" from 'lists';
+            import "data" from 'data';
+            module 'constants' { ${constants} }`,
+        'test.generator': text
+    });
+    const diagnostics = await workspace.validate('test.generator');
+
+    return diagnostics.map(diagnostic => `${describeDiagnostic(diagnostic)} at ${textAt(diagnostic, text)}`);
+}
+
+/**
+ * @returns The part of the text that the diagnostic is at. It is in one line.
+ */
+function textAt({ range }: Diagnostic, text: string): string {
+    const line = text.split('\n')[range.start.line];
+
+    return line.substring(range.start.character, range.end.character);
+}
+
+/**
+ * @returns An array of entries for the data, e.g. `['entry' { 'var' := data 'plain'; }]`.
+ */
+function entriesFor(...data: string[]): string {
+    const entries = data.map(name => `'entry' { 'var' := data '${name}'; }`);
+
+    return `[${entries.join(', ')}]`;
+}
+
+describe('given @RequiresOneEntryPerData', () => {
+    const paths = 'features := path "features"; entries := path "entries"; \'data\' := path "var";';
+    const annotation = `@RequiresOneEntryPerData { ${paths} }`;
+    const forNumbers = `@RequiresOneEntryPerData {
+        ${paths} 'applies-to' := ['representation.real', 'representation.integer'];
+    }`;
+    const ofSteps = '@RequiresOneEntryPerData { features := path "features"; entries := path "steps/sizes"; '
+                    + '\'data\' := path "var"; when := path "steps[fixed]"; }';
+
+    test.each([
+        [annotation, `'features' := [data 'plain', data 'word']; 'entries' := ${entriesFor('word', 'plain')};`],
+        [annotation, `'features' := [data 'structure']; 'entries' := ${entriesFor('structure')};`],
+        [forNumbers,
+         `'features' := [data 'plain', data 'word', data 'structure']; 'entries' := ${entriesFor('plain')};`],
+        [forNumbers, "'features' := [data 'word'];"],
+        // the features are not known
+        [annotation, `'entries' := ${entriesFor('plain')};`],
+        [ofSteps, `'features' := [data 'plain']; 'steps' := 'fixed' { 'sizes' := ${entriesFor('plain')}; };`],
+        // the annotation is only checked for fixed steps
+        [ofSteps, "'features' := [data 'plain']; 'steps' := 'random' {};"]
+    ])('%s accepts { %s }', async (requirement, attributes) => {
+        // when
+        const diagnostics = await listDiagnostics(requirement, `'component' { ${attributes} }`);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        [annotation, `'features' := [data 'plain', data 'word']; 'entries' := ${entriesFor('word')};`,
+         "needs an entry in 'entries' for 'plain'", "'component'"],
+        [annotation, "'features' := [data 'plain', data 'word', data 'level'];",
+         "needs an entry in 'entries' for 'plain', 'word' and 'level'", "'component'"],
+        [annotation, `'features' := [data 'plain']; 'entries' := ${entriesFor('plain', 'plain')};`,
+         "has more than one entry in 'entries' for 'plain'", "'entry' { 'var' := data 'plain'; }"],
+        [annotation, `'features' := [data 'plain']; 'entries' := ${entriesFor('plain', 'word')};`,
+         "has an entry in 'entries' for 'word', but path \"features\" does not select it",
+         "'entry' { 'var' := data 'word'; }"],
+        [annotation, `'features' := [data 'plain', data 'level']; 'entries' := ${entriesFor('word')};`,
+         "has an entry in 'entries' for 'word', but path \"features\" does not select it",
+         "'entry' { 'var' := data 'word'; }"],
+        [forNumbers, `'features' := [data 'plain', data 'word']; 'entries' := ${entriesFor('plain', 'word')};`,
+         "has an entry in 'entries' for 'word', but only real and integer data needs one",
+         "'entry' { 'var' := data 'word'; }"],
+        [forNumbers.replace("'representation.integer'", "'representation.integer', 'representation.boolean'"),
+         `'features' := [data 'plain', data 'word']; 'entries' := ${entriesFor('plain', 'word')};`,
+         "has an entry in 'entries' for 'word', but only real, integer and boolean data needs one",
+         "'entry' { 'var' := data 'word'; }"],
+        [forNumbers, "'features' := [data 'word', data 'plain', data 'size', data 'level'];",
+         "needs an entry in 'entries' for 'plain' and 'level'", "'component'"],
+        // the list of the default is empty
+        [ofSteps, "'features' := [data 'plain'];", "needs an entry in 'sizes' of 'steps' for 'plain'", "'component'"],
+        [annotation.replace('"entries"', '"steps[fixed]/sizes | entries"'), "'features' := [data 'plain'];",
+         "needs an entry in path \"steps[fixed]/sizes | entries\" for 'plain'", "'component'"]
+    ])('%s rejects { %s }', async (requirement, attributes, message, place) => {
+        // when
+        const diagnostics = await listDiagnostics(requirement, `'component' { ${attributes} }`);
+
+        // then
+        expect(diagnostics).toEqual([`error: 'component' ${message}. at ${place}`]);
+    });
+
+    test.each([
+        [[], "needs an entry in 'entries' for 'plain' and 'level'"],
+        [['plain'], "needs an entry in 'entries' for 'level'"],
+        [['plain', 'plain', 'level'], "has more than one entry in 'entries' for 'plain'"],
+        [['plain', 'word'], "has an entry in 'entries' for 'word', but path \"features\" does not select it"]
+    ])('a constant list with entries for %j is rejected at the type of the instance', async (data, message) => {
+        // given
+        const constants = `const array instance 'entry' 'listed' := ${entriesFor(...data)};`;
+        const instance = "'component' { 'features' := [data 'plain', data 'level']; 'entries' := 'listed'; }";
+
+        // when
+        const diagnostics = await listDiagnostics(annotation, instance, constants);
+
+        // then
+        expect(diagnostics).toEqual([`error: 'component' ${message}. at 'component'`]);
+    });
+
+    test('a constant list with one entry for each data has no error', async () => {
+        // given
+        const constants = `const array instance 'entry' 'listed' := ${entriesFor('level', 'plain')};`;
+        const instance = "'component' { 'features' := [data 'plain', data 'level']; 'entries' := 'listed'; }";
+
+        // when
+        const diagnostics = await listDiagnostics(annotation, instance, constants);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('a constant entry that a constant list has twice is repeated', async () => {
+        // given
+        const constants = `const instance 'entry' 'one' := 'entry' { 'var' := data 'plain'; };
+                           const array instance 'entry' 'listed' := ['one', 'one'];`;
+        const instance = "'component' { 'features' := [data 'plain']; 'entries' := 'listed'; }";
+
+        // when
+        const diagnostics = await listDiagnostics(annotation, instance, constants);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'component' has more than one entry in 'entries' for 'plain'. at 'component'"
+        ]);
+    });
+
+    test.each([
+        [['plain', 'level'], []],
+        [['plain'], ["error: 'component' needs an entry in 'entries' for 'level'. at 'component'"]]
+    ])('the data of a constant list needs entries, with entries for %j', async (data, expected) => {
+        // given
+        const constants = "const array data 'known' := [data 'plain', data 'level'];";
+        const instance = `'component' { 'features' := 'known'; 'entries' := ${entriesFor(...data)}; }`;
+
+        // when
+        const diagnostics = await listDiagnostics(annotation, instance, constants);
+
+        // then
+        expect(diagnostics).toEqual(expected);
+    });
+
+    test('the severity of the annotation counts', async () => {
+        // given
+        const warning = annotation.replace('{', "{ severity := 'Severity.warning';");
+
+        // when
+        const diagnostics = await listDiagnostics(warning, "'component' { 'features' := [data 'plain']; }");
+
+        // then
+        expect(diagnostics).toEqual(["warning: 'component' needs an entry in 'entries' for 'plain'. at 'component'"]);
+    });
+
+    test.each([
+        ["'features' := [data 'plain', data 'word']; 'entries' := ['entry' { 'var' := data 'missing'; }];",
+         'Could not resolve'],
+        ["'features' := [data 'plain', data 'missing']; 'entries' := ['entry' { 'var' := data 'word'; }];",
+         'Could not resolve'],
+        ["'features' := [data 'plain']; 'entries' := ['missing' { }];", 'Could not resolve'],
+        ["'features' := [data 'plain']; 'entrys' := [];", 'Could not resolve'],
+        ["'features' := [data 'plain']; 'entries' := ['entry' { 'var' := 3; }];", "'var' expects data"],
+        ["'features' := [data 'plain']; 'entries' := ['entry' { }];", "'var'"],
+        ["'features' := [data 'plain']; 'entries' := [3];", "'entries' expects an instance of 'entry'"],
+        ["'features' := [data 'plain', 3];", "'features' expects data"]
+    ])('another mistake in { %s } gives no second error', async (attributes, message) => {
+        // when
+        const diagnostics = await listDiagnostics(annotation, `'component' { ${attributes} }`);
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain(message);
+    });
+
+    test.each(["'made'()", `['made-entry'(), ${entriesFor('plain').slice(1)}`])(
+        'the list %s, which is only known during the run, has no error', async entries => {
+            // when
+            const diagnostics = await listDiagnostics(
+                annotation, `'component' { 'features' := [data 'plain', data 'word']; 'entries' := ${entries}; }`);
+
+            // then
+            expect(diagnostics).toEqual([]);
+        });
+
+    test.each([
+        ['entries', 'a['],
+        ['data', 'a['],
+        ['when', 'a[']
+    ])('a syntax error in %s is an error where it is written', async (attribute, path) => {
+        // given
+        const others = ['features', 'entries', 'data'].filter(name => name !== attribute)
+                                                      .map(name => `'${name}' := path "a";`);
+        const text = `@RequiresOneEntryPerData { ${others.join(' ')} '${attribute}' := path "${path}"; } type 'T' {}
+                      const instance 'T' 'i' := 'T' {};`;
+
+        // when
+        const diagnostics = await diagnosticsOf(text);
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('error: The annotation @RequiresOneEntryPerData is invalid: '
+                                         + 'Invalid path "a["');
+    });
+});
+
+describe('given @FitsRepresentation', () => {
+    const annotation = '@FitsRepresentation { entries := path "entries"; \'data\' := path "var"; '
+                       + 'value := path "val"; }';
+
+    /**
+     * @returns An entry for the data with the value.
+     */
+    function entry(data: string, value: string): string {
+        return `'entry' { 'var' := data '${data}'; 'val' := ${value}; }`;
+    }
+
+    beforeEach(() => {
+        workspace.write({ 'types.dl': `
+            module 'types' {
+                type 'plain' {}
+                ordinal enum 'other-size' ('small', 'huge');
+            }` });
+    });
+
+    test.each([
+        ['level', '3'], ['level', '-2147483647 - 1'], ['level', '1.0'], ['level', '4 / 2'], ['level', '5k'],
+        ['plain', '1.5'], ['plain', '3'], ['celsius', '3.0E9'],
+        ['flag', 'true'], ['flag', 'false'], ['word', '"red"'], ['size', "'size.small'"],
+        // structured data accepts every value
+        ['structure', '3']
+    ])("the data '%s' accepts %s", async (data, value) => {
+        // when
+        const diagnostics = await listDiagnostics(annotation, `'component' { 'entries' := [${entry(data, value)}]; }`);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    const integer = 'integer data needs a whole number in the range of int';
+    const size = "data of the enum 'size' needs one of its literals";
+
+    test.each([
+        ['level', '1.5', '1.5', integer],
+        ['level', '5 / 2', '2.5', integer],
+        ['level', '3.0E9', '3.0E9', integer],
+        ['whole', '5G', '5.0E9', integer],
+        ['level', 'true', 'true', integer],
+        ['level', '"3"', '"3"', integer],
+        ['plain', '"a"', '"a"', 'real data needs a number'],
+        ['plain', 'false', 'false', 'real data needs a number'],
+        ['plain', "'size.small'", "'size.small'", 'real data needs a number'],
+        ['flag', '1', '1', 'boolean data needs true or false'],
+        ['flag', '"true"', '"true"', 'boolean data needs true or false'],
+        ['word', '3', '3', 'string data needs a string'],
+        ['word', "'size.small'", "'size.small'", 'string data needs a string'],
+        ['size', '0', '0', size],
+        ['size', '"small"', '"small"', size],
+        ['size', "'other-size.small'", "'other-size.small'", size]
+    ])("the data '%s' rejects %s", async (data, value, text, expectation) => {
+        // given
+        const wrong = entry(data, value);
+
+        // when
+        const diagnostics = await listDiagnostics(
+            annotation, `'component' { 'entries' := [${entry('plain', '1')}, ${wrong}, ${entry('flag', '2')}]; }`);
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: 'component' has the value ${text} in 'entries' for '${data}', but ${expectation}. at ${wrong}`
+        ]);
+    });
+
+    test('a constant list with a wrong value is rejected at the type of the instance', async () => {
+        // given
+        const entries = [entry('plain', '1'), entry('level', '0.5')].join(', ');
+        const constants = `const array instance 'entry' 'listed' := [${entries}];`;
+
+        // when
+        const diagnostics = await listDiagnostics(annotation, "'component' { 'entries' := 'listed'; }", constants);
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: 'component' has the value 0.5 in 'entries' for 'level', but ${integer}. at 'component'`
+        ]);
+    });
+
+    test("with 'applies-to', only the values of data with one of the representations are checked", async () => {
+        // given
+        const forNumbers = annotation.replace(/}$/, "'applies-to' := ['representation.integer']; }");
+        const wrong = entry('level', '0.5');
+        const entries = [entry('word', '1'), entry('size', '1'), entry('structure', '1'), wrong];
+
+        // when
+        const diagnostics = await listDiagnostics(forNumbers, `'component' { 'entries' := [${entries.join(', ')}]; }`);
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: 'component' has the value 0.5 in 'entries' for 'level', but ${integer}. at ${wrong}`
+        ]);
+    });
+
+    test("an empty 'applies-to' is the only error, where it is written", async () => {
+        // given
+        const text = `@FitsRepresentation { 'data' := path "n"; value := path "n"; 'applies-to' := []; }
+                      type 'T' { 'n' : int := 3; } const instance 'T' 'i' := 'T' {};`;
+
+        // when
+        const diagnostics = await diagnosticsOf(text);
+
+        // then
+        expect(diagnostics).toEqual(["error: 'applies-to' has 0 elements, but needs at least 1."]);
+    });
+
+    test('without entries, the annotated instance has the value and its data', async () => {
+        // given
+        workspace.write({
+            'step.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'step' {
+                    @FitsRepresentation { 'data' := path "var"; value := path "size"; }
+                    type 'size-step' { 'var' : data; 'size' : real; }
+                }`,
+            'test.generator': `
+                import "definitions" from 'step';
+                import "data" from 'data';
+                module 'test' {
+                    pipeline 'p' [
+                        step { component 'size-step' { 'var' := data 'level'; 'size' := 2; } }
+                        step { component 'size-step' { 'var' := data 'level'; 'size' := 0.5; } }
+                    ]
+                    begin
+                    end
+                }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('test.generator');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            `error: 'size-step' has the value 0.5 for 'level', but ${integer}.`
+        ]);
+        const { start, end } = diagnostics[0].range;
+        expect(end.character - start.character).toBe("'size-step'".length);
+    });
+
+    test.each([
+        ["'entry' { 'var' := data 'missing'; 'val' := 1; }", 'Could not resolve'],
+        ["'entry' { 'var' := data 'level'; 'val' := 'size.huge'; }", 'Could not resolve'],
+        ["'entry' { 'var' := data 'level'; 'vale' := 1.5; }", 'Could not resolve'],
+        ["'entry' { 'var' := 3; 'val' := 1.5; }", "'var' expects data"],
+        ["'entry' { 'var' := data 'level'; 'val' := [1.5]; }", "'val' expects a literal"],
+        ["'entry' { 'var' := data 'level'; 'val' := data 'plain'; }", "'val' expects a literal"],
+        ["'entry' { 'val' := 1.5; }", "'var'"],
+        ["'entry' { 'var' := data 'level'; 'val' := 3000000000; }", '3000000000'],
+        ["'other' { 'var' := data 'level'; }", "'entries' expects an instance of 'entry'"],
+        ['3', "'entries' expects an instance of 'entry'"]
+    ])('another mistake in %s gives no second error', async (wrong, message) => {
+        // when
+        const diagnostics = await listDiagnostics(annotation, `'component' { 'entries' := [${wrong}]; }`);
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain(message);
+    });
+
+    test('a value that is not set has no error', async () => {
+        // when
+        const diagnostics = await listDiagnostics(
+            annotation, `'component' { 'entries' := ${entriesFor('level')}; }`);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('a violation in another file is reported at the type of the instance', async () => {
+        // given
+        const problem = `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'functions';
+            import "data" from 'data';
+            module 'problem' {
+                specify problem 'p' {
+                    search for data 'level'
+                    map with 'listed' { 'entries' := ['entry' { 'var' := data 'level'; 'val' := 0.5; }]; }
+                    and minimise data 'plain'
+                }
+            }`;
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'functions.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                import "definitions" from 'de.evoal.core.base';
+                import "definitions" from 'de.evoal.optimisation.core';
+                module 'functions' {
+                    type 'entry' { 'var' : data; 'val' : literal; }
+                    type 'listed' extends 'optimisation-function' { 'entries' : array instance 'entry'; }
+                    ${annotation.replace('"entries"', '"/algorithm/problem/optimisationFunction/entries"')}
+                    type 'search' extends configuration {}
+                }`,
+            'problem.ol': problem,
+            'test.ol': "import \"definitions\" from 'functions';\nimport \"optimisation\" from 'problem';\n"
+                       + "module 'test' { configure 'search' for 'p' {} }"
+        });
+
+        // when
+        const diagnostics = await workspace.validate('test.ol');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: 'search' has the value 0.5 in path \"/algorithm/problem/optimisationFunction/entries\" for "
+            + `'level', but ${integer}.`
+        ]);
+        expect(diagnostics[0].range).toMatchObject({
+            start: { line: 2, character: 26 }, end: { line: 2, character: 34 }
+        });
+    });
+});
+
+describe('given an annotation whose paths start at an instance', () => {
+    const annotations = [
+        ['RequiresOneEntryPerData', 'features := path "."; entries := path "."; \'data\' := path ".";'],
+        ['FitsRepresentation', '\'data\' := path "."; value := path ".";']
+    ];
+
+    /**
+     * @returns The error of the annotation in a place that is no type.
+     */
+    function invalid(type: string): string {
+        return `error: The annotation @${type} is invalid: It has to be on a type, since its paths start at an `
+               + 'instance of the type.';
+    }
+
+    test.each(annotations)('@%s is invalid on a parameter, and only there', async (type, settings) => {
+        // given
+        workspace.write({
+            'functions.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'functions' { def void 'one'(@${type} { ${settings} } data 'feature'); }`,
+            'calls.ddl': `
+                import "definitions" from 'functions';
+                import "data" from 'data';
+                module 'calls' { constraints: 'one'(data 'level'); }`
+        });
+
+        // when
+        const definitions = await workspace.validate('functions.dl');
+        const calls = await workspace.validate('calls.ddl');
+
+        // then
+        expect(definitions.map(describeDiagnostic)).toEqual([invalid(type)]);
+        expect(calls).toEqual([]);
+    });
+
+    test.each(annotations)('@%s is invalid on an attribute', async (type, settings) => {
+        // when
+        const diagnostics = await diagnosticsOf(`type 'T' { @${type} { ${settings} } 'n' : int; }`);
+
+        // then
+        expect(diagnostics).toEqual([invalid(type)]);
+    });
+});
+
+describe('given the lists of an optimisation with values of data', () => {
+    /** The attributes of a local search apart from its neighbourhood and its start. */
+    const LOCAL_SEARCH = `
+        'accepting-strategy' := 'hill-climber' {};
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
+        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];`;
+
+    /** Entries that fit the data of the search. */
+    const VALID = {
+        values: ["data 'n'; val := 3;", "data 'x'; val := 1;", "data 'b'; val := true;",
+                 "data 'c'; val := 'colour.red';", "data 's'; val := \"a\";"],
+        steps: ["data 'n'; val := 1;", "data 'x'; val := 0.5;", "data 'b'; val := 0;", "data 'c'; val := 0;",
+                "data 's'; val := 0;"],
+        target: ["data 'n'; val := 1.0;", "data 'x'; val := 1;", "data 'b'; val := false;",
+                 "data 'c'; val := 'colour.red';", "data 's'; val := \"a\";"]
+    };
+
+    /**
+     * @returns The errors of a local search with the lists, each with the text that it is at.
+     */
+    async function searchErrors(lists: Partial<typeof VALID>): Promise<string[]> {
+        const { values, steps, target } = { ...VALID, ...lists };
+        const list = (entries: string[]) => `[${entries.map(entry => `variable { var := ${entry} }`).join(', ')}]`;
+        const text = `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
+            import "data" from 'search';
+            module 'test' {
+                specify problem 'p' {
+                    search for data 'n', data 'x', data 'b', data 'c', data 's'
+                    map with 'search-space-distance' {
+                        'target' := ${list(target)};
+                        mapping := [ mapping { input := data 'x'; output := data 'y'; } ];
+                    }
+                    and minimise data 'y'
+                }
+                configure 'local-search' for 'p' {
+                    'neighbour-choosing-strategy' := 'moore-neighbourhood' { 'step-size' := ${list(steps)}; };
+                    'initialisation' := 'specify-candidates' {
+                        'candidate-list' := [ candidate { 'values' := ${list(values)}; } ];
+                    };
+                    ${LOCAL_SEARCH}
+                }
+            }`;
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'de/evoal/optimisation/local_search/optimisation.dl':
+                coreDefinitions('plugins/de.evoal.optimisation.local_search',
+                                'de/evoal/optimisation/local_search/optimisation.dl'),
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'search' {
+                    types: nominal enum 'colour' (red, green);
+                    data:
+                        quotient integer data 'n';
+                        quotient real data 'x';
+                        boolean data 'b';
+                        data 'c' of enum 'colour';
+                        string data 's';
+                        quotient integer data 'y';
+                }`,
+            'test.ol': text
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(diagnostic => `${describeDiagnostic(diagnostic)} at ${textAt(diagnostic, text)}`);
+    }
+
+    /**
+     * @returns The entries with another one in the place of the data.
+     */
+    function replaced(entries: string[], entry: string): string[] {
+        const data = entry.substring(0, entry.indexOf(';'));
+
+        return entries.map(current => current.startsWith(`${data};`) ? entry : current);
+    }
+
+    test('values that fit their data have no error', async () => {
+        // when
+        const errors = await searchErrors({});
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    const integer = 'integer data needs a whole number in the range of int';
+
+    test.each([
+        ["data 'n'; val := 0.5;", '0.5', integer],
+        ["data 'x'; val := \"1\";", '"1"', 'real data needs a number'],
+        ["data 'b'; val := 1;", '1', 'boolean data needs true or false'],
+        ["data 'c'; val := \"red\";", '"red"', "data of the enum 'colour' needs one of its literals"],
+        ["data 's'; val := 1;", '1', 'string data needs a string']
+    ])("a target and a candidate reject %s", async (wrong, value, expectation) => {
+        // given
+        const name = wrong.substring(5, 8);
+        const message = `for ${name}, but ${expectation}. at variable { var := ${wrong} }`;
+
+        // when
+        const errorsOfTarget = await searchErrors({ target: replaced(VALID.target, wrong) });
+        const errorsOfCandidate = await searchErrors({ values: replaced(VALID.values, wrong) });
+
+        // then
+        expect(errorsOfTarget).toEqual([
+            `error: 'search-space-distance' has the value ${value} in 'target' ${message}`
+        ]);
+        expect(errorsOfCandidate).toEqual([`error: 'candidate' has the value ${value} in 'values' ${message}`]);
+    });
+
+    test('a value of a candidate for data outside the search space has to fit as well', async () => {
+        // when
+        const errors = await searchErrors({ values: [...VALID.values, "data 'y'; val := 0.5;"] });
+
+        // then
+        expect(errors).toEqual([
+            `error: 'candidate' has the value 0.5 in 'values' for 'y', but ${integer}. at `
+            + "variable { var := data 'y'; val := 0.5; }"
+        ]);
+    });
+
+    test.each([
+        ["data 'n'; val := 0.5;", `'moore-neighbourhood' has the value 0.5 in 'step-size' for 'n', but ${integer}`],
+        ["data 'x'; val := true;",
+         "'moore-neighbourhood' has the value true in 'step-size' for 'x', but real data needs a number"]
+    ])('a step size rejects %s', async (wrong, message) => {
+        // when
+        const errors = await searchErrors({ steps: replaced(VALID.steps, wrong) });
+
+        // then
+        expect(errors).toEqual([`error: ${message}. at variable { var := ${wrong} }`]);
+    });
+
+    test.each([
+        [VALID.steps.slice(2), "needs an entry in 'step-size' for 'n' and 'x'", "'moore-neighbourhood'"],
+        [[...VALID.steps, "data 'x'; val := 0.1;"], "has more than one entry in 'step-size' for 'x'",
+         "variable { var := data 'x'; val := 0.1; }"],
+        [[...VALID.steps, "data 'y'; val := 1;"],
+         "has an entry in 'step-size' for 'y', but path \"/algorithm/problem/searchSpace\" does not select it",
+         "variable { var := data 'y'; val := 1; }"]
+    ])('the step sizes %j are rejected', async (steps, message, place) => {
+        // when
+        const errors = await searchErrors({ steps });
+
+        // then
+        expect(errors).toEqual([`error: 'moore-neighbourhood' ${message}. at ${place}`]);
     });
 });
 

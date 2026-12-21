@@ -63,6 +63,27 @@ const MAXIMUM_REPETITIONS = 10_000;
  *   that meets an unresolved name or a missing value selects nothing reliable, so it is incomplete as a whole.
  */
 export function evaluatePath(text: string, start: AstNode, knownTypes: KnownTypes): Evaluation<readonly Value[]> {
+    return evaluateWith(new PathEvaluator(false), text, start, knownTypes);
+}
+
+/**
+ * Evaluates the path as {@link evaluatePath}, for a check that needs every value, e.g. every entry of a list. A path
+ *   that meets a value that is only known during the run is not computable, while {@link evaluatePath} leaves the value
+ *   out.
+ */
+export function evaluateCompletePath(text: string,
+                                     start: AstNode,
+                                     knownTypes: KnownTypes): Evaluation<readonly Value[]> {
+    return evaluateWith(new PathEvaluator(true), text, start, knownTypes);
+}
+
+/**
+ * Evaluates the path from the node with the evaluator.
+ */
+function evaluateWith(evaluator: PathEvaluator,
+                      text: string,
+                      start: AstNode,
+                      knownTypes: KnownTypes): Evaluation<readonly Value[]> {
     return andThen(parsePath(text), path => {
         const unknown = typeFiltersOf(path).find(filter => !knownTypes.names.has(filter.typeName));
         if(unknown !== undefined) {
@@ -71,7 +92,7 @@ export function evaluatePath(text: string, start: AstNode, knownTypes: KnownType
                    : incomplete(`the type '${unknown.typeName}' can be in a module that is not found`);
         }
 
-        return new PathEvaluator().evaluate(path, start);
+        return evaluator.evaluate(path, start);
     });
 }
 
@@ -82,6 +103,13 @@ class PathEvaluator {
 
     /** What the path met first that is missing in the file. */
     private missing: string | undefined;
+
+    /**
+     * @param needsAllValues Whether a value that is only known during the run is missing, see
+     *   {@link evaluateCompletePath}.
+     */
+    constructor(private readonly needsAllValues: boolean) {
+    }
 
     private allChildren(node: Value): Value[] {
         if(!isNode(node)) {
@@ -148,7 +176,7 @@ class PathEvaluator {
 
     /**
      * @param type The type of the attribute with the expression, none for a feature.
-     * @returns The value of the expression, none if it is only known during the run.
+     * @returns The value of the expression, none if it is only known during the run or wrong.
      */
     private constantOf(expression: Expression, type?: Type): Value[] {
         const evaluation = this.constants.evaluateAs(expression, type);
@@ -156,7 +184,11 @@ class PathEvaluator {
             return [evaluation.value];
         }
 
-        if(evaluation.kind === 'notComputable' && evaluation.isIncomplete) {
+        if(evaluation.kind === 'invalid') {
+            if(this.needsAllValues) {
+                this.miss(evaluation.message);
+            }
+        } else if(evaluation.isIncomplete || this.needsAllValues) {
             this.miss(evaluation.reason);
         }
 

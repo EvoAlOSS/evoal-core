@@ -380,9 +380,10 @@ the check of the constraints instead, which asks for numbers (see "Checks").
 `AnnotationChecks` (`src/checks/annotation-checks.ts`) checks the value of an attribute in an
 instance, the default of an attribute, an argument of a call and, for an annotation on a DL type,
 each instance of the type and its subtypes. A violation has the `severity` of the annotation and is
-at the value, or at the type of the instance. An annotation that is wrong itself, e.g. a path with a
-syntax error, is reported where it is written and not at its uses. Where the types have an error,
-in the annotation or in the value, the annotation is not checked.
+at the value, or at the type of the instance. A wrong entry of a list in an instance is reported at
+the entry, or at the type of the instance if the entry is in another file. An annotation that is
+wrong itself, e.g. a path with a syntax error, is reported where it is written and not at its uses.
+Where the types have an error, in the annotation or in the value, the annotation is not checked.
 
 `ANNOTATION_CHECKERS` lists the checkers. They are the only checks of the annotations before a run, as
 Java checks only the values of a run. Each has a named Java checker, which checks the values of a run
@@ -391,6 +392,24 @@ of a type without a checker gets one hint where it is written, except in a jar: 
 packages have no check for @X." `ANNOTATIONS_WITHOUT_CHECK` lists the types that have none by design
 and get no hint, e.g. `@Literature`.
 
+Annotations that check the data that a path selects:
+
+- `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries` and `@RequiresOneEntryPerData`
+  select it with `features`. The optional `'applies-to'` limits them, and `@FitsRepresentation`, to
+  data with one of the given representations. An empty list is an error. Structured data has no
+  representation, so `'applies-to'` always leaves it out.
+- `@RequiresOneEntryPerData`: the list that `entries` selects has exactly one entry for each of the
+  data and no other entry. `data` selects the data of an entry. With `when`, the list is checked only
+  if that path selects something. The first wrong entry is reported at the entry, and otherwise all
+  missing ones together, e.g. "'moore-neighbourhood' needs an entry in 'step-size' for 'x' and 'y'."
+- `@FitsRepresentation`: the `value` of each entry fits its `data`. An integer needs a whole number
+  in the range of `int`, a real a number, a boolean `true` or `false`, a string a string and an enum
+  one of its literals. Without `entries`, the annotated instance is the entry.
+- The last two give no second message: they report nothing if the data or the value of an entry is
+  not known, e.g. since its name links to nothing, its type is wrong or the run computes it. The same
+  holds if `features` selects nothing, e.g. in the default of a DL type, whose module has no problem.
+  Their paths start at an instance, so they are invalid anywhere but on a type.
+
 To add a check for an annotation:
 
 1. Write an `AnnotationChecker` in a file of its own in `src/checks/annotations/`. `annotation` is
@@ -398,7 +417,7 @@ To add a check for an annotation:
    annotation, with the defaults of the DL, and returns the check of a value, or
    `invalidAnnotation(message)`. The check returns `satisfied()`, `notCheckable(reason)` or
    `violated(message)`. The message follows the subject and has no full stop, e.g.
-   `is 1.3, but must be <= 1.0`.
+   `is 1.3, but must be <= 1.0`. `violated(message, node)` names the place inside the value, e.g. an entry.
 2. Add it to `ANNOTATION_CHECKERS` in `src/checks/annotation-checkers.ts`.
 3. Add its cases to `test/annotation-checkers.test.ts`: values that satisfy it, values that violate
    it with the message, and values that are only known during the run. The tests read the DL files

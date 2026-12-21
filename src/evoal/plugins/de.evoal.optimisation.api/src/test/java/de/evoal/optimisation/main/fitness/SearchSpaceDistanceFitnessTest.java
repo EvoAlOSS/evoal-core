@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Spliterator;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import org.junit.jupiter.api.Assertions;
@@ -14,7 +16,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.mockito.Mockito;
 
@@ -41,6 +46,12 @@ import de.evoal.optimisation.EnumSpaces;
  *   optimisation space {@code y}.
  */
 public class SearchSpaceDistanceFitnessTest {
+    /**
+     * The source of the values that are no number, for the nested classes.
+     */
+    private static final String VALUES_THAT_ARE_NO_NUMBER =
+            "de.evoal.optimisation.main.fitness.SearchSpaceDistanceFitnessTest#valuesThatAreNoNumber";
+
     private final EAnnotationHelper annotations = Mockito.mock(EAnnotationHelper.class);
 
     private final AttributeHelper attributes = Mockito.mock(AttributeHelper.class);
@@ -58,6 +69,25 @@ public class SearchSpaceDistanceFitnessTest {
     private final EAttribute x = (EAttribute) searchSpace.getEClass().getEStructuralFeature("x");
 
     private final EAttribute y = (EAttribute) optimisationSpace.getEClass().getEStructuralFeature("y");
+
+    /**
+     * Checks that a target value of {@code x} is rejected.
+     *
+     * @param problem The end of the message, which says what is wrong with the value.
+     */
+    private void assertTargetIsRejected(final Object target, final String problem) {
+        // given
+        configureTargets(target);
+
+        // when
+        final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                () -> function.init(configuration));
+
+        // then
+        final String message = e.getMessage();
+        Assertions.assertEquals("The 'target' of 'search-space-distance' has an invalid value for the data 'x': "
+                                + problem, message);
+    }
 
     /**
      * Configures the targets of the given values of {@code x}.
@@ -82,6 +112,25 @@ public class SearchSpaceDistanceFitnessTest {
         final Field field = SearchSpaceDistanceFitness.class.getDeclaredField(name);
         field.setAccessible(true);
         field.set(function, value);
+    }
+
+    /**
+     * @return The literal with the name, e.g. {@code colour.blue}, as the value of an expression.
+     */
+    private static Object literalOf(final EnumSpaces enums, final String qualifiedName) {
+        final String[] names = qualifiedName.split("\\.");
+
+        final Iterable<EObject> contents = enums.module::eAllContents;
+        final Spliterator<EObject> objects = contents.spliterator();
+
+        return StreamSupport.stream(objects, false)
+                            .filter(EnumDefinition.class::isInstance)
+                            .map(EnumDefinition.class::cast)
+                            .filter(definition -> definition.getName().equals(names[0]))
+                            .flatMap(definition -> definition.getLiterals().stream())
+                            .filter(literal -> literal.getName().equals(names[1]))
+                            .findFirst()
+                            .orElseThrow();
     }
 
     @BeforeEach
@@ -133,6 +182,20 @@ public class SearchSpaceDistanceFitnessTest {
         ePackage.getEClassifiers().add(eClass);
 
         return new Space(eClass);
+    }
+
+    /**
+     * @return Values that are no number, each with its description in a message.
+     */
+    private static Stream<Arguments> valuesThatAreNoNumber() {
+        final EnumSpaces enums = new EnumSpaces();
+        final Object literal = literalOf(enums, "colour.blue");
+
+        final Arguments ofBoolean = Arguments.of(true, "'true' (Boolean).");
+        final Arguments ofString = Arguments.of("1", "'1' (String).");
+        final Arguments ofLiteral = Arguments.of(literal, "'colour.blue' (enum literal).");
+
+        return Stream.of(ofBoolean, ofString, ofLiteral);
     }
 
     @Nested
@@ -215,8 +278,9 @@ public class SearchSpaceDistanceFitnessTest {
                     () -> function.init(configuration));
 
             // then
+            final String message = e.getMessage();
             Assertions.assertEquals("The 'target' of 'search-space-distance' has an invalid value for the data 'x': "
-                                    + "Expected a boolean but got '1'.", e.getMessage());
+                                    + "Expected a boolean but got '1' (Integer).", message);
         }
 
         @Test
@@ -229,8 +293,74 @@ public class SearchSpaceDistanceFitnessTest {
                     () -> function.init(configuration));
 
             // then
+            final String message = e.getMessage();
             Assertions.assertEquals("The 'target' of 'search-space-distance' has an invalid value for the data 'x': "
-                                    + "Expected a boolean but got 'true'.", e.getMessage());
+                                    + "Expected a boolean but got 'true' (String).", message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given an integer as input")
+    class IntegerInput {
+        private static final String EXPECTED = "Expected a whole number in the range of int but got ";
+
+        @BeforeEach
+        public void setUp() {
+            x.setEType(EcorePackage.Literals.EINT);
+        }
+
+        @ParameterizedTest
+        @MethodSource(VALUES_THAT_ARE_NO_NUMBER)
+        public void aTargetThatIsNoNumberIsRejected(final Object target, final String description) {
+            assertTargetIsRejected(target, EXPECTED + description);
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = {1.5, 3.0E9, -2147483649.0, Double.NaN})
+        public void aTargetThatIsNoIntIsRejected(final double target) {
+            assertTargetIsRejected(target, EXPECTED + "'" + target + "' (Double).");
+        }
+
+        @Test
+        public void aWholeRealIsATarget() throws Exception {
+            // given
+            configureTargets(1.0);
+            function.init(configuration);
+            final TypedEObject candidate = searchSpace.newEObject();
+            candidate.eSet(x, 4);
+
+            // when
+            final TypedEObject objectives = function.evaluate(candidate);
+
+            // then
+            final Object distance = objectives.eGet(y);
+            Assertions.assertEquals(3.0, distance);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a real as input")
+    class RealInput {
+        @ParameterizedTest
+        @MethodSource(VALUES_THAT_ARE_NO_NUMBER)
+        public void aTargetThatIsNoNumberIsRejected(final Object target, final String description) {
+            assertTargetIsRejected(target, "Expected a number but got " + description);
+        }
+
+        @Test
+        public void anIntegerIsATarget() throws Exception {
+            // given
+            configureTargets(1);
+            function.init(configuration);
+            final TypedEObject candidate = searchSpace.newEObject();
+            candidate.eSet(x, 1.5);
+
+            // when
+            final TypedEObject objectives = function.evaluate(candidate);
+
+            // then
+            final Object distance = objectives.eGet(y);
+            Assertions.assertEquals(0.5, distance);
         }
     }
 
@@ -244,21 +374,6 @@ public class SearchSpaceDistanceFitnessTest {
         private final List<EObject> targets = new ArrayList<>();
 
         private final Space outputs = space("Distances", "y:c", "y:s");
-
-        private Object literal(final String qualifiedName) {
-            final String[] names = qualifiedName.split("\\.");
-
-            final Iterable<EObject> contents = enums.module::eAllContents;
-
-            return StreamSupport.stream(contents.spliterator(), false)
-                                .filter(EnumDefinition.class::isInstance)
-                                .map(EnumDefinition.class::cast)
-                                .filter(definition -> names[0].equals(definition.getName()))
-                                .flatMap(definition -> definition.getLiterals().stream())
-                                .filter(literal -> names[1].equals(literal.getName()))
-                                .findFirst()
-                                .orElseThrow();
-        }
 
         private void map(final EStructuralFeature input, final String output, final Object target) {
             final EObject variable = Mockito.mock(EObject.class);
@@ -312,8 +427,10 @@ public class SearchSpaceDistanceFitnessTest {
         public void theDistanceFollowsTheScale(final String colour, final String size, final int expectedC,
                                                final int expectedS) throws Exception {
             // given
-            map(enums.c, "y:c", literal("colour.blue"));
-            map(enums.s, "y:s", literal("size.large"));
+            final Object blue = literalOf(enums, "colour.blue");
+            final Object large = literalOf(enums, "size.large");
+            map(enums.c, "y:c", blue);
+            map(enums.s, "y:s", large);
             function.init(configuration);
             final TypedEObject candidate = enums.row(colour, size);
 
@@ -328,7 +445,8 @@ public class SearchSpaceDistanceFitnessTest {
         @Test
         public void aTargetOfAnotherEnumIsRejected() {
             // given
-            map(enums.c, "y:c", literal("paint.red"));
+            final Object red = literalOf(enums, "paint.red");
+            map(enums.c, "y:c", red);
 
             // when
             final InitializationException e = Assertions.assertThrows(InitializationException.class,

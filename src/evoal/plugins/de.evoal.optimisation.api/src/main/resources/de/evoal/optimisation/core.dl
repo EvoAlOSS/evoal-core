@@ -168,15 +168,17 @@ module de.evoal.optimisation.core {
      *   booleans or enums. The distance of a nominal enum is 0 for the target and 1 for any other
      *   literal (as in HEOM, Wilson and Martinez 1997, doi:10.1613/jair.346), that of an ordinal
      *   enum the difference of the positions of the literals. The distance of a boolean is 0 for the
-     *   target and 1 for the other value. Every mapped input has a value in the target, and neither
-     *   the target nor the mappings name a data twice, otherwise the run stops at start. The
-     *   function is deterministic and thread-safe, e.g. for tests of algorithms with a known
-     *   optimum.
+     *   target and 1 for the other value. Every mapped input has a value in the target, every target
+     *   value fits its data, and neither the target nor the mappings name a data twice, otherwise the
+     *   run stops at start. The function is deterministic and thread-safe, e.g. for tests of
+     *   algorithms with a known optimum.
      */
+    @FitsRepresentation { entries := path "target"; 'data' := path "var"; value := path "val"; }
     type 'search-space-distance' extends 'optimisation-function' {
         /**
-         * The target point ({@code var}: a search data, {@code val}: its target value, for an enum
-         *   one of its literals, for a boolean {@code true} or {@code false}).
+         * The target point ({@code var}: a search data, {@code val}: its target value, for an
+         *   integer a whole number, for a real a number, for an enum one of its literals, for a
+         *   boolean {@code true} or {@code false}).
          */
         target : array instance variable;
 
@@ -1341,11 +1343,14 @@ module de.evoal.optimisation.core {
     /**
      * A candidate of 'specify-candidates', given by its values.
      */
+    @FitsRepresentation { entries := path "values"; 'data' := path "var"; value := path "val"; }
     type 'candidate' {
         /**
          * The value of every data of the search space ({@code var}: the data, {@code val}: its
          *   value). Values of other data, e.g. known values of the optimisation space, are
-         *   ignored with a warning.
+         *   ignored with a warning. Every value has to fit its data, also an ignored one: a whole
+         *   number for an integer, a number for a real, {@code true} or {@code false} for a
+         *   boolean, a string for a string and one of its literals for an enum.
          */
         @MinimumNumberOfElements{ bound := 1; }
         'values' : array instance variable;

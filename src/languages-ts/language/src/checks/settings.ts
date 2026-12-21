@@ -1,4 +1,10 @@
-import { isPathExpression, type AttributeDefinition, type Expression, type Instance } from '../generated/ast.js';
+import {
+    isClassDefinition,
+    isPathExpression,
+    type AttributeDefinition,
+    type Expression,
+    type Instance
+} from '../generated/ast.js';
 import { attributeExpressionOf } from '../interpreter/attribute-values.js';
 import { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import type { Value } from '../interpreter/values.js';
@@ -39,6 +45,13 @@ export class Settings {
      */
     isComplete(): boolean {
         return this.instance.attributes.every(attribute => attribute.definition?.ref !== undefined);
+    }
+
+    /**
+     * @returns Whether the instance is an annotation on a DL type, which is checked on the instances of the type.
+     */
+    isOnType(): boolean {
+        return isClassDefinition(this.instance.$container);
     }
 
     /**

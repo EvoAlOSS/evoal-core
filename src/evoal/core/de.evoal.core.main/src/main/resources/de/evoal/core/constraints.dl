@@ -172,8 +172,8 @@ module 'de.evoal.core.constraints' {
     /**
      * A requirement of a component on the data it works on, e.g. a particle swarm on the search
      *   variables of its problem. The requirement is checked for every instance of the annotated
-     *   type when a configuration is loaded, for every data its 'features' select. It is only
-     *   checked in the configuration.
+     *   type when a configuration is loaded, for every data its 'features' select, or only for those
+     *   with a representation in 'applies-to'. It is only checked in the configuration.
      */
     abstract type FeatureRequirement extends Constraint {
         /**
@@ -182,6 +182,16 @@ module 'de.evoal.core.constraints' {
          *   or {@code path "../features"} for the features of the containing instance.
          */
         features : path;
+
+        /**
+         * The representations of the data that the requirement is for, e.g.
+         *   {@code ['representation.real', 'representation.integer']} for numbers. Other data
+         *   meets the requirement. Without it, the requirement is for all selected data. An empty
+         *   list is an error. Structured data has no representation, so a list always leaves it
+         *   out.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'applies-to' : optional array enum representation;
     }
 
     /**
@@ -225,6 +235,76 @@ module 'de.evoal.core.constraints' {
          * Whether the data needs an upper boundary.
          */
         upper : boolean := false;
+    }
+
+    /**
+     * A list has exactly one entry for each selected data and no other entry, e.g.
+     *   {@code @RequiresOneEntryPerData { features := path "/algorithm/problem/searchSpace";
+     *   entries := path "step-size"; 'data' := path "var"; }}
+     *   on a type whose {@code 'step-size'} needs an entry for each search variable. A missing entry,
+     *   a second entry for a data and an entry for other data are errors. With 'applies-to', data of
+     *   another representation has no entry either. A constant entry that is twice in a written-out
+     *   list, e.g. {@code ['step', 'step']}, counts once, since a path selects an object only once.
+     *   Nothing is reported as long as the data of an entry is not known, e.g. because its name is
+     *   misspelled. The annotation belongs on a type, since its paths start at an instance.
+     */
+    type RequiresOneEntryPerData extends FeatureRequirement {
+        /**
+         * Selects the entries of the list, from the annotated instance. A list that the instance
+         *   does not set is that of the default.
+         */
+        entries : path;
+
+        /**
+         * Selects the data of an entry, from the entry.
+         */
+        'data' : path;
+
+        /**
+         * The list is only checked if this path selects something, from the annotated instance,
+         *   e.g. {@code path "strategy[fixed]"} for a list that only one strategy has. Without it,
+         *   the list is always checked.
+         */
+        when : optional path;
+    }
+
+    /**
+     * A value fits its data, e.g.
+     *   {@code @FitsRepresentation { entries := path "target"; 'data' := path "var";
+     *   value := path "val"; }}
+     *   on a type with a list of target values. The value of integer data is a whole number in the
+     *   range of int ({@code 1.0} counts), that of real data a number, that of boolean data
+     *   {@code true} or {@code false}, that of string data a string, and that of enum data a literal
+     *   of its enum. Every value fits structured data. Boundaries are not checked. Nothing is
+     *   reported as long as the data or the value of an entry is not known, e.g. because a name is
+     *   misspelled. The annotation belongs on a type, since its paths start at an instance. It is
+     *   checked for every instance of the annotated type when a configuration is loaded, only in
+     *   the configuration.
+     */
+    type FitsRepresentation extends Constraint {
+        /**
+         * Selects the objects that have a value and its data, from the annotated instance. Without
+         *   it, the annotated instance itself has them.
+         */
+        entries : optional path;
+
+        /**
+         * Selects the data, from the entry.
+         */
+        'data' : path;
+
+        /**
+         * Selects the value, from the entry.
+         */
+        value : path;
+
+        /**
+         * The representations of the data whose values are checked. Without it, the values of all
+         *   data are checked. An empty list is an error. Structured data has no representation, so a
+         *   list always leaves it out.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'applies-to' : optional array enum representation;
     }
 
     /**

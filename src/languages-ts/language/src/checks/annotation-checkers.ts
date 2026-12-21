@@ -1,6 +1,7 @@
 import { ONE_OF, WITHIN_BOUNDARIES_OF } from '../data-references.js';
 import { CONSTRAINTS_MODULE, type AnnotationChecker } from './annotation-checker.js';
 import { EXCLUDES } from './annotations/excludes.js';
+import { FITS_REPRESENTATION } from './annotations/fits-representation.js';
 import { INVERTIBLE_ON_OUTPUTS } from './annotations/invertible-on-outputs.js';
 import { LOWER_BOUNDARY } from './annotations/lower-boundary.js';
 import { MAXIMUM_NUMBER_OF_ELEMENTS } from './annotations/maximum-number-of-elements.js';
@@ -8,6 +9,7 @@ import { MINIMUM_NUMBER_OF_ELEMENTS } from './annotations/minimum-number-of-elem
 import { MULTI_VARIATE_CONSTRAINT } from './annotations/multi-variate-constraint.js';
 import { REQUIRES } from './annotations/requires.js';
 import { REQUIRES_BOUNDARIES } from './annotations/requires-boundaries.js';
+import { REQUIRES_ONE_ENTRY_PER_DATA } from './annotations/requires-one-entry-per-data.js';
 import { REQUIRES_REPRESENTATION } from './annotations/requires-representation.js';
 import { REQUIRES_SCALE } from './annotations/requires-scale.js';
 import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
@@ -18,6 +20,7 @@ import { ECORE_TYPE } from './ecore-type-checks.js';
  */
 export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
     EXCLUDES,
+    FITS_REPRESENTATION,
     INVERTIBLE_ON_OUTPUTS,
     LOWER_BOUNDARY,
     MAXIMUM_NUMBER_OF_ELEMENTS,
@@ -25,6 +28,7 @@ export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
     MULTI_VARIATE_CONSTRAINT,
     REQUIRES,
     REQUIRES_BOUNDARIES,
+    REQUIRES_ONE_ENTRY_PER_DATA,
     REQUIRES_REPRESENTATION,
     REQUIRES_SCALE,
     UPPER_BOUNDARY

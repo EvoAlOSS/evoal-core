@@ -56,11 +56,14 @@ it. An ordinal enum moves by its step size in the order of its literals. All com
 the unchanged candidate are neighbours, so m variables that can change give 3^m - 1 neighbours.
 
 - Other variables, e.g. boolean ones, and variables with a step size of 0 keep their value.
-- The step size of an enum is a number of literals. EvoAl stops at start-up if it is no whole
-  number, or if it is not 0 and the enum is nominal.
+- The step size of an integer is a whole number, that of a real a number, and that of an enum a number
+  of literals. EvoAl stops at start-up if the step size of an enum is no whole number, or if it is not 0
+  and the enum is nominal.
 - Neighbours outside the boundaries of a variable or beyond the ends of an enum are skipped.
-- `'step-size'` needs an entry for every variable and has at most 19, as 3^20 does not fit into an
-  `int`.
+- `'step-size'` needs exactly one entry for every variable and none for other data. It has at most 19,
+  as 3^20 does not fit into an `int`.
+- `evoal-lang` checks the entries and the step sizes of numbers before the run (`@RequiresOneEntryPerData`,
+  `@FitsRepresentation`).
 - `'neighbour-order'` is `random` (a new order in every iteration, the default) or `fixed`. The
   neighbours are created lazily, only as many as the search evaluates.
 

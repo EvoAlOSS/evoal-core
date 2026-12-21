@@ -32,7 +32,8 @@ import {
     type AnnotationChecker,
     type CheckContext,
     type ConfiguredChecker,
-    type InvalidAnnotation
+    type InvalidAnnotation,
+    type Violated
 } from './annotation-checker.js';
 import { ANNOTATION_CHECKERS, ANNOTATIONS_WITHOUT_CHECK } from './annotation-checkers.js';
 import { Settings } from './settings.js';
@@ -56,8 +57,9 @@ const CHECKERS: ReadonlyMap<string | undefined, AnnotationChecker> =
  * - an annotation on a parameter of a function against the argument of a call.
  *
  * A violation is reported at the value, or at the type of the instance for an annotation on a type, with the
- *   `severity` of the annotation. A value that is only known during the run is not reported. An annotation whose
- *   settings cannot be used is reported once, where it is written, and is not checked.
+ *   `severity` of the annotation. A violation by an entry of a list in the instance is reported at the entry. A value
+ *   that is only known during the run is not reported. An annotation whose settings cannot be used is reported once,
+ *   where it is written, and is not checked.
  */
 export class AnnotationChecks {
     private readonly checks: WorkspaceCache<Instance, AnnotationCheck | undefined>;
@@ -99,7 +101,7 @@ export class AnnotationChecks {
             if(result.kind === 'violated') {
                 // the message of a path ends with a full stop already
                 const text = result.message.replace(/\.$/, '');
-                accept(check.severity, `${subject} ${text}.`, place);
+                accept(check.severity, `${subject} ${text}.`, placeOf(result, place));
             }
         }
     }
@@ -255,6 +257,17 @@ export class AnnotationChecks {
             return { names: new Set(names), isComplete };
         });
     }
+}
+
+/**
+ * @param place The place of the value.
+ * @returns Where the violation is reported: at the node that is wrong inside the value, or at the value if there is
+ *   none or if the node is in another file, e.g. in the default of a DL type.
+ */
+function placeOf({ node }: Violated, place: DiagnosticInfo<AstNode>): DiagnosticInfo<AstNode> {
+    const isInFile = node !== undefined && AstUtils.getDocument(node) === AstUtils.getDocument(place.node);
+
+    return isInFile ? { node } : place;
 }
 
 /**

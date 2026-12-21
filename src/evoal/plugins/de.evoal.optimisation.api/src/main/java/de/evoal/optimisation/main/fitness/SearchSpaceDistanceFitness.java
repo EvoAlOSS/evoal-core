@@ -22,6 +22,7 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
+import de.evoal.languages.v202704.base.definitions.EnumLiteralDefinition;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -114,8 +115,7 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
      * Reads the target and the mappings.
      *
      * @throws InitializationException if the target or the mappings name a data more than
-     *   once, if a mapped input has no target value, if the target value of an enum is no literal
-     *   of it, or if the target value of a boolean is no boolean.
+     *   once, if a mapped input has no target value, or if a target value does not fit its data.
      */
     @Override
     public OptimisationFunction init(final EObject config) throws InitializationException {
@@ -153,6 +153,24 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
     }
 
     /**
+     * @return Whether the value is a number that {@link NumericConversions} converts to the numeric
+     *   type, e.g. 1.0 but not 1.5 for {@code int}.
+     */
+    private static boolean isConvertible(final EClassifier type, final Object value) {
+        if(!(value instanceof Number)) {
+            return false;
+        }
+
+        try {
+            NumericConversions.toType(value, type);
+
+            return true;
+        } catch(final IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /**
      * {@inheritDoc}
      * <p>
      * The target and the mappings are read in {@link #init} and only read by {@link #evaluate}.
@@ -169,6 +187,22 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
         final EStructuralFeature data = attributes.lookup(entry, attribute);
 
         return data.getName();
+    }
+
+    /**
+     * @param fits Whether the value is the expected one.
+     * @param expected What the value has to be, for the message.
+     * @throws IllegalArgumentException if the value does not fit. The message names the value and
+     *   its type, e.g. {@code 'true' (String)}.
+     */
+    private static void requireFit(final boolean fits, final String expected, final Object value) {
+        if(fits) {
+            return;
+        }
+
+        final String description = EClassifierHelper.describe(value);
+        final String type = typeOf(value);
+        throw new IllegalArgumentException("Expected " + expected + " but got '" + description + "' (" + type + ").");
     }
 
     /**
@@ -217,8 +251,7 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
 
     /**
      * @return The target value of the entry, the literal of the feature for an enum.
-     * @throws InitializationException if the value of an enum is no literal of it, or if the value
-     *   of a boolean is no boolean.
+     * @throws InitializationException if the value does not fit the data.
      */
     private Object targetValueOf(final EStructuralFeature feature, final EObject entry)
             throws InitializationException {
@@ -243,19 +276,24 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
     }
 
     /**
-     * @return The value, the literal of the type for an enum.
-     * @throws IllegalArgumentException if the type is an enum and the value no literal of it, or if
-     *   the type is a boolean and the value is none.
+     * @return The value, the literal of the type for an enum. A number keeps its own type.
+     * @throws IllegalArgumentException if the value is no literal of an enum, no boolean for a
+     *   boolean, no number for a real, or no whole number in the range of {@code int} for an
+     *   integer. {@code evoal-lang} rejects such a value before the run as well.
      */
     private static Object toTargetValue(final EClassifier type, final Object value) {
         if(type instanceof EEnum eEnum) {
             return EClassifierHelper.toLiteral(eEnum, value);
         }
 
-        final boolean isBooleanExpected = EClassifierHelper.isBoolean(type);
-        if(isBooleanExpected && !(value instanceof Boolean)) {
-            final String description = EClassifierHelper.describe(value);
-            throw new IllegalArgumentException("Expected a boolean but got '" + description + "'.");
+        if(EClassifierHelper.isBoolean(type)) {
+            requireFit(value instanceof Boolean, "a boolean", value);
+        } else if(EClassifierHelper.isReal(type)) {
+            final boolean isNumber = isConvertible(type, value);
+            requireFit(isNumber, "a number", value);
+        } else if(EClassifierHelper.isLongOrShorter(type)) {
+            final boolean isWholeNumber = isConvertible(type, value);
+            requireFit(isWholeNumber, "a whole number in the range of int", value);
         }
 
         return value;
@@ -271,5 +309,16 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
         }
 
         return values;
+    }
+
+    /**
+     * @return The type of the value for a message, e.g. {@code String}.
+     */
+    private static String typeOf(final Object value) {
+        if(value instanceof EnumLiteralDefinition) {
+            return "enum literal";
+        }
+
+        return value == null ? "null" : value.getClass().getSimpleName();
     }
 }
