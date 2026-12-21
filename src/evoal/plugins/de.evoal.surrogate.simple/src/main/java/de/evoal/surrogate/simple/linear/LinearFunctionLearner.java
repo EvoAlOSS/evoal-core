@@ -1,78 +1,56 @@
 package de.evoal.surrogate.simple.linear;
 
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.core.api.utils.Requirements;
-import de.evoal.surrogate.api.function.ModelFunction;
-import de.evoal.surrogate.api.training.AbstractModelLearner;
-import de.evoal.surrogate.api.training.ModelLearner;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.math3.stat.regression.SimpleRegression;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
+import java.util.List;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
-import java.util.function.Function;
 
+import lombok.NonNull;
+
+import org.apache.commons.math3.stat.regression.SimpleRegression;
+
+import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.simple.regression.Observation;
+import de.evoal.surrogate.simple.regression.SimpleRegressionLearner;
+
+/**
+ * Learns the model {@code 'linear-regression'} by ordinary least squares.
+ */
 @Dependent
 @Named("de.evoal.surrogate.simple.ml.linear-regression-learner")
-@Slf4j
-public class LinearFunctionLearner extends AbstractModelLearner {
-	/**
-	 * The input feature.
-	 */
-	private Function<TypedEObject, Double> inputFeature;
+public class LinearFunctionLearner extends SimpleRegressionLearner {
+    /**
+     * Creates a learner without rows.
+     */
+    public LinearFunctionLearner() {
+        super(LinearFunction.TYPE);
+    }
 
-	/**
-	 * The output feature.
-	 */
-	private Function<TypedEObject, Double> outputFeature;
+    @Override
+    protected ModelFunction createFunction(final double @NonNull [] coefficients) {
+        final double intercept = coefficients[0];
+        final double slope = coefficients[1];
 
-	/**
-	 * The model to learn.
-	 */
-	SimpleRegression regression;
+        return new LinearFunction(inputFeatures, outputFeatures, slope, intercept);
+    }
 
-	@Override
-	public ModelLearner init(final EObject configuration) throws InitializationException {
-		super.init(configuration);
+    @Override
+    protected double[] estimate(final @NonNull List<Observation> observations) {
+        final SimpleRegression regression = new SimpleRegression(true);
+        for(final Observation observation : observations) {
+            final double input = observation.input();
+            final double output = observation.output();
+            regression.addData(input, output);
+        }
 
-        regression = new SimpleRegression(true);
+        final double intercept = regression.getIntercept();
+        final double slope = regression.getSlope();
 
-        return this;
-	}
+        return new double[] {intercept, slope};
+    }
 
-	@Override
-	public void add(final TypedEObject features) {
-		regression.addData(inputFeature.apply(features), outputFeature.apply(features));
-	}
-
-	@Override
-	public void learn() {
-		regression.regress();
-	}
-
-	@Override
-	public void setFeatureSpaces(final Space inputFeatures, final Space outputFeatures) {
-		super.setFeatureSpaces(inputFeatures, outputFeatures);
-
-		Requirements.requireSize(inputFeatures, 1);
-		Requirements.requireSize(outputFeatures, 1);
-
-		final EStructuralFeature inputFeature = inputFeatures.iterator().next();
-		final EStructuralFeature outputFeature = outputFeatures.iterator().next();
-
-		log.info("Mapping '{}' to '{}'.", inputFeature.getName(), outputFeature.getName());
-
-		this.inputFeature = object -> object.eGetAsDouble(inputFeature);
-		this.outputFeature = object -> object.eGetAsDouble(outputFeature);
-	}
-
-	@Override
-	public @NonNull ModelFunction toFunction() {
-		return new LinearFunction(super.inputFeatures, super.outputFeatures, regression.getSlope(), regression.getIntercept());
-	}
+    @Override
+    protected int numberOfCoefficients() {
+        return 2;
+    }
 }

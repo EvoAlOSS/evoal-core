@@ -7,6 +7,10 @@ const KERNELS_TEST = 'src/evoal/plugins/de.evoal.surrogate.smile/src/test/resour
 /** The test configurations of `de.evoal.surrogate.api`. */
 const SURROGATE_TEST = 'src/evoal/plugins/de.evoal.surrogate.api/src/test/resources/de/evoal/surrogate/main/internal';
 
+/** The test configurations of `de.evoal.surrogate.simple` for the inputs and outputs of its regressions. */
+const SIMPLE_REGRESSION_FEATURES_TEST = 'src/evoal/plugins/de.evoal.surrogate.simple/src/test/resources'
+                                        + '/de/evoal/surrogate/simple/features';
+
 /** The test configurations of `de.evoal.optimisation.local_search`. */
 const LINEAR_DECREASE_TEST = 'src/evoal/plugins/de.evoal.optimisation.local_search/src/test/resources'
                                     + '/de/evoal/optimisation/local_search/test/linear';
@@ -33,6 +37,10 @@ const NO_CHROMOSOME_OF_DATA = 'requires path "(..)+[double-chromosome] | (..)+[i
 /** The violation of a kernel that only works in a Gaussian process. */
 const NO_GAUSSIAN_PROCESS = "21 'hellinger' requires path \"(..)+[gaussian-process]\" to select something, but it "
                             + 'selects nothing.';
+
+/** The violations of a regression with two inputs or two outputs. */
+const ONE_INPUT = 'violates a constraint: it predicts from exactly one input.';
+const ONE_OUTPUT = 'violates a constraint: it predicts exactly one output.';
 
 /**
  * The errors of the test files that break a rule on purpose, by the file: the line and the message. The checks have to
@@ -101,5 +109,23 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     // '@Requires' of 'hellinger' (de.evoal.surrogate.ml), read only here: gp-hellinger.mll and gp-product-hellinger.mll
     // in the same folder have no error
     [`${KERNELS_TEST}/svr-hellinger.mll`, [NO_GAUSSIAN_PROCESS]],
-    [`${KERNELS_TEST}/svr-sum-hellinger.mll`, [NO_GAUSSIAN_PROCESS]]
+    [`${KERNELS_TEST}/svr-sum-hellinger.mll`, [NO_GAUSSIAN_PROCESS]],
+    // the constraints of 'simple-regression' and the bound of the degree (de.evoal.surrogate.simple.ml), read only
+    // here. Without an error are one-of-each.mll, part-of-each.mll (a 'multi-model' whose parts have one input and one
+    // output each) and step-with-one-input.mll (a 'model-learner' that uses one of the two inputs of the learning task)
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/degree-zero.mll`, ["17 'degree' is 0, but must be >= 1."]],
+    // 'input-features' of a 'training-data-loader' does not choose the inputs of the model
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/loader-with-two-inputs.mll`, [`17 'linear-regression' ${ONE_INPUT}`]],
+    // the second part has no 'inputs' and so both inputs of the learning task
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/parts-with-two.mll`, [
+        `22 'linear-regression' ${ONE_INPUT}`,
+        `27 'polynomial-regression' ${ONE_INPUT}`,
+        `32 'polynomial-regression' ${ONE_OUTPUT}`
+    ]],
+    // the 'model-learner' names both inputs of the learning task
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/step-with-two-inputs.mll`, [`17 'polynomial-regression' ${ONE_INPUT}`]],
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-inputs.mll`, [`17 'linear-regression' ${ONE_INPUT}`]],
+    // imports no pipeline module: the constraints find the type 'model-learner' through the imports of the DL module
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-inputs-without-pipeline.mll`, [`15 'polynomial-regression' ${ONE_INPUT}`]],
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-outputs.mll`, [`17 'linear-regression' ${ONE_OUTPUT}`]]
 ]);

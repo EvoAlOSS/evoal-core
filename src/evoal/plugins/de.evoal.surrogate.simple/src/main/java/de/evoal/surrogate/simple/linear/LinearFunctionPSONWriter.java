@@ -1,41 +1,43 @@
 package de.evoal.surrogate.simple.linear;
 
-import de.evoal.surrogate.api.function.ModelFunction;
-import de.evoal.surrogate.api.io.pson.Parameter;
-import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
-import de.evoal.surrogate.api.io.pson.AbstractPSONWriter;
-import lombok.NonNull;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
-@Setter
-@Slf4j
-@Named("de.evoal.surrogate.simple.ml.linear-regression-writer-pson")
+import lombok.NonNull;
+
+import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.api.io.pson.AbstractPSONWriter;
+import de.evoal.surrogate.api.io.pson.Parameter;
+import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
+
+/**
+ * Writes the slope and the intercept of the model {@code 'linear-regression'} into a PSON model file.
+ */
 @Dependent
+@Named("de.evoal.surrogate.simple.ml.linear-regression-writer-pson")
 public class LinearFunctionPSONWriter extends AbstractPSONWriter {
     /**
-     * Name of the intercept parameter.
+     * The entry of the intercept.
      */
-    public static final String INTERCEPT_PARAMETER_NAME = "intercept";
+    static final String INTERCEPT_PARAMETER_NAME = "intercept";
 
     /**
-     * Name of the slope parameter.
+     * The entry of the slope.
      */
-    public static final String SLOPE_PARAMETER_NAME = "slope";
+    static final String SLOPE_PARAMETER_NAME = "slope";
 
     @Override
-    protected void toConfiguration(final @NonNull ModelFunction function, final @NonNull SurrogateConfiguration configuration) {
-        final LinearFunction lFunction = (LinearFunction) function;
-
-        final double slope = lFunction.getSlope();
-        final double intercept = lFunction.getIntercept();
+    protected void toConfiguration(final @NonNull ModelFunction function,
+                                   final @NonNull SurrogateConfiguration configuration) {
+        final LinearFunction linearFunction = (LinearFunction) function;
+        final double slope = linearFunction.getSlope();
+        final double intercept = linearFunction.getIntercept();
+        final List<Parameter> state = List.of(new Parameter(SLOPE_PARAMETER_NAME, slope),
+                                              new Parameter(INTERCEPT_PARAMETER_NAME, intercept));
 
         configuration.getState()
-                .add(new Parameter(SLOPE_PARAMETER_NAME, slope));
-        configuration.getState()
-                .add(new Parameter(INTERCEPT_PARAMETER_NAME, intercept));
+                     .addAll(state);
     }
 }

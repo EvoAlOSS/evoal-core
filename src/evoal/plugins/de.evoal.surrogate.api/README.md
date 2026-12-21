@@ -6,7 +6,7 @@ fitness function `surrogate` of a search and as the generator step `'trained-mod
 the use cases, the preparation steps, the goodness-of-fit measures and the resampling schemes. The
 model types come from other plugins: `epsilon-svr`, `gaussian-process` and `gradient-boosting` of
 surrogate.smile, `knn` of surrogate.knn, `identity`, `linear-regression` and
-`simple-quadratic-regression` of surrogate.simple, and `'multi-model'` of this plugin. The page
+`polynomial-regression` of surrogate.simple, and `'multi-model'` of this plugin. The page
 [Machine Learning Language](https://evoal.de/docs/user/dsl/machine-learning-language/) of the
 documentation describes the language.
 
@@ -147,10 +147,11 @@ A plugin adds a model type with:
 3. a writer and a reader per format, the beans `<qualified type name>-writer-<extension>` and
    `<qualified type name>-reader-<extension>`. `AbstractPSONWriter` and `AbstractPSONReader` store the
    state of the model as parameters, `AbstractONNXWriter` builds the ONNX graph
-   (`toConfiguration`) and `AbstractONNXReader` usually needs no code of its own. A reader
-   implements the raw `ModelReader`, since CDI does not find a bean by name whose type has concrete
-   type arguments. `ModelLearnerComponent` rejects a format without a writer before the training,
-   and the message names the formats of the type.
+   (`toConfiguration`) and `AbstractONNXReader` usually needs no code of its own. A PSON reader gets
+   the parameters with `readStateEntry`, whose error names the model file and the entry if the entry
+   is missing or has the wrong type. A reader implements the raw `ModelReader`, since CDI does not
+   find a bean by name whose type has concrete type arguments. `ModelLearnerComponent` rejects a
+   format without a writer before the training, and the message names the formats of the type.
 
 A model function can implement `PredictiveStandardDeviation` or `PredictionInterval`, which
 surrogate.adaption and the measures `picp` and `mpiw` use. A plugin adds a calculator of

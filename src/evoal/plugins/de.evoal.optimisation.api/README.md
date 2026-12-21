@@ -1268,7 +1268,7 @@ plugin). `'problem-function'` and `'noisy-function'` (`NoisyFunction.isThreadSaf
 thread-safe if the function they delegate to is, and a `'mixed-function'` is thread-safe if
 all its parts are. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
 (`ModelFunction.isThreadSafe()`, `true` for every model of EvoAl: identity, linear and
-quadratic regression, k-nearest neighbours, ε-SVR, Gaussian process, ONNX) and every step
+polynomial regression, k-nearest neighbours, ε-SVR, Gaussian process, ONNX) and every step
 of the pipeline (`PipelineComponent.isThreadSafe()`, `true` for the preparation steps with
 fitted parameters and `'model-prediction'`). A predicting use case with another step is
 evaluated one candidate after the other.

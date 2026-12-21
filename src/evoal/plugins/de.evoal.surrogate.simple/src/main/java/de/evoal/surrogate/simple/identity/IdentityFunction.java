@@ -51,6 +51,32 @@ public class IdentityFunction extends ModelFunction {
         log.info("Using identity mapping from {} to {}.", input, output);
     }
 
+    @Override
+    public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
+        for(int i = 0; i < inputs.size(); ++i) {
+            final EStructuralFeature from = inputs.get(i);
+            final EStructuralFeature to = outputs.get(i);
+            final Object value = input.eGet(from);
+            output.eSet(to, value);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The identity has no state.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
+    }
+
+    private static List<String> names(final List<EStructuralFeature> features) {
+        return features.stream()
+                       .map(EStructuralFeature::getName)
+                       .toList();
+    }
+
     /**
      * Checks that the identity can map the inputs to the outputs position by position.
      *
@@ -83,29 +109,6 @@ public class IdentityFunction extends ModelFunction {
                         + ", but the types must be equal.");
             }
         }
-    }
-
-    @Override
-    public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
-        for(int i = 0; i < inputs.size(); ++i) {
-            output.eSet(outputs.get(i), input.eGet(inputs.get(i)));
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * The identity has no state.
-     */
-    @Override
-    public boolean isThreadSafe() {
-        return true;
-    }
-
-    private static List<String> names(final List<EStructuralFeature> features) {
-        return features.stream()
-                       .map(EStructuralFeature::getName)
-                       .toList();
     }
 
     private static String typeName(final EStructuralFeature feature) {

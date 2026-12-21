@@ -1,59 +1,53 @@
 package de.evoal.surrogate.simple.linear;
 
-import java.util.function.BiConsumer;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.core.api.utils.Requirements;
-import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.simple.regression.SimpleRegressionFunction;
 
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
+/**
+ * The model {@code 'linear-regression'}: the line ŷ = β₀ + β₁·x.
+ */
 @Slf4j
-public class LinearFunction extends ModelFunction {
+public class LinearFunction extends SimpleRegressionFunction {
+    /**
+     * The DL type of the model without its module.
+     */
+    public static final String TYPE = "linear-regression";
 
-	/**
-	 * Actual function for prediction.
-	 */
-	private final BiConsumer<TypedEObject, TypedEObject> regression;
+    /**
+     * β₀.
+     */
+    @Getter
+    private final double intercept;
 
-	@Getter
-	private final double intercept;
+    /**
+     * β₁.
+     */
+    @Getter
+    private final double slope;
 
-	@Getter
-	private final double slope;
+    /**
+     * @param input The inputs of the model.
+     * @param output The outputs of the model.
+     * @param slope β₁.
+     * @param intercept β₀.
+     * @throws IllegalArgumentException if there is not exactly one input and one output.
+     */
+    public LinearFunction(final @NonNull Space input, final @NonNull Space output, final double slope,
+                          final double intercept) {
+        super(TYPE, input, output);
 
-	public LinearFunction(final Space inputFeatures, final Space outputFeatures, final double slope, final double intercept) {
-		super("de.evoal.surrogate.simple.ml.linear-regression", inputFeatures, outputFeatures);
-		
-		Requirements.requireSize(input, 1);
-		Requirements.requireSize(output, 1);
+        this.slope = slope;
+        this.intercept = intercept;
 
-		final EStructuralFeature iFeature = input.iterator().next();
-		final EStructuralFeature oFeature = output.iterator().next();
+        log.info("Using linear regression f(x) = {} * x + {}.", slope, intercept);
+    }
 
-		this.slope = slope;
-		this.intercept = intercept;
-
-		log.info("Using linear regression f(x) = {} * x + {}.", slope, intercept);
-
-		this.regression = (in, out) -> out.eSet(oFeature, intercept + slope * in.eGetAsDouble(iFeature));
-	}
-
-	@Override
-	public void apply(final TypedEObject input, final TypedEObject output) {
-		regression.accept(input, output);
-	}
-
-	/**
-	 * {@inheritDoc}
-	 * <p>
-	 * The prediction only reads the final slope and intercept.
-	 */
-	@Override
-	public boolean isThreadSafe() {
-		return true;
-	}
+    @Override
+    protected double predict(final double input) {
+        return intercept + slope * input;
+    }
 }

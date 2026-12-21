@@ -1,13 +1,14 @@
 package de.evoal.surrogate.simple.identity;
 
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Named;
+
+import lombok.NonNull;
+
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.training.AbstractModelLearner;
-import lombok.NonNull;
-
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Named;
 
 /**
  * Learns the model {@code identity}: nothing to learn, the learner only checks that the inputs

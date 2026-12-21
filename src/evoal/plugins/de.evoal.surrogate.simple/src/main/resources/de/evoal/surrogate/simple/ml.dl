@@ -1,31 +1,82 @@
 import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.surrogate.ml';
+import "definitions" from 'de.evoal.surrogate.pipeline';
 
 /**
- * Simple surrogate functions.
+ * Simple surrogate models: the identity, the line and the polynomial.
  */
 module de.evoal.surrogate.simple.ml {
 
-	/**
-	 * Predicts the i-th output feature as the value of the i-th input feature, in the order of
-	 *   the learning task. The inputs and the outputs need the same number of features, and the
-	 *   features at the same position need the same type. Nothing is learned, so the model
-	 *   serves as a baseline and as a test double for prediction pipelines.
-	 */
-	type identity extends surrogate {
-	}
+    /**
+     * Predicts the i-th output feature as the value of the i-th input feature, in the order of
+     *   the learning task. The inputs and the outputs need the same number of features, and the
+     *   features at the same position need the same type. Nothing is learned, so the model
+     *   serves as a baseline and as a test double for prediction pipelines.
+     */
+    type identity extends surrogate {
+    }
 
-	/**
-	 * A surrogate model that is based on a linear regression.
-	 */
-	@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
-	type 'linear-regression' extends surrogate {
-	}
-	
-	/**
-	 * A surrogate model that is based on a simple quadratic regression.
-	 */
-	@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
-	type 'simple-quadratic-regression' extends surrogate {
-	}
+    /**
+     * Base type of the regressions that predict one output y from one input x. 'Simple' counts the
+     *   inputs and not the shape of the curve, while many texts use the name for the line only.<br/>
+     * The coefficients are those of ordinary least squares: they minimise the sum of the squared
+     *   differences between the outputs of the training rows and their predictions. The model needs
+     *   at least as many different values of the input as it has coefficients, otherwise the
+     *   training stops with an error. An input or an output of a training row without a value, or
+     *   with one that is not a finite number, is an error as well, and so is such an input in a
+     *   prediction.<br/>
+     * For several outputs, a 'multi-model' has a part with one input and one output per output.
+     */
+    @MultiVariateConstraint { 'expression' := count(path "../inputs") = 1
+                                  OR !exists(path "../inputs")
+                                     AND (count(path "/task/inputs") = 1
+                                          OR count(path "//[model-learner]/input-features") = 1);
+                              message := "it predicts from exactly one input"; }
+    @MultiVariateConstraint { 'expression' := count(path "../outputs") = 1
+                                  OR !exists(path "../outputs")
+                                     AND (count(path "/task/outputs") = 1
+                                          OR count(path "//[model-learner]/output-features") = 1);
+                              message := "it predicts exactly one output"; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    abstract type 'simple-regression' extends surrogate {
+    }
+
+    /**
+     * Linear regression with one input (Draper and Smith 1998, Seber and Lee 2003), the line
+     *   ŷ = β₀ + β₁·x. It needs at least two different values of the input. The model file stores β₁
+     *   as 'slope' and β₀ as 'intercept'.
+     */
+    @Literature { keys := ["draper1998applied", "seber2003linear"]; }
+    type 'linear-regression' extends 'simple-regression' {
+    }
+
+    /**
+     * Polynomial regression with one input (Seber and Lee 2003), the polynomial
+     *   ŷ = β₀ + β₁·x + β₂·x² + … + β<sub>d</sub>·x<sup>d</sup> of the degree d with all powers up to d. It
+     *   needs at least d + 1 different values of the input. The model file stores d as 'degree' and
+     *   β₀, …, β<sub>d</sub> as 'coefficients'.<br/>
+     * The model uses the input as the preparation steps give it. The powers of an input that is far
+     *   from 0 compared with its range are almost linearly dependent (Bradley and Srivastava 1979,
+     *   Brubeck, Nakatsukasa and Trefethen 2021), and the predictions lose digits without a
+     *   message. For such an input, add 'z-score-normalisation' to 'specify preparation steps
+     *   [...]': the model is the same polynomial, only the rounding changes. The largest error of
+     *   the prediction for 100 points on a polynomial with values of about 1 was
+     * <ul>
+     *   <li>3e-15 without and 4e-15 with the step for x in [-5, 5] and the degree 8,</li>
+     *   <li>3e-11 without and 7e-16 with the step for x in [100, 110] and the degree 3,</li>
+     *   <li>4e-4 without and 5e-15 with the step for x in [100, 110] and the degree 8,</li>
+     *   <li>5e-3 without and 2e-15 with the step for x in [1000, 1010] and the degree 5.</li>
+     * </ul>
+     * If the powers are linearly dependent in the calculation, the training stops with an error
+     *   that names the step.
+     */
+    @Literature { keys := ["seber2003linear", "bradley1979correlation", "brubeck2021vandermonde"]; }
+    type 'polynomial-regression' extends 'simple-regression' {
+        /**
+         * The degree d of the polynomial. 1 gives a line and 2 a parabola. A large degree follows
+         *   the noise of the training data and can oscillate between the points.
+         */
+        @LowerBoundary { boundary := 1; }
+        degree : integer;
+    }
 }
