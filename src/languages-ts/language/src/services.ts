@@ -25,6 +25,7 @@ import {
 import { AnnotationChecks, registerAnnotationChecks } from './checks/annotation-checks.js';
 import { registerCharacterChecks } from './checks/character-checks.js';
 import { registerConstantChecks } from './checks/constant-checks.js';
+import { registerConstantUseChecks } from './checks/constant-use-checks.js';
 import { registerConstraintChecks } from './checks/constraint-checks.js';
 import { registerDataFileChecks } from './checks/data-file-checks.js';
 import { registerDataReferenceChecks } from './checks/data-reference-checks.js';
@@ -42,6 +43,7 @@ import { EvoalCompletionProvider } from './completion-provider.js';
 import type { DefinitionSource } from './definition-source.js';
 import { EvoalDocumentBuilder } from './document-builder.js';
 import { EvoalDocumentFactory } from './document-factory.js';
+import { EvoalDocumentValidator } from './document-validator.js';
 import type { ConstantDefinition } from './generated/ast.js';
 import {
     DataDescriptionLanguageGeneratedModule,
@@ -192,6 +194,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerAnnotationChecks(language, annotationChecks);
         registerCharacterChecks(language);
         registerConstantChecks(language, evaluator, typeChecks);
+        registerConstantUseChecks(language, annotationChecks);
         registerConstraintChecks(language, shared.imports.ImportedModules);
         registerDataFileChecks(language);
         registerDataReferenceChecks(language, shared.imports.ImportedModules, typeChecks);
@@ -200,7 +203,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerExecuteChecks(language);
         registerFileNameChecks(language);
         registerModelFileChecks(language);
-        registerProblemChecks(language);
+        registerProblemChecks(language, evaluator);
         registerSectionChecks(language);
         registerStepDataChecks(language);
         registerTypeCheckers(language);
@@ -221,7 +224,8 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
 }
 
 /**
- * @returns The services of a language that replace Langium's: the value converter and the scopes.
+ * @returns The services of a language that replace Langium's: the value converter, the scopes and the document
+ *   validator.
  */
 function languageModuleOf(shared: EvoalSharedServices) {
     return {
@@ -232,6 +236,9 @@ function languageModuleOf(shared: EvoalSharedServices) {
             ScopeComputation: (services: LangiumCoreServices) => new EvoalScopeComputation(services),
             ScopeProvider: (services: LangiumCoreServices) => new EvoalScopeProvider(services,
                                                                                      shared.imports.ImportedModules)
+        },
+        validation: {
+            DocumentValidator: (services: LangiumCoreServices) => new EvoalDocumentValidator(services)
         }
     } satisfies Module<LangiumCoreServices, PartialLangiumCoreServices>;
 }

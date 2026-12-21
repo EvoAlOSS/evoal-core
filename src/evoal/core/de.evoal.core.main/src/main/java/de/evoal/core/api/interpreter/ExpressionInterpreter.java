@@ -19,7 +19,7 @@ public class ExpressionInterpreter {
     /**
      * @param type The type that the context declares, e.g. that of a parameter, {@code null} if it
      *   declares none.
-     * @return The value of the expression where the type is expected: where an {@code int} is
+     * @return The value of the expression where the type is expected: where an {@code integer} is
      *   expected, the fraction of a division of integers is cut, e.g. {@code 5 / 2} is 2.
      */
     public Object execute(final Expression expression, final Type type) {
@@ -28,7 +28,7 @@ public class ExpressionInterpreter {
     }
 
     /**
-     * @return The value of the expression where an {@code int} is expected, see
+     * @return The value of the expression where an {@code integer} is expected, see
      *   {@link #execute(Expression, Type)}.
      */
     public Object executeAsInt(final Expression expression) {

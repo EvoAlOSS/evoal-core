@@ -703,6 +703,7 @@ async function listDiagnostics(annotations: string, instance: string, constants 
                 }
             }`,
         'constants.dl': `
+            import "definitions" from 'de.evoal.core.constraints';
             import "definitions" from 'lists';
             import "data" from 'data';
             module 'constants' { ${constants} }`,
@@ -795,9 +796,7 @@ describe('given @RequiresOneEntryPerData', () => {
 
     test.each([
         [[], "needs an entry in 'entries' for 'plain' and 'level'"],
-        [['plain'], "needs an entry in 'entries' for 'level'"],
-        [['plain', 'plain', 'level'], "has more than one entry in 'entries' for 'plain'"],
-        [['plain', 'word'], "has an entry in 'entries' for 'word', but path \"features\" does not select it"]
+        [['plain'], "needs an entry in 'entries' for 'level'"]
     ])('a constant list with entries for %j is rejected at the type of the instance', async (data, message) => {
         // given
         const constants = `const array instance 'entry' 'listed' := ${entriesFor(...data)};`;
@@ -808,6 +807,21 @@ describe('given @RequiresOneEntryPerData', () => {
 
         // then
         expect(diagnostics).toEqual([`error: 'component' ${message}. at 'component'`]);
+    });
+
+    test.each([
+        [['plain', 'plain', 'level'], "has more than one entry in 'entries' for 'plain'"],
+        [['plain', 'word'], "has an entry in 'entries' for 'word', but path \"features\" does not select it"]
+    ])('a wrong entry of a constant list with entries for %j is rejected at the constant', async (data, message) => {
+        // given
+        const constants = `const array instance 'entry' 'listed' := ${entriesFor(...data)};`;
+        const instance = "'component' { 'features' := [data 'plain', data 'level']; 'entries' := 'listed'; }";
+
+        // when
+        const diagnostics = await listDiagnostics(annotation, instance, constants);
+
+        // then
+        expect(diagnostics).toEqual([`error: In the constant 'listed': 'component' ${message}. at 'listed'`]);
     });
 
     test('a constant list with one entry for each data has no error', async () => {
@@ -833,7 +847,7 @@ describe('given @RequiresOneEntryPerData', () => {
 
         // then
         expect(diagnostics).toEqual([
-            "error: 'component' has more than one entry in 'entries' for 'plain'. at 'component'"
+            "error: In the constant 'listed': 'component' has more than one entry in 'entries' for 'plain'. at 'listed'"
         ]);
     });
 
@@ -981,7 +995,7 @@ describe('given @FitsRepresentation', () => {
         ]);
     });
 
-    test('a constant list with a wrong value is rejected at the type of the instance', async () => {
+    test('a constant list with a wrong value is rejected at the constant', async () => {
         // given
         const entries = [entry('plain', '1'), entry('level', '0.5')].join(', ');
         const constants = `const array instance 'entry' 'listed' := [${entries}];`;
@@ -991,7 +1005,24 @@ describe('given @FitsRepresentation', () => {
 
         // then
         expect(diagnostics).toEqual([
-            `error: 'component' has the value 0.5 in 'entries' for 'level', but ${integer}. at 'component'`
+            `error: In the constant 'listed': 'component' has the value 0.5 in 'entries' for 'level', but ${integer}. `
+            + "at 'listed'"
+        ]);
+    });
+
+    test('a wrong value in the default of a type is rejected at the type of the instance', async () => {
+        // given
+        const type = `${annotation.replace('"entries"', '"defaults"')}
+                      type 'sub-component' extends 'component' {
+                          'defaults' : array instance 'entry' := [${entry('level', '0.5')}];
+                      }`;
+
+        // when
+        const diagnostics = await listDiagnostics('', "'sub-component' {}", type);
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: 'sub-component' has the value 0.5 in 'defaults' for 'level', but ${integer}. at 'sub-component'`
         ]);
     });
 
@@ -1509,10 +1540,19 @@ describe("given a 'one-exchange-neighbourhood'", () => {
 
 describe('given @InvertibleOnOutputs', () => {
     /**
-     * @returns The diagnostics of an MLL module with a preparation step of the type.
+     * @returns The diagnostics of an MLL module with a preparation step of the type. Its features are the feature or a
+     *   constant list.
      */
     async function preparationDiagnostics(type: string, feature: string): Promise<string[]> {
+        const features = feature.startsWith('constant') ? `'${feature}'` : `[data '${feature}']`;
         workspace.write({
+            'constants.dl': `
+                import "data" from 'data';
+                module 'constants' {
+                    const data 'one' := data 'lower';
+                    const array data 'constant-input' := [data 'plain'];
+                    const array data 'constant-output' := [data 'plain', 'one'];
+                }`,
             'de/evoal/surrogate/pipeline.dl': `
                 module 'de.evoal.surrogate.pipeline' {
                     type InvertibleOnOutputs {}
@@ -1522,6 +1562,7 @@ describe('given @InvertibleOnOutputs', () => {
                     type 'model' {}
                 }`,
             'test.mll': `
+                import "definitions" from 'constants';
                 import "definitions" from 'de.evoal.surrogate.pipeline';
                 import "data" from 'data';
                 module 'test' {
@@ -1531,7 +1572,7 @@ describe('given @InvertibleOnOutputs', () => {
                         learning from [ "data.csv" ]
                         serialise to "model.pson"
                     }
-                    specify preparation steps [ step { component '${type}' { 'features' := [data '${feature}']; } } ]
+                    specify preparation steps [ step { component '${type}' { 'features' := ${features}; } } ]
                     specify model 'model' {}
                 }`
         });
@@ -1540,7 +1581,12 @@ describe('given @InvertibleOnOutputs', () => {
         return diagnostics.map(describeDiagnostic);
     }
 
-    test.each([['preparation-step', 'plain'], ['invertible-preparation-step', 'lower']])(
+    test.each([
+        ['preparation-step', 'plain'],
+        ['preparation-step', 'constant-input'],
+        ['invertible-preparation-step', 'lower'],
+        ['invertible-preparation-step', 'constant-output']
+    ])(
         "a '%s' of '%s' has no error", async (type, feature) => {
             // when
             const diagnostics = await preparationDiagnostics(type, feature);
@@ -1549,9 +1595,9 @@ describe('given @InvertibleOnOutputs', () => {
             expect(diagnostics).toEqual([]);
         });
 
-    test('a step of an output feature that cannot be undone is an error', async () => {
+    test.each(['lower', 'constant-output'])('a step of %s that cannot be undone is an error', async feature => {
         // when
-        const diagnostics = await preparationDiagnostics('preparation-step', 'lower');
+        const diagnostics = await preparationDiagnostics('preparation-step', feature);
 
         // then
         expect(diagnostics).toEqual([

@@ -382,8 +382,8 @@ public class ResampleFunction implements EvoalBuiltinFunction {
 
     /**
      * @param name The name of the stream of the scheme or block definition.
-     * @param instance Its instance in the parsed MLL file, the built-in function has no runtime
-     *   configuration.
+     * @param instance Its instance in the program of the MLL file, the built-in function has no
+     *   runtime configuration. The instance of a constant is in the place that uses the constant.
      * @return The random stream of this instance ({@link RandomService#streamName}), so two
      *   schemes of one kind in one pipeline draw different numbers. A statement added before
      *   the instance changes its path and so the numbers of a seed.
@@ -399,7 +399,7 @@ public class ResampleFunction implements EvoalBuiltinFunction {
     }
 
     /**
-     * @return The evaluated value of an attribute of an instance. An attribute of type {@code int} cuts the
+     * @return The evaluated value of an attribute of an instance. An attribute of type {@code integer} cuts the
      *   fraction of a division of integers.
      */
     static Object value(final InterpreterState context, final Instance instance, final String attribute) {

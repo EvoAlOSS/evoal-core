@@ -161,7 +161,7 @@ public final class PathEvaluator {
 
     /**
      * @param type The declared type of the attribute with the expression, {@code null} for none: where an
-     *   {@code int} is expected, the fraction of a division of integers is cut.
+     *   {@code integer} is expected, the fraction of a division of integers is cut.
      */
     private List<Object> constantOf(final Expression expression, final Type type) {
         try {

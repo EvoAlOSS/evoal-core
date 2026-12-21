@@ -411,7 +411,8 @@ The surrogate plugins have examples that search on a trained model with the EA
   logical terms with and without `'duplicate-check'` (`ea-duplicate-check`,
   `ea-without-duplicate-check`), and formulas of temporal logic with at most two nested temporal
   operators (`ea-nesting-limit`) and formulas that refer to signals of the problem
-  (`ea-data-references`), each with the memory model.
+  (`ea-data-references`), each with the memory model. `ea-constant-operators` takes the operators of
+  `ea-building-blocks` from constants of a DL file and has the same results.
 
 ## References
 

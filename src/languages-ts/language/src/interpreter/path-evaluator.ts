@@ -20,8 +20,9 @@ import { attributesOf, supertypesOf } from '../scope-provider.js';
 import { attributeExpressionOf } from './attribute-values.js';
 import { ConstantEvaluator } from './constant-evaluator.js';
 import { andThen, computed, incomplete, type Evaluation } from './evaluation.js';
+import { definitionWithValue } from './placed-values.js';
 import { invalidPath, parsePath, typeFiltersOf, type Path, type TypeFilter } from './path-parser.js';
-import { isNode, type Value } from './values.js';
+import { isList, isNode, type Value } from './values.js';
 
 /**
  * The names of the DL types that a type filter can name.
@@ -40,7 +41,7 @@ export interface KnownTypes {
 const MAXIMUM_REPETITIONS = 10_000;
 
 /**
- * Evaluates the path from the node, as Java's `PathEvaluator`. The file is seen as one tree of objects:
+ * Evaluates the path from the node. The file is seen as one tree of objects:
  *
  * - An instance has its DL attributes as children. An attribute that the instance does not set has its DL
  *   default, and an optional one without a default has no value.
@@ -48,13 +49,21 @@ const MAXIMUM_REPETITIONS = 10_000;
  *   of the metamodel as children, e.g. `problem` of the `configure` block. The `configure` block is both:
  *   a DL attribute wins over a feature of the same name. The call in a call statement is no object of its
  *   own: its features, e.g. `parameters`, are children of the statement.
- * - A value of an array is each of its elements, a reference to data is the data, a constant is its value.
+ * - A value of an array is each of its elements, a reference to data is the data, a number, a text, a boolean or an
+ *   enum literal is its value.
  * - `..` is the nearest containing instance or construct, `/` the module of the file. A value has no
  *   parent.
+ * - A value that is written elsewhere, i.e. in a constant or in the default of an attribute, is part of the tree in
+ *   each place that uses it: every use has objects of its own, `..` leads from them to the place of the use and `/` to
+ *   its module. The place of a constant or of a default itself is not known, so a path that leaves it is incomplete.
  * - `*` and `//` follow only what a node contains, not references such as `problem`.
  *
  * The result keeps the order of the selection. A node is selected at most once, a value as often as it is
  *   reached.
+ *
+ * Java's `PathEvaluator` has the same rules but does not know the place of a use: there `..` leads from the instance of
+ *   a constant to the constant, and all uses of a constant have the same instance. Only this function checks a
+ *   configuration.
  *
  * @param text The text of the path, e.g. `../mover[arpso-mover]`.
  * @param start The node the path starts at.
@@ -130,8 +139,8 @@ class PathEvaluator {
     private apply(path: Path, selection: readonly Value[]): readonly Value[] {
         switch(path.kind) {
             case 'self': return selection;
-            case 'root': return distinct(selection.filter(isNode).map(rootOf));
-            case 'parent': return distinct(selection.filter(isNode).flatMap(parentOf));
+            case 'root': return distinct(selection.filter(isNode).flatMap(node => this.rootOf(node)));
+            case 'parent': return distinct(selection.filter(isNode).flatMap(node => this.parentOf(node)));
             case 'child': return distinct(selection.flatMap(node => this.childrenNamed(node, path.name)));
             case 'allChildren': return distinct(selection.flatMap(node => this.allChildren(node)));
             case 'descendants': return this.descendantsOf(selection);
@@ -176,12 +185,13 @@ class PathEvaluator {
 
     /**
      * @param type The type of the attribute with the expression, none for a feature.
-     * @returns The value of the expression, none if it is only known during the run or wrong.
+     * @returns The value of the expression, each element for the list of a constant, none if it is only known during
+     *   the run or wrong.
      */
     private constantOf(expression: Expression, type?: Type): Value[] {
         const evaluation = this.constants.evaluateAs(expression, type);
         if(evaluation.kind === 'value') {
-            return [evaluation.value];
+            return elementsOf(evaluation.value);
         }
 
         if(evaluation.kind === 'invalid') {
@@ -244,10 +254,44 @@ class PathEvaluator {
     }
 
     /**
+     * @returns Whether the node is the value of a constant or the default of an attribute, which has no place of its
+     *   own. What is around it is recorded as missing.
+     */
+    private leavesDefinition(node: AstNode): boolean {
+        const definition = definitionWithValue(node);
+        if(definition !== undefined) {
+            this.miss(`the path leaves the value of '${definition.name}', whose place is only known where it is used`);
+        }
+
+        return definition !== undefined;
+    }
+
+    /**
      * Records that the file lacks something that the path meets.
      */
     private miss(reason: string): void {
         this.missing ??= reason;
+    }
+
+    /**
+     * @returns The nearest container that is an instance or a language construct, not an attribute or an
+     *   expression around a value, none for the module.
+     */
+    private parentOf(node: AstNode): AstNode[] {
+        for(let child = node; child.$container !== undefined; child = child.$container) {
+            if(this.leavesDefinition(child)) {
+                return [];
+            }
+
+            const container = child.$container;
+            const isValueExpression = isExpression(container) && !isInstance(container);
+            const isPartOfValue = isAttribute(container) || isPartialComparisonExpression(container);
+            if(!isValueExpression && !isPartOfValue) {
+                return [container];
+            }
+        }
+
+        return [];
     }
 
     /**
@@ -276,6 +320,22 @@ class PathEvaluator {
         if(unresolved !== undefined) {
             this.miss(`the type ${unresolved.superType?.$refText} links to nothing`);
         }
+    }
+
+    /**
+     * @returns The outermost container of the node, its module.
+     */
+    private rootOf(node: AstNode): AstNode[] {
+        let root = node;
+        while(root.$container !== undefined) {
+            if(this.leavesDefinition(root)) {
+                return [];
+            }
+
+            root = root.$container;
+        }
+
+        return [root];
     }
 
     /**
@@ -377,6 +437,13 @@ function distinct(selection: readonly Value[]): Value[] {
 }
 
 /**
+ * @returns The elements of a list, also those of the lists in it, or the value itself if it is no list.
+ */
+function elementsOf(value: Value): Value[] {
+    return isList(value) ? value.flatMap(elementsOf) : [value];
+}
+
+/**
  * @returns The node whose features are the children of the node: the call of a call statement, otherwise
  *   the node itself.
  */
@@ -389,32 +456,4 @@ function featureHolderOf(node: AstNode): AstNode {
  */
 function featuresOf(node: AstNode): readonly AstFeature[] {
     return AST_FEATURES.get(node.$type) ?? [];
-}
-
-/**
- * @returns The nearest container that is an instance or a language construct, not an attribute or an
- *   expression around a value, none for the module.
- */
-function parentOf(node: AstNode): AstNode[] {
-    for(let container = node.$container; container !== undefined; container = container.$container) {
-        const isValueExpression = isExpression(container) && !isInstance(container);
-        const isPartOfValue = isAttribute(container) || isPartialComparisonExpression(container);
-        if(!isValueExpression && !isPartOfValue) {
-            return [container];
-        }
-    }
-
-    return [];
-}
-
-/**
- * @returns The outermost container of the node, its module.
- */
-function rootOf(node: AstNode): AstNode {
-    let root = node;
-    while(root.$container !== undefined) {
-        root = root.$container;
-    }
-
-    return root;
 }

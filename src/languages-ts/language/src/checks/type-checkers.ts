@@ -46,20 +46,28 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
 ];
 
 /**
- * Registers the checks of the DL types with the language.
- */
-export function registerTypeCheckers(services: LangiumCoreServices): void {
-    services.validation.ValidationRegistry.register<EvoalAstType>({ Instance: checkInstance });
-}
-
-/**
  * Checks an instance with the checkers of its type and supertypes.
+ *
+ * @returns Whether there is one.
  */
-function checkInstance(instance: Instance, accept: ValidationAcceptor): void {
+export function checkTypeOf(instance: Instance, accept: ValidationAcceptor): boolean {
     const types = supertypesOf(instance.definition?.ref);
     const names = new Set(types.map(qualifiedNameOf));
     const checkers = TYPE_CHECKERS.filter(checker => names.has(checker.type));
     for(const checker of checkers) {
         checker.check(instance, accept);
     }
+
+    return checkers.length > 0;
+}
+
+/**
+ * Registers the checks of the DL types with the language.
+ */
+export function registerTypeCheckers(services: LangiumCoreServices): void {
+    services.validation.ValidationRegistry.register<EvoalAstType>({
+        Instance: (instance, accept) => {
+            checkTypeOf(instance, accept);
+        }
+    });
 }

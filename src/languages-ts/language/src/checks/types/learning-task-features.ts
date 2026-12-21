@@ -167,9 +167,10 @@ function dataOutsideSteps(node: AstNode): DataDescription[] {
 }
 
 /**
- * @returns The data that the instance names in the attribute, without the names that link to nothing.
+ * @returns The data that the instance names in the attribute, also through constants, without the names that link to
+ *   nothing.
  */
-function dataOf(instance: Instance, attribute: string): NamedData[] {
+export function dataOf(instance: Instance, attribute: string): NamedData[] {
     const expression = valueNodeOf(instance, attribute);
     if(expression === undefined) {
         return [];

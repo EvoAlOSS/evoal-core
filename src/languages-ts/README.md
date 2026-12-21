@@ -292,7 +292,8 @@ name can be the misspelled one of the attribute.
   distance of a target goal (`with`) one that extends `'target-distance'`, the data of a problem
   (`given`) one that extends `'problem-data'`, the algorithm (`configure`) one that extends
   `configuration`, and each entry of `document := [...]` of a problem or an algorithm is an instance
-  of a type that extends `'statistics-writer'` (`src/checks/problem-checks.ts`).
+  of a type that extends `'statistics-writer'` or a constant with one such instance, not one with a list
+  (`src/checks/problem-checks.ts`).
 - The comparison of a `constraint` in the section `constraints:` of a DDL module is exactly one
   comparison with `<`, `<=`, `>`, `>=` or `=` of two arithmetic expressions (`+ - * / %`, powers,
   signs, parentheses) over number literals and data. No `AND`, `OR`, `XOR`, `!`, `!=`, chain of
@@ -350,7 +351,8 @@ Where these checks differ from Java:
 - `ConstantEvaluator` evaluates literals, operators and constants. `InstanceEvaluator` evaluates the
   condition of an annotation for an instance, with `self`, paths and `count`, `exists`, `min` and
   `max`. `evaluatePath` evaluates a path such as `path "../features"`.
-- The value of a constant is computed once and kept until a file changes.
+- The value of a constant is computed once and kept until a file changes. A constant with an instance or
+  a list of instances is evaluated in the place of each use, see "The place of use".
 - The result is an `Evaluation`: a value, `notComputable` (only known during the run, or the file is
   not finished) or `invalid` with a message. Nothing throws an error.
 - A number keeps its Java kind, `int`, `long` or `real`, so `10 / 2` is the real `5.0`, an `int`
@@ -360,6 +362,36 @@ Where an `integer` is expected, the fraction of a division of integers is cut, s
 The intermediate results are computed as reals and only the value of the whole expression is cut:
 `1 / 2 * 4` is 2.0, which is whole, so it is kept, and an `integer` target makes it 2. A run cuts in
 the same places (`IntDivisions` of `de.evoal.languages`).
+
+### The place of use
+
+A run creates the instances of a constant again for each use, so `[c, c]` holds two objects, and the
+annotations of an instance can ask for what is around the use, e.g. for the chromosome of a mutation with
+`path "(..)+[double-chromosome]"`. The checks see the same: `src/interpreter/placed-values.ts` copies the value
+of a constant to each reference (`constantInPlace`) and the default of an attribute to each instance that does
+not set it (`defaultInPlace`), if they hold instances.
+
+- The container of the copy is that of the reference. So `$container`, and with it `..` and `/` of a path and a
+  check that looks for the problem or the module around an instance, leads from the copy to the place of the
+  use. A constant in a constant is copied into the copy.
+- A reference has the same copy every time, so two paths that reach an instance reach the same node. Two
+  references have two copies. A copy is kept until the file of the constant changes.
+- In a constant and in the default of an attribute themselves, the place is not known. A path that leaves them
+  is not checkable and gives no message. An instance in a default is not checked again in the instances that
+  use the default, so what is wrong only there gives no message at all. A path that starts at such an instance
+  does reach the default.
+- `EvoalDocumentValidator` (`src/document-validator.ts`) reports every message at a node of a copy at the use
+  in the checked file: at the reference, with the name of the constant, e.g. "In the constant 'noise':
+  'gaussian-mutation' requires path "(..)+[double-chromosome]" to select something, but it selects nothing.",
+  or at the type of the instance with the default. A checker reports at the node that is wrong and needs no
+  rule for constants.
+- `src/checks/constant-use-checks.ts` checks the instances of a constant at each reference: the annotations
+  whose paths leave the constant and the rules of `TYPE_CHECKERS`. It finds the instances with such a check once
+  for each constant, so many uses stay fast. What is wrong in every place is reported once, in the file of the
+  constant.
+
+A checker that needs the value of an attribute asks an evaluator or `Settings` for it. The expression of an
+attribute can be a reference to a constant, which `writtenValueOf` follows, e.g. for a `path`.
 
 ### Types
 
@@ -384,9 +416,11 @@ the check of the constraints instead, which asks for numbers (see "Checks").
 instance, the default of an attribute, an argument of a call and, for an annotation on a DL type,
 each instance of the type and its subtypes. A violation has the `severity` of the annotation and is
 at the value, or at the type of the instance. A wrong entry of a list in an instance is reported at
-the entry, or at the type of the instance if the entry is in another file. An annotation that is
-wrong itself, e.g. a path with a syntax error, is reported where it is written and not at its uses.
-Where the types have an error, in the annotation or in the value, the annotation is not checked.
+the entry, at the reference if the entry is part of a constant, or at the type of the instance if it
+is part of a default. The instances of a constant are checked at each use (see "The place of use").
+An annotation that is wrong itself, e.g. a path with a syntax error, is reported where it is written
+and not at its uses. Where the types have an error, in the annotation or in the value, the
+annotation is not checked.
 
 `ANNOTATION_CHECKERS` lists the checkers. They are the only checks of the annotations before a run, as
 Java checks only the values of a run. Each has a named Java checker, which checks the values of a run

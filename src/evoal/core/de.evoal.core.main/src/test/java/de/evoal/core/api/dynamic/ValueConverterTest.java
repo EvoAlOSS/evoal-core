@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Attribute;
@@ -31,6 +32,7 @@ import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.base.expressions.IntegerLiteral;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloExpression;
 import de.evoal.languages.v202704.base.expressions.MultiplyDivideModuloOperator;
+import de.evoal.languages.v202704.base.expressions.PathExpression;
 import de.evoal.languages.v202704.base.expressions.RealLiteral;
 import de.evoal.languages.v202704.base.expressions.SiPrefix;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
@@ -400,6 +402,118 @@ public class ValueConverterTest {
 
             // then
             Assertions.assertEquals(3, object.eGet(object.eClass().getEStructuralFeature("count")));
+        }
+    }
+
+    @Nested
+    @DisplayName("given an attribute of type path and constants with paths")
+    public class GivenConstantPaths {
+        private final PathExpression path = path("../features");
+
+        private final ConstantDefinition constant = constant(path);
+
+        @Test
+        public void aConstantCanHoldAllPaths() {
+            // given
+            final ValueDefinitionReference first = referenceTo(constant);
+            final ArrayExpression array = arrayOf(first);
+            final ConstantDefinition paths = constant(array);
+            final ValueDefinitionReference reference = referenceTo(paths);
+            final EReference attribute = pathAttribute(-1);
+            final ValueConverter converter = new ValueConverter().setTargetType(attribute);
+
+            // when
+            final Object value = converter.convert(reference);
+
+            // then
+            Assertions.assertEquals(List.of(path), value);
+        }
+
+        @Test
+        public void aConstantThatNamesAnotherOneHasItsPath() {
+            // given
+            final ValueDefinitionReference inner = referenceTo(constant);
+            final ConstantDefinition other = constant(inner);
+            final ValueDefinitionReference reference = referenceTo(other);
+            final EReference attribute = pathAttribute(1);
+            final ValueConverter converter = new ValueConverter().setTargetType(attribute);
+
+            // when
+            final Object value = converter.convert(reference);
+
+            // then
+            Assertions.assertSame(path, value);
+        }
+
+        @Test
+        public void anArrayHoldsConstantsAndWrittenPaths() {
+            // given
+            final PathExpression written = path("..");
+            final ValueDefinitionReference reference = referenceTo(constant);
+            final ArrayExpression array = arrayOf(reference, written);
+            final EReference attribute = pathAttribute(-1);
+            final ValueConverter converter = new ValueConverter().setTargetType(attribute);
+
+            // when
+            final Object value = converter.convert(array);
+
+            // then
+            Assertions.assertEquals(List.of(path, written), value);
+        }
+
+        private static ArrayExpression arrayOf(final Expression... values) {
+            final ArrayExpression array = ExpressionsFactory.eINSTANCE.createArrayExpression();
+            array.getValues().addAll(List.of(values));
+
+            return array;
+        }
+
+        private static ConstantDefinition constant(final Expression value) {
+            final ConstantDefinition constant = DefinitionsFactory.eINSTANCE.createConstantDefinition();
+            constant.setName("constant");
+            constant.setValue(value);
+
+            return constant;
+        }
+
+        private static PathExpression path(final String text) {
+            final PathExpression path = ExpressionsFactory.eINSTANCE.createPathExpression();
+            path.setPath(text);
+
+            return path;
+        }
+
+        /**
+         * @param upperBound The number of paths that the attribute holds at most, -1 for a list.
+         */
+        private static EReference pathAttribute(final int upperBound) {
+            final EReference attribute = EcoreFactory.eINSTANCE.createEReference();
+            attribute.setName("value");
+            attribute.setEType(ExpressionsPackage.Literals.PATH_EXPRESSION);
+            attribute.setUpperBound(upperBound);
+
+            return attribute;
+        }
+
+        private static ValueDefinitionReference referenceTo(final ConstantDefinition constant) {
+            final ValueDefinitionReference reference = ExpressionsFactory.eINSTANCE.createValueDefinitionReference();
+            reference.setDefinition(constant);
+
+            return reference;
+        }
+
+        @Test
+        public void theAttributeGetsThePathOfTheConstant() {
+            // given
+            final ValueDefinitionReference reference = referenceTo(constant);
+            final EReference attribute = pathAttribute(1);
+            final ValueConverter converter = new ValueConverter().setTargetType(attribute);
+
+            // when
+            final Object value = converter.convert(reference);
+
+            // then
+            Assertions.assertSame(path, value);
         }
     }
 }

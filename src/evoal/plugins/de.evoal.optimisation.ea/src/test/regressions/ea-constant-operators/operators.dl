@@ -1,0 +1,10 @@
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+
+module 'operators' {
+    const instance mutation noise := 'gaussian-mutation' { sigma := 0.5; 'gene-probability' := 0.3; };
+
+    const instance 'gene-exchange' uniform := 'uniform-crossover' { probability := 0.9; 'swap-probability' := 0.5; };
+
+    const instance 'statistics-writer' linkage := 'linkage-statistics' {};
+}

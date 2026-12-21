@@ -34,20 +34,20 @@ import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.execution.ValueRange;
 
 /**
- * Cuts the fraction of a division of integers where an {@code int} is expected, as the Langium packages do
+ * Cuts the fraction of a division of integers where an {@code integer} is expected, as the Langium packages do
  *   ({@code evaluateAs}, {@code evaluateAsInt} and {@code isIntDivision} of
  *   {@code language/src/interpreter/expression-evaluator.ts}): {@code 5 / 2} is 2 and {@code -5 / 2} is -2.
  *   The intermediate results are computed as reals and only the value of the whole expression is cut:
- *   {@code 1 / 2 * 4} is 2.0, which is whole, so it is kept, and an {@code int} target makes it 2. A division of
+ *   {@code 1 / 2 * 4} is 2.0, which is whole, so it is kept, and an {@code integer} target makes it 2. A division of
  *   integers whose value is whole keeps its value, e.g. {@code 10 / 2} is 5.0, and so does a value whose whole
- *   part does not fit into an {@code int}. An array of {@code int} cuts each element.
+ *   part does not fit into an {@code int}. An array of {@code integer} cuts each element.
  */
 public final class IntDivisions {
     private IntDivisions() {
     }
 
     /**
-     * @param expressions The elements of an array where an array of {@code int} is expected.
+     * @param expressions The elements of an array where an array of {@code integer} is expected.
      * @param evaluate Evaluates an expression.
      * @return The values of the elements, each cut, see {@link #evaluateAsInt(Expression, Function)}.
      */
@@ -81,7 +81,7 @@ public final class IntDivisions {
     /**
      * @param expression The expression.
      * @param evaluate Evaluates an expression.
-     * @return The value of the expression where an {@code int} is expected, see the class.
+     * @return The value of the expression where an {@code integer} is expected, see the class.
      */
     public static Object evaluateAsInt(final Expression expression, final Function<Expression, Object> evaluate) {
         final Object value = evaluate.apply(expression);
@@ -167,8 +167,8 @@ public final class IntDivisions {
     }
 
     /**
-     * @return The kind of the values that the loop gives its variable: an {@code int} for a counter, a real if
-     *   one of the values is no {@code int}.
+     * @return The kind of the values that the loop gives its variable: an {@code integer} for a counter, a real if
+     *   one of the values is no {@code integer}.
      */
     private static Kind kindOfLoop(final ForStatement loop) {
         if(loop.getRange() instanceof CounterRange) {

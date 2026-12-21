@@ -1,8 +1,13 @@
 package de.evoal.surrogate.main.internal;
 
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
+import de.evoal.languages.v202704.base.types.ArrayType;
+import de.evoal.languages.v202704.base.types.ClassDefinitionReference;
+import de.evoal.languages.v202704.base.types.Type;
 import de.evoal.languages.v202704.execution.NamedVariable;
 import de.evoal.languages.v202704.generator.Step;
 import lombok.NonNull;
@@ -20,6 +25,10 @@ import java.util.Map;
  *   the copies refer to the variables of the program (loop variables and pipelines). It also copies the elements
  *   of an expression that are no expressions themselves, e.g. the attributes of an instance passed
  *   to a function.
+ * <p>
+ * A reference to a constant with an instance, or with a list of instances, becomes a copy of the constant's
+ *   value. So each use has instances of its own in the place of the use, as in an OL file, and the path that names
+ *   the random stream of an instance does not depend on the other constants of the DL module.
  */
 @Slf4j
 public class ExpressionConverter extends ExpressionsSwitch<Expression> {
@@ -47,6 +56,15 @@ public class ExpressionConverter extends ExpressionsSwitch<Expression> {
     @Override
     public Expression defaultCase(final EObject object) {
         return (Expression) copyElement(object);
+    }
+
+    @Override
+    public Expression caseValueDefinitionReference(final ValueDefinitionReference reference) {
+        if(reference.getDefinition() instanceof ConstantDefinition constant && holdsInstances(constant.getType())) {
+            return doSwitch(constant.getValue());
+        }
+
+        return defaultCase(reference);
     }
 
     /**
@@ -93,5 +111,13 @@ public class ExpressionConverter extends ExpressionsSwitch<Expression> {
         } else {
             return value;
         }
+    }
+
+    /**
+     * @return Whether a value of the type is an instance or contains some.
+     */
+    private static boolean holdsInstances(final Type type) {
+        return type instanceof ArrayType array ? holdsInstances(array.getElements())
+                                               : type instanceof ClassDefinitionReference;
     }
 }

@@ -22,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import de.evoal.languages.interpreter.ComparisonOperations;
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.interpreter.IntDivisions;
 import de.evoal.languages.interpreter.LogicalOperations;
 import de.evoal.languages.interpreter.numeric.ArithmeticNumberOperations;
@@ -67,19 +68,19 @@ import de.evoal.models.core.ecore.Space;
  * Converts the expressions of a configuration into the values of the runtime model. The
  *   logical operators follow {@link LogicalOperations} and the comparisons
  *   {@link ComparisonOperations}, as in the languages'
- *   {@code AbstractExpressionEvaluator}. Where an {@code int} is expected (an attribute or a
- *   constant of type {@code int}, each element of an array of them), the fraction of a division
+ *   {@code AbstractExpressionEvaluator}. Where an {@code integer} is expected (an attribute or a
+ *   constant of type {@code integer}, each element of an array of them), the fraction of a division
  *   of integers is cut ({@link IntDivisions}).
  */
 @Dependent
 public class ValueConverter extends ExpressionsSwitch<Object> {
     /**
-     * The DL type {@code int}, where a feature of the runtime model expects one and the DL type is not known.
+     * The DL type {@code integer}, where a feature of the runtime model expects one and the DL type is not known.
      */
     private static final IntType INT = TypesFactory.eINSTANCE.createIntType();
 
     /**
-     * The DL type {@code array int}, where a feature of the runtime model expects a list of {@code int} and the
+     * The DL type {@code array integer}, where a feature of the runtime model expects a list of {@code integer} and the
      *   DL type is not known.
      */
     private static final ArrayType INT_ARRAY = arrayOf(TypesFactory.eINSTANCE.createIntType());
@@ -91,7 +92,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
     /**
      * The DL type of the target, e.g. of the attribute whose value is converted, {@code null} if it is not
-     *   known. Where an {@code int} is expected, it says which divisions of integers are cut.
+     *   known. Where an {@code integer} is expected, it says which divisions of integers are cut.
      */
     private Type declaredType = null;
 
@@ -149,7 +150,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     /**
      * Converts the expression to the type of the feature and assigns it to the object.
      *
-     * @param attribute The DL attribute of the feature, whose type says where an {@code int} is expected.
+     * @param attribute The DL attribute of the feature, whose type says where an {@code integer} is expected.
      */
     private void assign(final EObject object, final EStructuralFeature feature, final AttributeDefinition attribute,
                         final Expression expression) {
@@ -354,7 +355,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     public Object caseValueReference(final ValueReference object) {
         if (object instanceof ValueDefinitionReference reference) {
             if (reference.getDefinition() instanceof ConstantDefinition constant) {
-                // a constant of type int cuts the fraction of a division of integers
+                // a constant of type integer cuts the fraction of a division of integers
                 return IntDivisions.evaluateAs(constant.getValue(), constant.getType(), this::doSwitch);
             }
 
@@ -384,7 +385,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
      * Converts an expression into the value of the target feature ({@link #setTargetType(EStructuralFeature)}).
      *   A target of the type {@code Expression} or {@code PathExpression} gets the expression unevaluated, a list
      *   of them for an array. Another target gets the value of the expression in the type of the target, where
-     *   an {@code int} is expected with the fraction of a division of integers cut.
+     *   an {@code integer} is expected with the fraction of a division of integers cut.
      *
      * @param eObject The expression, e.g. the value of an attribute.
      * @return The value for the target feature.
@@ -404,7 +405,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
 
         if(targetType != null && targetType.getEType() == ExpressionsPackage.Literals.PATH_EXPRESSION) {
             // paths are stored unevaluated and evaluated later from the object they are checked for
-            if(targetType.isMany() && eObject instanceof ArrayExpression array) {
+            if(targetType.isMany() && writtenValueOf(eObject) instanceof ArrayExpression array) {
                 return array.getValues()
                             .stream()
                             .map(this::toPathExpression)
@@ -426,8 +427,8 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     /**
-     * @return The DL type of a target that expects an {@code int}: the declared type if it is known, otherwise
-     *   {@code int} or {@code array int} as the target feature says.
+     * @return The DL type of a target that expects an {@code integer}: the declared type if it is known, otherwise
+     *   {@code integer} or {@code array integer} as the target feature says.
      */
     private Type intTypeOfTarget() {
         if(declaredType != null) {
@@ -438,7 +439,7 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     /**
-     * @return Whether the target is an {@code int} or a list of them.
+     * @return Whether the target is an {@code integer} or a list of them.
      */
     private boolean isIntTarget() {
         final Class<?> type = targetType == null ? null : targetType.getEType().getInstanceClass();
@@ -532,11 +533,11 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     /**
-     * @return The expression as a path expression.
+     * @return The expression as a path expression, for a reference to a constant that of the constant.
      * @throws IllegalArgumentException if the expression is no path expression.
      */
     private PathExpression toPathExpression(final EObject expression) {
-        if(expression instanceof PathExpression path) {
+        if(writtenValueOf(expression) instanceof PathExpression path) {
             return path;
         }
 
@@ -582,10 +583,10 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
     }
 
     /**
-     * @return The value of the expression where an {@code int} is expected: the fraction of a division of
+     * @return The value of the expression where an {@code integer} is expected: the fraction of a division of
      *   integers is cut, e.g. {@code 5 / 2} is 2, as {@link IntDivisions#evaluateAs} does for the DL type of the
-     *   target, each element for an array. Without a known DL type, the type is {@code int} or {@code array int}
-     *   as the target feature says.
+     *   target, each element for an array. Without a known DL type, the type is {@code integer} or
+     *   {@code array integer} as the target feature says.
      */
     private Object valueAsInt(final EObject eObject) {
         if(!(eObject instanceof Expression expression)) {
@@ -595,5 +596,12 @@ public class ValueConverter extends ExpressionsSwitch<Object> {
         final Type type = intTypeOfTarget();
 
         return IntDivisions.evaluateAs(expression, type, this::doSwitch);
+    }
+
+    /**
+     * @return The object, for a reference to a constant the expression of the constant.
+     */
+    private static EObject writtenValueOf(final EObject eObject) {
+        return eObject instanceof Expression expression ? Constants.writtenValueOf(expression) : eObject;
     }
 }

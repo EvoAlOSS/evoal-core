@@ -598,7 +598,10 @@ describe('given the constraint groups that an algorithm names', () => {
         const diagnostics = await diagnosticsOf("group := 'named'; part := 'shared';");
 
         // then
-        expect(diagnostics).toEqual([`'shared' ${errorOf('shared')}`, `'named' ${errorOf('constant')}`]);
+        expect(diagnostics).toEqual([
+            `'shared' ${errorOf('shared').replace('error: ', "error: In the constant 'shared': ")}`,
+            `'named' ${errorOf('constant')}`
+        ]);
     });
 
     test('a DDL without constraint groups declares none', async () => {

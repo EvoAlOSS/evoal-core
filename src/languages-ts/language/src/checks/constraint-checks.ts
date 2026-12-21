@@ -372,7 +372,7 @@ function declaredGroupsOf(problem: ProblemInstance,
     return groups;
 }
 
-/** A constraint group that an algorithm names, with the node in the file of the algorithm for the message. */
+/** A constraint group that an algorithm names, with its value for the place of the message. */
 interface NamedGroup {
     readonly group: string;
     readonly node: AstNode;
@@ -389,40 +389,16 @@ interface NamedGroup {
 class NamedGroups {
     private readonly groups: NamedGroup[] = [];
 
-    /** The instances that were walked, so that an instance of a constant is walked once. */
-    private readonly visited = new Set<Instance>();
-
-    /** The root of the file of the algorithm. */
-    private readonly root: AstNode;
-
     constructor(private readonly algorithm: AlgorithmInstance, private readonly evaluator: ConstantEvaluator) {
-        this.root = AstUtils.findRootNode(algorithm);
     }
 
     collect(): NamedGroup[] {
-        this.walkInstance(this.algorithm, this.algorithm);
+        this.walkInstance(this.algorithm);
 
         return this.groups;
     }
 
-    /**
-     * @param node A node of the value.
-     * @param outer The node in the file of the algorithm that leads to the value.
-     * @returns The node if it is in the file of the algorithm, otherwise the outer one.
-     */
-    private placeOf(node: AstNode, outer: AstNode): AstNode {
-        return AstUtils.findRootNode(node) === this.root ? node : outer;
-    }
-
-    /**
-     * @param place The node in the file of the algorithm that leads to the instance.
-     */
-    private walkInstance(instance: Instance, place: AstNode): void {
-        if(this.visited.has(instance)) {
-            return;
-        }
-
-        this.visited.add(instance);
+    private walkInstance(instance: Instance): void {
         const names = new Set(attributesOf(instance.definition?.ref).map(attribute => attribute.name));
         for(const name of names) {
             const expression = attributeExpressionOf(instance, name);
@@ -430,13 +406,11 @@ class NamedGroups {
                 continue;
             }
 
-            const value = expression.value;
-            const valuePlace = this.placeOf(value, place);
             if(name === GROUP) {
-                this.addGroup(instance, value, valuePlace);
+                this.addGroup(instance, expression.value);
             }
 
-            this.walkExpression(value, valuePlace);
+            this.walkExpression(expression.value);
         }
     }
 
@@ -445,7 +419,7 @@ class NamedGroups {
      *
      * @param value The value of `group`, which the instance sets or which is the default.
      */
-    private addGroup(instance: Instance, value: Expression, place: AstNode): void {
+    private addGroup(instance: Instance, value: Expression): void {
         const group = this.evaluator.evaluate(value);
         if(group.kind !== 'value' || typeof group.value !== 'string') {
             return;
@@ -456,7 +430,7 @@ class NamedGroups {
         const defaultGroup = initialisation === undefined ? undefined : this.evaluator.evaluate(initialisation);
         const isDefault = defaultGroup?.kind === 'value' && defaultGroup.value === group.value;
         if(!isDefault) {
-            this.groups.push({ group: group.value, node: place });
+            this.groups.push({ group: group.value, node: value });
         }
     }
 
@@ -464,24 +438,24 @@ class NamedGroups {
      * Walks the instances of the value of an attribute. The elements of an array are walked one by one, so that an
      *   element that is only known during the run leaves the others.
      */
-    private walkExpression(expression: Expression, place: AstNode): void {
+    private walkExpression(expression: Expression): void {
         if(isArrayExpression(expression)) {
-            expression.values.forEach(value => this.walkExpression(value, this.placeOf(value, place)));
+            expression.values.forEach(value => this.walkExpression(value));
 
             return;
         }
 
         const evaluation = this.evaluator.evaluate(expression);
         if(evaluation.kind === 'value') {
-            this.walkValue(evaluation.value, place);
+            this.walkValue(evaluation.value);
         }
     }
 
-    private walkValue(value: Value, place: AstNode): void {
+    private walkValue(value: Value): void {
         if(isInstance(value)) {
-            this.walkInstance(value, this.placeOf(value, place));
+            this.walkInstance(value);
         } else if(isList(value)) {
-            value.forEach(element => this.walkValue(element, place));
+            value.forEach(element => this.walkValue(element));
         }
     }
 }

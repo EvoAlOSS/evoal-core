@@ -1,6 +1,7 @@
 import { AstUtils } from 'langium';
 
-import { isInstance, isPathExpression, type Expression } from '../../generated/ast.js';
+import { isInstance, isPathExpression, isValueDefinitionReference, type Expression } from '../../generated/ast.js';
+import { writtenValueOf } from '../../interpreter/attribute-values.js';
 import { textOfExpression } from '../../interpreter/expression-text.js';
 import { InstanceEvaluator } from '../../interpreter/instance-evaluator.js';
 import { parsePath } from '../../interpreter/path-parser.js';
@@ -63,13 +64,15 @@ export const MULTI_VARIATE_CONSTRAINT: AnnotationChecker = {
 };
 
 /**
- * @returns The message of the first path of the condition with a syntax error, so that the annotation reports it
- *   and not every instance.
+ * @returns The message of the first path of the condition with a syntax error, also of one in a constant, so that the
+ *   annotation reports it and not every instance.
  */
 function firstPathError(condition: Expression): string | undefined {
-    for(const node of AstUtils.streamAst(condition).filter(isPathExpression)) {
-        const path = parsePath(node.path ?? '');
-        if(node.path !== undefined && path.kind === 'invalid') {
+    for(const node of AstUtils.streamAst(condition)) {
+        const expression = isValueDefinitionReference(node) ? writtenValueOf(node) : node;
+        const text = isPathExpression(expression) ? expression.path : undefined;
+        const path = parsePath(text ?? '');
+        if(text !== undefined && path.kind === 'invalid') {
             return path.message;
         }
     }

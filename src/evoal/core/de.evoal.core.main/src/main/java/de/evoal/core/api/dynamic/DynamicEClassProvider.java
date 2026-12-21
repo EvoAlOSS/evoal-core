@@ -658,7 +658,7 @@ public class DynamicEClassProvider {
 
     /**
      * Computes the {@link EStructuralFeature#getDefaultValueLiteral() default value literal}
-     *   of an attribute with a data type (boolean, int, real, string, enum). The default is
+     *   of an attribute with a data type (boolean, integer, real, string, enum). The default is
      *   documented in the dynamic class this way. It is applied when creating runtime objects
      *   (see {@link ValueConverter#applyDefaults}), since EMF only supports defaults for
      *   single-valued data types.
@@ -682,7 +682,7 @@ public class DynamicEClassProvider {
         }
 
         try {
-            // an int cuts the fraction of a division of integers, as the value of the run does
+            // an integer cuts the fraction of a division of integers, as the value of the run does
             final Object value = new ConstantEvaluator().evaluateAs(initialisation, definition.getType());
 
             if(dataType instanceof EEnum) {
@@ -907,7 +907,7 @@ public class DynamicEClassProvider {
     }
 
     /**
-     * Returns the Ecore type of an {@code optional} attribute. A boolean, int or real becomes
+     * Returns the Ecore type of an {@code optional} attribute. A boolean, integer or real becomes
      *   the object type ({@code EBooleanObject}, {@code EIntegerObject}, {@code EDoubleObject}),
      *   whose default is {@code null}: an unassigned attribute reads as {@code null} and an
      *   assigned {@code false} or 0 counts as set. With the primitive types, EMF cannot tell

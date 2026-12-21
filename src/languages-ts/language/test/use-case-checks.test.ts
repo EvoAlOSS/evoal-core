@@ -493,6 +493,26 @@ describe('given resampling schemes', () => {
         expect(input).toEqual([[messageFor('x'), "data 'x'"]]);
         expect(output).toEqual([[messageFor('y'), "data 'y'"]]);
     });
+
+    test("the feature of 'given-blocks' in a constant is checked where a call of 'resample' uses it", async () => {
+        // given
+        const constant = (name: string) =>
+            `const instance 'resampling-scheme' 'by-${name}' := ${blocksOf(name)};`;
+        const constants = `import "data" from 'data';
+                           ${MODELS.trimEnd().replace(/}$/, `${constant('block')} ${constant('x')} }`)}`;
+        workspace.write({ 'models.dl': constants });
+
+        // when
+        const ownFeature = await marked({ resampling: resample([LEARNER], [], "'by-block'") });
+        const input = await marked({ resampling: resample([LEARNER], [], "'by-x'") });
+
+        // then
+        expect(ownFeature).toEqual([]);
+        expect(input).toEqual([[
+            "error: In the constant 'by-x': The feature 'x' of 'given-blocks' is a feature of the learning task, but "
+            + 'the blocks need a feature of their own. Name other data of the training files.', "'by-x'"
+        ]]);
+    });
 });
 
 describe("given a call of 'resample'", () => {

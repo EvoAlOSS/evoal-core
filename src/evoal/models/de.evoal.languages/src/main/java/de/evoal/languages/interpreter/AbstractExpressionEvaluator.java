@@ -38,7 +38,7 @@ import de.evoal.languages.v202704.execution.NamedVariable;
  * Evaluates expressions of the base language. Subclasses resolve references, such as the
  *   attributes of an instance or the values of a symbol table. The logical operators follow
  *   {@link LogicalOperations} and the comparisons {@link ComparisonOperations}, as in core's
- *   {@code ValueConverter}. A constant of type {@code int} cuts the fraction of a division of
+ *   {@code ValueConverter}. A constant of type {@code integer} cuts the fraction of a division of
  *   integers ({@link IntDivisions}).
  */
 public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Object> {
@@ -221,7 +221,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
      * @param expression The expression.
      * @param type The type that the context declares, e.g. that of an attribute or a parameter,
      *   {@code null} if it declares none.
-     * @return The value of the expression where the type is expected: where an {@code int} is
+     * @return The value of the expression where the type is expected: where an {@code integer} is
      *   expected, the fraction of a division of integers is cut ({@link IntDivisions}).
      */
     public Object evaluateAs(final Expression expression, final Type type) {
@@ -229,7 +229,7 @@ public abstract class AbstractExpressionEvaluator extends ExpressionsSwitch<Obje
     }
 
     /**
-     * @return The value of the expression where an {@code int} is expected, see
+     * @return The value of the expression where an {@code integer} is expected, see
      *   {@link #evaluateAs(Expression, Type)}.
      */
     public Object evaluateAsInt(final Expression expression) {

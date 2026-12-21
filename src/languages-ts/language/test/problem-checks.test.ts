@@ -25,6 +25,9 @@ const MODULES = {
             type 'sphere-function' extends 'problem-function' {}
             type 'scaled-distance' extends distance {}
             const instance 'writer' 'constant-writer' := 'writer' {};
+            const instance 'writer' 'other-name' := 'constant-writer';
+            const array instance 'writer' 'constant-writers' := ['writer' {}];
+            const instance 'plain' 'constant-plain' := 'plain' {};
         }`,
     'data.ddl': "module 'data' { data: real data 'x'; real data 'y'; real data 'z'; }"
 };
@@ -250,7 +253,7 @@ describe('given the statistics writers of a problem or an algorithm', () => {
     test.each([
         '1.0',
         '"memory-model"',
-        "'constant-writer'",
+        "'constant-writers'",
         "data 'x'",
         "['writer' {}]"
     ])('%s is an error, since it is no instance', async value => {
@@ -260,6 +263,26 @@ describe('given the statistics writers of a problem or an algorithm', () => {
         // then
         expect(diagnostics).toEqual([
             `error: The documentation of problem 'sphere' may only contain statistics writers, but contains '${value}'.`
+        ]);
+    });
+
+    test.each(['problemDocumentation', 'algorithmDocumentation'] as const)(
+        'a constant with one writer is allowed in the %s, also through another constant', async part => {
+            // when
+            const diagnostics = await diagnosticsOf({ [part]: "document := ['constant-writer', 'other-name'];" });
+
+            // then
+            expect(diagnostics).toEqual([]);
+        });
+
+    test('a constant with another instance is an error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf({ problemDocumentation: "document := ['constant-plain'];" });
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: In the constant 'constant-plain': The documentation of problem 'sphere' may only contain "
+            + "statistics writers, but 'plain' does not extend 'statistics-writer'."
         ]);
     });
 

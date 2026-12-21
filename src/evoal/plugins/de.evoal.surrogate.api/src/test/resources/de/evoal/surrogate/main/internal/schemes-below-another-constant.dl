@@ -1,0 +1,26 @@
+import "definitions" from 'de.evoal.surrogate.pipeline';
+
+/**
+ * The constants of schemes.dl below one that no file uses.
+ */
+module 'de.evoal.surrogate.main.internal.schemes-below-another-constant' {
+    /**
+     * An unrelated constant.
+     */
+    const integer 'unrelated' := 1;
+
+    /**
+     * A scheme that draws random numbers.
+     */
+    const instance 'resampling-scheme' 'folds' := 'k-fold-cross-validation' { 'k' := 5; };
+
+    /**
+     * Blocks that draw random numbers.
+     */
+    const instance 'block-definition' 'clusters' := 'k-means-blocks' { 'k' := 3; };
+
+    /**
+     * A scheme whose blocks are a constant.
+     */
+    const instance 'resampling-scheme' 'blocks-of-clusters' := 'block-cross-validation' { blocks := 'clusters'; };
+}

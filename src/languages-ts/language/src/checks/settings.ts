@@ -5,7 +5,7 @@ import {
     type Expression,
     type Instance
 } from '../generated/ast.js';
-import { attributeExpressionOf } from '../interpreter/attribute-values.js';
+import { attributeExpressionOf, writtenValueOf } from '../interpreter/attribute-values.js';
 import { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import type { Value } from '../interpreter/values.js';
 import { attributesOf } from '../scope-provider.js';
@@ -55,10 +55,10 @@ export class Settings {
     }
 
     /**
-     * @returns The text of the path in the attribute, `undefined` if its value is no path.
+     * @returns The text of the path in the attribute, also of one in a constant, `undefined` if its value is no path.
      */
     pathOf(name: string): string | undefined {
-        const expression = this.expressionOf(name);
+        const expression = writtenValueOf(this.expressionOf(name));
 
         return isPathExpression(expression) ? expression.path : undefined;
     }

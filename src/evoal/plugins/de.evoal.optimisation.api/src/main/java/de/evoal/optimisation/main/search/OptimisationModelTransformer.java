@@ -19,6 +19,7 @@ import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.languages.ParameterEvaluator;
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Expression;
@@ -253,7 +254,8 @@ public class OptimisationModelTransformer extends ModelTransformer {
      * @param documentation The writer list from the OL file, or {@code null} if none is given.
      * @param owner The owner of the list in domain terms, used in the error message.
      * @param target The list the configurations are added to.
-     * @throws IllegalArgumentException if the list contains something other than instances.
+     * @throws IllegalArgumentException if the list contains something other than instances and constants with one
+     *   instance.
      */
     private void transformDocumentation(final ArrayExpression documentation,
                                         final String owner,
@@ -263,7 +265,7 @@ public class OptimisationModelTransformer extends ModelTransformer {
         }
 
         for(final Expression writer : documentation.getValues()) {
-            if(!(writer instanceof Instance instance)) {
+            if(!(Constants.writtenValueOf(writer) instanceof Instance instance)) {
                 final String message = "The documentation of " + owner + " may only contain instances, but contains '"
                         + writer + "'.";
                 throw new IllegalArgumentException(message);

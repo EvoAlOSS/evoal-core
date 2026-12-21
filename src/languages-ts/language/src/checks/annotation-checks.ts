@@ -23,6 +23,7 @@ import {
 import type { ImportedModules } from '../imports.js';
 import type { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import type { KnownTypes } from '../interpreter/path-evaluator.js';
+import { outermostPlacedValueAround } from '../interpreter/placed-values.js';
 import type { Value } from '../interpreter/values.js';
 import { qualifiedNameOf } from '../names.js';
 import { isAnnotation, supertypesOf } from '../scope-provider.js';
@@ -59,7 +60,8 @@ const CHECKERS: ReadonlyMap<string | undefined, AnnotationChecker> =
  * A violation is reported at the value, or at the type of the instance for an annotation on a type, with the
  *   `severity` of the annotation. A violation by an entry of a list in the instance is reported at the entry. A value
  *   that is only known during the run is not reported. An annotation whose settings cannot be used is reported once,
- *   where it is written, and is not checked.
+ *   where it is written, and is not checked. The instances of a constant are checked in each place that uses the
+ *   constant (see `constant-use-checks.ts`).
  */
 export class AnnotationChecks {
     private readonly checks: WorkspaceCache<Instance, AnnotationCheck | undefined>;
@@ -84,13 +86,15 @@ export class AnnotationChecks {
      *
      * @param subject What has the value, e.g. `'rate'` for an attribute.
      * @param place Where a violation is reported.
+     * @returns Whether one of the annotations could not be checked here, e.g. since its path leaves a constant.
      */
     private apply(annotations: readonly Instance[],
                   value: Value,
                   subject: string,
                   place: DiagnosticInfo<AstNode>,
-                  accept: ValidationAcceptor): void {
+                  accept: ValidationAcceptor): boolean {
         const context = this.contextOf(place.node);
+        let isOpen = false;
         for(const annotation of annotations) {
             const check = this.checkOf(annotation);
             if(check?.checker.kind !== 'configured') {
@@ -103,7 +107,11 @@ export class AnnotationChecks {
                 const text = result.message.replace(/\.$/, '');
                 accept(check.severity, `${subject} ${text}.`, placeOf(result, place));
             }
+
+            isOpen ||= result.kind === 'notCheckable';
         }
+
+        return isOpen;
     }
 
     /**
@@ -154,22 +162,28 @@ export class AnnotationChecks {
     /**
      * Checks an instance against the annotations of its type and supertypes, and its values against those of the
      *   attributes.
+     *
+     * @returns Whether one of the annotations could not be checked here, e.g. since its path leaves a constant.
      */
-    checkInstance(instance: Instance, accept: ValidationAcceptor): void {
+    checkInstance(instance: Instance, accept: ValidationAcceptor): boolean {
         const type = instance.definition?.ref;
         if(type === undefined) {
-            return;
+            return false;
         }
 
         const annotations = supertypesOf(type).flatMap(current => current.constraints);
-        this.apply(annotations, instance, `'${type.name}'`, { node: instance, property: 'definition' }, accept);
+        const place = { node: instance, property: 'definition' };
+        let isOpen = this.apply(annotations, instance, `'${type.name}'`, place, accept);
 
         for(const { definition, value } of instance.attributes) {
             const attribute = definition?.ref;
             if(attribute !== undefined) {
-                this.checkValue(value, attribute.type, attribute.constraints, `'${attribute.name}'`, accept);
+                const subject = `'${attribute.name}'`;
+                isOpen = this.checkValue(value, attribute.type, attribute.constraints, subject, accept) || isOpen;
             }
         }
+
+        return isOpen;
     }
 
     /**
@@ -184,20 +198,22 @@ export class AnnotationChecks {
      *   that error is reported already.
      *
      * @param type The type that the attribute or the parameter declares.
+     * @returns Whether one of the annotations could not be checked here.
      */
     private checkValue(expression: Expression | undefined,
                        type: Type | undefined,
                        annotations: readonly Instance[],
                        subject: string,
-                       accept: ValidationAcceptor): void {
+                       accept: ValidationAcceptor): boolean {
         if(expression === undefined || annotations.length === 0) {
-            return;
+            return false;
         }
 
         const evaluation = this.evaluator.evaluateAs(expression, type);
-        if(evaluation.kind === 'value' && this.typeChecks.isWellTyped(expression)) {
-            this.apply(annotations, evaluation.value, subject, { node: expression }, accept);
-        }
+
+        return evaluation.kind === 'value'
+               && this.typeChecks.isWellTyped(expression)
+               && this.apply(annotations, evaluation.value, subject, { node: expression }, accept);
     }
 
     /**
@@ -262,12 +278,17 @@ export class AnnotationChecks {
 /**
  * @param place The place of the value.
  * @returns Where the violation is reported: at the node that is wrong inside the value, or at the value if there is
- *   none or if the node is in another file, e.g. in the default of a DL type.
+ *   none, if the node is in another file or if the value is part of a constant and the node is not. A node of a
+ *   constant or of a default of the DL is in the place of its use, where the document validator reports it.
  */
 function placeOf({ node }: Violated, place: DiagnosticInfo<AstNode>): DiagnosticInfo<AstNode> {
-    const isInFile = node !== undefined && AstUtils.getDocument(node) === AstUtils.getDocument(place.node);
+    if(node === undefined || AstUtils.getDocument(node) !== AstUtils.getDocument(place.node)) {
+        return place;
+    }
 
-    return isInFile ? { node } : place;
+    const placed = outermostPlacedValueAround(place.node);
+
+    return placed === undefined || placed === outermostPlacedValueAround(node) ? { node } : place;
 }
 
 /**
@@ -277,6 +298,11 @@ export function registerAnnotationChecks(services: LangiumCoreServices, checks: 
     services.validation.ValidationRegistry.register<EvoalAstType>({
         AttributeDefinition: checks.checkDefault,
         Call: checks.checkArguments,
-        Instance: [checks.checkAnnotation, checks.checkInstance]
+        Instance: [
+            checks.checkAnnotation,
+            (instance, accept) => {
+                checks.checkInstance(instance, accept);
+            }
+        ]
     }, checks);
 }

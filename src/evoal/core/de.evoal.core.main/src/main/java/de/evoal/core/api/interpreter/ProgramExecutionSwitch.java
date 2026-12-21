@@ -48,8 +48,8 @@ public class ProgramExecutionSwitch extends ExecutionSwitch<Object> {
     }
 
     /**
-     * @return The values of the arguments of the call. An argument of an {@code int} parameter, or an element of
-     *   an argument of an {@code array int} parameter, cuts the fraction of a division of integers, e.g. the
+     * @return The values of the arguments of the call. An argument of an {@code integer} parameter, or an element of
+     *   an argument of an {@code array integer} parameter, cuts the fraction of a division of integers, e.g. the
      *   number of samples of {@code generate}.
      */
     protected Object[] argumentsOf(final Call call) {

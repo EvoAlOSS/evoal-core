@@ -179,4 +179,14 @@ module 'de.evoal.optimisation.test.imported.types' {
         @AttributeName { 'problem-data' := "file"; }
         name : string;
     }
+
+    /**
+     * A statistics writer.
+     */
+    const instance 'statistics-writer' 'test-writer' := 'candidates-per-iteration' {};
+
+    /**
+     * Another name of the statistics writer.
+     */
+    const instance 'statistics-writer' 'test-writer-again' := 'test-writer';
 }

@@ -10,6 +10,7 @@ import {
     type ProblemInstance,
     type TargetGoal
 } from '../generated/ast.js';
+import type { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import { textOfExpression } from '../interpreter/expression-text.js';
 import { qualifiedNameOf } from '../names.js';
 import { supertypesOf } from '../scope-provider.js';
@@ -35,11 +36,20 @@ const STATISTICS_WRITER = 'statistics-writer';
  *   target goals and of the type and the statistics writers of an algorithm with the language. Java checks the same
  *   when it transforms the optimisation module at the start of a run (`OptimisationModelTransformer`,
  *   `ModelTransformer.checkConfiguredBy`).
+ *
+ * @param evaluator Computes the entries of the statistics writers.
  */
-export function registerProblemChecks(services: LangiumCoreServices): void {
+export function registerProblemChecks(services: LangiumCoreServices, evaluator: ConstantEvaluator): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        AlgorithmInstance: [checkAlgorithmType, checkAlgorithmDocumentation],
-        ProblemInstance: [checkOptimisationFunction, checkProblemData, checkProblemDocumentation],
+        AlgorithmInstance: [
+            checkAlgorithmType,
+            (algorithm, accept) => checkAlgorithmDocumentation(algorithm, evaluator, accept)
+        ],
+        ProblemInstance: [
+            checkOptimisationFunction,
+            checkProblemData,
+            (problem, accept) => checkProblemDocumentation(problem, evaluator, accept)
+        ],
         TargetGoal: checkTargetDistance
     });
 }
@@ -47,10 +57,12 @@ export function registerProblemChecks(services: LangiumCoreServices): void {
 /**
  * Reports each entry of the statistics writers of the algorithm that is no statistics writer.
  */
-function checkAlgorithmDocumentation(algorithm: AlgorithmInstance, accept: ValidationAcceptor): void {
+function checkAlgorithmDocumentation(algorithm: AlgorithmInstance,
+                                     evaluator: ConstantEvaluator,
+                                     accept: ValidationAcceptor): void {
     const name = algorithm.definition?.ref?.name;
     const owner = name === undefined ? 'the algorithm' : `the algorithm '${name}'`;
-    checkDocumentation(algorithm.documentation, owner, accept);
+    checkDocumentation(algorithm.documentation, owner, evaluator, accept);
 }
 
 /**
@@ -119,30 +131,41 @@ function checkProblemData(problem: ProblemInstance, accept: ValidationAcceptor):
 /**
  * Reports each entry of the statistics writers of the problem that is no statistics writer.
  */
-function checkProblemDocumentation(problem: ProblemInstance, accept: ValidationAcceptor): void {
-    checkDocumentation(problem.documentation, `problem '${problem.name}'`, accept);
+function checkProblemDocumentation(problem: ProblemInstance,
+                                   evaluator: ConstantEvaluator,
+                                   accept: ValidationAcceptor): void {
+    checkDocumentation(problem.documentation, `problem '${problem.name}'`, evaluator, accept);
 }
 
 /**
- * Reports each entry of `document := [...]` that is no instance of a type that extends `'statistics-writer'`.
+ * Reports each entry of `document := [...]` that is no instance of a type that extends `'statistics-writer'`. An entry
+ *   can be a constant with one writer, but not one with a list.
  *
  * @param owner The problem or the algorithm, for the messages, e.g. `problem 'sphere'`.
  */
 function checkDocumentation(documentation: ArrayExpression | undefined,
                             owner: string,
+                            evaluator: ConstantEvaluator,
                             accept: ValidationAcceptor): void {
     const start = `The documentation of ${owner} may only contain statistics writers, but`;
     for(const entry of documentation?.values ?? []) {
-        if(!isInstance(entry)) {
+        const evaluation = evaluator.evaluate(entry);
+        if(evaluation.kind === 'notComputable' && evaluation.isIncomplete) {
+            // a name that links to nothing has an error already
+            continue;
+        }
+
+        const writer = evaluation.kind === 'value' ? evaluation.value : undefined;
+        if(writer === undefined || !isInstance(writer)) {
             accept('error', `${start} contains '${textOfExpression(entry)}'.`, { node: entry });
             continue;
         }
 
-        const type = entry.definition?.ref;
+        const type = writer.definition?.ref;
         // a type that links to nothing has an error already
         if(type !== undefined && !extendsType(type, STATISTICS_WRITER)) {
             accept('error', `${start} '${type.name}' does not extend '${STATISTICS_WRITER}'.`,
-                   { node: entry, property: 'definition' });
+                   { node: writer, property: 'definition' });
         }
     }
 }

@@ -22,8 +22,8 @@ import org.eclipse.emf.ecore.EReference;
  * In an MLL file, a path through the arguments of a statement also changes when a statement is
  *   added before it. This concerns the learners in the steps of the arguments, e.g. gradient
  *   boosting or the random tie-breaking of kNN, and the built-in functions, e.g. the resampling
- *   schemes, which have no runtime configuration and name their instance in the parsed MLL file
- *   instead.
+ *   schemes, which have no runtime configuration and name their instance in the program of the MLL
+ *   file instead. An instance of a constant has the path of the place that uses the constant.
  */
 public final class ConfigurationPath {
     /**

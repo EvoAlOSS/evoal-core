@@ -3,7 +3,7 @@ import type { AstNode } from 'langium';
 import { isDataDescription, isInstance, type DataDescription } from '../../generated/ast.js';
 import { evaluateCompletePath } from '../../interpreter/path-evaluator.js';
 import { parsePath, type Path } from '../../interpreter/path-parser.js';
-import { isList, type Value } from '../../interpreter/values.js';
+import type { Value } from '../../interpreter/values.js';
 import {
     invalidAnnotation,
     notCheckable,
@@ -52,15 +52,14 @@ export class AnnotationPath {
     }
 
     /**
-     * @returns What the path selects from the node, with each element of a list, also of a constant list, which a path
-     *   selects as one value. It is not checkable if one of them is not known.
+     * @returns What the path selects from the node. It is not checkable if one of the values is not known.
      */
     select(start: AstNode, context: CheckContext): NotCheckable | Selected<Value> | Violated {
         const selection = evaluateCompletePath(this.text, start, context.knownTypes);
         switch(selection.kind) {
             case 'invalid': return violated(`has an invalid '${this.attribute}' path: ${selection.message}`);
             case 'notComputable': return notCheckable(selection.reason);
-            case 'value': return { kind: 'selected', values: selection.value.flatMap(elementsOf) };
+            case 'value': return { kind: 'selected', values: selection.value };
         }
     }
 
@@ -105,11 +104,4 @@ export function pathIn(settings: Settings, attribute: string): AnnotationPath | 
  */
 export function optionalPathIn(settings: Settings, attribute: string): AnnotationPath | InvalidAnnotation | undefined {
     return settings.expressionOf(attribute) === undefined ? undefined : pathIn(settings, attribute);
-}
-
-/**
- * @returns The elements of a list, also those of the lists in it, or the value itself if it is no list.
- */
-function elementsOf(value: Value): readonly Value[] {
-    return isList(value) ? value.flatMap(elementsOf) : [value];
 }

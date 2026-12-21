@@ -36,6 +36,7 @@ import { compare } from './comparison-operations.js';
 import { allOf, andThen, computed, incomplete, notComputable, type Evaluation } from './evaluation.js';
 import { and, not, or, xor } from './logical-operations.js';
 import { valueOfIntegerLiteral, valueOfRealLiteral } from './number-literals.js';
+import { constantInPlace, holdsInstances } from './placed-values.js';
 import { fitsInt, intOf, isList, isNode, isNumber, textOfValue, toDouble, type Value } from './values.js';
 
 /**
@@ -193,8 +194,9 @@ export abstract class AbstractExpressionEvaluator extends AstSwitch<Evaluation> 
     }
 
     /**
-     * @returns The value of the constant, or the definition itself, e.g. an enum literal. A variable and a
-     *   pipeline have no value before the run.
+     * @returns The value of the constant, or the definition itself, e.g. an enum literal. Each reference to a constant
+     *   has instances of its own, in the place of the reference. A variable and a pipeline have no value before the
+     *   run.
      */
     override caseValueDefinitionReference(reference: ValueDefinitionReference): Evaluation {
         const definition = reference.definition?.ref;
@@ -203,7 +205,9 @@ export abstract class AbstractExpressionEvaluator extends AstSwitch<Evaluation> 
         }
 
         if(isConstantDefinition(definition)) {
-            return this.evaluateConstant(definition);
+            return holdsInstances(definition.type)
+                   ? this.evaluateInPlace(reference, definition)
+                   : this.evaluateConstant(definition);
         }
 
         if(isNamedVariable(definition)) {
@@ -297,6 +301,18 @@ export abstract class AbstractExpressionEvaluator extends AstSwitch<Evaluation> 
         this.pending.delete(expression);
 
         return result;
+    }
+
+    /**
+     * @returns The value of the constant with the instances of the reference. A constant that uses itself has none, as
+     *   in {@link evaluateConstant}.
+     */
+    private evaluateInPlace(reference: ValueDefinitionReference, constant: ConstantDefinition): Evaluation {
+        const placed = constantInPlace(reference);
+
+        return placed === undefined
+               ? incomplete(`the constant '${constant.name}' has no value or uses itself`)
+               : this.evaluateAs(placed.expression, constant.type);
     }
 
     /**

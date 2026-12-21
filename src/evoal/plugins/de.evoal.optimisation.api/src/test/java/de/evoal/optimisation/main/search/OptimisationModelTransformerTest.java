@@ -381,4 +381,28 @@ public class OptimisationModelTransformerTest {
             Assertions.assertFalse(inTheOptimisationSpace);
         }
     }
+
+    @Nested
+    @DisplayName("given constants with a statistics writer")
+    class ConstantWriters {
+        @Test
+        public void eachReferenceBecomesAWriterOfItsOwn() {
+            // given
+            final String documentation = "document := ['test-writer', 'test-writer-again'];";
+
+            // when
+            final OptimisationModule result = transform("minimise data 'y'", documentation, documentation);
+
+            // then
+            final List<Configuration> ofTheProblem = result.getProblem()
+                                                           .getDocumentation();
+            final List<Configuration> ofTheAlgorithm = result.getDocumentation();
+            final List<String> types = Stream.concat(ofTheProblem.stream(), ofTheAlgorithm.stream())
+                                             .map(OptimisationModelTransformerTest::typeOf)
+                                             .toList();
+            final String writer = "de.evoal.optimisation.core.candidates-per-iteration";
+            Assertions.assertEquals(List.of(writer, writer, writer, writer), types);
+            Assertions.assertNotSame(ofTheProblem.getFirst(), ofTheProblem.getLast());
+        }
+    }
 }
