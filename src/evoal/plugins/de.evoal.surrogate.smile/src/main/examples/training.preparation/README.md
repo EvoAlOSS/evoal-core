@@ -26,7 +26,8 @@ original unit of `y:0`.
 ## Files
 
 - `surrogate.ddl`: the input `x:0` (kelvin), the output `y:0` and the grid index `k`.
-- `training-data.generator`: writes the training data `output/training.csv`
+- `training-data.generator`: the numbers of the function as constants, and two pipelines that
+  compute it. Writes the training data `output/training.csv`
   (x = 250, 260, ..., 350) and the test data `output/test.csv` (x = 255, 265, ..., 345).
 - `training.mll`: the learning task with test data, the preparation steps and the model
   `'epsilon-svr'`.

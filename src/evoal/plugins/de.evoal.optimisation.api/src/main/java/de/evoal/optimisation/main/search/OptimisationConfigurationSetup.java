@@ -14,11 +14,11 @@ import org.apache.commons.math3.util.Pair;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.dynamic.EClassProvider;
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
@@ -71,19 +71,20 @@ public class OptimisationConfigurationSetup {
     private OptimisationModelTransformer transformer;
 
     /**
-     * Adds the data descriptions that the contents of the root name and that have no feature,
-     *   in the order of their occurrence.
+     * Adds the data descriptions that the contents of the root name, also through constants, and that
+     *   have no feature, in the order of their occurrence.
      */
     private static void collectDataWithoutFeature(final EObject root, final Set<DataDescription> unmapped) {
-        EcoreUtil.<Object>getAllContents(root, true)
-                 .forEachRemaining(element -> dataWithoutFeature(element).ifPresent(unmapped::add));
+        final List<EObject> roots = List.of(root);
+        Constants.contentsOf(roots, element -> false)
+                 .forEach(element -> dataWithoutFeature(element).ifPresent(unmapped::add));
     }
 
     /**
      * @return The data description that the element names, if it is a data reference whose data
      *   has no feature.
      */
-    private static Optional<DataDescription> dataWithoutFeature(final Object element) {
+    private static Optional<DataDescription> dataWithoutFeature(final EObject element) {
         if(!(element instanceof TypeDefinitionReference reference)
            || !(reference.getDefinition() instanceof DataDescription description)) {
             return Optional.empty();

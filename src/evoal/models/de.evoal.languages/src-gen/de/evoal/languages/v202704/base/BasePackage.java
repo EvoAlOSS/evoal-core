@@ -123,13 +123,22 @@ public interface BasePackage extends EPackage
 	int MODULE__NAME = 1;
 
 	/**
+	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MODULE__CONSTANTS = 2;
+
+	/**
 	 * The number of structural features of the '<em>Module</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int MODULE_FEATURE_COUNT = 2;
+	int MODULE_FEATURE_COUNT = 3;
 
 
 	/**
@@ -195,6 +204,17 @@ public interface BasePackage extends EPackage
 	 * @generated
 	 */
 	EAttribute getModule_Name();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.base.Module#getConstants <em>Constants</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Constants</em>'.
+	 * @see de.evoal.languages.v202704.base.Module#getConstants()
+	 * @see #getModule()
+	 * @generated
+	 */
+	EReference getModule_Constants();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -270,6 +290,14 @@ public interface BasePackage extends EPackage
 		 * @generated
 		 */
 		EAttribute MODULE__NAME = eINSTANCE.getModule_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Constants</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference MODULE__CONSTANTS = eINSTANCE.getModule_Constants();
 
 	}
 

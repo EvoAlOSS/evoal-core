@@ -92,6 +92,15 @@ public interface GeneratorPackage extends EPackage
 	int GENERATOR_MODULE__NAME = BasePackage.MODULE__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int GENERATOR_MODULE__CONSTANTS = BasePackage.MODULE__CONSTANTS;
+
+	/**
 	 * The feature id for the '<em><b>Pipelines</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

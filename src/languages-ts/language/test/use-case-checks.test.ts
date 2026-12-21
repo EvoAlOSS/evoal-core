@@ -58,6 +58,9 @@ const NAMES_DATA_SET = 'but each scheme names its data set';
 
 /** The parts of an MLL module that differ between the tests. A use case that is missing is derived. */
 interface LearningModule {
+    /** The constants of the module. */
+    readonly constants?: string;
+
     /** Further attributes of the learning task. */
     readonly task?: string;
     readonly inputs?: string;
@@ -102,7 +105,7 @@ function resample(learning: string[],
  */
 function textOf(module: LearningModule): string {
     const { task = '', inputs = "'x'", validation, preparation, goodnessOfFit = "'rmse'();" } = module;
-    const { modelFile = 'model.pson' } = module;
+    const { constants = '', modelFile = 'model.pson' } = module;
     const useCases = (['learning', 'predicting', 'testing', 'resampling'] as const)
         .filter(name => module[name] !== undefined)
         .map(name => `specify ${name} begin ${module[name]} end;`);
@@ -115,6 +118,7 @@ function textOf(module: LearningModule): string {
         import "definitions" from 'models';
         import "data" from 'data';
         module 'test' {
+            ${constants}
             specify learning-task {
                 input features ${inputs}
                 output features 'y'
@@ -498,9 +502,9 @@ describe('given resampling schemes', () => {
         // given
         const constant = (name: string) =>
             `const instance 'resampling-scheme' 'by-${name}' := ${blocksOf(name)};`;
-        const constants = `import "data" from 'data';
-                           ${MODELS.trimEnd().replace(/}$/, `${constant('block')} ${constant('x')} }`)}`;
-        workspace.write({ 'models.dl': constants });
+        const constants = `${constant('block')} ${constant('x')}`;
+        const data = DATA.replace("module 'data' {", `module 'data' { ${constants}`);
+        workspace.write({ 'data.ddl': `import "definitions" from 'de.evoal.surrogate.pipeline'; ${data}` });
 
         // when
         const ownFeature = await marked({ resampling: resample([LEARNER], [], "'by-block'") });
@@ -512,6 +516,30 @@ describe('given resampling schemes', () => {
             "error: In the constant 'by-x': The feature 'x' of 'given-blocks' is a feature of the learning task, but "
             + 'the blocks need a feature of their own. Name other data of the training files.', "'by-x'"
         ]]);
+    });
+});
+
+describe('given data that only a constant names', () => {
+    const constants = `
+        const data 'groups' := data 'block';
+        const instance 'block-definition' 'by-block' := 'given-blocks' { feature := 'groups'; };
+        const instance 'resampling-scheme' 'blocked' := 'block-cross-validation' { blocks := 'by-block'; };`;
+    const filter = "'condition-filter' { 'condition' := true; 'maximum-consecutive-rejections' := 10; }";
+    const step = `step { component ${filter} reads [data 'block']; }`;
+
+    test.each<[string, LearningModule, string[]]>([
+        ["'assessing with'", { task: "assessing with ['block-cross-validation' { blocks := 'by-block'; }]" }, []],
+        ["a call of 'resample'", { resampling: resample([LEARNER], [], "'blocked'") }, []],
+        ['nothing', {}, [
+            "error: 'reads' of 'condition-filter' contains 'block', which is not an input or output feature of the "
+            + 'learning task. Remove it, or add it to the features of the learning task.'
+        ]]
+    ])('a step can read the data if %s uses the constant', async (_, module, expected) => {
+        // when
+        const diagnostics = await diagnosticsOf({ ...module, constants, validation: step });
+
+        // then
+        expect(diagnostics).toEqual(expected);
     });
 });
 

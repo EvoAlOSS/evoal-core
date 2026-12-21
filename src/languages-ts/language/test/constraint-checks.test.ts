@@ -15,6 +15,19 @@ const MODULES = {
         module 'de.x.functions' {
             def real 'sine'(real 'x');
             const real 'limit' := 2.0;
+            const integer 'half' := 7 / 2;
+            const real 'negative-limit' := -'limit' * 2;
+            const real 'called' := 'sine'(1);
+            const real 'remainder' := 5 % 0;
+            const string 'text' := "a";
+            const boolean 'yes' := true;
+            const array real 'reals' := [1.0];
+            const expression 'any' := 1.0;
+            const expression 'any-text' := "a";
+            const real 'hidden-text' := 'any-text';
+            const real 'wrong' := "a";
+            const real 'uses-wrong' := 'wrong';
+            const real 'calculates-with-wrong' := -'wrong' * 2;
         }`
 };
 
@@ -42,6 +55,8 @@ describe('given the comparison of a constraint in a DDL module', () => {
             import "definitions" from 'de.evoal.optimisation.constraint';
             import "definitions" from 'de.x.functions';
             module test {
+                const integer own := 2 * 3;
+                const data 'named' := data 'x1';
                 types:
                     ordinal enum 'size' ( small, large );
                 data:
@@ -73,6 +88,10 @@ describe('given the comparison of a constraint in a DDL module', () => {
     }
 
     test.each([
+        "data 'x0' < 'limit'",
+        "data 'x0' * 'half' >= 'negative-limit' + 1",
+        "data 'x0' < own",
+        "data 'x0' < 'de.x.functions'.'limit'",
         "data 'x0' < data 'x1'",
         "data 'x0' <= 1",
         "data 'x0' > -data 'x1'",
@@ -100,7 +119,11 @@ describe('given the comparison of a constraint in a DDL module', () => {
         ['1', "a constraint needs a comparison ('<', '<=', '>', '>=' or '=')."],
         ["data 'b'", "a constraint needs a comparison ('<', '<=', '>', '>=' or '=')."],
         ["'sine'(1) < data 'x0'", "''sine'(1)' (Call) is not supported."],
-        ["data 'x0' < 'limit'", "''limit'' (ValueDefinitionReference) is not supported."],
+        ["data 'x0' < 'named'", "''named'' (ValueDefinitionReference) is not supported."],
+        ["data 'x0' < 'any'", "''any'' (ValueDefinitionReference) is not supported."],
+        ["data 'x0' < 'called'", "the value of the constant 'called' is not known before the run."],
+        ["data 'x0' < 'remainder'", "the value of the constant 'remainder' is not known before the run."],
+        ["data 'x0' < 'hidden-text'", "the value of the constant 'hidden-text' is no number."],
         ["data 'x0' < path \"a\"", "'path \"a\"' (PathExpression) is not supported."]
     ])('%s is an error: %s', async (comparison, reason) => {
         // when
@@ -132,6 +155,9 @@ describe('given the comparison of a constraint in a DDL module', () => {
         ["data 'w' = 1", "the data 'w' is a string"],
         ["data 's' > 0", "the data 's' is of the enum 'size'"],
         ["data 'x0' < \"a\"", "'\"a\"' is a string"],
+        ["data 'x0' < 'text'", "''text'' is a string"],
+        ["data 'x0' < 'yes'", "''yes'' is a boolean"],
+        ["data 'x0' < 'reals'", "''reals'' is an array"],
         ["data 'x0' + \"a\" < 1", "'data 'x0' + \"a\"' is a string"],
         ["true = data 'x0'", "'true' is a boolean"],
         ["data 'x0' < 'size.large'", "''size.large'' is a literal of the enum 'size'"],
@@ -170,6 +196,16 @@ describe('given the comparison of a constraint in a DDL module', () => {
         expect(diagnostics).toEqual([`error: ${message}`]);
     });
 
+    test.each(['wrong', 'uses-wrong', 'calculates-with-wrong'])(
+        "the constant '%s' with a value of the wrong type has its error only where it is defined",
+        async name => {
+            // when
+            const errors = await errorsOf(`data 'x0' < '${name}'`);
+
+            // then
+            expect(errors).toEqual([]);
+        });
+
     test('a side that links to nothing has only the error of its link', async () => {
         // when
         const diagnostics = await constraintDiagnostics("data 'missing' < 1");
@@ -181,7 +217,7 @@ describe('given the comparison of a constraint in a DDL module', () => {
 
     test('each part that cannot be used has its error', async () => {
         // given
-        const comparison = "data 'x0' + 'limit' != 'limit'";
+        const comparison = "data 'x0' + 'named' != 'named'";
 
         // when
         const errors = await errorsOf(comparison);
@@ -189,8 +225,8 @@ describe('given the comparison of a constraint in a DDL module', () => {
         // then
         expect(errors.toSorted()).toEqual([
             errorOf(comparison, "'!=' is not supported in a constraint."),
-            errorOf(comparison, "''limit'' (ValueDefinitionReference) is not supported."),
-            errorOf(comparison, "''limit'' (ValueDefinitionReference) is not supported.")
+            errorOf(comparison, "''named'' (ValueDefinitionReference) is not supported."),
+            errorOf(comparison, "''named'' (ValueDefinitionReference) is not supported.")
         ]);
     });
 

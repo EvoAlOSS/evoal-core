@@ -15,6 +15,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.languages.ParameterEvaluator;
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.ScaleType;
@@ -238,7 +239,8 @@ public class CorrelationCompiler {
     }
 
     private static CorrelationRange rangeOf(final Expression parameter) {
-        if(!(parameter instanceof Call call) || !isRange(call)) {
+        // the range is no value, so it is read as it is written, also in a constant
+        if(!(Constants.writtenValueOf(parameter) instanceof Call call) || !isRange(call)) {
             final String text = ExpressionText.of(parameter);
 
             throw new IllegalArgumentException("'" + text + "' is no range(lower, upper).");

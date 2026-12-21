@@ -7,7 +7,6 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.languages.v202704.dl.DefinitionModule;
@@ -47,23 +46,6 @@ public class FQNProvider {
 		return defModule.getName() + "." + def.getName();
 	}
 
-	/**
-	 * Returns the FQN of the passed constant definition.
-	 */
-	public String get(final ConstantDefinition def) {
-		final EObject module = def.eContainer();
-		
-		Objects.requireNonNull(module);
-		
-		if(!(module instanceof DefinitionModule)) {
-			throw new IllegalArgumentException("Passed definition is not part of a definition module");
-		}
-		
-		final DefinitionModule defModule = (DefinitionModule)module;
-		
-		return defModule.getName() + "." + def.getName();
-	}
-	
 	/**
 	 * Returns the FQN of the passed instance.
 	 */

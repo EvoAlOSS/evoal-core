@@ -408,6 +408,29 @@ public class UseCaseDerivationTest {
     }
 
     @Nested
+    @DisplayName("given a preparation step whose features are constants")
+    class ConstantFeatures {
+        private final MachineLearningModule module = loadAndDerive("preparation-with-constants.mll");
+
+        @Test
+        public void theStepReadsAndWritesTheFeaturesOfAConstantArrayAndOfConstantsInAnArray() {
+            // when
+            final List<ConcreteStep> steps = module.getPreparation()
+                                                   .getSteps()
+                                                   .stream()
+                                                   .map(ConcreteStep.class::cast)
+                                                   .toList();
+
+            // then
+            final ConcreteStep ofTheArray = steps.getFirst();
+            final ConcreteStep ofTheOutput = steps.getLast();
+            Assertions.assertEquals(List.of("x:0", "x:1"), names(ofTheArray.getReads()));
+            Assertions.assertEquals(List.of("x:0", "x:1"), names(ofTheArray.getWrites()));
+            Assertions.assertEquals(List.of("y:0"), names(ofTheOutput.getReads()));
+        }
+    }
+
+    @Nested
     @DisplayName("given resampling schemes")
     class ResamplingSchemes {
         private final MachineLearningModule module = loadAndDerive("resampling.mll");

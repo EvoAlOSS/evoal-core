@@ -3,6 +3,8 @@
  */
 package de.evoal.languages.v202704.base;
 
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
+
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EObject;
@@ -24,6 +26,7 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link de.evoal.languages.v202704.base.Module#getImports <em>Imports</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.Module#getName <em>Name</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.Module#getConstants <em>Constants</em>}</li>
  * </ul>
  *
  * @see de.evoal.languages.v202704.base.BasePackage#getModule()
@@ -76,5 +79,23 @@ public interface Module extends EObject
 	 * @generated
 	 */
 	void setName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Constants</b></em>' containment reference list.
+	 * The list contents are of type {@link de.evoal.languages.v202704.base.definitions.ConstantDefinition}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * 
+	 * The constants of the module, which this module and the modules that import it can use.
+	 * 
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Constants</em>' containment reference list.
+	 * @see de.evoal.languages.v202704.base.BasePackage#getModule_Constants()
+	 * @model containment="true"
+	 *        annotation="http://www.eclipse.org/OCL/Collection nullFree='false'"
+	 * @generated
+	 */
+	EList<ConstantDefinition> getConstants();
 
 } // Module

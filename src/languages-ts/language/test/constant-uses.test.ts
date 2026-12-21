@@ -445,14 +445,12 @@ describe('given a constant in an optimisation', () => {
     const NOISE = "const instance mutation 'noise' := 'gaussian-mutation' { sigma := 0.1; };";
 
     /**
-     * @param constants The constants of the DL module.
+     * @param constants The constants, in the OL module or in a DL module that it imports. A DL module cannot name data.
      * @param algorithm The algorithm and its attributes.
-     * @param mapping The function of the problem.
      * @returns The diagnostics of the OL module, each with the text that it is at.
      */
-    async function searchDiagnostics(constants: string,
-                                     algorithm: string,
-                                     mapping = "'unknown-function' {}"): Promise<string[]> {
+    async function searchDiagnostics({ inModule = '', imported = '' }: { inModule?: string, imported?: string },
+                                     algorithm: string): Promise<string[]> {
         const text = `
             import "definitions" from 'de.evoal.optimisation.core';
             import "definitions" from 'de.evoal.optimisation.ea.optimisation';
@@ -460,9 +458,10 @@ describe('given a constant in an optimisation', () => {
             import "definitions" from 'constants';
             import "data" from 'search';
             module 'test' {
+                ${inModule}
                 specify problem 'p' {
                     search for data 'x', data 'n'
-                    map with ${mapping}
+                    map with 'unknown-function' {}
                     and minimise data 'y', minimise data 'z'
                 }
                 configure ${algorithm}
@@ -475,9 +474,7 @@ describe('given a constant in an optimisation', () => {
             'constants.dl': `
                 import "definitions" from 'de.evoal.optimisation.core';
                 import "definitions" from 'de.evoal.optimisation.ea.optimisation';
-                import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
-                import "data" from 'search';
-                module 'constants' { ${constants} }`,
+                module 'constants' { ${imported} }`,
             'search.ddl': `
                 import "definitions" from 'de.evoal.core.constraints';
                 module 'search' {
@@ -538,10 +535,13 @@ describe('given a constant in an optimisation', () => {
         }`;
     }
 
-    test('a mutation fits the chromosome that uses it', async () => {
+    test.each([
+        ['of an imported module', { imported: NOISE }],
+        ['of the module', { inModule: NOISE }]
+    ])('a mutation %s fits the chromosome that uses it', async (_, constants) => {
         // when
-        const none = await searchDiagnostics(NOISE, evolution('double-chromosome', 'x', "'noise'"));
-        const errors = await searchDiagnostics(NOISE, evolution('bit-chromosome', 'x', "'noise'"));
+        const none = await searchDiagnostics(constants, evolution('double-chromosome', 'x', "'noise'"));
+        const errors = await searchDiagnostics(constants, evolution('bit-chromosome', 'x', "'noise'"));
 
         // then
         expect(none).toEqual([]);
@@ -553,11 +553,13 @@ describe('given a constant in an optimisation', () => {
 
     test('a neighbourhood needs the step sizes of the problem that uses it', async () => {
         // given
-        const constants = `
-            const instance 'neighbour-choosing-strategy' 'without-steps' := 'one-exchange-neighbourhood' {};
-            const instance 'neighbour-choosing-strategy' 'with-steps' := 'one-exchange-neighbourhood' {
-                ${STEPS}
-            };`;
+        const constants = {
+            inModule: `
+                const instance 'choosing-strategy' 'without-steps' := 'one-exchange-neighbourhood' {};
+                const instance 'choosing-strategy' 'with-steps' := 'one-exchange-neighbourhood' {
+                    ${STEPS}
+                };`
+        };
 
         // when
         const none = await searchDiagnostics(constants, localSearch("'with-steps'"));
@@ -575,17 +577,18 @@ describe('given a constant in an optimisation', () => {
         // given
         const part = (name: string, outputs: string) =>
             `const instance 'mixed-function' '${name}' := 'mixed-function' {
-                parts := ['function-part' { function := 'unknown-function' {}; reads := [data 'x'];
+                parts := ['function-part' { function := 'unknown-function' {};
                                             writes := [${outputs}]; }];
             };`;
-        const constants = [part('all', "data 'y', data 'z'"), part('one', "data 'y'"), part('other', "data 'n'")];
+        const parts = [part('all', "data 'y', data 'z'"), part('one', "data 'y'"), part('other', "data 'n'")];
+        const constants = { inModule: parts.join('\n') };
         const start = "The parts of the 'mixed-function' do not fit the optimisation space.";
         const neighbourhood = `'one-exchange-neighbourhood' { ${STEPS} }`;
 
         // when
-        const none = await searchDiagnostics(constants.join('\n'), localSearch(neighbourhood, "'all'"));
-        const missing = await searchDiagnostics(constants.join('\n'), localSearch(neighbourhood, "'one'"));
-        const wrong = await searchDiagnostics(constants.join('\n'), localSearch(neighbourhood, "'other'"));
+        const none = await searchDiagnostics(constants, localSearch(neighbourhood, "'all'"));
+        const missing = await searchDiagnostics(constants, localSearch(neighbourhood, "'one'"));
+        const wrong = await searchDiagnostics(constants, localSearch(neighbourhood, "'other'"));
 
         // then
         expect(none).toEqual([]);

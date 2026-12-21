@@ -83,6 +83,33 @@ A tool that parses these files has to keep the syntax tree (the CST) of the docu
 a reference `data '…'` or `instance '…'` is told by the grammar rule of the reference. Without the
 syntax tree, `instance '…'` finds every data of a DDL, as `data '…'` does.
 
+### Constants
+
+Every language has constants, e.g. `const real limit := 5.12;`. In a DL file they stand anywhere in the module,
+in OL, DDL, generator and MLL files directly after `module … {`. They have every type of the DL, `data` included:
+`const data target := data 'y0';`. A DL file has no constant that names data, since it cannot import data.
+`BaseLanguage.langium` holds the rules of the constants and their types. The DL has a second, short version of the rules
+that can contain `int`.
+
+A file knows its own constants and those of the modules that it imports itself. A constant of the module
+hides an imported one of the same name, and so does a pipeline of the module. The full name, e.g. `search.limit`,
+still finds the imported one, unless something in the file has the same full name. A loop variable hides a constant
+in the body of its loop. Five mistakes leave a constant without a name and are errors
+(`src/checks/constant-name-checks.ts`):
+
+- Two constants of a module have the same name.
+- A constant has the name of a pipeline of its module. Every MLL module has the pipelines `validation` and
+  `preparation`.
+- A constant has the full name of a constant of an imported module, e.g. `limit` in the modules `search` of
+  `search.ol` and `search.ddl`.
+- An imported constant has the full name of a pipeline of the module, e.g. `level` in the modules `search` of
+  `search.ddl` and `search.generator`, or `validation` in those of `search.ddl` and `search.mll`. The error is at the
+  import.
+- Two imported modules have constants with the same full name. The error is at the second import.
+
+The words `const`, `integer`, `real`, `string`, `boolean`, `void`, `array`, `enum`, `literal` and `expression` are
+keywords in all five languages, so such a name needs quotes. `int` is a keyword only in the DL.
+
 ### Imports and the search path
 
 An import names a file by the module and its language: `import "definitions" from 'de.evoal.core.math';`
@@ -194,7 +221,7 @@ name can be the misspelled one of the attribute.
     given).
 - The type of whole numbers in a DL file is written `integer`. The old name `int` gives the same type and a
   warning with the tag `Deprecated` of LSP, so that an editor strikes it through
-  (`src/checks/deprecation-checks.ts`).
+  (`src/checks/deprecation-checks.ts`). OL, DDL, generator and MLL files know only `integer`.
 - The checks of numbers and strings, whose rules the grammars do not state:
   - The SI prefix of a number is one of the 24 symbols, from `Q` to `q`, with `µ` or `μ` for micro.
   - An integer is at most 2147483647, the largest `int` of Java.
@@ -286,8 +313,12 @@ name can be the misspelled one of the attribute.
     at the name of the problem. An attribute whose annotations have an error already has no second one.
 - A constant does not use itself, directly or through other constants, also of other modules. Each
   constant of the cycle has the error.
+- A constant and another constant or pipeline do not have the same name, see "Constants".
 - The target of a goal is a finite number, and the number of samples of a `write` is not negative.
 - A pipeline `'validation'` or `'preparation'` that an MLL file names has its section (warning).
+- A pipeline is not used as a value, e.g. of a constant or an attribute, as an operand or as the bound of a loop
+  (`src/checks/pipeline-value-checks.ts`). Only a statement names pipelines: in the arguments of its call whose
+  parameters have the type `expression` or `literal`, and in the elements of its loop.
 - The function of a problem (`map with`) has a type that extends `'optimisation-function'`, the
   distance of a target goal (`with`) one that extends `'target-distance'`, the data of a problem
   (`given`) one that extends `'problem-data'`, the algorithm (`configure`) one that extends
@@ -296,12 +327,14 @@ name can be the misspelled one of the attribute.
   (`src/checks/problem-checks.ts`).
 - The comparison of a `constraint` in the section `constraints:` of a DDL module is exactly one
   comparison with `<`, `<=`, `>`, `>=` or `=` of two arithmetic expressions (`+ - * / %`, powers,
-  signs, parentheses) over number literals and data. No `AND`, `OR`, `XOR`, `!`, `!=`, chain of
-  comparisons, call or constant. Both sides are numbers by their types (see "Types"): a comparison
-  inside a side is a boolean, and data with the representation `boolean` or `string`, data of an
-  enum, strings, booleans and enum literals are no numbers. The error is at the side and names its
-  type, e.g. "The constraint '(data 'x' < 1) = data 'y'' cannot be used: '(data 'x' < 1)' is a
-  boolean, and a constraint compares only numbers." A part inside a side, e.g. the string of
+  signs, parentheses) over number literals, constants that are numbers and data. The value of such
+  a constant can be a calculation, but no call that only the run computes. A constant whose value has
+  the wrong type has its error only where it is defined. No `AND`, `OR`, `XOR`, `!`, `!=`, chain of
+  comparisons or call. Both sides are numbers by their types (see "Types"): a
+  comparison inside a side is a boolean, and data with the representation `boolean` or `string`,
+  data of an enum, strings, booleans and enum literals are no numbers. The error is at the side and
+  names its type, e.g. "The constraint '(data 'x' < 1) = data 'y'' cannot be used: '(data 'x' < 1)'
+  is a boolean, and a constraint compares only numbers." A part inside a side, e.g. the string of
   `data 'x' * "a" < 1`, has the error of the types of its operator. The check applies to every DDL
   module (`src/checks/constraint-checks.ts`).
 - The data of each constraint of a problem is searched for or an objective of the problem. The

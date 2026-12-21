@@ -8,6 +8,7 @@ import './BaseLanguage';
 entry DataDescriptionModelRule returns DataDescriptionModule:
     (imports += ImportRule)*
     'module' name = QualifiedName '{'
+        (constants += ConstantDefinitionRule)*
         ('types' ':' (types += DataTypeDefinitionRule)*)?
         ('data' ':' (descriptions += DataDescriptionRule)*)?
         ('constraints' ':' (constraints += CallRule ';')*)?

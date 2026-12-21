@@ -87,6 +87,15 @@ public interface DdlPackage extends EPackage
 	int DATA_DESCRIPTION_MODULE__NAME = BasePackage.MODULE__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DATA_DESCRIPTION_MODULE__CONSTANTS = BasePackage.MODULE__CONSTANTS;
+
+	/**
 	 * The feature id for the '<em><b>Types</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

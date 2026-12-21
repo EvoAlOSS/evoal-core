@@ -213,10 +213,15 @@ public class SampleCountTest {
 
         @ParameterizedTest(name = "{0}")
         @ValueSource(strings = {"'main'", "'limit-count'"})
-        public void aPipelineIsRejectedBeforeTheFileIsCreated(final String count) {
+        public void aPipelineIsRejectedBeforeTheFileIsCreated(final String pipeline) {
+            // given: evoal-lang rejects a pipeline as the number, but not a loop variable over pipelines
+            final String statements = "for p in [%s] begin write \"data.csv\" with p samples from executing "
+                                      + "['main']; end";
+
             // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                       () -> write(count));
+            final IllegalArgumentException e = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> run(statements.formatted(pipeline)));
 
             // then
             Assertions.assertTrue(e.getMessage().startsWith("The number of samples of 'write \"data.csv\"'"),

@@ -25,9 +25,6 @@
         <details key="nullFree" value="false"/>
       </eAnnotations>
     </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="constants" upperBound="-1"
-        eType="ecore:EClass definitions.ecore#//ConstantDefinition"
-        containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="enums" ordered="false"
         upperBound="-1" eType="ecore:EClass definitions.ecore#//EnumDefinition"
         containment="true">

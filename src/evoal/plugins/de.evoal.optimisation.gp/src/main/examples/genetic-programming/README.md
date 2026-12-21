@@ -31,8 +31,9 @@ and its constant itself, and the problem gives the inputs, the table and the tar
     the target `'y0'`. At the start of the run, every row is checked against the boundaries of
     `x0`. A variable of a tree names its input by its `'input'`, here always `"x0"`.
   - `'size-of-population' := 20`, `'number-of-offspring' := 20`, 20 generations.
-  - `'random-population'` with `'ramped-half-and-half'`: trees of depth 2 to 5 with at most
-    32 nodes, half of them full, half grown.
+  - The constant `'random-trees'` is the method that builds random trees:
+    `'ramped-half-and-half'` with trees of depth 2 to 5 and at most 32 nodes, half of them full,
+    half grown. The initial population and both checks below use it.
   - `'model-chromosome'` with `'subtree-crossover'` (probability 0.9, the crossover points are
     inner nodes with probability 0.9, Koza's 90/10 rule), `'subtree-mutation'` (probability
     0.2, new subtrees grown to depth 4 and 16 nodes) and `'gaussian-mutation'` of the constants

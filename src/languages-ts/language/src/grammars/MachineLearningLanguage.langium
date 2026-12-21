@@ -9,6 +9,8 @@ entry MachineLearningModuleRule returns MachineLearningModule:
     (imports += ImportRule)*
 
     'module' name = QualifiedName '{'
+        (constants += ConstantDefinitionRule)*
+
         task = TaskDescriptionRule
 
         (validation = ValidationPipelineDefinitionRule)?

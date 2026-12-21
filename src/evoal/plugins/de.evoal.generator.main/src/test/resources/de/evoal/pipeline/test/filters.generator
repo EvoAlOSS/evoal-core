@@ -4,6 +4,10 @@ import "definitions" from 'de.evoal.pipeline.misc';
 import "data" from 'de.evoal.pipeline.test.constrained';
 
 module 'de.evoal.pipeline.test.filters' {
+    const real 'limit' := 0.25;
+    const data 'tested' := data 'a';
+    const expression 'is-low' := 'tested' < 'limit';
+
     pipeline 'gap' [
         step {
             component 'condition-filter' {
@@ -31,6 +35,17 @@ module 'de.evoal.pipeline.test.filters' {
             component 'rejection-sampling' {
                 'maximum-consecutive-rejections' := 2;
                 'acceptance-probability' := data 'a';
+            }
+
+            reads [data 'a'];
+        }
+    ]
+
+    pipeline 'low' [
+        step {
+            component 'condition-filter' {
+                'maximum-consecutive-rejections' := 3;
+                'condition' := 'is-low';
             }
 
             reads [data 'a'];

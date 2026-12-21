@@ -86,9 +86,9 @@ module de.evoal.optimisation.constraint {
 
     /**
      * Declares a constraint of the optimisation problem, a comparison of two arithmetic
-     *   expressions over search features, objectives and numbers with one of the
-     *   operators {@code <}, {@code <=}, {@code >}, {@code >=} or {@code =}. An enum is no
-     *   number and cannot be used.
+     *   expressions over search features, objectives, numbers and constants that are numbers
+     *   with one of the operators {@code <}, {@code <=}, {@code >}, {@code >=} or {@code =}. An
+     *   enum is no number and cannot be used.
      *
      * <b>Parameters:</b>
      * <ol>

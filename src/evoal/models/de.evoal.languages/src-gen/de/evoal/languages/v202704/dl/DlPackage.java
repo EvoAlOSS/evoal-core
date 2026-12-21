@@ -91,6 +91,15 @@ public interface DlPackage extends EPackage
 	int DEFINITION_MODULE__NAME = BasePackage.MODULE__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DEFINITION_MODULE__CONSTANTS = BasePackage.MODULE__CONSTANTS;
+
+	/**
 	 * The feature id for the '<em><b>Types</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -109,22 +118,13 @@ public interface DlPackage extends EPackage
 	int DEFINITION_MODULE__FUNCTIONS = BasePackage.MODULE_FEATURE_COUNT + 1;
 
 	/**
-	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int DEFINITION_MODULE__CONSTANTS = BasePackage.MODULE_FEATURE_COUNT + 2;
-
-	/**
 	 * The feature id for the '<em><b>Enums</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int DEFINITION_MODULE__ENUMS = BasePackage.MODULE_FEATURE_COUNT + 3;
+	int DEFINITION_MODULE__ENUMS = BasePackage.MODULE_FEATURE_COUNT + 2;
 
 	/**
 	 * The number of structural features of the '<em>Definition Module</em>' class.
@@ -133,7 +133,7 @@ public interface DlPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int DEFINITION_MODULE_FEATURE_COUNT = BasePackage.MODULE_FEATURE_COUNT + 4;
+	int DEFINITION_MODULE_FEATURE_COUNT = BasePackage.MODULE_FEATURE_COUNT + 3;
 
 
 	/**
@@ -167,17 +167,6 @@ public interface DlPackage extends EPackage
 	 * @generated
 	 */
 	EReference getDefinitionModule_Functions();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.dl.DefinitionModule#getConstants <em>Constants</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Constants</em>'.
-	 * @see de.evoal.languages.v202704.dl.DefinitionModule#getConstants()
-	 * @see #getDefinitionModule()
-	 * @generated
-	 */
-	EReference getDefinitionModule_Constants();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.dl.DefinitionModule#getEnums <em>Enums</em>}'.
@@ -238,14 +227,6 @@ public interface DlPackage extends EPackage
 		 * @generated
 		 */
 		EReference DEFINITION_MODULE__FUNCTIONS = eINSTANCE.getDefinitionModule_Functions();
-
-		/**
-		 * The meta object literal for the '<em><b>Constants</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference DEFINITION_MODULE__CONSTANTS = eINSTANCE.getDefinitionModule_Constants();
 
 		/**
 		 * The meta object literal for the '<em><b>Enums</b></em>' containment reference list feature.

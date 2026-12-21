@@ -22,6 +22,7 @@
     <genClasses image="false" ecoreClass="base.ecore#//Module">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference base.ecore#//Module/imports"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute base.ecore#//Module/name"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference base.ecore#//Module/constants"/>
     </genClasses>
   </genPackages>
   <genPackages prefix="Definitions" basePackage="de.evoal.languages.v202704.base" ecorePackage="definitions.ecore#/">
@@ -281,7 +282,6 @@
     <genClasses ecoreClass="dl.ecore#//DefinitionModule">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/types"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/functions"/>
-      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/constants"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference dl.ecore#//DefinitionModule/enums"/>
     </genClasses>
   </genPackages>

@@ -6,8 +6,10 @@ import {
     isArrayExpression,
     isAndExpression,
     isComparisonExpression,
+    isConstantDefinition,
     isDataDescription,
     isDataDescriptionModule,
+    isExpression,
     isInstance,
     isMultiplyDivideModuloExpression,
     isNotExpression,
@@ -17,6 +19,7 @@ import {
     isPowerOfExpression,
     isTypeDefinitionReference,
     isUnaryAddOrSubtractExpression,
+    isValueDefinitionReference,
     isXorExpression,
     type AlgorithmInstance,
     type Call,
@@ -26,15 +29,17 @@ import {
     type EvoalAstType,
     type Expression,
     type Instance,
-    type ProblemInstance
+    type ProblemInstance,
+    type ValueDefinitionReference
 } from '../generated/ast.js';
 import type { ImportedModules } from '../imports.js';
-import { attributeExpressionOf } from '../interpreter/attribute-values.js';
+import { attributeExpressionOf, contentsOf } from '../interpreter/attribute-values.js';
 import { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import { textOfExpression } from '../interpreter/expression-text.js';
-import { isList, type Value } from '../interpreter/values.js';
+import { isList, isNumber, type Value } from '../interpreter/values.js';
 import { attributesOf } from '../scope-provider.js';
 import { describeType, isNumberType, type EvoalType } from '../types/evoal-type.js';
+import type { TypeChecks } from '../types/type-checks.js';
 import { operandTypeOf } from '../types/type-inference.js';
 
 /** The attribute that names the constraint group that a part of an algorithm handles. */
@@ -57,11 +62,14 @@ interface Violation {
  *   evaluates the constraint during the run.
  *
  * @param importedModules The modules that the documents import.
+ * @param typeChecks Decides whether the value of a constant has an error of its type already.
  */
-export function registerConstraintChecks(services: LangiumCoreServices, importedModules: ImportedModules): void {
+export function registerConstraintChecks(services: LangiumCoreServices,
+                                         importedModules: ImportedModules,
+                                         typeChecks: TypeChecks): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
         AlgorithmInstance: (algorithm, accept) => checkConstraintGroups(algorithm, importedModules, accept),
-        Call: checkConstraint,
+        Call: (call, accept) => checkConstraint(call, typeChecks, accept),
         ProblemInstance: (problem, accept) => checkDataOfTheProblem(problem, importedModules, accept)
     });
 }
@@ -69,19 +77,19 @@ export function registerConstraintChecks(services: LangiumCoreServices, imported
 /**
  * Reports each part of the comparison of a constraint that a run cannot use. A constraint is exactly one comparison
  *   with `<`, `<=`, `>`, `>=` or `=` of two arithmetic expressions (`+ - * / %`, powers, signs, parentheses) over
- *   number literals and data. Both sides are numbers by the types of the expressions: Java's `ConditionCompiler`
- *   compiles a side that is a boolean, a string or data that is no number, but the run then stops when it evaluates
- *   the constraint (`Constraint.valueOf`, a cast to `Number`). The reasons follow the messages of Java where it has
- *   one (see `README.md`, "Checks").
+ *   number literals, data and constants that are numbers, whose value can be a calculation. Both sides are numbers by
+ *   the types of the expressions: Java's `ConditionCompiler` compiles a side that is a boolean, a string or data that
+ *   is no number, but the run then stops when it evaluates the constraint (`Constraint.valueOf`, a cast to `Number`).
+ *   The reasons follow the messages of Java where it has one (see `README.md`, "Checks").
  */
-function checkConstraint(call: Call, accept: ValidationAcceptor): void {
+function checkConstraint(call: Call, typeChecks: TypeChecks, accept: ValidationAcceptor): void {
     const comparison = comparisonOf(call);
     if(comparison === undefined) {
         return;
     }
 
     const violations: Violation[] = [];
-    const hasComparison = new ConditionForm(violations).visit(comparison);
+    const hasComparison = new ConditionForm(violations, typeChecks).visit(comparison);
     if(violations.length === 0 && !hasComparison) {
         violations.push({
             node: comparison,
@@ -106,10 +114,17 @@ class ConditionForm {
     /** Whether a comparison was walked completely, as `kind` of Java is set. */
     private comparisonFound = false;
 
+    private readonly evaluator = new ConstantEvaluator();
+
     /** The kind of the comparison that was walked last, as `kind` of Java. */
     kind: ConstraintKind | undefined;
 
-    constructor(private readonly violations: Violation[]) {
+    /**
+     * @param violations The parts that cannot be used, to which the walk adds.
+     * @param typeChecks Decides whether the value of a constant has an error of its type already. Without it, a
+     *   constant with such an error is a violation as well.
+     */
+    constructor(private readonly violations: Violation[], private readonly typeChecks?: TypeChecks) {
     }
 
     /**
@@ -144,6 +159,8 @@ class ConditionForm {
             this.walk(expression.rightOperand);
         } else if(isUnaryAddOrSubtractExpression(expression)) {
             this.walk(expression.subExpression);
+        } else if(isNumberConstant(expression)) {
+            this.walkConstant(expression);
         } else if(!isTypeDefinitionReference(expression) && !isNumberLiteral(expression)) {
             this.reject(expression, `'${textOfExpression(expression)}' (${expression.$type}) is not supported.`);
         }
@@ -203,9 +220,44 @@ class ConditionForm {
         this.reject(side, `${reason}, and a constraint compares only numbers.`);
     }
 
+    /**
+     * Reports a constant whose value cannot be computed before the run, e.g. since it calls a function, or is no
+     *   number, e.g. since a constant of the type `expression` in it is a text. The value of a constant can be a
+     *   calculation, as Java evaluates it (`ParameterEvaluator`). A value that is wrong as it is written, e.g. a string
+     *   where a number is expected, has its error at the constant.
+     */
+    private walkConstant(reference: ValueDefinitionReference): void {
+        const evaluation = this.evaluator.evaluate(reference);
+        const isNumeric = evaluation.kind === 'value' && isNumber(evaluation.value);
+        const isIncomplete = evaluation.kind === 'notComputable' && evaluation.isIncomplete;
+        const hasOtherError = isIncomplete || evaluation.kind === 'invalid' || this.hasTypeError(reference);
+        if(!isNumeric && !hasOtherError) {
+            const name = reference.definition?.ref?.name;
+            const reason = evaluation.kind === 'value' ? 'is no number' : 'is not known before the run';
+            this.reject(reference, `the value of the constant '${name}' ${reason}.`);
+        }
+    }
+
+    /**
+     * @returns Whether the value of the constant, or of one that it uses, has an error of its type.
+     */
+    private hasTypeError(reference: ValueDefinitionReference): boolean {
+        return contentsOf(reference, isInstance).filter(isExpression)
+                                                .filter(({ $container }) => isConstantDefinition($container))
+                                                .some(value => this.typeChecks?.isWellTyped(value) === false);
+    }
+
     private reject(node: AstNode, reason: string): void {
         this.violations.push({ node, reason });
     }
+}
+
+/**
+ * @returns Whether the expression names a constant whose type is a number.
+ */
+function isNumberConstant(expression: Expression): expression is ValueDefinitionReference {
+    return isValueDefinitionReference(expression) && isConstantDefinition(expression.definition?.ref)
+           && isNumberType(operandTypeOf(expression));
 }
 
 /**

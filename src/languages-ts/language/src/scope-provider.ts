@@ -83,6 +83,8 @@ interface KnownNames {
  *   container of the reference (e.g. the module), relative to an imported module, and by its full
  *   name. A short name that two imported modules define is not found relative to them.
  * - Only the modules that the document imports itself are known, not those that they import.
+ * - A constant of the module hides one of an imported module with the same name, which is still found by its full name,
+ *   e.g. `search.limit`. This holds for the constants of all languages.
  * - A name finds the type that the grammar names, e.g. `of enum 'x'` only enums. The exception is
  *   `data 'x'`, which finds every data of a DDL, base or structured, while `instance 'x'` finds only
  *   structured data. Neither finds a type of a DL.

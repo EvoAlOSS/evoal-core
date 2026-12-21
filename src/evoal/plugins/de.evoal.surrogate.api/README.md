@@ -106,8 +106,8 @@ data set of a scheme holds per output and measure the mean and standard deviatio
 pooled value (the measure on the held-out rows of all parts together) and the values of the parts.
 The final model and its other values do not change. The splits use the random stream
 `de.evoal.surrogate.pipeline.resample/<scheme>@<path of the instance>` of the run (`core:seed`). A
-scheme or a block definition that is a constant of a DL file has the path of the place that uses it, so it
-draws the same numbers as one that is written there.
+scheme or a block definition that is a constant has the path of the place that uses it, so it draws the
+same numbers as one that is written there.
 
 ## Model files
 

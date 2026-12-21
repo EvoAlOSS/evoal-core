@@ -4,7 +4,6 @@
 package de.evoal.languages.v202704.dl;
 
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 
@@ -26,7 +25,6 @@ import org.eclipse.emf.common.util.EList;
  * <ul>
  *   <li>{@link de.evoal.languages.v202704.dl.DefinitionModule#getTypes <em>Types</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.dl.DefinitionModule#getFunctions <em>Functions</em>}</li>
- *   <li>{@link de.evoal.languages.v202704.dl.DefinitionModule#getConstants <em>Constants</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.dl.DefinitionModule#getEnums <em>Enums</em>}</li>
  * </ul>
  *
@@ -66,18 +64,6 @@ public interface DefinitionModule extends de.evoal.languages.v202704.base.Module
 	 * @generated
 	 */
 	EList<FunctionDefinition> getFunctions();
-
-	/**
-	 * Returns the value of the '<em><b>Constants</b></em>' containment reference list.
-	 * The list contents are of type {@link de.evoal.languages.v202704.base.definitions.ConstantDefinition}.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the value of the '<em>Constants</em>' containment reference list.
-	 * @see de.evoal.languages.v202704.dl.DlPackage#getDefinitionModule_Constants()
-	 * @model containment="true"
-	 * @generated
-	 */
-	EList<ConstantDefinition> getConstants();
 
 	/**
 	 * Returns the value of the '<em><b>Enums</b></em>' containment reference list.

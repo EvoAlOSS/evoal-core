@@ -1,4 +1,4 @@
-import type { AstNode } from 'langium';
+import { AstUtils, type AstNode } from 'langium';
 
 import {
     isConstantDefinition,
@@ -43,6 +43,38 @@ export function attributeExpressionOf(instance: Instance,
     return placed === undefined
            ? incomplete(`the default of the attribute '${name}' contains itself`)
            : computed(placed.expression);
+}
+
+/**
+ * Finds what a part of a file uses, e.g. the data that it names. It walks into the value of each constant that the node
+ *   refers to, also through other constants, as `Constants.contentsOf` of Java.
+ *
+ * @param isLeftOut Whether a node and its contents are left out.
+ * @returns The node and its contents in the order of the file, each reference to a constant followed by the value of
+ *   the constant and its contents. A constant that uses itself is not followed again in its own value.
+ */
+export function contentsOf(node: AstNode, isLeftOut: (node: AstNode) => boolean): AstNode[] {
+    const contents: AstNode[] = [];
+    const entered = new Set<AstNode>();
+    const add = (current: AstNode) => {
+        if(isLeftOut(current)) {
+            return;
+        }
+
+        contents.push(current);
+        AstUtils.streamContents(current).forEach(add);
+
+        const definition = isValueDefinitionReference(current) ? current.definition?.ref : undefined;
+        const isEntered = isConstantDefinition(definition) && !entered.has(definition);
+        if(isEntered && definition.value !== undefined) {
+            entered.add(definition);
+            add(definition.value);
+            entered.delete(definition);
+        }
+    };
+    add(node);
+
+    return contents;
 }
 
 /**

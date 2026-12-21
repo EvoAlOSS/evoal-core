@@ -13,6 +13,7 @@ import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
@@ -338,16 +339,19 @@ public class UseCaseDerivation {
 
     /**
      * @param step The component of a preparation step.
-     * @return The features that the step names, without those that only the run knows.
+     * @return The features that the step names, also through constants, without those that only the run knows.
      */
     private static List<DataDescription> featuresOf(final Instance step) {
         final Attribute attribute = step.findAttribute(FEATURES);
-        if(attribute == null || !(attribute.getValue() instanceof ArrayExpression features)) {
+        final Expression value = attribute == null ? null : attribute.getValue();
+        final Expression writtenValue = Constants.writtenValueOf(value);
+        if(!(writtenValue instanceof ArrayExpression features)) {
             return List.of();
         }
 
         return features.getValues()
                        .stream()
+                       .map(Constants::writtenValueOf)
                        .filter(TypeDefinitionReference.class::isInstance)
                        .map(TypeDefinitionReference.class::cast)
                        .map(TypeDefinitionReference::getDefinition)

@@ -1,0 +1,24 @@
+import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.optimisation.test.imported.types';
+
+module 'de.evoal.optimisation.test.constants.types' {
+    /**
+     * Data of a problem that names a list of data.
+     */
+    type 'test-columns' extends 'problem-data' {
+        /**
+         * The named data.
+         */
+        columns : array data;
+    }
+
+    /**
+     * Data of a problem that names data in an instance.
+     */
+    type 'test-tables' extends 'problem-data' {
+        /**
+         * The instance that names the data.
+         */
+        table : instance 'test-table';
+    }
+}

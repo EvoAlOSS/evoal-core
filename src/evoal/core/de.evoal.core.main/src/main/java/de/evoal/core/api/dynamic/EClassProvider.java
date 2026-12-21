@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.math3.util.Pair;
 
 import org.eclipse.emf.common.util.Diagnostic;
-import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -32,6 +31,7 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.v202704.base.definitions.BaseDataDescription;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
@@ -147,21 +147,19 @@ public class EClassProvider {
     }
 
     /**
-     * Adds the data that the elements and their contents name ({@code data 'x'}), in the order of
-     *   their occurrence. The contents of steps are left out: the standard steps of an MLL module
-     *   name only features of the learning task.
+     * Adds the data that the elements and their contents name ({@code data 'x'}), also through
+     *   constants, in the order of their occurrence. The contents of steps are left out: the
+     *   standard steps of an MLL module name only features of the learning task.
      */
     private static void addNamedData(final Collection<? extends EObject> elements, final Set<DataDescription> data) {
-        final TreeIterator<EObject> contents = EcoreUtil.getAllContents(elements, true);
-        while(contents.hasNext()) {
-            final EObject element = contents.next();
-            if(element instanceof Step) {
-                contents.prune();
-            } else if(element instanceof TypeDefinitionReference reference
-                      && reference.getDefinition() instanceof DataDescription description) {
-                data.add(description);
-            }
-        }
+        Constants.contentsOf(elements, Step.class::isInstance)
+                 .stream()
+                 .filter(TypeDefinitionReference.class::isInstance)
+                 .map(TypeDefinitionReference.class::cast)
+                 .map(TypeDefinitionReference::getDefinition)
+                 .filter(DataDescription.class::isInstance)
+                 .map(DataDescription.class::cast)
+                 .forEach(data::add);
     }
 
     /**
@@ -326,8 +324,8 @@ public class EClassProvider {
      *   the inputs, then the outputs, each in the order of the task definition,
      *   then the data that the resampling schemes of {@code assessing with} name,
      *   then the data that a written-out resampling use case names outside its
-     *   steps (e.g. the feature of {@code 'given-blocks'} in both), each in the
-     *   order of its occurrence.
+     *   steps (e.g. the feature of {@code 'given-blocks'} in both), also through
+     *   constants, each in the order of its occurrence.
      *
      * @param module The machine learning module.
      * @return The cached or newly created class.

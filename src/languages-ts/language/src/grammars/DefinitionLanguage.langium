@@ -8,7 +8,12 @@ import './BaseLanguage';
 entry DefinitionModelRule returns DefinitionModule:
     (imports += ImportRule)*
     'module' name = QualifiedName '{'
-        ((enums += EnumTypeDefinitionRule) | (types += ClassDefinitionRule) | (functions += FunctionDefinitionRule) | constants += ConstantDefinitionRule)*
+        (
+            (enums += EnumTypeDefinitionRule)
+            | (types += ClassDefinitionRule)
+            | (functions += FunctionDefinitionRule)
+            | (constants += DefinitionConstantRule)
+        )*
     '}'
 ;
 
@@ -21,89 +26,38 @@ ClassDefinitionRule returns ClassDefinition:
 
 AttributeDefinitionRule returns AttributeDefinition:
     (constraints += ConstraintRule)*
-    name = StringOrId ':' (optional ?= 'optional')? type = TypeRule (':=' initialisation = ExpressionRule)? ';'
-;
-
-TypeRule returns Type:
-    ArrayTypeRule
-    | BaseTypeRule
-    | TypeReferenceRule
-    | EnumReferenceRule
-    | ExpressionTypeRule
-    | LiteralTypeRule
-    | DataTypeRule
-    | PathTypeRule
-;
-
-BaseTypeRule returns BaseType:
-    StringTypeRule
-    | IntTypeRule
-    | RealTypeRule
-    | BooleanTypeRule
-    | VoidTypeRule
-;
-
-EnumReferenceRule returns EnumDefinitionReference:
-    'enum' definition = [EnumDefinition:QualifiedName]
-;
-
-TypeReferenceRule returns ClassDefinitionReference:
-    'instance' definition = [ClassDefinition:QualifiedName]
-;
-
-LiteralTypeRule returns LiteralType:
-    {LiteralType} 'literal'
-;
-
-DataTypeRule returns DataType:
-    {DataType} 'data'
-;
-
-PathTypeRule returns PathType:
-    {PathType} 'path'
-;
-
-StringTypeRule returns StringType:
-    {StringType} 'string'
-;
-
-ExpressionTypeRule returns ExpressionType:
-    {ExpressionType} 'expression'
+    name = StringOrId ':' (optional ?= 'optional')? type = DefinitionTypeRule
+        (':=' initialisation = ExpressionRule)? ';'
 ;
 
 /*
- * The type of whole numbers. 'int' is its old name, which a check reports as deprecated.
+ * A type of the DL: a shared one, or 'int', the old name of 'integer', which only the DL still accepts. A check reports
+ *   it as deprecated.
  */
-IntTypeRule returns IntType:
-    {IntType} ('integer' | 'int')
+DefinitionTypeRule returns Type:
+    DefinitionArrayTypeRule
+    | ElementaryTypeRule
+    | {IntType} 'int'
 ;
 
-RealTypeRule returns RealType:
-    {RealType} 'real'
-;
-
-BooleanTypeRule returns BooleanType:
-    {BooleanType} 'boolean'
-;
-
-VoidTypeRule returns VoidType:
-    {VoidType} 'void'
-;
-
-ArrayTypeRule returns ArrayType:
-    'array' elements = TypeRule
+DefinitionArrayTypeRule returns ArrayType:
+    'array' elements = DefinitionTypeRule
 ;
 
 FunctionDefinitionRule returns FunctionDefinition:
     (constraints += ConstraintRule)*
-    'def' type = TypeRule name = StringOrId '(' (parameters += ParameterRule (',' parameters += ParameterRule)*)? ')' ';'
+    'def' type = DefinitionTypeRule name = StringOrId
+        '(' (parameters += ParameterRule (',' parameters += ParameterRule)*)? ')' ';'
 ;
 
-ConstantDefinitionRule returns ConstantDefinition:
-    'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
+/*
+ * A constant as in the other languages, whose type can be written with 'int'.
+ */
+DefinitionConstantRule returns ConstantDefinition:
+    'const' type = DefinitionTypeRule name = StringOrId ':=' value = ExpressionRule ';'
 ;
 
 ParameterRule returns Parameter:
     (constraints += ConstraintRule)*
-    type = TypeRule name = StringOrId
+    type = DefinitionTypeRule name = StringOrId
 ;

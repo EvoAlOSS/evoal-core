@@ -2,11 +2,13 @@ import type { AstNode, LangiumCoreServices, Reference, ValidationAcceptor } from
 
 import {
     isPipelineDefinition,
+    isValueDefinitionReference,
     type ApplyStatement,
     type EvoalAstType,
     type PipelineStep,
     type ValueDefinitionReference
 } from '../generated/ast.js';
+import { isPipelineAsValue } from './pipeline-value-checks.js';
 
 /**
  * Registers the checks of the names of pipelines with the language: a step, a value, e.g. `execute('validation')`,
@@ -33,11 +35,13 @@ function checkPipelines(statement: ApplyStatement, accept: ValidationAcceptor): 
 }
 
 /**
- * Reports a step or a value that is the pipeline of a section that is missing.
+ * Reports a step or a value that is the pipeline of a section that is missing. A pipeline that is used as a value has
+ *   an error already.
  */
 function checkReference(node: PipelineStep | ValueDefinitionReference, accept: ValidationAcceptor): void {
+    const hasError = isValueDefinitionReference(node) && isPipelineAsValue(node);
     const name = missingSectionOf(node.definition);
-    if(name !== undefined) {
+    if(name !== undefined && !hasError) {
         accept('warning', messageFor(name), { node, property: 'definition' });
     }
 }

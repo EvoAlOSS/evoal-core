@@ -12,6 +12,7 @@ import {
     type Instance,
     type MachineLearningModule
 } from '../../generated/ast.js';
+import { contentsOf } from '../../interpreter/attribute-values.js';
 import { ConstantEvaluator } from '../../interpreter/constant-evaluator.js';
 import { isList, type Value } from '../../interpreter/values.js';
 import { checkModelFile } from '../model-file-checks.js';
@@ -150,20 +151,12 @@ function dataOutsideStepsOf(module: MachineLearningModule): DataDescription[] {
 }
 
 /**
- * @returns The data that the node and its contents name, without the contents of steps.
+ * @returns The data that the node and its contents name, also through constants, without the contents of steps.
  */
 function dataOutsideSteps(node: AstNode): DataDescription[] {
-    if(isStep(node)) {
-        return [];
-    }
-
-    const data = isTypeDefinitionReference(node) ? node.definition?.ref : undefined;
-    const own = isDataDescription(data) ? [data] : [];
-    const contents = AstUtils.streamContents(node)
-                             .toArray()
-                             .flatMap(dataOutsideSteps);
-
-    return [...own, ...contents];
+    return contentsOf(node, isStep).map(content => isTypeDefinitionReference(content) ? content.definition?.ref
+                                                                                       : undefined)
+                                   .filter(isDataDescription);
 }
 
 /**

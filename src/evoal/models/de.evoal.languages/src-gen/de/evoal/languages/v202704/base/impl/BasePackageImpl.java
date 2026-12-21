@@ -244,6 +244,17 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage
 	 * @generated
 	 */
 	@Override
+	public EReference getModule_Constants()
+	{
+		return (EReference)moduleEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public BaseFactory getBaseFactory()
 	{
 		return (BaseFactory)getEFactoryInstance();
@@ -276,6 +287,7 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage
 		moduleEClass = createEClass(MODULE);
 		createEReference(moduleEClass, MODULE__IMPORTS);
 		createEAttribute(moduleEClass, MODULE__NAME);
+		createEReference(moduleEClass, MODULE__CONSTANTS);
 	}
 
 	/**
@@ -302,6 +314,9 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage
 		setNsPrefix(eNS_PREFIX);
 		setNsURI(eNS_URI);
 
+		// Obtain other dependent packages
+		DefinitionsPackage theDefinitionsPackage = (DefinitionsPackage)EPackage.Registry.INSTANCE.getEPackage(DefinitionsPackage.eNS_URI);
+
 		// Create type parameters
 
 		// Set bounds for type parameters
@@ -316,6 +331,7 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage
 		initEClass(moduleEClass, de.evoal.languages.v202704.base.Module.class, "Module", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getModule_Imports(), this.getImport(), null, "imports", null, 0, -1, de.evoal.languages.v202704.base.Module.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getModule_Name(), ecorePackage.getEString(), "name", null, 1, 1, de.evoal.languages.v202704.base.Module.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getModule_Constants(), theDefinitionsPackage.getConstantDefinition(), null, "constants", null, 0, -1, de.evoal.languages.v202704.base.Module.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -336,6 +352,13 @@ public class BasePackageImpl extends EPackageImpl implements BasePackage
 		String source = "http://www.eclipse.org/OCL/Collection";
 		addAnnotation
 		  (getModule_Imports(),
+		   source,
+		   new String[]
+		   {
+			   "nullFree", "false"
+		   });
+		addAnnotation
+		  (getModule_Constants(),
 		   source,
 		   new String[]
 		   {

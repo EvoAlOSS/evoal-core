@@ -29,7 +29,8 @@ module 'search' {
     }
 
     configure 'cma-es' for 'rosenbrock' {
-        'initial-step-size' := 3.0;
+        // 0.3 times the width of the search interval, whose limit the DDL declares
+        'initial-step-size' := 0.3 * (2 * limit);
         'covariance-model' := 'full-covariance' {};
         'restart-strategy' := 'ipop-restart' { 'population-factor' := 2.0; };
         termination := 'cma-es-termination' {};

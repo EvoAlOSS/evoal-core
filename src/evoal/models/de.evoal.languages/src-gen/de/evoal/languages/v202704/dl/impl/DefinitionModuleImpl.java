@@ -4,7 +4,6 @@
 package de.evoal.languages.v202704.dl.impl;
 
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
-import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 
@@ -35,7 +34,6 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * <ul>
  *   <li>{@link de.evoal.languages.v202704.dl.impl.DefinitionModuleImpl#getTypes <em>Types</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.dl.impl.DefinitionModuleImpl#getFunctions <em>Functions</em>}</li>
- *   <li>{@link de.evoal.languages.v202704.dl.impl.DefinitionModuleImpl#getConstants <em>Constants</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.dl.impl.DefinitionModuleImpl#getEnums <em>Enums</em>}</li>
  * </ul>
  *
@@ -62,16 +60,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 	 * @ordered
 	 */
 	protected EList<FunctionDefinition> functions;
-
-	/**
-	 * The cached value of the '{@link #getConstants() <em>Constants</em>}' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getConstants()
-	 * @generated
-	 * @ordered
-	 */
-	protected EList<ConstantDefinition> constants;
 
 	/**
 	 * The cached value of the '{@link #getEnums() <em>Enums</em>}' containment reference list.
@@ -140,21 +128,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 	 * @generated
 	 */
 	@Override
-	public EList<ConstantDefinition> getConstants()
-	{
-		if (constants == null)
-		{
-			constants = new EObjectContainmentEList<ConstantDefinition>(ConstantDefinition.class, this, DlPackage.DEFINITION_MODULE__CONSTANTS);
-		}
-		return constants;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public EList<EnumDefinition> getEnums()
 	{
 		if (enums == null)
@@ -178,8 +151,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 				return ((InternalEList<?>)getTypes()).basicRemove(otherEnd, msgs);
 			case DlPackage.DEFINITION_MODULE__FUNCTIONS:
 				return ((InternalEList<?>)getFunctions()).basicRemove(otherEnd, msgs);
-			case DlPackage.DEFINITION_MODULE__CONSTANTS:
-				return ((InternalEList<?>)getConstants()).basicRemove(otherEnd, msgs);
 			case DlPackage.DEFINITION_MODULE__ENUMS:
 				return ((InternalEList<?>)getEnums()).basicRemove(otherEnd, msgs);
 		}
@@ -200,8 +171,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 				return getTypes();
 			case DlPackage.DEFINITION_MODULE__FUNCTIONS:
 				return getFunctions();
-			case DlPackage.DEFINITION_MODULE__CONSTANTS:
-				return getConstants();
 			case DlPackage.DEFINITION_MODULE__ENUMS:
 				return getEnums();
 		}
@@ -227,10 +196,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 				getFunctions().clear();
 				getFunctions().addAll((Collection<? extends FunctionDefinition>)newValue);
 				return;
-			case DlPackage.DEFINITION_MODULE__CONSTANTS:
-				getConstants().clear();
-				getConstants().addAll((Collection<? extends ConstantDefinition>)newValue);
-				return;
 			case DlPackage.DEFINITION_MODULE__ENUMS:
 				getEnums().clear();
 				getEnums().addAll((Collection<? extends EnumDefinition>)newValue);
@@ -255,9 +220,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 			case DlPackage.DEFINITION_MODULE__FUNCTIONS:
 				getFunctions().clear();
 				return;
-			case DlPackage.DEFINITION_MODULE__CONSTANTS:
-				getConstants().clear();
-				return;
 			case DlPackage.DEFINITION_MODULE__ENUMS:
 				getEnums().clear();
 				return;
@@ -279,8 +241,6 @@ public class DefinitionModuleImpl extends ModuleImpl implements DefinitionModule
 				return types != null && !types.isEmpty();
 			case DlPackage.DEFINITION_MODULE__FUNCTIONS:
 				return functions != null && !functions.isEmpty();
-			case DlPackage.DEFINITION_MODULE__CONSTANTS:
-				return constants != null && !constants.isEmpty();
 			case DlPackage.DEFINITION_MODULE__ENUMS:
 				return enums != null && !enums.isEmpty();
 		}

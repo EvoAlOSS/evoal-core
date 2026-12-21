@@ -28,7 +28,7 @@ import java.util.Map;
  * <p>
  * A reference to a constant with an instance, or with a list of instances, becomes a copy of the constant's
  *   value. So each use has instances of its own in the place of the use, as in an OL file, and the path that names
- *   the random stream of an instance does not depend on the other constants of the DL module.
+ *   the random stream of an instance does not depend on the other constants of its module.
  */
 @Slf4j
 public class ExpressionConverter extends ExpressionsSwitch<Expression> {

@@ -21,15 +21,16 @@ compares it with the linkage that CMA-ES learned.
 
 ## Files
 
-- `search.ddl`: the variables with their bounds, the function value `y:0`, and the declared
-  linkage in `constraints:`.
+- `search.ddl`: the constant `limit`, the variables with their bounds `-limit` and `limit`, the
+  function value `y:0`, and the declared linkage in `constraints:`.
 - `search.ol`: the problem and the configuration of CMA-ES:
-  - `'initial-step-size' := 3.0`: sigma_0, 0.3 times the width of the search interval as the
-    tutorial suggests;
-  - `'full-covariance'`: a full covariance matrix;
+  - `'initial-step-size' := 0.3 * (2 * limit)`: sigma_0 = 3, 0.3 times the width of the search
+    interval as the tutorial suggests. The constant `limit` comes from `search.ddl`, so the step
+    size follows the bounds.
+  - `'full-covariance'`: a full covariance matrix.
   - `'ipop-restart'`: a run that a termination criterion of CMA-ES ends is restarted with a
-    doubled population;
-  - `'cma-es-termination' {}`: the termination criteria of the tutorial with their defaults;
+    doubled population.
+  - `'cma-es-termination' {}`: the termination criteria of the tutorial with their defaults.
   - the search ends after 5000 evaluations, or when the best candidate is below 1e-10
     (`'target-value'`).
 

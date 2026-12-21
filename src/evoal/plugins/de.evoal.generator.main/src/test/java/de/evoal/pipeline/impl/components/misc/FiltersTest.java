@@ -1052,6 +1052,54 @@ public class FiltersTest {
     }
 
     @Nested
+    @DisplayName("given a condition in a constant that names data 'a' by another constant")
+    public class GivenAConstantCondition {
+        private final GeneratorModule module =
+                LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/filters.generator");
+
+        /**
+         * The condition of the step of 'low': the constant 'is-low', data 'a' < 0.25.
+         */
+        private final Expression condition = attributeOfStep(module, 3, "condition");
+
+        private final Space pipeline = pipelineOf(module);
+
+        @Test
+        public void aConditionOnUnreadDataStopsAtStartUp() {
+            // given
+            final Space unread = reads(pipeline, "b");
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                    () -> new ConditionFilter(10, condition, pipeline, unread));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The condition ''is-low'' uses the data ['a'], which the step does not read.",
+                                    message);
+        }
+
+        @Test
+        public void theConditionIsEvaluatedForEachRow() throws InitializationException {
+            // given
+            final Space read = reads(pipeline, "a");
+            final ConditionFilter filter = new ConditionFilter(10, condition, pipeline, read);
+            final TypedEObject low = row(pipeline, "a", 0.1);
+            final TypedEObject high = row(pipeline, "a", 0.9);
+
+            // when
+            final boolean lowPasses = filter.test(low);
+            final boolean highPasses = filter.test(high);
+            final boolean lowPassesAgain = filter.test(low);
+
+            // then
+            Assertions.assertTrue(lowPasses);
+            Assertions.assertFalse(highPasses);
+            Assertions.assertTrue(lowPassesAgain);
+        }
+    }
+
+    @Nested
     @DisplayName("given the acceptance probability data 'a'")
     public class GivenAnAcceptanceProbability {
         private final GeneratorModule module =

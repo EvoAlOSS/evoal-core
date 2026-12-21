@@ -676,16 +676,15 @@ const LISTS = `
  * @returns The diagnostics of a generator step with the instance, each with the text that it is at. The type of the
  *   instance has the annotations. Its default for `'steps'` is a list without entries.
  *
- * @param constants Constants that the instance can use. Their DL file imports the data, which is an error of that file,
- *   since only such a constant can name data.
+ * @param constants Constants of the module that the instance can use.
  */
 async function listDiagnostics(annotations: string, instance: string, constants = ''): Promise<string[]> {
     const text = `
-        import "definitions" from 'constants';
         import "definitions" from 'lists';
         import "definitions" from 'types';
         import "data" from 'data';
         module 'test' {
+            ${constants}
             pipeline 'p' [ step { component ${instance} } ]
             begin
             end
@@ -702,11 +701,6 @@ async function listDiagnostics(annotations: string, instance: string, constants 
                     'steps' : instance 'steps' := 'fixed' { 'sizes' := []; };
                 }
             }`,
-        'constants.dl': `
-            import "definitions" from 'de.evoal.core.constraints';
-            import "definitions" from 'lists';
-            import "data" from 'data';
-            module 'constants' { ${constants} }`,
         'test.generator': text
     });
     const diagnostics = await workspace.validate('test.generator');
@@ -797,7 +791,7 @@ describe('given @RequiresOneEntryPerData', () => {
     test.each([
         [[], "needs an entry in 'entries' for 'plain' and 'level'"],
         [['plain'], "needs an entry in 'entries' for 'level'"]
-    ])('a constant list with entries for %j is rejected at the type of the instance', async (data, message) => {
+    ])('a constant list with entries for %j is rejected at the instance with the type', async (data, message) => {
         // given
         const constants = `const array instance 'entry' 'listed' := ${entriesFor(...data)};`;
         const instance = "'component' { 'features' := [data 'plain', data 'level']; 'entries' := 'listed'; }";
@@ -1010,19 +1004,17 @@ describe('given @FitsRepresentation', () => {
         ]);
     });
 
-    test('a wrong value in the default of a type is rejected at the type of the instance', async () => {
+    test('a wrong value in the default of a type is rejected at the instance with the type', async () => {
         // given
-        const type = `${annotation.replace('"entries"', '"defaults"')}
-                      type 'sub-component' extends 'component' {
-                          'defaults' : array instance 'entry' := [${entry('level', '0.5')}];
-                      }`;
+        const type = `type 'half' extends 'entry' { 'val' : literal := 0.5; } ${annotation}`;
+        const wrong = "'half' { 'var' := data 'level'; }";
 
         // when
-        const diagnostics = await listDiagnostics('', "'sub-component' {}", type);
+        const diagnostics = await listDiagnostics(type, `'component' { 'entries' := [${wrong}]; }`);
 
         // then
         expect(diagnostics).toEqual([
-            `error: 'sub-component' has the value 0.5 in 'defaults' for 'level', but ${integer}. at 'sub-component'`
+            `error: 'component' has the value 0.5 in 'entries' for 'level', but ${integer}. at ${wrong}`
         ]);
     });
 
@@ -1541,18 +1533,11 @@ describe("given a 'one-exchange-neighbourhood'", () => {
 describe('given @InvertibleOnOutputs', () => {
     /**
      * @returns The diagnostics of an MLL module with a preparation step of the type. Its features are the feature or a
-     *   constant list.
+     *   constant list of the module.
      */
     async function preparationDiagnostics(type: string, feature: string): Promise<string[]> {
         const features = feature.startsWith('constant') ? `'${feature}'` : `[data '${feature}']`;
         workspace.write({
-            'constants.dl': `
-                import "data" from 'data';
-                module 'constants' {
-                    const data 'one' := data 'lower';
-                    const array data 'constant-input' := [data 'plain'];
-                    const array data 'constant-output' := [data 'plain', 'one'];
-                }`,
             'de/evoal/surrogate/pipeline.dl': `
                 module 'de.evoal.surrogate.pipeline' {
                     type InvertibleOnOutputs {}
@@ -1562,10 +1547,13 @@ describe('given @InvertibleOnOutputs', () => {
                     type 'model' {}
                 }`,
             'test.mll': `
-                import "definitions" from 'constants';
                 import "definitions" from 'de.evoal.surrogate.pipeline';
                 import "data" from 'data';
                 module 'test' {
+                    const data 'one' := data 'lower';
+                    const array data 'constant-input' := [data 'plain'];
+                    const array data 'constant-output' := [data 'plain', 'one'];
+
                     specify learning-task {
                         input features 'plain'
                         output features 'lower'

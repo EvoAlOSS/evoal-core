@@ -938,10 +938,12 @@ supports. Objectives and the features of `'ranged-correlation'(…)` are real or
 
 The constraints are declared in the `constraints` section of the DDL with
 `constraint(comparison, "group")` (`de.evoal.optimisation.constraint`). A comparison
-compares two arithmetic expressions over the search features and the objectives with
-`<`, `<=`, `>`, `>=` or `=`. The `ConstraintCompiler` brings it into the normal form
-g >= 0 (inequality) or g = 0 (equality) (`api.constraints.Constraint`) and keeps the
-linear form if g is affine in the search features (`LinearForm`, needed by the repairs).
+compares two arithmetic expressions over the search features, the objectives, numbers and
+constants that are numbers with `<`, `<=`, `>`, `>=` or `=`, e.g.
+`constraint(data 'x' <= limit, "region")` with `const real limit := 5.12;`. The
+`ConstraintCompiler` brings it into the normal form g >= 0 (inequality) or g = 0 (equality)
+(`api.constraints.Constraint`) and keeps the linear form if g is affine in the search
+features (`LinearForm`, needed by the repairs).
 A constraint on an enum stops EvoAl at start-up.
 `'standard-deviation'(data 'x', sigma)` declares the measurement uncertainty of a feature.
 The constraints are numbered from 1 in the order of the DDL.

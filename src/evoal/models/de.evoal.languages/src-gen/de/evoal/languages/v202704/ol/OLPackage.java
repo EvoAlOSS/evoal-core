@@ -91,6 +91,15 @@ public interface OLPackage extends EPackage
 	int OPTIMISATION_MODULE__NAME = BasePackage.MODULE__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int OPTIMISATION_MODULE__CONSTANTS = BasePackage.MODULE__CONSTANTS;
+
+	/**
 	 * The feature id for the '<em><b>Algorithm</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

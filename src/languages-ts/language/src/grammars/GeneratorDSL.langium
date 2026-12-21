@@ -9,6 +9,8 @@ entry GeneratorModuleRule returns GeneratorModule:
     (imports += ImportRule)*
 
     'module' name = QualifiedName '{'
+        (constants += ConstantDefinitionRule)*
+
         (pipelines += PipelineDefinitionRule)*
 
         body = BodyRule

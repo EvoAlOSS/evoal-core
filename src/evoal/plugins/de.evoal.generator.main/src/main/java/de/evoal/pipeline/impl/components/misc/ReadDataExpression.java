@@ -1,13 +1,15 @@
 package de.evoal.pipeline.impl.components.misc;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.languages.base.DynamicSwitch;
+import de.evoal.languages.interpreter.Constants;
 import de.evoal.languages.interpreter.InvalidComparisonException;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Expression;
@@ -20,8 +22,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * An expression attribute of a filter that is evaluated on the read data of every row, e.g. the
- *   {@code 'condition'} of {@code 'condition-filter'}. It may only use data the step reads; other
- *   data stops the run at start-up.
+ *   {@code 'condition'} of {@code 'condition-filter'}. It may only use data the step reads. Other
+ *   data stops the run at start-up, also data that only a constant of the expression names.
  */
 final class ReadDataExpression {
     /**
@@ -77,16 +79,16 @@ final class ReadDataExpression {
     }
 
     private void requireRead() throws InitializationException {
-        final Set<String> unread = new TreeSet<>();
-        final Consumer<EObject> check = element -> element.eCrossReferences()
-                                                          .stream()
-                                                          .filter(DataDescription.class::isInstance)
-                                                          .map(DataDescription.class::cast)
-                                                          .filter(description -> !readData.containsKey(description))
-                                                          .forEach(description -> unread.add("'" + description.getName() + "'"));
-
-        check.accept(expression);
-        expression.eAllContents().forEachRemaining(check);
+        final List<Expression> expressions = List.of(expression);
+        final Set<String> unread =
+                Constants.contentsOf(expressions, element -> false)
+                         .stream()
+                         .flatMap(element -> element.eCrossReferences().stream())
+                         .filter(DataDescription.class::isInstance)
+                         .map(DataDescription.class::cast)
+                         .filter(description -> !readData.containsKey(description))
+                         .map(description -> "'" + description.getName() + "'")
+                         .collect(Collectors.toCollection(TreeSet::new));
 
         if(!unread.isEmpty()) {
             throw new InitializationException("The " + attribute + " '" + text() + "' uses the data " + unread

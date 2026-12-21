@@ -9,6 +9,8 @@ entry OptimisationModelRule returns OptimisationModule:
     (imports += ImportRule)*
 
     'module' name = QualifiedName '{'
+        (constants += ConstantDefinitionRule)*
+
         (problem = ProblemRule)?
 
         (algorithm = AlgorithmInstanceRule)?

@@ -6,7 +6,16 @@ import "data" from 'surrogate';
 
 module 'training-data' {
 	/**
-	 * The grid x:0 = 250, 260, ..., 350 and y:0 = 20000 + 30 (x:0 - 250) - 0.4 (x:0 - 250)².
+	 * The numbers of the function y:0 = level + slope (x:0 - start) - curvature (x:0 - start)², which
+	 * both pipelines compute.
+	 */
+	const real level := 20000.0;
+	const real slope := 30.0;
+	const real curvature := 0.4;
+	const real start := 250.0;
+
+	/**
+	 * The grid x:0 = 250, 260, ..., 350 and the function.
 	 */
 	pipeline 'training' [
 		step {
@@ -19,13 +28,13 @@ module 'training-data' {
 					},
 					'expression-based-sequence' {
 						variable     := data 'x:0';
-						initial      := 250.0;
-						'expression' := 250.0 + 10.0 * data 'k';
+						initial      := start;
+						'expression' := start + 10.0 * data 'k';
 					},
 					'expression-based-sequence' {
 						variable     := data 'y:0';
-						initial      := 20000.0;
-						'expression' := 20000.0 + 30.0 * (data 'x:0' - 250.0) - 0.4 * (data 'x:0' - 250.0) * (data 'x:0' - 250.0);
+						initial      := level;
+						'expression' := level + slope * (data 'x:0' - start) - curvature * (data 'x:0' - start) * (data 'x:0' - start);
 					}
 				];
 			}
@@ -54,7 +63,7 @@ module 'training-data' {
 					'expression-based-sequence' {
 						variable     := data 'y:0';
 						initial      := 20140.0;
-						'expression' := 20000.0 + 30.0 * (data 'x:0' - 250.0) - 0.4 * (data 'x:0' - 250.0) * (data 'x:0' - 250.0);
+						'expression' := level + slope * (data 'x:0' - start) - curvature * (data 'x:0' - start) * (data 'x:0' - start);
 					}
 				];
 			}

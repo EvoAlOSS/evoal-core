@@ -7,40 +7,45 @@ import "definitions" from 'de.evoal.optimisation.constraint';
  *   correlation of x:0 and x:1 and a building block of x:2, x:3 and x:4.
  */
 module search {
+    /**
+     * Every variable lies in [-limit, limit]. The initial step size of the search depends on it.
+     */
+    const real limit := 5.0;
+
     data:
         /**
          * First variable.
          */
-        @LowerBoundary { boundary := -5.0; inclusive := true; }
-        @UpperBoundary { boundary := 5.0; inclusive := true; }
+        @LowerBoundary { boundary := -limit; inclusive := true; }
+        @UpperBoundary { boundary := limit; inclusive := true; }
         quotient real data 'x:0';
 
         /**
          * Second variable.
          */
-        @LowerBoundary { boundary := -5.0; inclusive := true; }
-        @UpperBoundary { boundary := 5.0; inclusive := true; }
+        @LowerBoundary { boundary := -limit; inclusive := true; }
+        @UpperBoundary { boundary := limit; inclusive := true; }
         quotient real data 'x:1';
 
         /**
          * Third variable.
          */
-        @LowerBoundary { boundary := -5.0; inclusive := true; }
-        @UpperBoundary { boundary := 5.0; inclusive := true; }
+        @LowerBoundary { boundary := -limit; inclusive := true; }
+        @UpperBoundary { boundary := limit; inclusive := true; }
         quotient real data 'x:2';
 
         /**
          * Fourth variable.
          */
-        @LowerBoundary { boundary := -5.0; inclusive := true; }
-        @UpperBoundary { boundary := 5.0; inclusive := true; }
+        @LowerBoundary { boundary := -limit; inclusive := true; }
+        @UpperBoundary { boundary := limit; inclusive := true; }
         quotient real data 'x:3';
 
         /**
          * Fifth variable.
          */
-        @LowerBoundary { boundary := -5.0; inclusive := true; }
-        @UpperBoundary { boundary := 5.0; inclusive := true; }
+        @LowerBoundary { boundary := -limit; inclusive := true; }
+        @UpperBoundary { boundary := limit; inclusive := true; }
         quotient real data 'x:4';
 
         /**

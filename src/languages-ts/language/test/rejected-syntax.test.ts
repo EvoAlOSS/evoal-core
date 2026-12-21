@@ -24,7 +24,75 @@ const LEARNING_TASK = 'specify learning-task { input features x output features 
 const DEFINITIONS_IMPORT = "import \"definitions\" from 'a.b.c';";
 const UNQUOTED_IMPORT = 'import "definitions" from a.b.c;';
 
+/** The keywords that a constant brings into every language: 'const' and the names of the types. */
+const KEYWORDS_OF_CONSTANTS = [
+    'const', 'integer', 'real', 'string', 'boolean', 'void', 'array', 'enum', 'literal', 'expression', 'data', 'path',
+    'instance'
+];
+
+/** A constant of each type, the value of an instance and constants that use others. */
+const CONSTANTS = [
+    'const integer c := 1;',
+    'const real c := 2 * other;',
+    'const string c := "a";',
+    'const boolean c := true;',
+    'const array real c := [1.0];',
+    'const array array integer c := [[1]];',
+    'const data c := data x;',
+    "const path c := path \"a\";",
+    'const literal c := 1;',
+    'const expression c := data x + 1;',
+    'const enum e c := e.a;',
+    'const instance t c := t { a := 1; };',
+    'const real c := 1.0; const real d := c;'
+];
+
+/** 'int' is only the old name of a type in the DL. */
+const INT_CONSTANTS = ['const int c := 1;', 'const array int c := [1];', "const 'integer' c := 1;"];
+
+/** The modules of the languages whose constants stand at the start of the module, with their other contents. */
+const MODULES_WITH_CONSTANTS = [
+    ['the DDL', 'test.ddl', "types: quotient type 't'; data: quotient real data 'x'; constraints: c(1);"],
+    ['the OL', 'test.ol', `${PROBLEM}} ${ALGORITHM}}`],
+    ['the generator language', 'test.generator', 'pipeline p [ ] begin end'],
+    ['the MLL', 'test.mll', `${LEARNING_TASK} specify validation steps [] specify model m {}`]
+];
+
+/** #409: the constants of these languages stand before everything else. */
+const CASES_OF_CONSTANTS = MODULES_WITH_CONSTANTS.flatMap(([language, fileName, contents]): SyntaxCase[] => [
+    {
+        situation: `constants at the start of a module of ${language}`,
+        fileName,
+        module: `module test { %s ${contents} }`,
+        accepted: ['', ...CONSTANTS],
+        rejected: [...INT_CONSTANTS, 'const real c;', 'const c := 1.0;', '@A {} const real c := 1.0;', 'constants:']
+    },
+    {
+        situation: `constants after the other contents of a module of ${language}`,
+        fileName,
+        module: `module test { ${contents} %s }`,
+        accepted: [''],
+        rejected: ['const real c := 1.0;']
+    },
+    {
+        situation: `the keywords of constants as names in ${language}`,
+        fileName,
+        module: `module test { const real %s := 1.0; ${contents} }`,
+        accepted: [...KEYWORDS_OF_CONSTANTS.map(keyword => `'${keyword}'`), 'int', 'def', 'extends', 'optional'],
+        rejected: KEYWORDS_OF_CONSTANTS
+    }
+]);
+
 const CASES: SyntaxCase[] = [
+    ...CASES_OF_CONSTANTS,
+    {
+        // #409: the DL has no order of its definitions
+        situation: 'constants between the definitions of the DL',
+        fileName: 'test.dl',
+        module: 'module test { type t { a : real; } %s type u { a : real; } }',
+        accepted: ['', ...CONSTANTS, 'const int c := 1;', 'const array int c := [1];'],
+        rejected: ['const real c;', 'const c := 1.0;']
+    },
     {
         // #395: the lexer commits to an exponent on 'E', so exa needs a space
         situation: 'a number',
@@ -71,7 +139,7 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the OL',
         fileName: 'test.ol',
         module: "module test { configure 'a' for 'p' { %s := %s; } }",
-        accepted: ['real', 'ordinal', 'enum', 'type', 'abstract', 'def'],
+        accepted: ['ordinal', 'nominal', 'type', 'abstract', 'def', 'int'],
         rejected: ['specify']
     },
     {
@@ -79,7 +147,7 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the generator language',
         fileName: 'test.generator',
         module: 'module test { pipeline %s [ ] begin end }',
-        accepted: ['real', 'ordinal', 'enum', 'type', 'abstract', 'def'],
+        accepted: ['ordinal', 'nominal', 'type', 'abstract', 'def', 'int'],
         rejected: ['pipeline']
     },
     {

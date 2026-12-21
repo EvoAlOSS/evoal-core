@@ -95,6 +95,15 @@ public interface MllPackage extends EPackage
 	int MACHINE_LEARNING_MODULE__NAME = BasePackage.MODULE__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Constants</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MACHINE_LEARNING_MODULE__CONSTANTS = BasePackage.MODULE__CONSTANTS;
+
+	/**
 	 * The feature id for the '<em><b>Task</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

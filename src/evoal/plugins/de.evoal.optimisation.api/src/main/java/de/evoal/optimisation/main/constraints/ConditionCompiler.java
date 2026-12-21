@@ -12,7 +12,9 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.languages.ExpressionText;
+import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.core.api.math.EvoalMath;
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.definitions.EnumDataDescription;
 import de.evoal.languages.v202704.base.definitions.TypeDefinition;
@@ -31,6 +33,7 @@ import de.evoal.languages.v202704.base.expressions.PartialComparisonExpression;
 import de.evoal.languages.v202704.base.expressions.PowerOfExpression;
 import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.UnaryAddOrSubtractExpression;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.base.expressions.XorExpression;
 import de.evoal.languages.v202704.base.expressions.util.ExpressionsSwitch;
 
@@ -44,8 +47,9 @@ import de.evoal.optimisation.api.constraints.LinearForm;
  *   {@code a > b}, {@code a >= b} and {@code a = b} become {@code a - b},
  *   {@code a < b} and {@code a <= b} become {@code b - a}. The comparison is the only one of the
  *   constraint. The operands are arithmetic expressions ({@code + - * / %}, powers, unary
- *   signs, parentheses) over numbers, search features and objectives. Logical operators,
- *   {@code !=}, calls, strings, booleans and references to other data are rejected.
+ *   signs, parentheses) over numbers, constants that are numbers, search features and
+ *   objectives. Logical operators, {@code !=}, calls, strings, booleans and references to other data
+ *   are rejected.
  * <p>
  * Alongside the function, the compiler tracks whether g is affine in the search features
  *   (sums of features multiplied by constants), which repairs need.
@@ -243,6 +247,18 @@ final class ConditionCompiler extends ExpressionsSwitch<ConditionCompiler.Term> 
                                      .count();
 
         return negations % 2 == 0 ? operand : operand.negated();
+    }
+
+    @Override
+    public Term caseValueDefinitionReference(final ValueDefinitionReference object) {
+        if(!(object.getDefinition() instanceof ConstantDefinition)) {
+            return defaultCase(object);
+        }
+
+        final double value = ParameterEvaluator.evaluate(object, Number.class, "number")
+                                               .doubleValue();
+
+        return Term.constant(value);
     }
 
     @Override

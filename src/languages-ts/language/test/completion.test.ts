@@ -158,6 +158,15 @@ describe('given the type of whole numbers', () => {
         expect(keywords).not.toContain('int');
     });
 
+    test.each(['ddl', 'ol', 'generator', 'mll'])('integer is proposed for a constant of a %s file', async extension => {
+        // when
+        const keywords = await keywordsAt(`test/constant.${extension}`, `module 'test' { const ${CURSOR}`);
+
+        // then
+        expect(keywords).toContain('integer');
+        expect(keywords).not.toContain('int');
+    });
+
     test('a type with the name integer is proposed in quotes', async () => {
         // given
         const text = `module 'test' { type 'integer' {} type 'T' extends ${CURSOR} }`;

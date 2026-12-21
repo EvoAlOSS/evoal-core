@@ -6,6 +6,16 @@ import "definitions" from 'gp-example';
 import "data" from 'gp-example';
 
 module example {
+    /**
+     * The builder of the random trees, both of the initial population and of the candidates that
+     *   replace rejected ones.
+     */
+    const instance 'tree-method' 'random-trees' := 'ramped-half-and-half' {
+        'minimum-depth' := 2;
+        'maximum-depth' := 5;
+        'maximum-size' := 32;
+    };
+
     specify problem 'regression-function-search' {
         search for data 'regression-function'
 
@@ -36,7 +46,7 @@ module example {
         'number-of-offspring' := 20;
 
         'initialisation' := 'random-population' {
-            method := 'ramped-half-and-half' { 'minimum-depth' := 2; 'maximum-depth' := 5; 'maximum-size' := 32; };
+            method := 'random-trees';
         };
 
         'parent-selection' := 'tournament-selection' { size := 3; };
@@ -73,25 +83,13 @@ module example {
             'maximum-size' {
                 size := 64;
                 reaction := 'check-reaction.resample';
-                'replacement-source' := 'random-population' {
-                    method := 'ramped-half-and-half' {
-                        'minimum-depth' := 2;
-                        'maximum-depth' := 5;
-                        'maximum-size' := 32;
-                    };
-                };
+                'replacement-source' := 'random-population' { method := 'random-trees'; };
             },
             'uses-variable' {
                 model := data 'regression-function';
                 count := 1;
                 reaction := 'check-reaction.resample';
-                'replacement-source' := 'random-population' {
-                    method := 'ramped-half-and-half' {
-                        'minimum-depth' := 2;
-                        'maximum-depth' := 5;
-                        'maximum-size' := 32;
-                    };
-                };
+                'replacement-source' := 'random-population' { method := 'random-trees'; };
             }
         ];
 

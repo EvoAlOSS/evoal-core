@@ -210,6 +210,91 @@ EnumScale returns ScaleType:
     'nominal' | 'ordinal'
 ;
 
+/*
+ * A constant. In every language but the DL, the constants stand at the start of the module, before everything else.
+ */
+ConstantDefinitionRule returns ConstantDefinition:
+    'const' type = TypeRule name = StringOrId ':=' value = ExpressionRule ';'
+;
+
+/*
+ * The type of a constant. The DL has a rule of its own with the same types, which also accepts the old name of
+ *   'integer'.
+ */
+TypeRule returns Type:
+    ArrayTypeRule
+    | ElementaryTypeRule
+;
+
+ArrayTypeRule returns ArrayType:
+    'array' elements = TypeRule
+;
+
+/*
+ * Any type but an array.
+ */
+ElementaryTypeRule returns Type:
+    BaseTypeRule
+    | TypeReferenceRule
+    | EnumReferenceRule
+    | ExpressionTypeRule
+    | LiteralTypeRule
+    | DataTypeRule
+    | PathTypeRule
+;
+
+BaseTypeRule returns BaseType:
+    StringTypeRule
+    | IntTypeRule
+    | RealTypeRule
+    | BooleanTypeRule
+    | VoidTypeRule
+;
+
+EnumReferenceRule returns EnumDefinitionReference:
+    'enum' definition = [EnumDefinition:QualifiedName]
+;
+
+TypeReferenceRule returns ClassDefinitionReference:
+    'instance' definition = [ClassDefinition:QualifiedName]
+;
+
+LiteralTypeRule returns LiteralType:
+    {LiteralType} 'literal'
+;
+
+DataTypeRule returns DataType:
+    {DataType} 'data'
+;
+
+PathTypeRule returns PathType:
+    {PathType} 'path'
+;
+
+StringTypeRule returns StringType:
+    {StringType} 'string'
+;
+
+ExpressionTypeRule returns ExpressionType:
+    {ExpressionType} 'expression'
+;
+
+IntTypeRule returns IntType:
+    {IntType} 'integer'
+;
+
+RealTypeRule returns RealType:
+    {RealType} 'real'
+;
+
+BooleanTypeRule returns BooleanType:
+    {BooleanType} 'boolean'
+;
+
+VoidTypeRule returns VoidType:
+    {VoidType} 'void'
+;
+
 ImportRule returns Import:
     'import' language = STRING 'from' importedNamespace = ImportTarget ';'
 ;

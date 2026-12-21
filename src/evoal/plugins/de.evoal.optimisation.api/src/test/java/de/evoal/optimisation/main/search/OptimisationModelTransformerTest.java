@@ -1,11 +1,14 @@
 package de.evoal.optimisation.main.search;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -42,7 +46,7 @@ import de.evoal.models.v202704.optimisation.model.TargetGoal;
  *   {@code 'sphere'}, which searches for {@code x} and has one goal on {@code y} (the data of
  *   {@code de/evoal/optimisation/test/imported/data.ddl}), and the algorithm
  *   {@code 'test-algorithm'}. The types of the data of the problem ({@code given}) are those of
- *   {@code de/evoal/optimisation/test/imported/types.dl}.
+ *   {@code de/evoal/optimisation/test/imported/types.dl} and {@code de/evoal/optimisation/test/constants/types.dl}.
  */
 public class OptimisationModelTransformerTest {
     /**
@@ -51,12 +55,18 @@ public class OptimisationModelTransformerTest {
      */
     private static final String OL = """
             import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.optimisation.test.constants.types';
             import "definitions" from 'de.evoal.optimisation.test.imported.algorithm';
             import "definitions" from 'de.evoal.optimisation.test.imported.types';
 
+            import "data" from 'de.evoal.optimisation.test.constants.names';
             import "data" from 'de.evoal.optimisation.test.imported.data';
 
             module 'search' {
+                const data 'column' := data 'z';
+                const array data 'columns' := [data 'x', 'column'];
+                const instance 'test-table' 'table' := 'test-table' { column := 'column'; };
+
                 specify problem 'sphere' {
                     search for data 'x'
 
@@ -89,11 +99,38 @@ public class OptimisationModelTransformerTest {
 
     private final OptimisationModelTransformer transformer = new OptimisationModelTransformer();
 
+    /**
+     * Adds the names of the data that the attributes of the object refer to.
+     */
+    private static void addNamesOfData(final EObject object, final List<String> names) {
+        for(final EStructuralFeature attribute : object.eClass().getEAllStructuralFeatures()) {
+            final Object value = object.eGet(attribute);
+            final Collection<?> values = value instanceof Collection<?> list ? list : Collections.singleton(value);
+            values.stream()
+                  .filter(EStructuralFeature.class::isInstance)
+                  .map(EStructuralFeature.class::cast)
+                  .map(EStructuralFeature::getName)
+                  .forEach(names::add);
+        }
+    }
+
     private static void inject(final Class<?> owner, final Object target, final String name, final Object value)
             throws ReflectiveOperationException {
         final Field field = owner.getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);
+    }
+
+    /**
+     * @return The names of the data that the configuration and its parts refer to, in their order.
+     */
+    private static List<String> namesOfDataIn(final Configuration configuration) {
+        final List<String> names = new ArrayList<>();
+        addNamesOfData(configuration, names);
+        configuration.eAllContents()
+                     .forEachRemaining(part -> addNamesOfData(part, names));
+
+        return names;
     }
 
     @BeforeEach
@@ -379,6 +416,29 @@ public class OptimisationModelTransformerTest {
             Assertions.assertEquals("z", name);
             Assertions.assertFalse(inTheSearchSpace);
             Assertions.assertFalse(inTheOptimisationSpace);
+        }
+    }
+
+    @Nested
+    @DisplayName("given data of the problem that only a constant names")
+    class ConstantData {
+        @ParameterizedTest
+        @CsvSource(quoteCharacter = '"', delimiter = '|', value = {
+            "'test-table'   { column := 'column'; }          | z",
+            "'test-table'   { column := 'imported-column'; } | z",
+            "'test-columns' { columns := 'columns'; }        | x z",
+            "'test-tables'  { table := 'table'; }            | z"
+        })
+        public void theDataIsReferredToByItsFeature(final String data, final String expected) {
+            // when
+            final OptimisationModule result = transformWithData("given " + data);
+
+            // then
+            final Configuration configuration = result.getProblem()
+                                                      .getProblemData();
+            final List<String> names = namesOfDataIn(configuration);
+            final String joined = String.join(" ", names);
+            Assertions.assertEquals(expected, joined);
         }
     }
 

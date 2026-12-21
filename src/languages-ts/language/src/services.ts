@@ -25,6 +25,7 @@ import {
 import { AnnotationChecks, registerAnnotationChecks } from './checks/annotation-checks.js';
 import { registerCharacterChecks } from './checks/character-checks.js';
 import { registerConstantChecks } from './checks/constant-checks.js';
+import { registerConstantNameChecks } from './checks/constant-name-checks.js';
 import { registerConstantUseChecks } from './checks/constant-use-checks.js';
 import { registerConstraintChecks } from './checks/constraint-checks.js';
 import { registerDataFileChecks } from './checks/data-file-checks.js';
@@ -34,6 +35,7 @@ import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
 import { registerExecuteChecks } from './checks/execute-checks.js';
 import { registerFileNameChecks } from './checks/file-name-checks.js';
 import { registerModelFileChecks } from './checks/model-file-checks.js';
+import { registerPipelineValueChecks } from './checks/pipeline-value-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
@@ -194,8 +196,9 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerAnnotationChecks(language, annotationChecks);
         registerCharacterChecks(language);
         registerConstantChecks(language, evaluator, typeChecks);
+        registerConstantNameChecks(language, shared.imports.ImportedModules);
         registerConstantUseChecks(language, annotationChecks);
-        registerConstraintChecks(language, shared.imports.ImportedModules);
+        registerConstraintChecks(language, shared.imports.ImportedModules, typeChecks);
         registerDataFileChecks(language);
         registerDataReferenceChecks(language, shared.imports.ImportedModules, typeChecks);
         registerDeprecationChecks(language);
@@ -203,6 +206,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerExecuteChecks(language);
         registerFileNameChecks(language);
         registerModelFileChecks(language);
+        registerPipelineValueChecks(language);
         registerProblemChecks(language, evaluator);
         registerSectionChecks(language);
         registerStepDataChecks(language);

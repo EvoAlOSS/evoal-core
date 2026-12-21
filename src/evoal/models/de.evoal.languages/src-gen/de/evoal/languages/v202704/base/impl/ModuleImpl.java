@@ -6,6 +6,8 @@ package de.evoal.languages.v202704.base.impl;
 import de.evoal.languages.v202704.base.BasePackage;
 import de.evoal.languages.v202704.base.Import;
 
+import de.evoal.languages.v202704.base.definitions.ConstantDefinition;
+
 import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
@@ -32,6 +34,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * <ul>
  *   <li>{@link de.evoal.languages.v202704.base.impl.ModuleImpl#getImports <em>Imports</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.impl.ModuleImpl#getName <em>Name</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.impl.ModuleImpl#getConstants <em>Constants</em>}</li>
  * </ul>
  *
  * @generated
@@ -67,6 +70,16 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getConstants() <em>Constants</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getConstants()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<ConstantDefinition> constants;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -135,12 +148,29 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
+	public EList<ConstantDefinition> getConstants()
+	{
+		if (constants == null)
+		{
+			constants = new EObjectContainmentEList<ConstantDefinition>(ConstantDefinition.class, this, BasePackage.MODULE__CONSTANTS);
+		}
+		return constants;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs)
 	{
 		switch (featureID)
 		{
 			case BasePackage.MODULE__IMPORTS:
 				return ((InternalEList<?>)getImports()).basicRemove(otherEnd, msgs);
+			case BasePackage.MODULE__CONSTANTS:
+				return ((InternalEList<?>)getConstants()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -159,6 +189,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 				return getImports();
 			case BasePackage.MODULE__NAME:
 				return getName();
+			case BasePackage.MODULE__CONSTANTS:
+				return getConstants();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -181,6 +213,10 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 			case BasePackage.MODULE__NAME:
 				setName((String)newValue);
 				return;
+			case BasePackage.MODULE__CONSTANTS:
+				getConstants().clear();
+				getConstants().addAll((Collection<? extends ConstantDefinition>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -201,6 +237,9 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 			case BasePackage.MODULE__NAME:
 				setName(NAME_EDEFAULT);
 				return;
+			case BasePackage.MODULE__CONSTANTS:
+				getConstants().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -219,6 +258,8 @@ public abstract class ModuleImpl extends MinimalEObjectImpl.Container implements
 				return imports != null && !imports.isEmpty();
 			case BasePackage.MODULE__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case BasePackage.MODULE__CONSTANTS:
+				return constants != null && !constants.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}
