@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Runs an evolutionary algorithm on a linear regression model, see README.md.
+# Runs an evolutionary algorithm on a polynomial regression model, see README.md.
 
 set -e
 

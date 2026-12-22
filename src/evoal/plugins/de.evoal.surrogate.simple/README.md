@@ -78,5 +78,6 @@ normalised input, and the prediction pipeline of the file stores the mean and th
 
 ## Examples
 
-- `training.simple` trains a model.
-- `surrogate.simple` searches on a trained model.
+- `training.simple` trains a line and a polynomial of degree 2 on the same curved data and compares
+  their R².
+- `surrogate.simple` searches for the maximum of this polynomial.

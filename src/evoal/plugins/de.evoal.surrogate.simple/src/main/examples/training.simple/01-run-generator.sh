@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Trains the surrogate model output/simple.pson.
+# Generates the training data output/training.csv, see README.md.
 
 set -e
 
@@ -8,4 +8,4 @@ export EVOAL_HOME=${EVOAL_HOME:-$( cd -- "$(dirname "$0")/../../" >/dev/null 2>&
 export EVOAL_LOGGING=${EVOAL_LOGGING:-INFO}
 
 mkdir -p output
-"$EVOAL_HOME/bin/evoal-training.sh" . training.mll
+"$EVOAL_HOME/bin/evoal-pipeline.sh" . training-data.generator
