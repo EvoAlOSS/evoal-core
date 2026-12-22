@@ -151,7 +151,8 @@ public class KNNFunction extends ModelFunction {
         final double[] query = valuesOf(input, inputFeatures);
         final double[] prediction = predict(query);
         for(int j = 0; j < outputFeatures.size(); ++j) {
-            output.eSet(outputFeatures.get(j), prediction[j]);
+            final EStructuralFeature feature = outputFeatures.get(j);
+            output.eSet(feature, prediction[j]);
         }
     }
 
@@ -248,6 +249,87 @@ public class KNNFunction extends ModelFunction {
     }
 
     /**
+     * {@inheritDoc}
+     * <p>
+     * The training rows are never changed after the construction, and every call keeps its
+     *   distances and its queue to itself.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
+    }
+
+    /**
+     * Finds the k-th smallest distance with a bounded priority queue in O(n log k).
+     *
+     * @param neighbours min(k, n).
+     * @return The k-th smallest of the distances.
+     */
+    private static double kthDistance(final double[] distances, final int neighbours) {
+        final PriorityQueue<Double> largestFirst = new PriorityQueue<>(neighbours, Comparator.reverseOrder());
+        for(final double distance : distances) {
+            if(largestFirst.size() < neighbours) {
+                largestFirst.add(distance);
+            } else if(distance < largestFirst.peek()) {
+                largestFirst.poll();
+                largestFirst.add(distance);
+            }
+        }
+
+        return largestFirst.peek();
+    }
+
+    private double[] meanOf(final IntStream rows) {
+        final int[] selected = rows.toArray();
+        final double[] prediction = new double[outputFeatures.size()];
+        for(int j = 0; j < prediction.length; ++j) {
+            final int output = j;
+            prediction[j] = Arrays.stream(selected)
+                                  .mapToDouble(i -> outputs[i][output])
+                                  .summaryStatistics()
+                                  .getAverage();
+        }
+
+        return prediction;
+    }
+
+    private static String names(final List<EStructuralFeature> features) {
+        return features.stream()
+                       .map(EStructuralFeature::getName)
+                       .toList()
+                       .toString();
+    }
+
+    /**
+     * @param x The input values in the order of the input features.
+     * @return The prediction per output feature.
+     */
+    private double[] predict(final double[] x) {
+        final double[] distances = new double[inputs.length];
+        for(int i = 0; i < inputs.length; ++i) {
+            distances[i] = squaredDistance(x, inputs[i]);
+        }
+
+        final int neighbours = Math.min(k, distances.length);
+        final double kthDistance = kthDistance(distances, neighbours);
+        final IntPredicate isTied = i -> tied(distances[i], kthDistance);
+        final IntPredicate isInside = i -> distances[i] < kthDistance && !isTied.test(i);
+
+        return switch(tieBreaking) {
+            case BY_INDICES, RANDOMISATION -> {
+                final IntStream rows = selected(distances, isInside, isTied, neighbours);
+                yield meanOf(rows);
+            }
+            case ALL_TIED -> {
+                final IntPredicate isWithin = isInside.or(isTied);
+                final IntStream rows = rowsWhere(isWithin);
+                yield meanOf(rows);
+            }
+            case STONE -> stone(isInside, isTied, neighbours);
+        };
+    }
+
+    /**
      * @throws IllegalArgumentException naming the feature and the value if a value of the row is not a finite number.
      */
     private static void requireFinite(final double[] row, final List<EStructuralFeature> features, final String role) {
@@ -271,58 +353,9 @@ public class KNNFunction extends ModelFunction {
         }
     }
 
-    /**
-     * @param x The input values in the order of the input features.
-     * @return The prediction per output feature.
-     */
-    private double[] predict(final double[] x) {
-        final double[] distances = new double[inputs.length];
-        for(int i = 0; i < inputs.length; ++i) {
-            distances[i] = squaredDistance(x, inputs[i]);
-        }
-
-        final int neighbours = Math.min(k, distances.length);
-        final double kthDistance = kthDistance(distances, neighbours);
-        final IntPredicate isTied = i -> tied(distances[i], kthDistance);
-        final IntPredicate isInside = i -> distances[i] < kthDistance && !isTied.test(i);
-
-        return switch(tieBreaking) {
-            case BY_INDICES, RANDOMISATION -> meanOf(selected(distances, isInside, isTied, neighbours));
-            case ALL_TIED -> meanOf(rowsWhere(isInside.or(isTied)));
-            case STONE -> stone(isInside, isTied, neighbours);
-        };
-    }
-
-    /**
-     * @param a A squared distance.
-     * @param b Another squared distance.
-     * @return Whether the distances are tied: |a - b| is at most {@link #TIE_TOLERANCE} times the
-     *   larger one.
-     */
-    static boolean tied(final double a, final double b) {
-        final double larger = Math.max(a, b);
-
-        return Math.abs(a - b) <= TIE_TOLERANCE * larger;
-    }
-
-    /**
-     * Finds the k-th smallest distance with a bounded priority queue in O(n log k).
-     *
-     * @param neighbours min(k, n).
-     * @return The k-th smallest of the distances.
-     */
-    private static double kthDistance(final double[] distances, final int neighbours) {
-        final PriorityQueue<Double> largestFirst = new PriorityQueue<>(neighbours, Comparator.reverseOrder());
-        for(final double distance : distances) {
-            if(largestFirst.size() < neighbours) {
-                largestFirst.add(distance);
-            } else if(distance < largestFirst.peek()) {
-                largestFirst.poll();
-                largestFirst.add(distance);
-            }
-        }
-
-        return largestFirst.peek();
+    private IntStream rowsWhere(final IntPredicate condition) {
+        return IntStream.range(0, inputs.length)
+                        .filter(condition);
     }
 
     /**
@@ -336,30 +369,29 @@ public class KNNFunction extends ModelFunction {
     private IntStream selected(final double[] distances, final IntPredicate isInside, final IntPredicate isTied,
                                final int neighbours) {
         final int[] inside = rowsWhere(isInside).toArray();
+        final Comparator<Integer> tiedOrder = tiedFirst();
         final IntStream tied = rowsWhere(isTied).boxed()
-                                                .sorted(tiedFirst())
+                                                .sorted(tiedOrder)
                                                 .limit(neighbours - inside.length)
                                                 .mapToInt(Integer::intValue);
         final Comparator<Integer> nearerFirst = Comparator.comparingDouble(i -> distances[i]);
+        final Comparator<Integer> order = nearerFirst.thenComparingInt(i -> i);
+        final IntStream insideRows = Arrays.stream(inside);
 
-        return IntStream.concat(Arrays.stream(inside), tied)
+        return IntStream.concat(insideRows, tied)
                         .boxed()
-                        .sorted(nearerFirst.thenComparingInt(i -> i))
+                        .sorted(order)
                         .mapToInt(Integer::intValue);
     }
 
-    /**
-     * @return The order among the tied rows: the tie breaking by randomisation puts the smaller
-     *   |Z_i - z| first. Remaining ties go to the earlier row.
-     */
-    private Comparator<Integer> tiedFirst() {
-        final Comparator<Integer> byIndex = Comparator.comparingInt(i -> i);
-        if(tieBreaking != TieBreaking.RANDOMISATION) {
-            return byIndex;
+    private static double squaredDistance(final double[] a, final double[] b) {
+        double sum = 0.0;
+        for(int i = 0; i < a.length; ++i) {
+            final double difference = a[i] - b[i];
+            sum += difference * difference;
         }
 
-        final Comparator<Integer> byNumbers = Comparator.comparingDouble(tieNumbers::distanceOf);
-        return byNumbers.thenComparing(byIndex);
+        return sum;
     }
 
     /**
@@ -376,29 +408,12 @@ public class KNNFunction extends ModelFunction {
         final double[] prediction = new double[outputFeatures.size()];
         for(int j = 0; j < prediction.length; ++j) {
             final int output = j;
-            final double insideSum = sumOf(Arrays.stream(inside), output);
-            final double tiedSum = sumOf(Arrays.stream(tied), output);
+            final IntStream insideRows = Arrays.stream(inside);
+            final IntStream tiedRows = Arrays.stream(tied);
+            final double insideSum = sumOf(insideRows, output);
+            final double tiedSum = sumOf(tiedRows, output);
 
             prediction[j] = (insideSum + tiedShare * tiedSum) / neighbours;
-        }
-
-        return prediction;
-    }
-
-    private IntStream rowsWhere(final IntPredicate condition) {
-        return IntStream.range(0, inputs.length)
-                        .filter(condition);
-    }
-
-    private double[] meanOf(final IntStream rows) {
-        final int[] selected = rows.toArray();
-        final double[] prediction = new double[outputFeatures.size()];
-        for(int j = 0; j < prediction.length; ++j) {
-            final int output = j;
-            prediction[j] = Arrays.stream(selected)
-                                  .mapToDouble(i -> outputs[i][output])
-                                  .summaryStatistics()
-                                  .getAverage();
         }
 
         return prediction;
@@ -411,37 +426,35 @@ public class KNNFunction extends ModelFunction {
         return statistics.getSum();
     }
 
-    private static double squaredDistance(final double[] a, final double[] b) {
-        double sum = 0.0;
-        for(int i = 0; i < a.length; ++i) {
-            final double difference = a[i] - b[i];
-            sum += difference * difference;
+    /**
+     * @param a A squared distance.
+     * @param b Another squared distance.
+     * @return Whether the distances are tied: |a - b| is at most {@link #TIE_TOLERANCE} times the
+     *   larger one.
+     */
+    static boolean tied(final double a, final double b) {
+        final double larger = Math.max(a, b);
+
+        return Math.abs(a - b) <= TIE_TOLERANCE * larger;
+    }
+
+    /**
+     * @return The order among the tied rows: the tie breaking by randomisation puts the smaller
+     *   |Z_i - z| first. Remaining ties go to the earlier row.
+     */
+    private Comparator<Integer> tiedFirst() {
+        final Comparator<Integer> byIndex = Comparator.comparingInt(i -> i);
+        if(tieBreaking != TieBreaking.RANDOMISATION) {
+            return byIndex;
         }
 
-        return sum;
+        final Comparator<Integer> byNumbers = Comparator.comparingDouble(tieNumbers::distanceOf);
+        return byNumbers.thenComparing(byIndex);
     }
 
     private static double[] valuesOf(final TypedEObject object, final List<EStructuralFeature> features) {
         return features.stream()
                        .mapToDouble(object::eGetAsDouble)
                        .toArray();
-    }
-
-    private static String names(final List<EStructuralFeature> features) {
-        return features.stream()
-                       .map(EStructuralFeature::getName)
-                       .toList()
-                       .toString();
-    }
-
-    /**
-     * {@inheritDoc}
-     * <p>
-     * The training rows are never changed after the construction, and every call keeps its
-     *   distances and its queue to itself.
-     */
-    @Override
-    public boolean isThreadSafe() {
-        return true;
     }
 }

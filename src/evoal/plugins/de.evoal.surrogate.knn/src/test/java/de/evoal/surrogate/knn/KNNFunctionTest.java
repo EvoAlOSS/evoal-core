@@ -36,37 +36,10 @@ public class KNNFunctionTest {
     private final EAttribute y0 = realAttribute("y:0");
     private final EAttribute y1 = realAttribute("y:1");
     private final Space space = space(x0, x1, y0, y1);
-    private final Space oneInput = space.subSpace(Stream.of(x0));
-    private final Space twoInputs = space.subSpace(Stream.of(x0, x1));
     private final Space oneOutput = space.subSpace(Stream.of(y0));
+    private final Space oneInput = space.subSpace(Stream.of(x0));
     private final Space twoOutputs = space.subSpace(Stream.of(y0, y1));
-
-    private static EAttribute realAttribute(final String name) {
-        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
-        feature.setName(name);
-        feature.setEType(EcorePackage.Literals.EDOUBLE);
-
-        return feature;
-    }
-
-    private static Space space(final EAttribute... features) {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.getEStructuralFeatures().addAll(List.of(features));
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
-
-        return new Space(eClass);
-    }
-
-    /**
-     * @return A row with x:0 and y:0.
-     */
-    private TypedEObject row(final double x, final double y) {
-        final TypedEObject row = space.newEObject();
-        row.eSet(x0, x);
-        row.eSet(y0, y);
-
-        return row;
-    }
+    private final Space twoInputs = space.subSpace(Stream.of(x0, x1));
 
     private KNNFunction function(final Space inputs, final Space outputs, final List<TypedEObject> rows, final int k,
                                  final TieBreaking rule) {
@@ -85,6 +58,47 @@ public class KNNFunctionTest {
         return new KNNFunction(inputs, outputs, inputValues, outputValues, k, rule, numbers);
     }
 
+    private TypedEObject predict(final KNNFunction function, final double x) {
+        final TypedEObject input = space.newEObject();
+        input.eSet(x0, x);
+        input.eSet(x1, 0.0);
+        final TypedEObject output = space.newEObject();
+        function.apply(input, output);
+
+        return output;
+    }
+
+    private static EAttribute realAttribute(final String name) {
+        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
+        feature.setName(name);
+        feature.setEType(EcorePackage.Literals.EDOUBLE);
+
+        return feature;
+    }
+
+    /**
+     * @return A row with x:0 and y:0.
+     */
+    private TypedEObject row(final double x, final double y) {
+        final TypedEObject row = space.newEObject();
+        row.eSet(x0, x);
+        row.eSet(y0, y);
+
+        return row;
+    }
+
+    private static Space space(final EAttribute... features) {
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.getEStructuralFeatures().addAll(List.of(features));
+        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+
+        return new Space(eClass);
+    }
+
+    private List<TypedEObject> threeRows() {
+        return List.of(row(0.0, 10.0), row(1.0, 20.0), row(5.0, 90.0));
+    }
+
     /**
      * @return One array per row with the values of the features in the order of the space.
      */
@@ -94,20 +108,6 @@ public class KNNFunctionTest {
                                        .mapToDouble(row::eGetAsDouble)
                                        .toArray())
                    .toArray(double[][]::new);
-    }
-
-    private List<TypedEObject> threeRows() {
-        return List.of(row(0.0, 10.0), row(1.0, 20.0), row(5.0, 90.0));
-    }
-
-    private TypedEObject predict(final KNNFunction function, final double x) {
-        final TypedEObject input = space.newEObject();
-        input.eSet(x0, x);
-        input.eSet(x1, 0.0);
-        final TypedEObject output = space.newEObject();
-        function.apply(input, output);
-
-        return output;
     }
 
     @Nested

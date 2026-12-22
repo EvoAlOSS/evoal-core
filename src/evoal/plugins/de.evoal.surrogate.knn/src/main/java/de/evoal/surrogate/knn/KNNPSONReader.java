@@ -5,8 +5,6 @@ import java.util.List;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
-import lombok.NonNull;
-
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.models.core.ecore.Space;
@@ -57,12 +55,22 @@ public class KNNPSONReader extends AbstractPSONReader {
     }
 
     /**
+     * @return The exception for a model file whose entries hold no valid kNN model, naming the file.
+     */
+    private IllegalStateException invalid(final IllegalArgumentException cause) {
+        final String model = describe(storage);
+
+        return new IllegalStateException("The " + model + " holds no valid kNN model. " + cause.getMessage()
+                                         + " Train the model again.", cause);
+    }
+
+    /**
      * @throws IllegalStateException naming the model file and the entry if an entry is missing or has the wrong
      *   type, if the sizes of the entries do not fit each other or the features, or if they hold no valid kNN model.
      */
     @Override
-    protected @NonNull KNNFunction read(final int revision) {
-        final int k = readStateEntry(storage, KNNLerner.PARAMETER_K, Integer.class);
+    protected KNNFunction read(final int revision) {
+        final int k = readStateEntry(storage, KNNLearner.PARAMETER_K, Integer.class);
         final TieBreaking tieBreaking = tieBreakingOf();
         final double[][] inputs = readStateEntry(storage, PARAMETER_TRAINING_INPUTS, double[][].class);
         final double[][] outputs = readStateEntry(storage, PARAMETER_TRAINING_OUTPUTS, double[][].class);
@@ -79,16 +87,6 @@ public class KNNPSONReader extends AbstractPSONReader {
         } catch(final IllegalArgumentException e) {
             throw invalid(e);
         }
-    }
-
-    /**
-     * @return The exception for a model file whose entries hold no valid kNN model, naming the file.
-     */
-    private IllegalStateException invalid(final IllegalArgumentException cause) {
-        final String model = describe(storage);
-
-        return new IllegalStateException("The " + model + " holds no valid kNN model. " + cause.getMessage()
-                                         + " Train the model again.", cause);
     }
 
     /**
@@ -138,7 +136,7 @@ public class KNNPSONReader extends AbstractPSONReader {
      *   known rule.
      */
     private TieBreaking tieBreakingOf() {
-        final String rule = readStateEntry(storage, KNNLerner.PARAMETER_TIE_BREAKING, String.class);
+        final String rule = readStateEntry(storage, KNNLearner.PARAMETER_TIE_BREAKING, String.class);
 
         try {
             return TieBreaking.fromDlType(rule);

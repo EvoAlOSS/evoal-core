@@ -3,6 +3,7 @@ package de.evoal.surrogate.knn;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -35,7 +36,10 @@ import de.evoal.surrogate.api.training.ModelLearner;
 @Dependent
 @Named("de.evoal.surrogate.knn.ml.knn-learner")
 @Slf4j
-public class KNNLerner extends AbstractModelLearner {
+public class KNNLearner extends AbstractModelLearner {
+    /**
+     * The name of the attribute and of the model-file entry of the number of neighbours.
+     */
     public static final String PARAMETER_K = "k";
 
     /**
@@ -48,13 +52,15 @@ public class KNNLerner extends AbstractModelLearner {
      */
     static final String TIE_NUMBERS_STREAM = TieBreaking.RANDOMISATION.getDlType();
 
+    private KNNFunction function;
+
     @Inject
     private AttributeHelper helper;
 
+    private int k;
+
     @Inject
     private RandomService random;
-
-    private int k;
 
     private TieBreaking tieBreaking;
 
@@ -65,12 +71,10 @@ public class KNNLerner extends AbstractModelLearner {
 
     private final List<TypedEObject> trainingData = new ArrayList<>();
 
-    private KNNFunction function;
-
     /**
      * Creates a learner that is configured by {@link #init(EObject)}.
      */
-    public KNNLerner() {
+    public KNNLearner() {
     }
 
     /**
@@ -80,7 +84,7 @@ public class KNNLerner extends AbstractModelLearner {
      * @param tieBreaking The rule for the rows tied at the k-th distance.
      * @param random The source of the numbers of the tie breaking by randomisation.
      */
-    KNNLerner(final int k, final @NonNull TieBreaking tieBreaking, final @NonNull RandomService random) {
+    KNNLearner(final int k, final @NonNull TieBreaking tieBreaking, final @NonNull RandomService random) {
         this.k = k;
         this.tieBreaking = tieBreaking;
         this.random = random;
@@ -91,13 +95,29 @@ public class KNNLerner extends AbstractModelLearner {
         trainingData.add(features);
     }
 
+    /**
+     * @param k The number of neighbours.
+     * @param rows The number of complete training rows.
+     * @return A warning if k is at least the number of complete training rows: every prediction
+     *   then averages all rows, so the model is constant.
+     */
+    static Optional<String> constantModelWarning(final int k, final int rows) {
+        if(k < rows) {
+            return Optional.empty();
+        }
+
+        return Optional.of("k = " + k + " is at least the number of complete training rows (" + rows + "), so every "
+                           + "prediction averages all rows and the kNN model is constant.");
+    }
+
     @Override
     public ModelLearner init(final EObject configuration) throws InitializationException {
         super.init(configuration);
 
-        k = helper.lookup(configuration, KNNLerner.PARAMETER_K);
-        final EObject rule = helper.lookup(configuration, KNNLerner.PARAMETER_TIE_BREAKING);
-        tieBreaking = TieBreaking.fromDlType(DynamicEClassProvider.dlTypeOf(rule));
+        k = helper.lookup(configuration, KNNLearner.PARAMETER_K);
+        final EObject rule = helper.lookup(configuration, KNNLearner.PARAMETER_TIE_BREAKING);
+        final String ruleType = DynamicEClassProvider.dlTypeOf(rule);
+        tieBreaking = TieBreaking.fromDlType(ruleType);
         tieNumbersStream = RandomService.streamName(TIE_NUMBERS_STREAM, rule);
 
         return this;
@@ -136,27 +156,39 @@ public class KNNLerner extends AbstractModelLearner {
         final double[][] outputs = pairs.stream()
                                         .map(pair -> valuesOf(pair.getSecond(), outputFeatures))
                                         .toArray(double[][]::new);
-        final TieNumbers tieNumbers = tieBreaking == TieBreaking.RANDOMISATION
-                                      ? TieNumbers.draw(rows, random.random(tieNumbersStream))
-                                      : null;
+        final TieNumbers tieNumbers = tieNumbersOf(rows);
         function = new KNNFunction(inputFeatures, outputFeatures, inputs, outputs, k, tieBreaking, tieNumbers);
 
-        constantModelWarning(k, function.getNumberOfRows()).ifPresent(log::warn);
+        final Optional<String> warning = constantModelWarning(k, rows);
+        warning.ifPresent(log::warn);
     }
 
     /**
-     * @param k The number of neighbours.
      * @param rows The number of complete training rows.
-     * @return A warning if k is at least the number of complete training rows: every prediction
-     *   then averages all rows, so the model is constant.
+     * @return The numbers of the tie breaking by randomisation, drawn from the random stream of the rule,
+     *   {@code null} for the other rules.
      */
-    static Optional<String> constantModelWarning(final int k, final int rows) {
-        if(k < rows) {
-            return Optional.empty();
+    private TieNumbers tieNumbersOf(final int rows) {
+        if(tieBreaking != TieBreaking.RANDOMISATION) {
+            return null;
         }
 
-        return Optional.of("k = " + k + " is at least the number of complete training rows (" + rows + "), so every "
-                           + "prediction averages all rows and the kNN model is constant.");
+        final RandomGenerator numbers = random.random(tieNumbersStream);
+
+        return TieNumbers.draw(rows, numbers);
+    }
+
+    /**
+     * @return The function of {@link #learn()}.
+     * @throws IllegalStateException if {@link #learn()} was not called.
+     */
+    @Override
+    public ModelFunction toFunction() {
+        if(function == null) {
+            throw new IllegalStateException("The kNN model is not learnt yet.");
+        }
+
+        return function;
     }
 
     /**
@@ -166,18 +198,5 @@ public class KNNLerner extends AbstractModelLearner {
         return features.stream()
                        .mapToDouble(row::eGetAsDouble)
                        .toArray();
-    }
-
-    /**
-     * @return The function of {@link #learn()}.
-     * @throws IllegalStateException if {@link #learn()} was not called.
-     */
-    @Override
-    public @NonNull ModelFunction toFunction() {
-        if(function == null) {
-            throw new IllegalStateException("The kNN model is not learnt yet.");
-        }
-
-        return function;
     }
 }

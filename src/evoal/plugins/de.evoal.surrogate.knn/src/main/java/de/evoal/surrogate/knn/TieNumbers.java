@@ -23,9 +23,19 @@ public record TieNumbers(double query, double[] rows) {
      */
     public TieNumbers {
         rows = Objects.requireNonNull(rows, "rows").clone();
-        if(!inUnitInterval(query) || !Arrays.stream(rows).allMatch(TieNumbers::inUnitInterval)) {
+        final boolean queryInside = inUnitInterval(query);
+        final boolean rowsInside = Arrays.stream(rows)
+                                         .allMatch(TieNumbers::inUnitInterval);
+        if(!queryInside || !rowsInside) {
             throw new IllegalArgumentException("The numbers of the tie breaking by randomisation must lie in [0, 1].");
         }
+    }
+
+    /**
+     * @return The distance |Z_i - z| of the row i, which decides among tied rows.
+     */
+    double distanceOf(final int row) {
+        return Math.abs(rows[row] - query);
     }
 
     /**
@@ -45,25 +55,6 @@ public record TieNumbers(double query, double[] rows) {
         return new TieNumbers(query, numbers);
     }
 
-    /**
-     * @return A copy of the numbers of the training rows.
-     */
-    @Override
-    public double[] rows() {
-        return rows.clone();
-    }
-
-    /**
-     * @return The distance |Z_i - z| of the row i, which decides among tied rows.
-     */
-    double distanceOf(final int row) {
-        return Math.abs(rows[row] - query);
-    }
-
-    private static boolean inUnitInterval(final double value) {
-        return value >= 0.0 && value <= 1.0;
-    }
-
     @Override
     public boolean equals(final Object other) {
         return other instanceof TieNumbers numbers
@@ -74,6 +65,18 @@ public record TieNumbers(double query, double[] rows) {
     @Override
     public int hashCode() {
         return 31 * Double.hashCode(query) + Arrays.hashCode(rows);
+    }
+
+    private static boolean inUnitInterval(final double value) {
+        return value >= 0.0 && value <= 1.0;
+    }
+
+    /**
+     * @return A copy of the numbers of the training rows.
+     */
+    @Override
+    public double[] rows() {
+        return rows.clone();
     }
 
     @Override

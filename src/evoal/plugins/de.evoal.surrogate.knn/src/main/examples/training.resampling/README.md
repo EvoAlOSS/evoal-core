@@ -13,7 +13,7 @@ as nearest neighbours, and Stone's tie-breaking predicts the mean of both (Stone
 https://doi.org/10.1214/aos/1176343886), independent of the order of the rows.
 
 The learning task states four resampling schemes (`assessing with [...]`). Each scheme learns
-on parts of the training data and assesses the rows it held out; EvoAl derives the
+on parts of the training data and assesses the rows it held out. EvoAl derives the
 `resampling` use case for them, and the final model is the same as without them:
 
 - `'k-fold-cross-validation' { 'k' := 5; }`: five folds of shuffled rows, each held out once
@@ -73,7 +73,7 @@ https://doi.org/10.1016/B978-0-12-374856-0.00005-5, and in Weka). `output/gof.js
 | bootstrap                        |            0.19 |              0.20 |          0.17 |            0.19 |
 | block cross-validation           |            1.65 |              1.04 |          0.68 |            0.84 |
 
-- The resampled errors estimate the error between the training points; the bootstrap error is
+- The resampled errors estimate the error between the training points. The bootstrap error is
   larger because a bootstrap sample contains only about 63 % of the points.
 - Leave-one-out holds out one point, whose two neighbours are tied. Their mean misses
   y = x (12 − x) by 0.25² = 0.0625 at every inner point. The two end points have one neighbour
@@ -83,7 +83,7 @@ https://doi.org/10.1016/B978-0-12-374856-0.00005-5, and in Weka). `output/gof.js
   point of the neighbouring block.
 - The mean over parts and the pooled value differ when the parts are small. The R² of a block
   compares with the mean of that block, whose values vary little, so the mean R² of the blocks
-  is far below 0; the pooled R² compares all predictions with the mean of all rows and is
+  is far below 0. The pooled R² compares all predictions with the mean of all rows and is
   close to 0: the extrapolated blocks are predicted about as well as by the overall mean. The
   pooled RMSE is the root of the mean squared error of all predictions, which weights the
   large errors of the outer blocks more than the mean of the four block RMSEs does.

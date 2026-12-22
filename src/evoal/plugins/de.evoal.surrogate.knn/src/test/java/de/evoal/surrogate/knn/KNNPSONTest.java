@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.List;
@@ -56,73 +57,16 @@ import de.evoal.surrogate.main.multi.MultiModelPSONWriter;
 public class KNNPSONTest {
     private static final String KNN = "de.evoal.surrogate.knn.ml.knn";
 
-    private final EAttribute x = realAttribute("x:0");
-    private final EAttribute y = realAttribute("y:0");
     private final EAttribute batch = realAttribute("batch");
-    private final Space space = space(x, y, batch);
-    private final Space inputs = space.subSpace(Stream.of(x));
-    private final Space outputs = space.subSpace(Stream.of(y));
 
     @TempDir
     private Path folder;
 
-    /**
-     * @return A real attribute as {@code EClassProvider} creates it for a data description.
-     */
-    private static EAttribute realAttribute(final String name) {
-        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
-        feature.setName(name);
-        feature.setEType(EcorePackage.Literals.EDOUBLE);
-        feature.setUnsettable(true);
-
-        return feature;
-    }
-
-    private static Space space(final EAttribute... features) {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.getEStructuralFeatures().addAll(List.of(features));
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
-
-        return new Space(eClass);
-    }
-
-    private TypedEObject row(final double xValue, final double yValue, final double batchValue) {
-        final TypedEObject row = space.newEObject();
-        row.eSet(x, xValue);
-        row.eSet(y, yValue);
-        row.eSet(batch, batchValue);
-
-        return row;
-    }
-
-    /**
-     * Learns the model from three rows with a feature {@code batch} that is neither input nor output. The query 0
-     *   has the row at 0 nearest and the rows at -1 and 1 tied.
-     */
-    private KNNFunction function(final TieBreaking rule) {
-        final KNNLerner learner = new KNNLerner(2, rule, RandomService.withSeed(42));
-        learner.setFeatureSpaces(inputs, outputs);
-        learner.add(row(0.0, 10.0, 1.0));
-        learner.add(row(-1.0, 20.0, 1.0));
-        learner.add(row(1.0, 40.0, 2.0));
-        learner.learn();
-
-        return (KNNFunction) learner.toFunction();
-    }
-
-    /**
-     * @return A storage in memory with the model.
-     */
-    private PSONModelStorage write(final KNNFunction function) {
-        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
-        storage.setSpaces(inputs, outputs);
-
-        final KNNPSONWriter writer = new KNNPSONWriter();
-        writer.setStorage(storage);
-        writer.store(function);
-
-        return storage;
-    }
+    private final EAttribute x = realAttribute("x:0");
+    private final EAttribute y = realAttribute("y:0");
+    private final Space space = space(x, y, batch);
+    private final Space inputs = space.subSpace(Stream.of(x));
+    private final Space outputs = space.subSpace(Stream.of(y));
 
     /**
      * @return The configuration of the model as the writer stores it.
@@ -132,36 +76,19 @@ public class KNNPSONTest {
                               .orElseThrow();
     }
 
-    private KNNFunction read(final SurrogateConfiguration configuration) {
-        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
-        storage.setSpaces(inputs, outputs);
-        storage.setConfiguration(configuration);
-
-        return read(storage);
-    }
-
-    private KNNFunction read(final PSONModelStorage storage) {
-        final KNNPSONReader reader = new KNNPSONReader();
-        reader.setSpace(inputs, outputs);
-        reader.setStorage(storage);
-
-        return (KNNFunction) reader.load();
-    }
-
     /**
-     * Writes the model to a model file as a training does.
+     * Learns the model from three rows with a feature {@code batch} that is neither input nor output. The query 0
+     *   has the row at 0 nearest and the rows at -1 and 1 tied.
      */
-    private File writeFile(final KNNFunction function) {
-        final File file = folder.resolve("model.pson").toFile();
-        final PSONModelStorage storage = new PSONModelStorage();
-        storage.setLocation(file.toURI())
-               .setSpaces(inputs, outputs);
+    private KNNFunction function(final TieBreaking rule) {
+        final KNNLearner learner = new KNNLearner(2, rule, RandomService.withSeed(42));
+        learner.setFeatureSpaces(inputs, outputs);
+        learner.add(row(0.0, 10.0, 1.0));
+        learner.add(row(-1.0, 20.0, 1.0));
+        learner.add(row(1.0, 40.0, 2.0));
+        learner.learn();
 
-        final KNNPSONWriter writer = new KNNPSONWriter();
-        writer.setStorage(storage);
-        writer.store(function);
-
-        return file;
+        return (KNNFunction) learner.toFunction();
     }
 
     private double predict(final ModelFunction function, final double xValue) {
@@ -182,6 +109,34 @@ public class KNNPSONTest {
                         .toList();
     }
 
+    private KNNFunction read(final SurrogateConfiguration configuration) {
+        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
+        storage.setSpaces(inputs, outputs);
+        storage.setConfiguration(configuration);
+
+        return read(storage);
+    }
+
+    private KNNFunction read(final PSONModelStorage storage) {
+        final KNNPSONReader reader = new KNNPSONReader();
+        reader.setSpace(inputs, outputs);
+        reader.setStorage(storage);
+
+        return (KNNFunction) reader.load();
+    }
+
+    /**
+     * @return A real attribute as {@code EClassProvider} creates it for a data description.
+     */
+    private static EAttribute realAttribute(final String name) {
+        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
+        feature.setName(name);
+        feature.setEType(EcorePackage.Literals.EDOUBLE);
+        feature.setUnsettable(true);
+
+        return feature;
+    }
+
     /**
      * Replaces the value of an entry of the state.
      */
@@ -192,12 +147,59 @@ public class KNNPSONTest {
                                               : parameter);
     }
 
+    private TypedEObject row(final double xValue, final double yValue, final double batchValue) {
+        final TypedEObject row = space.newEObject();
+        row.eSet(x, xValue);
+        row.eSet(y, yValue);
+        row.eSet(batch, batchValue);
+
+        return row;
+    }
+
+    private static Space space(final EAttribute... features) {
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.getEStructuralFeatures().addAll(List.of(features));
+        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+
+        return new Space(eClass);
+    }
+
     private static Optional<Object> valueOf(final SurrogateConfiguration configuration, final String name) {
         return configuration.getState()
                             .stream()
                             .filter(parameter -> name.equals(parameter.getName()))
                             .map(Parameter::getValue)
                             .findFirst();
+    }
+
+    /**
+     * @return A storage in memory with the model.
+     */
+    private PSONModelStorage write(final KNNFunction function) {
+        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
+        storage.setSpaces(inputs, outputs);
+
+        final KNNPSONWriter writer = new KNNPSONWriter();
+        writer.setStorage(storage);
+        writer.store(function);
+
+        return storage;
+    }
+
+    /**
+     * Writes the model to a model file as a training does.
+     */
+    private File writeFile(final KNNFunction function) {
+        final File file = folder.resolve("model.pson").toFile();
+        final PSONModelStorage storage = new PSONModelStorage();
+        storage.setLocation(file.toURI())
+               .setSpaces(inputs, outputs);
+
+        final KNNPSONWriter writer = new KNNPSONWriter();
+        writer.setStorage(storage);
+        writer.store(function);
+
+        return file;
     }
 
     @Nested
@@ -345,9 +347,20 @@ public class KNNPSONTest {
             final List<EObjectPair> training = (List<EObjectPair>) valueOf(configuration, "training").orElseThrow();
 
             return training.stream()
-                           .map(pair -> new double[] {pair.getFirst().eGetAsDouble(x),
-                                                      pair.getSecond().eGetAsDouble(y)})
+                           .map(this::rowOf)
                            .toArray(double[][]::new);
+        }
+
+        /**
+         * @return The row (x:0, y:0) of a training row of revision 1.
+         */
+        private double[] rowOf(final EObjectPair pair) {
+            final TypedEObject source = pair.getFirst();
+            final TypedEObject target = pair.getSecond();
+            final double input = source.eGetAsDouble(x);
+            final double output = target.eGetAsDouble(y);
+
+            return new double[] {input, output};
         }
 
         /**
@@ -544,7 +557,7 @@ public class KNNPSONTest {
             // given
             final SurrogateConfiguration configuration = configurationOf(function(TieBreaking.STONE));
             configuration.getState()
-                         .removeIf(parameter -> KNNLerner.PARAMETER_TIE_BREAKING.equals(parameter.getName()));
+                         .removeIf(parameter -> KNNLearner.PARAMETER_TIE_BREAKING.equals(parameter.getName()));
 
             // when
             final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
@@ -812,11 +825,12 @@ public class KNNPSONTest {
 
         /**
          * Loads the model file of revision 2: k = 2 and the tie breaking by randomisation, learned from the rows
-         *   (0, 0; 1), (1, 0; 2), (0, 1; 3), (1, 1; 5), (2, 1; 8) and (0.5, 2; 13) of (x:0, x:1; y:0).
+         *   (x:0, x:1) → y:0 of (0, 0) → 1, (1, 0) → 2, (0, 1) → 3, (1, 1) → 5, (2, 1) → 8 and (0.5, 2) → 13.
          */
         private ModelFunction loaded() throws URISyntaxException {
-            final File file = new File(KNNPSONTest.class.getResource("knn-revision-2.pson")
-                                                        .toURI());
+            final URI location = KNNPSONTest.class.getResource("knn-revision-2.pson")
+                                                  .toURI();
+            final File file = new File(location);
             final PSONModelStorage storage = KNNModelFiles.storageOf(file, frozenInputs, frozenOutputs);
 
             final KNNPSONReader reader = new KNNPSONReader();

@@ -53,10 +53,11 @@ public class KNNPSONWriter extends AbstractPSONWriter {
         final double[][] outputs = knnFunction.getTrainingOutputs();
 
         final List<Parameter> parameters = new ArrayList<>();
-        parameters.add(new Parameter(KNNLerner.PARAMETER_K, k));
-        parameters.add(new Parameter(KNNLerner.PARAMETER_TIE_BREAKING, rule));
+        parameters.add(new Parameter(KNNLearner.PARAMETER_K, k));
+        parameters.add(new Parameter(KNNLearner.PARAMETER_TIE_BREAKING, rule));
         knnFunction.getTieNumbers()
-                   .ifPresent(numbers -> parameters.addAll(tieParameters(numbers)));
+                   .map(KNNPSONWriter::tieParameters)
+                   .ifPresent(parameters::addAll);
         parameters.add(new Parameter(KNNPSONReader.PARAMETER_TRAINING_INPUTS, inputs));
         parameters.add(new Parameter(KNNPSONReader.PARAMETER_TRAINING_OUTPUTS, outputs));
 

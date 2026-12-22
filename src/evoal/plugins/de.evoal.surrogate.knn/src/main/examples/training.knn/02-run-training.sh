@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Predicts 1000 samples with output/knn.pson into output/generated.json.
+# Trains the kNN model output/knn.pson on output/training.csv.
 
 set -e
 
@@ -8,4 +8,4 @@ export EVOAL_HOME=${EVOAL_HOME:-$( cd -- "$(dirname "$0")/../../" >/dev/null 2>&
 export EVOAL_LOGGING=${EVOAL_LOGGING:-INFO}
 
 mkdir -p output
-"$EVOAL_HOME/bin/evoal-pipeline.sh" . prediction.generator
+"$EVOAL_HOME/bin/evoal-training.sh" . training.mll

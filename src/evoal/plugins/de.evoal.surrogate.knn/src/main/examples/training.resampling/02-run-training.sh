@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Trains the nearest neighbour output/model.pson and assesses it by resampling; the goodness of
+# Trains the nearest neighbour output/model.pson and assesses it by resampling. The goodness of
 # fit on the training data and of each scheme is in output/gof.json.
 
 set -e

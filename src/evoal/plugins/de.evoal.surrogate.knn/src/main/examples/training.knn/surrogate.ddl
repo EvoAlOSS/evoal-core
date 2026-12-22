@@ -1,37 +1,37 @@
 module surrogate {
-	data:
-		/**
-		 * Source dimension of the training data.
-		 */
-		quotient real data 'x:0';
+    data:
+        /**
+         * Input 0 of the Ackley function.
+         */
+        quotient real data 'x:0';
 
-		/**
-		 * Source dimension of the training data.
-		 */
-		quotient real data 'x:1';
-		
-		/**
-		 * Source dimension of the training data.
-		 */
-		quotient real data 'x:2';
+        /**
+         * Input 1 of the Ackley function.
+         */
+        quotient real data 'x:1';
 
-		/**
-		 * Source dimension of the training data.
-		 */
-		quotient real data 'x:3';
+        /**
+         * Input 2 of the Ackley function.
+         */
+        quotient real data 'x:2';
 
-		/**
-		 * Source dimension of the training data.
-		 */
-		quotient real data 'x:4';
+        /**
+         * Input 3 of the Ackley function.
+         */
+        quotient real data 'x:3';
 
-		/**
-		 * Source dimension of the training data.
-		 */
-		quotient real data 'x:5';
+        /**
+         * Input 4 of the Ackley function.
+         */
+        quotient real data 'x:4';
 
-		/**
-		 * Target dimension of the training data.
-		 */
-		quotient real data 'y:0';
+        /**
+         * Input 5 of the Ackley function.
+         */
+        quotient real data 'x:5';
+
+        /**
+         * The Ackley function of the six inputs.
+         */
+        quotient real data 'y:0';
 }

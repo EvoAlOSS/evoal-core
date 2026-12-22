@@ -1,26 +1,20 @@
 module de.evoal.surrogate.knn {
-    // declare dependencies to evoal
+    // EvoAl
     requires de.evoal.core.main;
+    requires de.evoal.models;
     requires de.evoal.surrogate.api;
 
-    // CDI related dependencies
-    //requires jakarta.inject.api;
-    //requires jakarta.enterprise.cdi.api;
+    // EMF
+    requires org.eclipse.emf.ecore;
 
-    // logging
+    // CDI
+    requires jakarta.cdi;
+    requires jakarta.inject;
+
+    // logging and Lombok
     requires org.slf4j;
     requires static lombok;
 
-    requires commons.math3;
-    requires tools.jackson.core;
-    requires tools.jackson.databind;
-    requires org.eclipse.emf.ecore;
-    requires jakarta.cdi;
-    requires de.evoal.models;
-
-    // open the package to CDI allowing CDI to create instances using reflection.
-    // Additionally, we have to open the folder to allow EvoAl to access the .dl file
+    // the folder of the DL file and the CDI beans, for all modules
     opens de.evoal.surrogate.knn;
-
-    exports de.evoal.surrogate.knn to weld.core.impl;
 }

@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * The training rows of {@link KNNLerner}: complete rows only, an error without any, and the
+ * The training rows of {@link KNNLearner}: complete rows only, an error without any, and the
  *   warning about a constant model.
  */
-public class KNNLernerTest {
+public class KNNLearnerTest {
     private final EAttribute x = dataAttribute("x:0");
     private final EAttribute y = dataAttribute("y:0");
     private final Space space = space(x, y);
@@ -40,12 +40,33 @@ public class KNNLernerTest {
         return attribute;
     }
 
-    private static Space space(final EAttribute... features) {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.getEStructuralFeatures().addAll(List.of(features));
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+    private KNNFunction learn(final int k, final List<TypedEObject> rows) {
+        final KNNLearner learner = learner(k, rows);
+        learner.learn();
 
-        return new Space(eClass);
+        return (KNNFunction) learner.toFunction();
+    }
+
+    private KNNLearner learner(final int k, final List<TypedEObject> rows) {
+        return learner(k, TieBreaking.STONE, RandomService.withSeed(42), rows);
+    }
+
+    private KNNLearner learner(final int k, final TieBreaking rule, final RandomService random,
+                              final List<TypedEObject> rows) {
+        final KNNLearner learner = new KNNLearner(k, rule, random);
+        learner.setFeatureSpaces(inputs, outputs);
+        rows.forEach(learner::add);
+
+        return learner;
+    }
+
+    private double predict(final KNNFunction function, final double xValue) {
+        final TypedEObject input = space.newEObject();
+        input.eSet(x, xValue);
+        final TypedEObject output = space.newEObject();
+        function.apply(input, output);
+
+        return output.eGetAsDouble(y);
     }
 
     private TypedEObject row(final double xValue, final double yValue) {
@@ -66,33 +87,12 @@ public class KNNLernerTest {
         return row;
     }
 
-    private KNNLerner learner(final int k, final List<TypedEObject> rows) {
-        return learner(k, TieBreaking.STONE, RandomService.withSeed(42), rows);
-    }
+    private static Space space(final EAttribute... features) {
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.getEStructuralFeatures().addAll(List.of(features));
+        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
 
-    private KNNLerner learner(final int k, final TieBreaking rule, final RandomService random,
-                              final List<TypedEObject> rows) {
-        final KNNLerner learner = new KNNLerner(k, rule, random);
-        learner.setFeatureSpaces(inputs, outputs);
-        rows.forEach(learner::add);
-
-        return learner;
-    }
-
-    private KNNFunction learn(final int k, final List<TypedEObject> rows) {
-        final KNNLerner learner = learner(k, rows);
-        learner.learn();
-
-        return (KNNFunction) learner.toFunction();
-    }
-
-    private double predict(final KNNFunction function, final double xValue) {
-        final TypedEObject input = space.newEObject();
-        input.eSet(x, xValue);
-        final TypedEObject output = space.newEObject();
-        function.apply(input, output);
-
-        return output.eGetAsDouble(y);
+        return new Space(eClass);
     }
 
     @Nested
@@ -125,7 +125,7 @@ public class KNNLernerTest {
         @Test
         public void theWarningCountsTheCompleteRowsOnly() {
             // when / then
-            Assertions.assertTrue(KNNLerner.constantModelWarning(2, function.getNumberOfRows()).isPresent());
+            Assertions.assertTrue(KNNLearner.constantModelWarning(2, function.getNumberOfRows()).isPresent());
         }
     }
 
@@ -135,7 +135,7 @@ public class KNNLernerTest {
         @Test
         public void learningFailsNamingTheOutputs() {
             // given
-            final KNNLerner learner = learner(1, List.of(rowWithoutInput(3.0), rowWithoutInput(4.0)));
+            final KNNLearner learner = learner(1, List.of(rowWithoutInput(3.0), rowWithoutInput(4.0)));
 
             // when
             final IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, learner::learn);
@@ -167,14 +167,14 @@ public class KNNLernerTest {
         @Test
         public void aKBelowTheNumberOfRowsGivesNoWarning() {
             // when / then
-            Assertions.assertTrue(KNNLerner.constantModelWarning(3, 5).isEmpty());
-            Assertions.assertTrue(KNNLerner.constantModelWarning(4, 5).isEmpty());
+            Assertions.assertTrue(KNNLearner.constantModelWarning(3, 5).isEmpty());
+            Assertions.assertTrue(KNNLearner.constantModelWarning(4, 5).isEmpty());
         }
 
         @Test
         public void aKEqualToTheNumberOfRowsGivesAWarning() {
             // when
-            final String warning = KNNLerner.constantModelWarning(5, 5).orElseThrow();
+            final String warning = KNNLearner.constantModelWarning(5, 5).orElseThrow();
 
             // then
             Assertions.assertTrue(warning.contains("k = 5"), warning);
@@ -185,7 +185,7 @@ public class KNNLernerTest {
         @Test
         public void aKAboveTheNumberOfRowsGivesAWarning() {
             // when
-            final String warning = KNNLerner.constantModelWarning(6, 5).orElseThrow();
+            final String warning = KNNLearner.constantModelWarning(6, 5).orElseThrow();
 
             // then
             Assertions.assertTrue(warning.contains("k = 6"), warning);
@@ -200,7 +200,7 @@ public class KNNLernerTest {
                                                         rowWithoutInput(99.0));
 
         private KNNFunction learnWith(final RandomService random) {
-            final KNNLerner learner = learner(2, TieBreaking.RANDOMISATION, random, rows);
+            final KNNLearner learner = learner(2, TieBreaking.RANDOMISATION, random, rows);
             learner.learn();
 
             return (KNNFunction) learner.toFunction();
@@ -218,7 +218,7 @@ public class KNNLernerTest {
         @Test
         public void theNumbersComeFromTheStreamOfTheRule() {
             // given
-            final RandomGenerator stream = RandomService.withSeed(42).random(KNNLerner.TIE_NUMBERS_STREAM);
+            final RandomGenerator stream = RandomService.withSeed(42).random(KNNLearner.TIE_NUMBERS_STREAM);
             final TieNumbers expected = TieNumbers.draw(3, stream);
 
             // when
