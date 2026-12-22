@@ -25,11 +25,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * The predictions of {@link KNNFunction}: several inputs and outputs, the tie-breaking rules,
- *   k above the number of rows and inputs that are not finite.
+ * The predictions of {@link KNNFunction}: several inputs and outputs, the tie-breaking rules and
+ *   k above the number of rows. The inputs that are not finite are checked by the step
+ *   {@code 'model-prediction'} of surrogate.api.
  */
 public class KNNFunctionTest {
     private final EAttribute x0 = realAttribute("x:0");
@@ -389,24 +389,6 @@ public class KNNFunctionTest {
             // when / then
             Assertions.assertEquals(40.0, predict(function, 0.0).eGetAsDouble(y0));
             Assertions.assertEquals(40.0, predict(function, 9.0).eGetAsDouble(y0));
-        }
-    }
-
-    @Nested
-    @DisplayName("given an input that is not a finite number")
-    class NotFiniteInput {
-        private final KNNFunction function = function(oneInput, oneOutput, List.of(row(0.0, 10.0), row(1.0, 20.0)), 1,
-                                                      TieBreaking.STONE);
-
-        @ParameterizedTest
-        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
-        public void thePredictionFailsNamingTheInput(final double value) {
-            // when
-            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                            () -> predict(function, value));
-
-            // then
-            Assertions.assertTrue(thrown.getMessage().contains("'x:0'"), thrown.getMessage());
         }
     }
 

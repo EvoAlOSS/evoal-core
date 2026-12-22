@@ -7,16 +7,19 @@ import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.interpreter.InterpreterState;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 
+import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.function.PredictionPipeline;
 
 /**
  * The step {@code 'model-prediction'}: applies the model function of the pipeline's context
- *   to the row.
+ *   to the row. The row has passed the preparation steps, so the step checks the inputs that the
+ *   model itself sees, for every model type.
  */
 @Dependent
 @Slf4j
@@ -31,16 +34,22 @@ public class ModelPredictionComponent extends PipelineComponentImpl {
      *   before the model runs, so an output that the row already held (e.g. a value of the
      *   training data) and the model does not write is an error, not a prediction.
      *
+     * @throws IllegalArgumentException naming the model, the input and the value if an input of
+     *   the model is not a finite number after the preparation steps.
      * @throws IllegalStateException if the model did not set one of its output features, see
      *   {@link PredictionPipeline#requireOutputsSet}.
      */
     @Override
-    public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
+    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
         log.debug("Applying model prediction to {}.", object);
-        PredictionPipeline.clearOutputs(memento.function(), object);
-        memento.function()
-               .apply(object, object);
-        PredictionPipeline.requireOutputsSet(memento.function(), object);
+        final ModelFunction function = memento.function();
+        final String model = function.getModelName();
+        final Space inputs = function.getInput();
+        FiniteValues.requireFiniteInputs(model, inputs, object);
+
+        PredictionPipeline.clearOutputs(function, object);
+        function.apply(object, object);
+        PredictionPipeline.requireOutputsSet(function, object);
 
         return object;
     }

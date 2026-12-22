@@ -56,7 +56,17 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
     @Inject
     private AttributeHelper helper;
 
+    /**
+     * The input features of the model.
+     */
+    private Space inputSpace;
+
     private ModelLearner learner;
+
+    /**
+     * The model type, its qualified DL type, for the messages.
+     */
+    private String modelType;
 
     /**
      * The {@code 'model-file'} of the step.
@@ -70,8 +80,19 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
 
     private Space outputSpace;
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The row has passed the preparation steps.
+     *
+     * @throws IllegalArgumentException naming the model, the feature and the value if an input or an output of the
+     *   row is not a finite number.
+     */
     @Override
-    public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
+    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
+        FiniteValues.requireFiniteTrainingValues(modelType, "input", inputSpace, object);
+        FiniteValues.requireFiniteTrainingValues(modelType, "output", outputSpace, object);
+
         learner.add(object);
         outputs.forEach((feature, values) -> values.add(object.eGetAsDouble(feature)));
 
@@ -90,7 +111,7 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         final List<EStructuralFeature> inputFeatures = helper.lookup(configuration, "input-features");
         final List<EStructuralFeature> outputFeatures = helper.lookup(configuration, "output-features");
 
-        final Space inputSpace = getPipelineSpace().subSpace(inputFeatures);
+        inputSpace = getPipelineSpace().subSpace(inputFeatures);
         outputSpace = getPipelineSpace().subSpace(outputFeatures);
         outputSpace.forEach(feature -> outputs.put(feature, new ArrayList<>()));
 
@@ -98,8 +119,8 @@ public class ModelLearnerComponent extends PipelineComponentImpl {
         modelURI = new File(filename).toURI();
 
         // before the training: the model type must have a writer for the format of the file
+        modelType = DynamicEClassProvider.dlTypeOf(modelConfiguration);
         try {
-            final String modelType = DynamicEClassProvider.dlTypeOf(modelConfiguration);
             final String format = ModelStorageFactory.extensionOf(modelURI);
             functionFactory.requireWriter(modelType, format);
         } catch(final IllegalArgumentException | IllegalStateException e) {

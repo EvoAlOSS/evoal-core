@@ -61,6 +61,13 @@ type.
 - A prediction needs a value of every input of the model, in a search, in `'trained-model'` and in
   surrogate.adaption. An input without a value is an error that names the model and the input, for
   every model type, and is not read as 0.0.
+- An input or an output of a training row and an input of a prediction must be a finite number after
+  the preparation steps, for every model type. `'model-learner'` and every prediction stop with an
+  error that names the model, the feature and the value, and adds that the value may be a result of
+  the data preparation, such as the logarithm of 0. A prediction checks the inputs where the model
+  gets them: in `'model-prediction'`, in the implicit pipeline of a foreign ONNX model and in
+  `PredictionPipeline.prepare`, whose prepared inputs the goodness of fit of prediction intervals
+  and surrogate.adaption use.
 - A step whose parameters learning did not fit stops the training before the model is learned,
   and a model file with such a step is rejected when it is loaded.
 - `@InvertibleOnOutputs`: a step that cannot be undone must not transform an output.

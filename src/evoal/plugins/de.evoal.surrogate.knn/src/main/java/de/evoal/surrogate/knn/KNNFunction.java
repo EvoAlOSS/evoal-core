@@ -185,8 +185,9 @@ public class KNNFunction extends ModelFunction {
 
     /**
      * {@inheritDoc}
+     * <p>
+     * The step {@code 'model-prediction'} of surrogate.api checks before that every input is a finite number.
      *
-     * @throws IllegalArgumentException if an input is not a finite number.
      * @throws IllegalStateException if the model has no training row.
      */
     @Override
@@ -197,7 +198,8 @@ public class KNNFunction extends ModelFunction {
                                             + outputs + ".");
         }
 
-        final double[] prediction = predict(finiteInputsOf(input));
+        final double[] query = valuesOf(input, inputFeatures);
+        final double[] prediction = predict(query);
         for(int j = 0; j < outputFeatures.size(); ++j) {
             output.eSet(outputFeatures.get(j), prediction[j]);
         }
@@ -351,23 +353,6 @@ public class KNNFunction extends ModelFunction {
         }
 
         return sum;
-    }
-
-    /**
-     * @return The input values in the order of the input features.
-     * @throws IllegalArgumentException if a value is not a finite number.
-     */
-    private double[] finiteInputsOf(final TypedEObject input) {
-        final double[] values = valuesOf(input, inputFeatures);
-        for(int i = 0; i < values.length; ++i) {
-            if(!Double.isFinite(values[i])) {
-                final String name = inputFeatures.get(i).getName();
-                throw new IllegalArgumentException("The input '" + name + "' of the kNN model is " + values[i]
-                                                   + ", but kNN needs finite inputs.");
-            }
-        }
-
-        return values;
     }
 
     private static double[] valuesOf(final TypedEObject object, final List<EStructuralFeature> features) {

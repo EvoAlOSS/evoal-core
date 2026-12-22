@@ -17,8 +17,8 @@ module de.evoal.surrogate.knn.ml {
      *   All outputs are predicted from the same neighbours. A training row with a missing value
      *   in any input or output is left out for all outputs. If k is at least the number of
      *   training rows, every prediction is the mean of all rows and the model is constant.
-     *   The model file stores the training rows. An input that is not a finite number is an
-     *   error.
+     *   The model file stores the training rows. A value of a training row or an input of a
+     *   prediction that is not a finite number after the preparation steps is an error.
      */
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
     type knn extends surrogate {

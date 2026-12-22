@@ -19,6 +19,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.mockito.MockedStatic;
 
@@ -33,6 +35,8 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineStep;
 import de.evoal.models.v202704.pipeline.Step;
 
+import de.evoal.surrogate.api.io.onnx.ONNXModelStorage;
+import de.evoal.surrogate.main.multi.MultiModelFunction;
 import de.evoal.surrogate.main.pipeline.ModelPredictionComponent;
 
 /**
@@ -566,6 +570,172 @@ public class PredictionPipelineTest {
 
             // then
             Assertions.assertEquals(2.0, result.eGetAsDouble(y0));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a prepared input that is not a finite number")
+    class NonFiniteInput {
+        private final PipelineSteps steps = new PipelineSteps();
+
+        @ParameterizedTest
+        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+        public void theModelPredictionStepNamesTheModelTheInputAndTheValue(final double value) {
+            // given
+            final ModelPredictionComponent step = step(new Constant(List.of(1.0, 2.0)));
+            final TypedEObject row = row();
+            row.eSet(x, value);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> step.apply(row));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of the model 'de.evoal.test.ml.constant' is " + value + ", but "
+                                    + "the model needs a finite number. This may be a result of the data "
+                                    + "preparation.", e.getMessage());
+            Assertions.assertFalse(row.eIsSet(y0));
+        }
+
+        @Test
+        public void aLogarithmOfZeroStopsThePrediction() {
+            // given: the step turns the input 0 into -Infinity
+            final ConcreteStep logarithm = steps.preparation(PipelineSteps.TEST_LOGARITHM, List.of(x), Map.of());
+            final PipelineDefinition definition = PipelineSteps.pipeline("predicting", logarithm,
+                                                                         steps.prediction());
+            final Space space = new Space(x.getEContainingClass());
+            final PredictionPipeline pipeline;
+            try(final MockedStatic<BeanFactory> components = steps.components()) {
+                pipeline = PredictionPipeline.of(definition, space, new Constant(List.of(1.0, 2.0)));
+            }
+            final TypedEObject candidate = input.newEObject();
+            candidate.eSet(x, 0.0);
+            final TypedEObject result = output.newEObject();
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.predict(candidate, result));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertTrue(message.contains("The input 'x:0' of the model 'de.evoal.test.ml.constant' is "
+                                                   + "-Infinity"), message);
+            Assertions.assertTrue(message.endsWith("This may be a result of the data preparation."), message);
+        }
+
+        @Test
+        public void anInputOfAMultiModelNamesTheMultiModel() {
+            // given
+            final ModelFunction part = new Constant(List.of(1.0, 2.0));
+            final ModelFunction multiModel = new MultiModelFunction(input, output, List.of(part));
+            final ModelPredictionComponent step = step(multiModel);
+            final TypedEObject row = row();
+            row.eSet(x, Double.NaN);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> step.apply(row));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertTrue(message.contains("The input 'x:0' of the model "
+                                                   + "'de.evoal.surrogate.ml.multi-model' is NaN"), message);
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+        public void theImplicitPipelineOfAForeignModelNamesTheModelTheInputAndTheValue(final double value) {
+            // given: a foreign ONNX model has no stored pipeline and so no 'model-prediction' step
+            final ModelFunction foreign = new ModelFunction(ONNXModelStorage.FOREIGN_MODEL, input, output) {
+                @Override
+                public void apply(final @NonNull TypedEObject in, final @NonNull TypedEObject out) {
+                    out.eSet(y0, in.eGetAsDouble(x));
+                    out.eSet(y1, in.eGetAsDouble(x));
+                }
+            };
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(foreign);
+            final TypedEObject candidate = input.newEObject();
+            candidate.eSet(x, value);
+            final TypedEObject result = output.newEObject();
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.predict(candidate, result));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of the model '" + ONNXModelStorage.FOREIGN_MODEL + "' is "
+                                    + value + ", but the model needs a finite number. This may be a result of the "
+                                    + "data preparation.", e.getMessage());
+            Assertions.assertFalse(result.eIsSet(y0));
+        }
+
+        @Test
+        public void thePreparationOfAStoredPipelineStopsOnALogarithmOfZero() {
+            // given: the step turns the input 0 into -Infinity
+            final ConcreteStep logarithm = steps.preparation(PipelineSteps.TEST_LOGARITHM, List.of(x), Map.of());
+            final PipelineDefinition definition = PipelineSteps.pipeline("predicting", logarithm,
+                                                                         steps.prediction());
+            final Space space = new Space(x.getEContainingClass());
+            final PredictionPipeline pipeline;
+            try(final MockedStatic<BeanFactory> components = steps.components()) {
+                pipeline = PredictionPipeline.of(definition, space, new Constant(List.of(1.0, 2.0)));
+            }
+            final TypedEObject candidate = input.newEObject();
+            candidate.eSet(x, 0.0);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.prepare(candidate));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of the model 'de.evoal.test.ml.constant' is -Infinity, but the "
+                                    + "model needs a finite number. This may be a result of the data preparation.",
+                                    e.getMessage());
+        }
+
+        @Test
+        public void thePreparationOfTheImplicitPipelineNamesTheModelTheInputAndTheValue() {
+            // given
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(new Constant(List.of(1.0, 2.0)));
+            final TypedEObject candidate = input.newEObject();
+            candidate.eSet(x, Double.NaN);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.prepare(candidate));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of the model 'de.evoal.test.ml.constant' is NaN, but the model "
+                                    + "needs a finite number. This may be a result of the data preparation.",
+                                    e.getMessage());
+        }
+
+        @Test
+        public void finiteInputsArePrepared() {
+            // given
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(new Constant(List.of(1.0, 2.0)));
+            final TypedEObject candidate = input.newEObject();
+            candidate.eSet(x, Double.MAX_VALUE);
+
+            // when
+            final TypedEObject prepared = pipeline.prepare(candidate);
+
+            // then
+            Assertions.assertEquals(Double.MAX_VALUE, prepared.eGetAsDouble(x));
+        }
+
+        @Test
+        public void finiteInputsArePredicted() {
+            // given
+            final ModelPredictionComponent step = step(new Constant(List.of(1.0, 2.0)));
+            final TypedEObject row = row();
+            row.eSet(x, -Double.MAX_VALUE);
+
+            // when
+            step.apply(row);
+
+            // then
+            Assertions.assertEquals(1.0, row.eGetAsDouble(y0));
         }
     }
 

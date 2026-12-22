@@ -30,6 +30,8 @@ import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 
+import de.evoal.surrogate.main.pipeline.FiniteValues;
+
 /**
  * The executable prediction pipeline of a model: the preparation steps of the inputs with
  *   their fitted parameters, {@code 'model-prediction'}, and the inverses of the invertible
@@ -38,6 +40,10 @@ import de.evoal.pipeline.impl.internal.PipelineInstantiator;
  *
  * <p>A model without stored pipeline (a foreign ONNX model) has the implicit pipeline that only
  *   predicts with the model function.</p>
+ *
+ * <p>Every input that the model gets after the preparation steps must be a finite number: {@code 'model-prediction'}
+ *   checks it in a stored pipeline, {@link #predict} in the implicit pipeline and {@link #prepare} for the callers
+ *   that apply the model to the prepared inputs themselves.</p>
  *
  * <p>No step fits its parameters while predicting: a preparation step without them is an error, when the
  *   pipeline is built after learning ({@link #executable}) and when it is read from a model file
@@ -374,13 +380,18 @@ public final class PredictionPipeline {
      *
      * @param input An object with the input features of the model.
      * @param output The object that receives the output features of the model.
-     * @throws IllegalArgumentException if an input feature of the model has no value.
+     * @throws IllegalArgumentException if an input feature of the model has no value, or naming the model, the input
+     *   and the value if an input that the model gets after the preparation steps is not a finite number.
      * @throws IllegalStateException if an output feature of the model is not set.
      */
     public void predict(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
         requireInputsSet(input);
 
         if(definition == null) {
+            // the implicit pipeline has no 'model-prediction' that checks the inputs
+            final String model = function.getModelName();
+            final Space inputs = function.getInput();
+            FiniteValues.requireFiniteInputs(model, inputs, input);
             clearOutputs(function, output);
             function.apply(input, output);
             requireOutputsSet(function, output);
@@ -465,14 +476,18 @@ public final class PredictionPipeline {
      * @param input An object with the input features of the model.
      * @return A new object with the input features after the preparation steps, in the space of
      *   the model function: the input that the model itself sees.
-     * @throws IllegalArgumentException if an input feature of the model has no value.
+     * @throws IllegalArgumentException if an input feature of the model has no value, or naming the model, the input
+     *   and the value if a prepared input is not a finite number.
      */
     public TypedEObject prepare(final @NonNull TypedEObject input) {
         requireInputsSet(input);
 
-        final TypedEObject result = function.getInput().newEObject();
+        final Space inputs = function.getInput();
+        final TypedEObject result = inputs.newEObject();
         final TypedEObject row = definition == null ? input : run(preparation, rowOf(input));
-        function.getInput().forEach(feature -> result.eSet(feature, row.eGet(feature)));
+        inputs.forEach(feature -> result.eSet(feature, row.eGet(feature)));
+        final String model = function.getModelName();
+        FiniteValues.requireFiniteInputs(model, inputs, result);
 
         return result;
     }

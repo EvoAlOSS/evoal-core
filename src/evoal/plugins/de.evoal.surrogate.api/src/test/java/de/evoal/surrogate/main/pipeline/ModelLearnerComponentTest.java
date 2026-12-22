@@ -408,6 +408,138 @@ public class ModelLearnerComponentTest {
     }
 
     @Nested
+    @DisplayName("given a training row with a value that is not a finite number")
+    class NonFiniteTrainingValue {
+        private final ModelLearner modelLearner = Mockito.mock(ModelLearner.class);
+
+        private EAttribute x;
+
+        private EAttribute y;
+
+        private Space space;
+
+        /**
+         * Configures the learner of y:0 from x:0.
+         */
+        @BeforeEach
+        public void configure() throws Exception {
+            x = PreparationStepOfPredicting.attribute("x:0");
+            y = PreparationStepOfPredicting.attribute("y:0");
+            final EClass row = EcoreFactory.eINSTANCE.createEClass();
+            row.setName("row");
+            row.getEStructuralFeatures()
+               .addAll(List.of(x, y));
+            final EPackage rows = EcoreFactory.eINSTANCE.createEPackage();
+            rows.getEClassifiers()
+                .add(row);
+            space = new Space(row);
+
+            final ModelLearnerFactory learners = Mockito.mock(ModelLearnerFactory.class);
+            Mockito.when(learners.create(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any()))
+                   .thenReturn(modelLearner);
+            inject("factory", learners);
+            inject("functionFactory", Mockito.mock(ModelFunctionFactory.class));
+
+            final EObject configuration = modelLearner();
+            PreparationStepOfPredicting.set(configuration, "model", multiModel());
+            PreparationStepOfPredicting.set(configuration, "model-file", "model.pson");
+            PreparationStepOfPredicting.set(configuration, "input-features", List.of(x));
+            PreparationStepOfPredicting.set(configuration, "output-features", List.of(y));
+            learner.setFeatures(space, space, space);
+            learner.init(configuration);
+        }
+
+        private TypedEObject row(final double xValue, final double yValue) {
+            final TypedEObject row = space.newEObject();
+            row.eSet(x, xValue);
+            row.eSet(y, yValue);
+
+            return row;
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+        public void anInputStopsTheTrainingNamingTheModelTheFeatureAndTheValue(final double value) {
+            // given
+            final TypedEObject row = row(value, 1.0);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> learner.apply(row));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of a training row of the model "
+                                    + "'de.evoal.surrogate.ml.multi-model' is " + value + ", but the model needs a "
+                                    + "finite number. This may be a result of the data preparation.", e.getMessage());
+            Mockito.verify(modelLearner, Mockito.never())
+                   .add(ArgumentMatchers.any());
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+        public void anOutputStopsTheTrainingNamingTheModelTheFeatureAndTheValue(final double value) {
+            // given
+            final TypedEObject row = row(1.0, value);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> learner.apply(row));
+
+            // then
+            Assertions.assertEquals("The output 'y:0' of a training row of the model "
+                                    + "'de.evoal.surrogate.ml.multi-model' is " + value + ", but the model needs a "
+                                    + "finite number. This may be a result of the data preparation.", e.getMessage());
+            Mockito.verify(modelLearner, Mockito.never())
+                   .add(ArgumentMatchers.any());
+        }
+
+        @Test
+        public void finiteValuesReachTheLearner() {
+            // given
+            final TypedEObject row = row(-Double.MAX_VALUE, Double.MIN_VALUE);
+
+            // when
+            learner.apply(row);
+
+            // then
+            Mockito.verify(modelLearner)
+                   .add(row);
+        }
+
+        @Test
+        public void aRowWithoutAValueReachesTheLearner() {
+            // given: the learner leaves an incomplete row out
+            final TypedEObject row = space.newEObject();
+            row.eSet(y, 1.0);
+
+            // when
+            learner.apply(row);
+
+            // then
+            Mockito.verify(modelLearner)
+                   .add(row);
+        }
+
+        @Test
+        public void aNaNInARowWithoutAnOutputStopsTheTraining() {
+            // given: the learner would leave the incomplete row out
+            final TypedEObject row = space.newEObject();
+            row.eSet(x, Double.NaN);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> learner.apply(row));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of a training row of the model "
+                                    + "'de.evoal.surrogate.ml.multi-model' is NaN, but the model needs a finite "
+                                    + "number. This may be a result of the data preparation.", e.getMessage());
+            Mockito.verify(modelLearner, Mockito.never())
+                   .add(ArgumentMatchers.any());
+        }
+    }
+
+    @Nested
     @DisplayName("given a configuration without a model")
     class WithoutModel {
         @Test
