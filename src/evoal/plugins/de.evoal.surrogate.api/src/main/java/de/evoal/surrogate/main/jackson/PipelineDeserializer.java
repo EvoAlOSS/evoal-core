@@ -68,7 +68,7 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
         assertFieldName(parser.currentName(), "type");
 
         final String type = parser.getValueAsString();
-        log.info("Reading object with type entry: '{}'.", type);
+        log.debug("Reading object with type entry: '{}'.", type);
 
         final Object value = switch (type) {
             case "pipeline-definition" -> getPipelineDefinition(parser);
@@ -247,7 +247,7 @@ public class PipelineDeserializer extends StdDeserializer<PipelineDefinition> {
         final String packageName = name.substring(0, index);
         final String className = name.substring(index + 1);
 
-        log.info("Searching definition of class {} in package {}.", className, packageName);
+        log.debug("Searching definition of class {} in package {}.", className, packageName);
 
         final String uri = "classpath:/" + packageName.replace(".", "/") + ".dl";
         final URI modelURI = URI.createURI(uri);

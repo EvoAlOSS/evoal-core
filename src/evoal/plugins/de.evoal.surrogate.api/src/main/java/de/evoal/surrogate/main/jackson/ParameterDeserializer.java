@@ -250,7 +250,7 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
     }
 
     private void parseEObject(final JsonParser parser, final Space space, final TypedEObject object) {
-        log.info("Reading typed EObject");
+        log.debug("Reading typed EObject");
 
         assertTokenTypeAndAdvance(parser, JsonToken.START_OBJECT);
 
@@ -262,7 +262,7 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
     }
 
     private void parseEObjectDimension(final JsonParser parser, final Space space, final TypedEObject result) {
-        log.info("Reading dimension: {}", parser.currentToken());
+        log.debug("Reading dimension: {}", parser.currentToken());
 
         final String attributeName = parser.currentName();
         advance(parser); // go to value of dimension
@@ -277,7 +277,7 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
             log.warn("No suitable EStructuralFeature found for {}", attributeName);
             log.warn("  feature space is: {}", space);
         } else {
-            log.info("Suitable EStructuralFeature found for {}", attributeName);
+            log.debug("Suitable EStructuralFeature found for {}", attributeName);
             feature.ifPresent(f -> result.eSet(f, value));
         }
     }
@@ -420,10 +420,10 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
 
         if(JsonToken.START_OBJECT.equals(current)) {
             nestingLevel++;
-            log.info("{}   changed nesting level to (+1): {}", " ".repeat(indentation * 2), nestingLevel);
+            log.debug("{}   changed nesting level to (+1): {}", " ".repeat(indentation * 2), nestingLevel);
         } else if(JsonToken.END_OBJECT.equals(current)) {
             nestingLevel--;
-            log.info("{}   changed nesting level to (-1): {}", " ".repeat(indentation * 2), nestingLevel);
+            log.debug("{}   changed nesting level to (-1): {}", " ".repeat(indentation * 2), nestingLevel);
         }
 
         return next;
