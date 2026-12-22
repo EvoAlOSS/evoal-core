@@ -41,7 +41,10 @@ count. Without ties, all rules give the mean of the k nearest rows.
 ## Distance and scaling
 
 The distance is the Euclidean distance on the inputs as the preparation steps give them. The model
-has no scaling of its own, so an input with a large range dominates the distance. Inputs of
+has no scaling of its own, so an input with a large range dominates the distance. A squared distance
+of a difference of about 1.4e154 or more exceeds the range of a double. The model then computes all
+distances of the query from the values scaled by the same power of two, which keeps their order and
+their ties, so every tie rule counts exactly its rows for every finite input. Inputs of
 different ranges need a preparation step such as `'z-score-normalisation'`:
 
 ```

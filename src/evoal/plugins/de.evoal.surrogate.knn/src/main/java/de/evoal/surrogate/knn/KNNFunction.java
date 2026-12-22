@@ -24,7 +24,9 @@ import de.evoal.surrogate.api.function.ModelFunction;
  *   to it (Euclidean distance on the inputs) and predicts each output as the mean of their
  *   outputs, with the rows tied at the k-th distance counted by the {@link TieBreaking} rule.
  *   Two rows are tied when their squared distances differ by at most {@link #TIE_TOLERANCE}
- *   times the larger one.
+ *   times the larger one. If a squared distance of a query exceeds the range of a double, all
+ *   distances of the query are computed from the values scaled by the same power of two, which
+ *   keeps their order and their ties, so every finite input is predicted.
  *   All outputs are predicted from the same neighbours. If k is at least the number of training
  *   rows, every prediction is the mean of all rows.
  * <p>
@@ -301,15 +303,36 @@ public class KNNFunction extends ModelFunction {
     }
 
     /**
+     * @param x The input values of the query.
+     * @return The exponent s, at least 0, for which the values of the query and of the training rows scaled by
+     *   {@code 2^-s} are below {@code 2^(501 - b)}, where {@code 2^b} is at least the number of inputs. Their
+     *   differences are then below {@code 2^(502 - b)}, and a sum of their squares stays below {@code 2^1004}.
+     */
+    private int overflowFreeScale(final double[] x) {
+        double largest = 0.0;
+        for(final double value : x) {
+            final double magnitude = Math.abs(value);
+            largest = Math.max(largest, magnitude);
+        }
+        for(final double[] row : inputs) {
+            for(final double value : row) {
+                final double magnitude = Math.abs(value);
+                largest = Math.max(largest, magnitude);
+            }
+        }
+
+        final int bits = Integer.SIZE - Integer.numberOfLeadingZeros(x.length);
+        final int exponent = Math.getExponent(largest);
+
+        return Math.max(0, exponent - 500 + bits);
+    }
+
+    /**
      * @param x The input values in the order of the input features.
      * @return The prediction per output feature.
      */
     private double[] predict(final double[] x) {
-        final double[] distances = new double[inputs.length];
-        for(int i = 0; i < inputs.length; ++i) {
-            distances[i] = squaredDistance(x, inputs[i]);
-        }
-
+        final double[] distances = squaredDistancesTo(x);
         final int neighbours = Math.min(k, distances.length);
         final double kthDistance = kthDistance(distances, neighbours);
         final IntPredicate isTied = i -> tied(distances[i], kthDistance);
@@ -359,6 +382,22 @@ public class KNNFunction extends ModelFunction {
     }
 
     /**
+     * @param scale The exponent of {@link #overflowFreeScale(double[])}.
+     * @return The squared distance of the values scaled by {@code 2^-scale}.
+     */
+    private static double scaledSquaredDistance(final double[] a, final double[] b, final int scale) {
+        double sum = 0.0;
+        for(int i = 0; i < a.length; ++i) {
+            final double scaledA = Math.scalb(a[i], -scale);
+            final double scaledB = Math.scalb(b[i], -scale);
+            final double difference = scaledA - scaledB;
+            sum += difference * difference;
+        }
+
+        return sum;
+    }
+
+    /**
      * The rows of the tie breaking by indices and by randomisation: every row inside the k-th
      *   distance, and the remaining places filled with the tied rows in the order of
      *   {@link #tiedFirst()}.
@@ -392,6 +431,36 @@ public class KNNFunction extends ModelFunction {
         }
 
         return sum;
+    }
+
+    /**
+     * The squared distances of the training rows to a query. If a squared distance overflows, which a difference of
+     *   about 1.4e154 or more causes although all values are finite, all distances of the query are computed again
+     *   from the values scaled by the power of two {@code 2^-scale} of {@link #overflowFreeScale(double[])}. Scaling
+     *   by a power of two is exact, so the scaled distances are the distances times {@code 2^(-2 scale)}, and their
+     *   order and their ties stay the same. Only a squared distance below about {@code 2^(2 scale - 1022)} loses
+     *   precision or becomes 0. Without an overflow the distances are those of {@link #squaredDistance}.
+     *
+     * @param x The input values of the query in the order of the input features.
+     * @return The squared distance of each training row, all finite, possibly scaled by the same power of two.
+     */
+    private double[] squaredDistancesTo(final double[] x) {
+        final double[] distances = new double[inputs.length];
+        boolean overflow = false;
+        for(int i = 0; i < inputs.length; ++i) {
+            distances[i] = squaredDistance(x, inputs[i]);
+            overflow |= Double.isInfinite(distances[i]);
+        }
+        if(!overflow) {
+            return distances;
+        }
+
+        final int scale = overflowFreeScale(x);
+        for(int i = 0; i < inputs.length; ++i) {
+            distances[i] = scaledSquaredDistance(x, inputs[i], scale);
+        }
+
+        return distances;
     }
 
     /**

@@ -327,6 +327,88 @@ public class KNNFunctionTest {
         }
     }
 
+    /**
+     * A squared distance of a difference of about 1.4e154 or more exceeds the range of a double, although every value
+     *   is finite.
+     */
+    @Nested
+    @DisplayName("given training rows and queries whose differences are about 1e200")
+    class HugeDistances {
+        private static final double SCALE = 1e200;
+
+        /**
+         * @return The rows of {@link TiedRows} with their inputs times the factor: the query 0 has the row at 0
+         *   nearest and the rows at -factor and factor tied.
+         */
+        private List<TypedEObject> rows(final double factor) {
+            return List.of(row(0.0, 10.0), row(-factor, 20.0), row(factor, 40.0), row(5.0 * factor, 1000.0));
+        }
+
+        private double predictY(final double factor, final TieBreaking rule, final double query) {
+            final KNNFunction function = function(oneInput, oneOutput, rows(factor), 2, rule);
+            final double x = query * factor;
+
+            return predict(function, x).eGetAsDouble(y0);
+        }
+
+        @ParameterizedTest
+        @EnumSource(TieBreaking.class)
+        public void eachRulePredictsAsForTheDataScaledDown(final TieBreaking rule) {
+            // given: the query 3 is tied between the rows at 1 and 5
+            final double[] queries = {0.0, 0.4, -0.7, 3.0, 10.0};
+
+            for(final double query : queries) {
+                // when
+                final double huge = predictY(SCALE, rule, query);
+                final double small = predictY(1.0, rule, query);
+
+                // then
+                final boolean finite = Double.isFinite(huge);
+                final String context = rule + " at " + query + ": " + huge;
+                Assertions.assertTrue(finite, context);
+                Assertions.assertEquals(small, huge, context);
+            }
+        }
+
+        @Test
+        public void stoneCountsTheRowsAtTheSameHugeDistanceAsTied() {
+            // when / then
+            Assertions.assertEquals((10.0 + (20.0 + 40.0) / 2.0) / 2.0, predictY(SCALE, TieBreaking.STONE, 0.0));
+        }
+
+        @Test
+        public void allTiedAveragesTheNearerAndBothRowsAtTheSameHugeDistance() {
+            // when / then
+            Assertions.assertEquals((10.0 + 20.0 + 40.0) / 3.0, predictY(SCALE, TieBreaking.ALL_TIED, 0.0));
+        }
+
+        @Test
+        public void byIndicesTakesExactlyKRowsAtTheSameHugeDistance() {
+            // when / then
+            Assertions.assertEquals(15.0, predictY(SCALE, TieBreaking.BY_INDICES, 0.0));
+        }
+
+        @ParameterizedTest
+        @EnumSource(TieBreaking.class)
+        public void aDifferenceBeyondTheLargestDoubleIsPredictedAsForTheDataScaledDown(final TieBreaking rule) {
+            // given: the query at the row 1e308 has the row at 0 second nearest, and the difference to the row at
+            // -1e308 is no double
+            final double factor = 1e308;
+            final List<TypedEObject> hugeRows = List.of(row(0.0, 10.0), row(-factor, 20.0), row(factor, 40.0));
+            final List<TypedEObject> smallRows = List.of(row(0.0, 10.0), row(-1.0, 20.0), row(1.0, 40.0));
+            final KNNFunction huge = function(oneInput, oneOutput, hugeRows, 2, rule);
+            final KNNFunction small = function(oneInput, oneOutput, smallRows, 2, rule);
+
+            // when
+            final double hugePrediction = predict(huge, factor).eGetAsDouble(y0);
+            final double smallPrediction = predict(small, 1.0).eGetAsDouble(y0);
+
+            // then
+            Assertions.assertEquals(25.0, smallPrediction);
+            Assertions.assertEquals(smallPrediction, hugePrediction);
+        }
+    }
+
     @Nested
     @DisplayName("given two rows on a decimal grid whose distances to the query differ only by rounding")
     class RoundedTie {
