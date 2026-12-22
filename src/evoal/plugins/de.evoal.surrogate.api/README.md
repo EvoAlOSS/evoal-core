@@ -58,6 +58,9 @@ type.
   steps (`'invertible-preparation-step'`) that name an output, in reverse order. The model file
   stores this prediction pipeline, so it is standalone: every prediction prepares the inputs,
   predicts and undoes the steps on the outputs.
+- A prediction needs a value of every input of the model, in a search, in `'trained-model'` and in
+  surrogate.adaption. An input without a value is an error that names the model and the input, for
+  every model type, and is not read as 0.0.
 - A step whose parameters learning did not fit stops the training before the model is learned,
   and a model file with such a step is rejected when it is loaded.
 - `@InvertibleOnOutputs`: a step that cannot be undone must not transform an output.

@@ -36,9 +36,10 @@ import de.evoal.models.v202704.pipeline.Step;
 import de.evoal.surrogate.main.pipeline.ModelPredictionComponent;
 
 /**
- * A prediction sets every output of the model, so that an output that the model leaves out is
- *   an error instead of the default 0.0. The prediction pipeline prepares the inputs and restores the
- *   outputs with the parameters that learning fitted or the configuration states, and never fits them.
+ * A prediction needs every input and sets every output of the model, so that an input without a value
+ *   and an output that the model leaves out are errors instead of the default 0.0. The prediction
+ *   pipeline prepares the inputs and restores the outputs with the parameters that learning fitted or
+ *   the configuration states, and never fits them.
  */
 public class PredictionPipelineTest {
     private static final EPackage PACKAGE = EcoreFactory.eINSTANCE.createEPackage();
@@ -210,6 +211,95 @@ public class PredictionPipelineTest {
             Assertions.assertEquals(1.0, row.eGetAsDouble(y0));
             Assertions.assertEquals(2.0, row.eGetAsDouble(y1));
             Assertions.assertEquals(1.0, row.eGetAsDouble(x));
+        }
+    }
+
+    @Nested
+    @DisplayName("given an input without a value")
+    class MissingInput {
+        private static final String MESSAGE = "The model 'de.evoal.test.ml.constant' cannot predict, because these "
+                                              + "input features have no value: x:0.";
+
+        private final PipelineSteps steps = new PipelineSteps();
+
+        @Test
+        public void anInputOfZeroHasAValue() {
+            // given
+            final PredictionPipeline pipeline = stored();
+            final TypedEObject candidate = input.newEObject();
+            candidate.eSet(x, 0.0);
+            final TypedEObject result = output.newEObject();
+
+            // when
+            pipeline.predict(candidate, result);
+
+            // then
+            final double prediction = result.eGetAsDouble(y0);
+            Assertions.assertEquals(2.0, prediction);
+        }
+
+        /**
+         * @return The pipeline of a model file that predicts 2 for y:0 and 5 for y:1 after a step without
+         *   parameters, which would keep the 0.0 of an unset input.
+         */
+        private PredictionPipeline stored() {
+            final ConcreteStep preparation = steps.preparation(PipelineSteps.TEST_PREPARATION, List.of(x), Map.of());
+            final ConcreteStep prediction = steps.prediction();
+            final PipelineDefinition definition = PipelineSteps.pipeline("predicting", preparation, prediction);
+            final Space space = new Space(x.getEContainingClass());
+            final ModelFunction model = new Constant(List.of(2.0, 5.0));
+
+            try(final MockedStatic<BeanFactory> components = steps.components()) {
+                return PredictionPipeline.of(definition, space, model);
+            }
+        }
+
+        @Test
+        public void thePredictionWithAStoredPipelineNamesTheModelAndTheInput() {
+            // given
+            final PredictionPipeline pipeline = stored();
+            final TypedEObject candidate = input.newEObject();
+            final TypedEObject result = output.newEObject();
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.predict(candidate, result));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals(MESSAGE, message);
+        }
+
+        @Test
+        public void thePredictionWithoutStoredPipelineNamesTheModelAndTheInput() {
+            // given
+            final ModelFunction model = new Constant(List.of(2.0, 5.0));
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(model);
+            final TypedEObject candidate = input.newEObject();
+            final TypedEObject result = output.newEObject();
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.predict(candidate, result));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals(MESSAGE, message);
+        }
+
+        @Test
+        public void thePreparationNamesTheModelAndTheInput() {
+            // given
+            final PredictionPipeline pipeline = stored();
+            final TypedEObject candidate = input.newEObject();
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> pipeline.prepare(candidate));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals(MESSAGE, message);
         }
     }
 

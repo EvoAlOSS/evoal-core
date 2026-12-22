@@ -365,17 +365,21 @@ public final class PredictionPipeline {
      * Predicts the outputs of the model for an input: runs the pipeline on a copy of the input
      *   features, so the input is not changed.
      * <p>
-     * Every output feature of the model must be set after the model or the pipeline ran. The
-     *   model's output features are {@linkplain #clearOutputs cleared} before the model runs, so
-     *   a value that the object held before the prediction never passes for a predicted one. A
-     *   predicted 0.0 counts as set (the features are unsettable), an output that the model
-     *   left out is an error instead of the default 0.0.
+     * Every input feature of the model must have a value, since the default 0.0 of an unset input
+     *   is a number that nobody wrote. Every output feature of the model must be set after the
+     *   model or the pipeline ran. The model's output features are {@linkplain #clearOutputs
+     *   cleared} before the model runs, so a value that the object held before the prediction
+     *   never passes for a predicted one. A predicted 0.0 counts as set (the features are
+     *   unsettable), an output that the model left out is an error instead of the default 0.0.
      *
      * @param input An object with the input features of the model.
      * @param output The object that receives the output features of the model.
+     * @throws IllegalArgumentException if an input feature of the model has no value.
      * @throws IllegalStateException if an output feature of the model is not set.
      */
     public void predict(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
+        requireInputsSet(input);
+
         if(definition == null) {
             clearOutputs(function, output);
             function.apply(input, output);
@@ -400,6 +404,30 @@ public final class PredictionPipeline {
     public static void clearOutputs(final @NonNull ModelFunction function,
                                     final @NonNull TypedEObject object) {
         function.getOutput().forEach(object::eUnset);
+    }
+
+    /**
+     * Checks that an object has a value for every input feature of the model, before it is copied into a row of
+     *   the pipeline or given to the model, both of which would read an unset input as 0.0.
+     *
+     * @param input An object with the input features of the model.
+     * @throws IllegalArgumentException naming the model and the features if an input feature of the model has no
+     *   value.
+     */
+    private void requireInputsSet(final TypedEObject input) {
+        final List<String> unset = function.getInput()
+                                           .stream()
+                                           .filter(feature -> !input.eIsSet(feature))
+                                           .map(EStructuralFeature::getName)
+                                           .toList();
+        if(unset.isEmpty()) {
+            return;
+        }
+
+        final String model = function.getModelName();
+        final String features = String.join(", ", unset);
+        throw new IllegalArgumentException("The model '" + model + "' cannot predict, because these input features "
+                                           + "have no value: " + features + ".");
     }
 
     /**
@@ -437,8 +465,11 @@ public final class PredictionPipeline {
      * @param input An object with the input features of the model.
      * @return A new object with the input features after the preparation steps, in the space of
      *   the model function: the input that the model itself sees.
+     * @throws IllegalArgumentException if an input feature of the model has no value.
      */
     public TypedEObject prepare(final @NonNull TypedEObject input) {
+        requireInputsSet(input);
+
         final TypedEObject result = function.getInput().newEObject();
         final TypedEObject row = definition == null ? input : run(preparation, rowOf(input));
         function.getInput().forEach(feature -> result.eSet(feature, row.eGet(feature)));
