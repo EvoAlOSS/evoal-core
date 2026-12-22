@@ -8,7 +8,8 @@ import "definitions" from 'de.evoal.surrogate.ml';
 module de.evoal.surrogate.knn.ml {
 
     /**
-     * A surrogate model that predicts by k-nearest-neighbour regression.<br/>
+     * A surrogate model that predicts by k-nearest-neighbour regression (Cover 1968, Hastie,
+     *   Tibshirani and Friedman 2009, eq. (2.8)).<br/>
      * For an input, the model finds the k training rows nearest to it and predicts each output
      *   as the unweighted mean of their outputs. The 'tie-breaking' decides how the rows tied at
      *   the distance of the k-th nearest row count. The distance is the Euclidean distance on the
@@ -23,6 +24,7 @@ module de.evoal.surrogate.knn.ml {
      *   model file. A value of a training row or an input of a prediction that is not a finite
      *   number after the preparation steps is an error.
      */
+    @Literature { keys := ["cover1968estimation", "hastie2009elements"]; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
     type knn extends surrogate {
         /**
