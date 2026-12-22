@@ -15,12 +15,13 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.core.api.ecore.EObjectPair;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamFactory;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.core.api.ecore.stream.EObjectStreamSupplier;
 import de.evoal.core.api.ecore.stream.ListBasedEObjectStreamSupplier;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.surrogate.api.function.ModelFunction;
@@ -103,20 +104,24 @@ public class KNNLerner extends AbstractModelLearner {
     }
 
     /**
-     * kNN has no training. The learner keeps the complete training rows and warns if every
-     *   prediction averages all of them. For the tie breaking by randomisation, it draws the
-     *   number of the query and one number per complete training row from the random stream
-     *   of its tie-breaking rule ({@link #TIE_NUMBERS_STREAM} and the path of the rule).
+     * kNN has no training. The learner keeps the inputs and the outputs of the complete training
+     *   rows and warns if every prediction averages all of them. For the tie breaking by
+     *   randomisation, it draws the number of the query and one number per complete training row
+     *   from the random stream of its tie-breaking rule ({@link #TIE_NUMBERS_STREAM} and the path of
+     *   the rule).
      *
      * @throws IllegalStateException if no complete training row is left.
+     * @throws IllegalArgumentException if a value of a complete training row is not a finite number.
      */
     @Override
     public void learn() {
         final EObjectStreamSupplier objectStream = new ListBasedEObjectStreamSupplier(trainingData);
-        final EObjectPairStreamSupplier pairStream =
-                EObjectPairStreamFactory.createFromList(inputFeatures, outputFeatures, objectStream);
+        final List<EObjectPair> pairs = EObjectPairStreamFactory.createFromList(inputFeatures, outputFeatures,
+                                                                                objectStream)
+                                                                .get()
+                                                                .toList();
 
-        final int rows = (int) pairStream.get().count();
+        final int rows = pairs.size();
         if(rows == 0) {
             final List<String> outputs = outputFeatures.stream()
                                                        .map(EStructuralFeature::getName)
@@ -125,10 +130,16 @@ public class KNNLerner extends AbstractModelLearner {
                                             + ". Every row misses a value of an input or an output.");
         }
 
+        final double[][] inputs = pairs.stream()
+                                       .map(pair -> valuesOf(pair.getFirst(), inputFeatures))
+                                       .toArray(double[][]::new);
+        final double[][] outputs = pairs.stream()
+                                        .map(pair -> valuesOf(pair.getSecond(), outputFeatures))
+                                        .toArray(double[][]::new);
         final TieNumbers tieNumbers = tieBreaking == TieBreaking.RANDOMISATION
                                       ? TieNumbers.draw(rows, random.random(tieNumbersStream))
                                       : null;
-        function = new KNNFunction(inputFeatures, outputFeatures, pairStream, k, tieBreaking, tieNumbers);
+        function = new KNNFunction(inputFeatures, outputFeatures, inputs, outputs, k, tieBreaking, tieNumbers);
 
         constantModelWarning(k, function.getNumberOfRows()).ifPresent(log::warn);
     }
@@ -146,6 +157,15 @@ public class KNNLerner extends AbstractModelLearner {
 
         return Optional.of("k = " + k + " is at least the number of complete training rows (" + rows + "), so every "
                            + "prediction averages all rows and the kNN model is constant.");
+    }
+
+    /**
+     * @return The values of the features of the row, in the order of the space.
+     */
+    private static double[] valuesOf(final TypedEObject row, final Space features) {
+        return features.stream()
+                       .mapToDouble(row::eGetAsDouble)
+                       .toArray();
     }
 
     /**

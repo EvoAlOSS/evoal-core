@@ -1,36 +1,66 @@
 package de.evoal.surrogate.knn;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Named;
+
+import lombok.NonNull;
+
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.io.pson.AbstractPSONWriter;
 import de.evoal.surrogate.api.io.pson.Parameter;
 import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Named;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Writes a kNN model into a PSON model file, in the format revision {@link KNNPSONReader#FORMAT_REVISION}. The
+ *   state of the file holds
+ * <ul>
+ *   <li>{@code k} and {@code tie-breaking}, the DL type of the rule,</li>
+ *   <li>for the tie breaking by randomisation also {@code tie-breaking-query} and {@code tie-breaking-rows},</li>
+ *   <li>{@code training-inputs} and {@code training-outputs}: the inputs and the outputs of the training rows as
+ *     the learner got them, after the preparation steps, one row per training row and one column per feature of
+ *     {@code inputFeatures} and {@code outputFeatures} of the file, in their order.</li>
+ * </ul>
+ */
 @Dependent
 @Named("de.evoal.surrogate.knn.ml.knn-writer-pson")
-@Slf4j
 public class KNNPSONWriter extends AbstractPSONWriter {
     @Override
-    protected void toConfiguration(@NonNull ModelFunction function, @NonNull SurrogateConfiguration configuration) {
+    public int getFormatRevision() {
+        return KNNPSONReader.FORMAT_REVISION;
+    }
+
+    /**
+     * @return The entries of the numbers of the tie breaking by randomisation.
+     */
+    private static List<Parameter> tieParameters(final TieNumbers numbers) {
+        final double query = numbers.query();
+        final double[] rows = numbers.rows();
+
+        return List.of(new Parameter(KNNPSONReader.PARAMETER_TIE_QUERY, query),
+                       new Parameter(KNNPSONReader.PARAMETER_TIE_ROWS, rows));
+    }
+
+    @Override
+    protected void toConfiguration(final @NonNull ModelFunction function,
+                                   final @NonNull SurrogateConfiguration configuration) {
         final KNNFunction knnFunction = (KNNFunction) function;
+        final int k = knnFunction.getK();
+        final String rule = knnFunction.getTieBreaking().getDlType();
+        final double[][] inputs = knnFunction.getTrainingInputs();
+        final double[][] outputs = knnFunction.getTrainingOutputs();
 
         final List<Parameter> parameters = new ArrayList<>();
-
-        parameters.add(new Parameter(KNNLerner.PARAMETER_K, knnFunction.getK()));
-        parameters.add(new Parameter(KNNLerner.PARAMETER_TIE_BREAKING, knnFunction.getTieBreaking().getDlType()));
-        knnFunction.getTieNumbers().ifPresent(numbers -> {
-            parameters.add(new Parameter(KNNPSONReader.PARAMETER_TIE_QUERY, numbers.query()));
-            parameters.add(new Parameter(KNNPSONReader.PARAMETER_TIE_ROWS, numbers.rows()));
-        });
-        parameters.add(new Parameter(KNNPSONReader.PARAMETER_TRAINING, knnFunction.getTrainingDataSupplier().get().toList()));
+        parameters.add(new Parameter(KNNLerner.PARAMETER_K, k));
+        parameters.add(new Parameter(KNNLerner.PARAMETER_TIE_BREAKING, rule));
+        knnFunction.getTieNumbers()
+                   .ifPresent(numbers -> parameters.addAll(tieParameters(numbers)));
+        parameters.add(new Parameter(KNNPSONReader.PARAMETER_TRAINING_INPUTS, inputs));
+        parameters.add(new Parameter(KNNPSONReader.PARAMETER_TRAINING_OUTPUTS, outputs));
 
         configuration.getState()
-                .addAll(parameters);
+                     .addAll(parameters);
     }
 }

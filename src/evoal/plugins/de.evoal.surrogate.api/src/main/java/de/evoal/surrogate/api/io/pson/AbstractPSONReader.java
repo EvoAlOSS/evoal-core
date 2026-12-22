@@ -2,6 +2,8 @@ package de.evoal.surrogate.api.io.pson;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 import lombok.Getter;
 import lombok.NonNull;
@@ -11,10 +13,14 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.api.io.FormatRevision;
 import de.evoal.surrogate.api.io.ModelReader;
 
 /**
- * Base of the readers of PSON model files, which create a model from the state that the file stores.
+ * Base of the readers of PSON model files, which create a model from the state that the file stores. The reader
+ *   first checks the format revision of the file ({@link SurrogateConfiguration#getFormatRevision()}), before it
+ *   reads the state, so that a file of another revision stops with an error that asks to train the model again
+ *   instead of loading as a wrong model or failing on an entry of the old format.
  *
  * @param <F> The model.
  * @param <T> The storage of the model.
@@ -49,6 +55,26 @@ public abstract class AbstractPSONReader<F extends ModelFunction, T extends PSON
                       .orElse("model in memory");
     }
 
+    /**
+     * The revision of the format in which the model type stores its state, the same number as
+     *   {@link de.evoal.surrogate.api.io.AbstractModelWriter#getFormatRevision()} of the model type, which says when
+     *   to raise it.
+     *
+     * @return The format revision that the reader reads, {@link SurrogateConfiguration#FIRST_FORMAT_REVISION} unless
+     *   the model type raised it.
+     */
+    public int getFormatRevision() {
+        return SurrogateConfiguration.FIRST_FORMAT_REVISION;
+    }
+
+    /**
+     * @return The format revisions that the reader reads: by default only {@link #getFormatRevision()}. A reader that
+     *   still reads an older revision overrides it, and the error for another revision names them all.
+     */
+    public SortedSet<Integer> getReadableFormatRevisions() {
+        return new TreeSet<>(List.of(getFormatRevision()));
+    }
+
     @Override
     public Collection<Parameter> getInputFeatureInformation(final EStructuralFeature feature) {
         return storage.getConfiguration()
@@ -64,6 +90,45 @@ public abstract class AbstractPSONReader<F extends ModelFunction, T extends PSON
                       .getOutputParameters()
                       .getOrDefault(feature.getName(), List.of());
     }
+
+    /**
+     * Checks the model file after its format revision and before its state is deserialised. By default it checks
+     *   nothing. The reader of a multi-model checks the format revisions of its parts here, so that a part of another
+     *   revision stops before its state is deserialised as well.
+     *
+     * @throws IllegalStateException naming the model file if the reader cannot read the file.
+     */
+    protected void checkBeforeLoading() {
+    }
+
+    /**
+     * Checks the format revision of the model file before its state is read ({@link #checkBeforeLoading()} as well),
+     *   then loads the model file if it is not loaded yet and reads the model.
+     *
+     * @return The model.
+     * @throws IllegalStateException naming the model file, the model type, the revision of the file and the revisions
+     *   that the reader reads if the reader does not read the format revision of the file.
+     */
+    @Override
+    public final @NonNull F load() {
+        final FormatRevision stored = storage.readFormatRevision();
+        final String model = describe(storage);
+        stored.requireReadable(model, getReadableFormatRevisions());
+        checkBeforeLoading();
+
+        storage.load();
+
+        return read(stored.revision());
+    }
+
+    /**
+     * Reads the model from the state of the loaded model file.
+     *
+     * @param revision The format revision of the file, one of {@link #getReadableFormatRevisions()}.
+     * @return The model.
+     * @throws IllegalStateException naming the model file if the state does not describe a model.
+     */
+    protected abstract @NonNull F read(final int revision);
 
     /**
      * Reads an entry of the state of a model and loads the model file if it is not loaded yet.

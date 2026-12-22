@@ -21,7 +21,7 @@ import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
 @Slf4j
 public class SVRPSONReader extends AbstractPSONReader {
     @Override
-    public @NonNull KernelBasedSVRFunction load() {
+    protected @NonNull KernelBasedSVRFunction read(final int revision) {
         final SurrogateConfiguration configuration = storage
                 .getConfiguration()
                 .get();

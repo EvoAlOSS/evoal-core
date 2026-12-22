@@ -1,12 +1,15 @@
 package de.evoal.surrogate.smile.svr;
 
+import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.io.pson.PSONModelStorage;
+import de.evoal.surrogate.smile.FrozenModelFiles;
 import de.evoal.surrogate.smile.KernelConfigurations;
 import de.evoal.surrogate.smile.KernelFactory;
 import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
@@ -18,6 +21,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * An ε-SVR model written to a model file and read again: a loaded model keeps its parameters,
@@ -82,7 +87,7 @@ public class SVRPSONTest {
         reader.setSpace(inputs, outputs);
         reader.setStorage(storage);
 
-        return reader.load();
+        return (KernelBasedSVRFunction) reader.load();
     }
 
     private double predict(final KernelBasedSVRFunction function, final double xValue) {
@@ -148,6 +153,44 @@ public class SVRPSONTest {
             for(int i = 0; i <= 20; ++i) {
                 Assertions.assertEquals(predict(function, i / 20.0), predict(loadedTwice, i / 20.0));
             }
+        }
+    }
+
+    /**
+     * The frozen ε-SVR (ε 0.05, soft margin 10, Gaussian kernel with σ 0.5) learned from y = sin(3x) at x = 0, 0.1,
+     *   ..., 1 (see {@link FrozenModelFiles}).
+     */
+    @Nested
+    @DisplayName("given the frozen ε-SVR of revision 1")
+    class FrozenModelFile {
+        private final FrozenModelFiles files = new FrozenModelFiles();
+
+        @Test
+        public void theReaderReadsItsRevision() {
+            // when / then: a raised revision needs a new frozen file
+            Assertions.assertEquals(1, new SVRPSONReader().getFormatRevision());
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+            "-0.5, 0.4324385587921143",
+            "0.0, 0.01722753950178668",
+            "0.25, 0.6898105550299845",
+            "0.5, 0.9802674471022675",
+            "0.8, 0.675077399886278",
+            "1.0, 0.1586227153561972",
+            "1.5, 0.43376913606259787"
+        })
+        public void itPredictsTheStoredValues(final double xValue, final double expected)
+                throws URISyntaxException {
+            // given
+            final ModelFunction function = files.loadPson(new SVRPSONReader(), "svr-revision-1.pson");
+
+            // when
+            final double prediction = files.predict(function, xValue);
+
+            // then
+            FrozenModelFiles.assertClose(expected, prediction);
         }
     }
 }

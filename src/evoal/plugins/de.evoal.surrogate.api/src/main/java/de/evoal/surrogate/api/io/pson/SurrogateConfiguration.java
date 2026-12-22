@@ -8,6 +8,7 @@ import java.util.Map;
 import lombok.Data;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -22,6 +23,12 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
  */
 @Data
 public class SurrogateConfiguration {
+    /**
+     * The format revision of a model file that does not name one: every model file written before the model files
+     *   named their format revision.
+     */
+    public static final int FIRST_FORMAT_REVISION = 1;
+
     /**
      * Logger
      */
@@ -39,6 +46,17 @@ public class SurrogateConfiguration {
      * Name of the function to use.
      */
     private String name;
+
+    /**
+     * The revision of the format in which the model type {@link #name} stores its {@link #state}, written by
+     *   {@link de.evoal.surrogate.api.io.AbstractModelWriter}, {@code null} if the file names none
+     *   ({@link #FIRST_FORMAT_REVISION}). Each model type counts its own revisions
+     *   ({@link de.evoal.surrogate.api.io.AbstractModelWriter#getFormatRevision()}). The model information of an ONNX
+     *   file names it as well: it describes what EvoAl means by the graph and its state, while ONNX versions the graph
+     *   itself.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Integer formatRevision;
 
     /**
      * The fully qualified names of the DL types of the training configuration, whose literature
@@ -74,9 +92,22 @@ public class SurrogateConfiguration {
      */
     private Map<String, List<Parameter>> outputParameters = new HashMap<>();
 
+    /**
+     * @return The format revision of the state, {@link #FIRST_FORMAT_REVISION} if the file names none.
+     */
+    public int formatRevisionOrFirst() {
+        return formatRevision == null ? FIRST_FORMAT_REVISION : formatRevision;
+    }
+
+    /**
+     * @param config The configuration to copy.
+     * @return A new configuration with the name, the format revision and the spaces of the given one, without its
+     *   state, parameters and prediction pipeline.
+     */
     public static SurrogateConfiguration from(final SurrogateConfiguration config) {
         final SurrogateConfiguration configuration = new SurrogateConfiguration();
         configuration.setName(config.getName());
+        configuration.setFormatRevision(config.getFormatRevision());
 
         configuration.setInputData(config.getInputData());
         configuration.setOutputData(config.getOutputData());

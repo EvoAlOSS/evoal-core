@@ -25,7 +25,7 @@ import java.util.Map;
 @Slf4j
 public class GaussianProcessPSONReader extends AbstractPSONReader {
     @Override
-    public @NonNull ModelFunction load() {
+    protected @NonNull ModelFunction read(final int revision) {
         final SurrogateConfiguration configuration = storage
                 .getConfiguration()
                 .get();

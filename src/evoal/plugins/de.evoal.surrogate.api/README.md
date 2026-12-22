@@ -138,6 +138,15 @@ an extension is rejected, missing folders are created, and the path may contain 
   these features, in any order.
 - `'multi-model'` holds one model per group of outputs (`'model-part'`) in one PSON file, each part
   as PSON state if it can, otherwise as its ONNX model.
+- A model file names the format revision of its model type (`formatRevision`): a PSON file next to
+  `name`, for a `'multi-model'` once per PSON part, and an ONNX file in its model information. A
+  file without it has the revision 1, as every model file written before the files named their
+  revision. A reader checks the revision before it reads the state, the reader of a `'multi-model'`
+  also the revisions of its PSON parts. A model file of an older or newer format revision than the
+  reader reads stops with an error that names the file, the model type, the revision of the file
+  and the revisions that the reader reads, and asks to train the model again. A revision that is no
+  integer stops with an error that names the file, for a part also the part. A foreign ONNX model
+  has no revision.
 
 ## Using a model in a search
 
@@ -157,11 +166,27 @@ A plugin adds a model type with:
 3. a writer and a reader per format, the beans `<qualified type name>-writer-<extension>` and
    `<qualified type name>-reader-<extension>`. `AbstractPSONWriter` and `AbstractPSONReader` store the
    state of the model as parameters, `AbstractONNXWriter` builds the ONNX graph
-   (`toConfiguration`) and `AbstractONNXReader` usually needs no code of its own. A PSON reader gets
-   the parameters with `readStateEntry`, whose error names the model file and the entry if the entry
-   is missing or has the wrong type. A reader implements the raw `ModelReader`, since CDI does not
+   (`toConfiguration`) and `AbstractONNXReader` usually needs no code of its own. A PSON reader
+   implements `read(int revision)`, since `load()` is final and checks the format revision first, and
+   gets the parameters with `readStateEntry`, whose error names the model file and the entry if the
+   entry is missing or has the wrong type. The writer and the reader of a model type declare the
+   same `getFormatRevision()`, PSON and ONNX alike. A reader implements the raw `ModelReader`, since CDI does not
    find a bean by name whose type has concrete type arguments. `ModelLearnerComponent` rejects a
    format without a writer before the training, and the message names the formats of the type.
+4. a frozen model file (PSON or ONNX) of the current format revision in the test resources and a
+   unit test of the reader that loads it and compares its predictions with stored values (for
+   example `KNNPSONTest` of surrogate.knn and `GradientBoostingONNXReaderTest` of surrogate.smile).
+
+A model type raises its format revision (`getFormatRevision()` of its writer, declared by
+`AbstractModelWriter`, and of its reader, both overridden together) when the entries of its state,
+their types or their meaning change, or for ONNX the inputs and outputs of its graph or their
+meaning, so that an older file stops with an error instead of loading as a wrong model. The frozen
+file of the old revision stays, the new revision gets a new frozen file, and the test of the old
+file then expects the error (or the reader still reads the old revision,
+`getReadableFormatRevisions()`). The frozen file is never regenerated: a failing test of it means
+that the format changed. The references of the regressions cannot guard the format, since they
+are regenerated with the code, but a changed `state` in a model file reference is the sign to
+check whether the revision has to rise.
 
 A model function can implement `PredictiveStandardDeviation` or `PredictionInterval`, which
 surrogate.adaption and the measures `picp` and `mpiw` use. A plugin adds a calculator of

@@ -36,6 +36,7 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 
 import de.evoal.surrogate.api.io.FeatureNames;
+import de.evoal.surrogate.api.io.FormatRevision;
 import de.evoal.surrogate.api.io.ModelFiles;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.api.io.pson.Parameter;
@@ -49,9 +50,10 @@ import de.evoal.surrogate.protobuf.StringStringEntryProto;
  * A model file in the ONNX format. A file that EvoAl writes stores the model information (the
  *   content of a PSON file, where the graph is the state of the model and the state of the model
  *   information holds only small values outside the graph) as JSON in the metadata of the model,
- *   under the key {@value #CONFIGURATION_KEY}. Other ONNX tools ignore it. A file without the key
- *   is a foreign model: model {@value #FOREIGN_MODEL}, without a prediction pipeline and without
- *   feature information.
+ *   under the key {@value #CONFIGURATION_KEY}. Like a PSON file, the model information names the
+ *   format revision of the model type. Other ONNX tools ignore it. A file without the key is a
+ *   foreign model: model {@value #FOREIGN_MODEL}, without a prediction pipeline, without feature
+ *   information and without format revision.
  * <p>
  * Every session runs on one thread, so a model predicts the same values on every machine: with
  *   several threads, ONNX Runtime sums in parallel and the last digits depend on the machine.
@@ -298,30 +300,58 @@ public class ONNXModelStorage implements ModelStorage {
      */
     @Override
     public Optional<FeatureNames> readFeatureNames() {
-        if(inMemory && content == null) {
-            throw new IllegalStateException("The ONNX model storage in memory has no model.");
-        }
-
-        try(final InputStream is = inMemory ? new ByteArrayInputStream(content) : new FileInputStream(file)) {
-            final ModelProto model = ModelProto.parseFrom(is);
-
-            return model.getMetadataPropsList()
-                        .stream()
-                        .filter(property -> CONFIGURATION_KEY.equals(property.getKey()))
-                        .findFirst()
-                        .map(ONNXModelStorage::featureNamesOf);
+        try {
+            return readInformation().map(FeatureNames::of);
         } catch(final IOException | JacksonException | IllegalStateException e) {
             final String source = source();
             throw new IllegalStateException("Failed to read the features of the ONNX model file '" + source + "'.", e);
         }
     }
 
-    private static FeatureNames featureNamesOf(final StringStringEntryProto property) {
-        final JsonNode information = JsonMapper.builder()
-                                               .build()
-                                               .readTree(property.getValue());
+    /**
+     * Reads the model type and the format revision of the model information, without opening a session and without
+     *   reading the state, so that a reader can reject a file of another revision before it loads the model. A
+     *   loaded file takes them from its model information.
+     *
+     * @return The model type and the format revision, empty for a foreign model.
+     * @throws IllegalStateException if the file or its model information cannot be read.
+     */
+    public Optional<FormatRevision> readFormatRevision() {
+        if(session != null) {
+            return configuration.map(FormatRevision::of);
+        }
 
-        return FeatureNames.of(information);
+        try {
+            return readInformation().map(FormatRevision::of);
+        } catch(final IOException | JacksonException | IllegalStateException e) {
+            final String source = source();
+            throw new IllegalStateException("Failed to read the format revision of the ONNX model file '" + source
+                                            + "'.", e);
+        }
+    }
+
+    /**
+     * @return The model information in the metadata of the file as JSON tree, empty for a foreign model.
+     * @throws IOException if the file cannot be read.
+     * @throws IllegalStateException if a storage in memory has no model.
+     */
+    private Optional<JsonNode> readInformation() throws IOException {
+        if(inMemory && content == null) {
+            throw new IllegalStateException("The ONNX model storage in memory has no model.");
+        }
+
+        try(final InputStream is = inMemory ? new ByteArrayInputStream(content) : new FileInputStream(file)) {
+            final ModelProto model = ModelProto.parseFrom(is);
+            final JsonMapper mapper = JsonMapper.builder()
+                                                .build();
+
+            return model.getMetadataPropsList()
+                        .stream()
+                        .filter(property -> CONFIGURATION_KEY.equals(property.getKey()))
+                        .findFirst()
+                        .map(StringStringEntryProto::getValue)
+                        .map(json -> mapper.readTree(json));
+        }
     }
 
     @Override
@@ -391,6 +421,14 @@ public class ONNXModelStorage implements ModelStorage {
     public ONNXModelStorage keepInMemory() {
         this.inMemory = true;
         return this;
+    }
+
+    /**
+     * @return The absolute model file, empty before {@link #setLocation(URI)}, e.g. for messages that name the file.
+     *   A storage in memory has one if it holds a part of the file, e.g. of a multi-model.
+     */
+    public Optional<File> getFile() {
+        return file == null ? Optional.empty() : Optional.of(file.getAbsoluteFile());
     }
 
     /**

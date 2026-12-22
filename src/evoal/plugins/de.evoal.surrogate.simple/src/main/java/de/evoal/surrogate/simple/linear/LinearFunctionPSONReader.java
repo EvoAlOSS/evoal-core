@@ -18,7 +18,7 @@ public class LinearFunctionPSONReader extends AbstractPSONReader {
      * @throws IllegalStateException if the slope or the intercept is missing or is no number.
      */
     @Override
-    public ModelFunction load() {
+    protected ModelFunction read(final int revision) {
         final double slope = readStateEntry(storage, LinearFunctionPSONWriter.SLOPE_PARAMETER_NAME, Double.class);
         final double intercept = readStateEntry(storage, LinearFunctionPSONWriter.INTERCEPT_PARAMETER_NAME,
                                                 Double.class);

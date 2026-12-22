@@ -17,6 +17,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import de.evoal.core.api.provenance.RunRecord;
@@ -25,6 +26,7 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 
 import de.evoal.surrogate.api.io.FeatureNames;
+import de.evoal.surrogate.api.io.FormatRevision;
 import de.evoal.surrogate.api.io.ModelFiles;
 import de.evoal.surrogate.api.io.ModelStorage;
 import de.evoal.surrogate.main.internal.SurrogateModelTransformer;
@@ -62,17 +64,31 @@ public class PSONModelStorage implements ModelStorage {
     private Space functionSpace;
 
     /**
-     * @return The absolute model file, empty for a storage in memory or before
-     *   {@link #setLocation(URI)}, e.g. for messages that name the file.
+     * Creates the storage. The loader and the transformer are injected.
+     */
+    public PSONModelStorage() {
+    }
+
+    /**
+     * Creates the storage with the given loader and transformer, e.g., for the tests of other plugins.
+     */
+    public PSONModelStorage(final DefinitionModuleLoader loader, final SurrogateModelTransformer transformer) {
+        this.loader = loader;
+        this.transformer = transformer;
+    }
+
+    /**
+     * @return The absolute model file, empty before {@link #setLocation(URI)}, e.g. for messages that name the file.
+     *   A storage in memory has one if it holds a part of the file, e.g. of a multi-model.
      */
     public Optional<File> getFile() {
-        return inMemory || file == null ? Optional.empty() : Optional.of(file.getAbsoluteFile());
+        return file == null ? Optional.empty() : Optional.of(file.getAbsoluteFile());
     }
 
     /**
      * Keeps the model in memory instead of a file: {@link #store} keeps the configuration,
      *   {@link #setConfiguration} gives it to the readers. Nothing is recorded as input or
-     *   output of the run.
+     *   output of the run, and a location only names the file in messages.
      *
      * @return The storage itself.
      */
@@ -186,10 +202,57 @@ public class PSONModelStorage implements ModelStorage {
         }
     }
 
+    /**
+     * Reads the model type and the format revision of the file without its state, so that a reader can reject a file
+     *   of another revision before the deserialisation of its state, which may fail or log every entry of an old
+     *   format. A loaded file and a storage in memory take them from the configuration.
+     *
+     * @return The model type and the format revision of the file.
+     * @throws IllegalStateException if the file cannot be read or a storage in memory has no configuration, or naming
+     *   the file if it has no {@code name} or a format revision that is no integer.
+     */
+    public FormatRevision readFormatRevision() {
+        if(configuration.isPresent()) {
+            return FormatRevision.of(configuration.get());
+        }
+
+        final JsonNode information = readInformation();
+        try {
+            return FormatRevision.of(information);
+        } catch(final IllegalStateException e) {
+            throw new IllegalStateException("Failed to read the format revision of the model file '" + file + "'.", e);
+        }
+    }
+
+    /**
+     * Reads the content of the model file without deserialising its state, e.g. for the reader of a multi-model,
+     *   which checks the format revisions of its parts before their state is deserialised.
+     *
+     * @return The content of the model file as JSON tree.
+     * @throws IllegalStateException if the file cannot be read or a storage in memory has no configuration.
+     */
+    public JsonNode readInformation() {
+        if(inMemory) {
+            throw new IllegalStateException("The model storage in memory has no configuration.");
+        }
+
+        try {
+            return JsonMapper.builder()
+                             .build()
+                             .readTree(file);
+        } catch(final JacksonException e) {
+            throw new IllegalStateException("Failed to read the model file '" + file + "'.", e);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The name is read without the state if the file is not loaded yet (see {@link #readFormatRevision()}).
+     */
     @Override
     public String getModelName() {
-        load();
-        return configuration.get().getName();
+        return readFormatRevision().modelType();
     }
 
     /**

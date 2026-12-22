@@ -9,9 +9,7 @@ import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import de.evoal.core.api.ecore.EObjectPair;
 import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -25,6 +23,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The predictions of {@link KNNFunction}: several inputs and outputs, the tie-breaking rules and
@@ -80,9 +79,21 @@ public class KNNFunctionTest {
 
     private KNNFunction function(final Space inputs, final Space outputs, final List<TypedEObject> rows, final int k,
                                  final TieBreaking rule, final TieNumbers numbers) {
-        final EObjectPairStreamSupplier pairs = () -> rows.stream().map(row -> new EObjectPair(row, row));
+        final double[][] inputValues = valuesOf(rows, inputs);
+        final double[][] outputValues = valuesOf(rows, outputs);
 
-        return new KNNFunction(inputs, outputs, pairs, k, rule, numbers);
+        return new KNNFunction(inputs, outputs, inputValues, outputValues, k, rule, numbers);
+    }
+
+    /**
+     * @return One array per row with the values of the features in the order of the space.
+     */
+    private static double[][] valuesOf(final List<TypedEObject> rows, final Space features) {
+        return rows.stream()
+                   .map(row -> features.stream()
+                                       .mapToDouble(row::eGetAsDouble)
+                                       .toArray())
+                   .toArray(double[][]::new);
     }
 
     private List<TypedEObject> threeRows() {
@@ -439,16 +450,133 @@ public class KNNFunctionTest {
         }
 
         @Test
-        public void noTrainingRowFailsThePrediction() {
-            // given
-            final KNNFunction function = function(oneInput, oneOutput, List.of(), 1, TieBreaking.STONE);
-
+        public void noTrainingRowIsRejected() {
             // when
-            final IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class,
-                                                                         () -> predict(function, 0.0));
+            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> function(oneInput, oneOutput, List.of(), 1, TieBreaking.STONE));
 
             // then
-            Assertions.assertTrue(thrown.getMessage().contains("y:0"), thrown.getMessage());
+            Assertions.assertTrue(thrown.getMessage().contains("at least one training row"), thrown.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given training matrices that do not fit")
+    class MismatchedMatrices {
+        @Test
+        public void anotherNumberOfRowsOfTheOutputsIsRejected() {
+            // given
+            final double[][] inputs = {{0.0}, {1.0}};
+            final double[][] outputs = {{10.0}};
+
+            // when
+            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new KNNFunction(oneInput, oneOutput, inputs, outputs, 1, TieBreaking.STONE));
+
+            // then
+            Assertions.assertEquals("The kNN model has 2 training rows of inputs, but 1 of outputs.",
+                                    thrown.getMessage());
+        }
+
+        @Test
+        public void aRowWithAnotherNumberOfInputsIsRejected() {
+            // given
+            final double[][] inputs = {{0.0}, {1.0, 2.0}};
+            final double[][] outputs = {{10.0}, {20.0}};
+
+            // when
+            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new KNNFunction(oneInput, oneOutput, inputs, outputs, 1, TieBreaking.STONE));
+
+            // then
+            Assertions.assertEquals("A training row of the kNN model has 2 input values, but the model has the "
+                                    + "inputs [x:0].", thrown.getMessage());
+        }
+
+        @Test
+        public void aRowWithAnotherNumberOfOutputsIsRejected() {
+            // given
+            final double[][] inputs = {{0.0}, {1.0}};
+            final double[][] outputs = {{10.0}, {20.0}};
+
+            // when
+            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new KNNFunction(oneInput, twoOutputs, inputs, outputs, 1, TieBreaking.STONE));
+
+            // then
+            Assertions.assertEquals("A training row of the kNN model has 1 output values, but the model has the "
+                                    + "outputs [y:0, y:1].", thrown.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a training value that is not a finite number")
+    class NotFiniteTrainingValue {
+        @ParameterizedTest
+        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+        public void anInputIsRejectedWithTheFeatureAndTheValue(final double value) {
+            // given
+            final double[][] inputs = {{0.0}, {value}};
+            final double[][] outputs = {{10.0}, {20.0}};
+
+            // when
+            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new KNNFunction(oneInput, oneOutput, inputs, outputs, 1, TieBreaking.STONE));
+
+            // then
+            Assertions.assertEquals("The input 'x:0' of a training row of the kNN model is " + value + ", but the "
+                                    + "model needs a finite number.", thrown.getMessage());
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY})
+        public void anOutputIsRejectedWithTheFeatureAndTheValue(final double value) {
+            // given
+            final double[][] inputs = {{0.0}, {1.0}};
+            final double[][] outputs = {{10.0}, {value}};
+
+            // when
+            final IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new KNNFunction(oneInput, oneOutput, inputs, outputs, 1, TieBreaking.STONE));
+
+            // then
+            Assertions.assertTrue(thrown.getMessage().startsWith("The output 'y:0' of a training row"),
+                                  thrown.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given the matrices a function was built from")
+    class CopiedMatrices {
+        private final double[][] inputs = {{0.0}, {1.0}};
+        private final double[][] outputs = {{10.0}, {20.0}};
+        private final KNNFunction function = new KNNFunction(oneInput, oneOutput, inputs, outputs, 1,
+                                                             TieBreaking.STONE);
+
+        @Test
+        public void changingThemDoesNotChangeThePredictions() {
+            // when
+            inputs[0][0] = 5.0;
+            outputs[0][0] = 99.0;
+
+            // then
+            Assertions.assertEquals(10.0, predict(function, 0.0).eGetAsDouble(y0));
+        }
+
+        @Test
+        public void theFunctionGivesCopiesOfTheRows() {
+            // given
+            final double[][] givenInputs = function.getTrainingInputs();
+            final double[][] givenOutputs = function.getTrainingOutputs();
+
+            // when
+            givenInputs[0][0] = 5.0;
+            givenOutputs[0][0] = 99.0;
+
+            // then
+            Assertions.assertArrayEquals(new double[][] {{0.0}, {1.0}}, function.getTrainingInputs());
+            Assertions.assertArrayEquals(new double[][] {{10.0}, {20.0}}, function.getTrainingOutputs());
+            Assertions.assertEquals(10.0, predict(function, 0.0).eGetAsDouble(y0));
         }
     }
 }

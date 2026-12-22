@@ -15,9 +15,7 @@ import de.evoal.surrogate.api.io.pson.AbstractPSONReader;
 @SuppressWarnings("rawtypes")
 public class IdentityFunctionPSONReader extends AbstractPSONReader {
     @Override
-    public ModelFunction load() {
-        storage.load();
-
+    protected ModelFunction read(final int revision) {
         final Space input = getInput();
         final Space output = getOutput();
 

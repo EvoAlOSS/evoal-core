@@ -120,9 +120,24 @@ public class ONNXModelStorageTest {
     }
 
     /**
-     * The writer of the model: {@code y = x + 1} in double, with a fixed shape.
+     * The writer of the model: {@code y = x + 1} in double, with a fixed shape, in the given format revision.
      */
     private static final class PlusOneWriter extends AbstractONNXWriter {
+        private final int revision;
+
+        PlusOneWriter() {
+            this(1);
+        }
+
+        PlusOneWriter(final int revision) {
+            this.revision = revision;
+        }
+
+        @Override
+        public int getFormatRevision() {
+            return revision;
+        }
+
         @Override
         protected void toConfiguration(final @NonNull ModelFunction function,
                                        final @NonNull OnnxConfiguration configuration) {
@@ -238,9 +253,12 @@ public class ONNXModelStorageTest {
 
         // then
         final JsonMapper mapper = JsonMapper.builder().build();
+        final JsonNode psonContent = mapper.readTree(pson);
+        final JsonNode information = mapper.readTree(model.getMetadataProps(0).getValue());
         Assertions.assertEquals(1, model.getMetadataPropsCount());
         Assertions.assertEquals(ONNXModelStorage.CONFIGURATION_KEY, model.getMetadataProps(0).getKey());
-        Assertions.assertEquals(mapper.readTree(pson), mapper.readTree(model.getMetadataProps(0).getValue()));
+        Assertions.assertEquals(psonContent, information);
+        Assertions.assertEquals(1, information.get("formatRevision").asInt());
         Assertions.assertEquals("EvoAl", model.getProducerName());
         Assertions.assertEquals(OnnxConfiguration.IR_VERSION, model.getIrVersion());
         Assertions.assertEquals(MODEL, model.getGraph().getName());
@@ -322,6 +340,7 @@ public class ONNXModelStorageTest {
         Assertions.assertEquals(ONNXModelStorage.FOREIGN_MODEL, storage.getModelName());
         Assertions.assertEquals(ONNXModelStorage.FOREIGN_MODEL, function.getModelName());
         Assertions.assertTrue(storage.readFeatureNames().isEmpty());
+        Assertions.assertTrue(storage.readFormatRevision().isEmpty());
         Assertions.assertTrue(storage.getPredictionPipeline().isEmpty());
         Assertions.assertTrue(reader.getOutputFeatureInformation(y).isEmpty());
         Assertions.assertEquals(4.0, out.eGetAsDouble(y));
@@ -373,7 +392,7 @@ public class ONNXModelStorageTest {
             storage.setConfiguration(new SurrogateConfiguration());
             final AbstractPSONReader<ModelFunction, PSONModelStorage> reader = new AbstractPSONReader<>() {
                 @Override
-                public @NonNull ModelFunction load() {
+                protected @NonNull ModelFunction read(final int revision) {
                     return function();
                 }
             };
@@ -524,6 +543,86 @@ public class ONNXModelStorageTest {
         Assertions.assertEquals(MODEL, configuration.getName());
         Assertions.assertEquals(1.0, configuration.getState().getFirst().getValue());
         Assertions.assertEquals(MODEL, storage.getModelName());
+    }
+
+    @Nested
+    @DisplayName("given ONNX files that name a format revision")
+    class FormatRevisions {
+        /**
+         * Writes the model in the given format revision.
+         */
+        private File store(final int revision) {
+            final File file = folder.resolve("model-" + revision + ".onnx").toFile();
+            final ONNXModelStorage storage = new ONNXModelStorage(loader, transformer);
+            storage.setLocation(file.toURI()).setSpaces(input, output);
+
+            final PlusOneWriter writer = withInformation(new PlusOneWriter(revision));
+            writer.setStorage(storage);
+            writer.store(function());
+
+            return file;
+        }
+
+        private AbstractONNXReader reader(final ONNXModelStorage storage) {
+            final AbstractONNXReader reader = new AbstractONNXReader() {
+            };
+            reader.setStorage(storage);
+            reader.setSpace(input, output);
+
+            return reader;
+        }
+
+        @Test
+        public void theWriterNamesTheRevisionOfTheModelType() throws IOException {
+            // when
+            final File file = store(3);
+
+            // then
+            final JsonNode information = JsonMapper.builder()
+                                                   .build()
+                                                   .readTree(read(file).getMetadataProps(0).getValue());
+            Assertions.assertEquals(3, information.get("formatRevision").asInt());
+        }
+
+        @Test
+        public void aFileOfAnotherRevisionStopsBeforeTheModelIsLoaded() {
+            // given
+            final File file = store(2);
+            final ONNXModelStorage storage = load(file, output);
+            final AbstractONNXReader reader = reader(storage);
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, reader::load);
+
+            // then
+            Assertions.assertEquals("The model file '" + file.getAbsoluteFile() + "' stores the model type '" + MODEL
+                                    + "' in the format revision 2, but EvoAl reads it in the revision 1. Train the "
+                                    + "model again.", e.getMessage());
+            Assertions.assertTrue(storage.getSession().isEmpty());
+        }
+
+        @Test
+        public void aFileWithoutRevisionIsReadAsTheFirstRevision() throws IOException {
+            // given: the model information of a file written before the files named their revision
+            final File file = store(1);
+            final ModelProto model = read(file);
+            final String json = model.getMetadataProps(0).getValue();
+            final String withoutRevision = json.replace("\"formatRevision\":1,", "");
+            Assertions.assertNotEquals(json, withoutRevision);
+            final ModelProto.Builder old = model.toBuilder();
+            old.getMetadataPropsBuilder(0).setValue(withoutRevision);
+            try(final OutputStream os = new FileOutputStream(file)) {
+                old.build().writeTo(os);
+            }
+            final ONNXModelStorage storage = load(file, output);
+
+            // when
+            final ONNXFunction function = reader(storage).load();
+
+            // then
+            Assertions.assertNull(storage.getConfiguration().orElseThrow().getFormatRevision());
+            Assertions.assertEquals(MODEL, function.getModelName());
+        }
     }
 
     @Test

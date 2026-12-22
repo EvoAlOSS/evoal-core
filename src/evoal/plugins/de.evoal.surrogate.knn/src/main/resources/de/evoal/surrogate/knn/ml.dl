@@ -17,8 +17,11 @@ module de.evoal.surrogate.knn.ml {
      *   All outputs are predicted from the same neighbours. A training row with a missing value
      *   in any input or output is left out for all outputs. If k is at least the number of
      *   training rows, every prediction is the mean of all rows and the model is constant.
-     *   The model file stores the training rows. A value of a training row or an input of a
-     *   prediction that is not a finite number after the preparation steps is an error.
+     *   The model file stores the inputs and the outputs of the training rows after the
+     *   preparation steps as two matrices, <code>training-inputs</code> and
+     *   <code>training-outputs</code>, whose columns follow the order of the features in the
+     *   model file. A value of a training row or an input of a prediction that is not a finite
+     *   number after the preparation steps is an error.
      */
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
     type knn extends surrogate {
@@ -70,8 +73,7 @@ module de.evoal.surrogate.knn.ml {
      * Tie breaking by indices (Devroye 1981, Devroye et al. 1994). The rows at the k-th distance
      *   that come first in the training data fill the remaining places, so exactly k rows
      *   count. Devroye et al. call the rule unstable: after a shuffled resampling, the
-     *   prediction depends on the random order of the rows. Models stored before the rule
-     *   could be chosen predict with this rule.
+     *   prediction depends on the random order of the rows.
      */
     @Literature { keys := ["devroye1981almost", "devroye1994strong"]; }
     type 'by-indices' extends 'tie-breaking' {

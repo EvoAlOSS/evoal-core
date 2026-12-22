@@ -29,7 +29,9 @@ import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
 /**
  * Writes a multi-model as PSON. Every part is stored with the writer of its own model type in a
  *   storage in memory, as PSON if the type can be stored as PSON, otherwise as ONNX, and its
- *   result is embedded in the state of the file (see {@link MultiModelParts}).
+ *   result is embedded in the state of the file (see {@link MultiModelParts}). A PSON part keeps the
+ *   format revision of its model type next to its state, an ONNX part in the model information of its
+ *   content.
  */
 @Dependent
 @Named("de.evoal.surrogate.ml.multi-model-writer-pson")
@@ -41,7 +43,8 @@ public class MultiModelPSONWriter extends AbstractPSONWriter {
     private ModelStorageFactory storageFactory;
 
     @Override
-    protected void toConfiguration(final @NonNull ModelFunction function, final @NonNull SurrogateConfiguration configuration) {
+    protected void toConfiguration(final @NonNull ModelFunction function,
+                                   final @NonNull SurrogateConfiguration configuration) {
         final MultiModelFunction multiModel = (MultiModelFunction) function;
 
         final List<Object> parts = new ArrayList<>();
@@ -64,24 +67,51 @@ public class MultiModelPSONWriter extends AbstractPSONWriter {
 
         final Map<String, Object> entry = new LinkedHashMap<>();
         entry.put(MultiModelParts.MODEL, part.getModelName());
-        entry.put(MultiModelParts.INPUTS, namesOf(part.getInput()));
-        entry.put(MultiModelParts.OUTPUTS, namesOf(part.getOutput()));
-        entry.put(MultiModelParts.FORMAT, format);
 
         if(storage instanceof PSONModelStorage pson) {
             final SurrogateConfiguration stored = pson.getConfiguration().orElseThrow();
+            final int partRevision = formatRevisionOf(stored);
+            entry.put(MultiModelParts.FORMAT_REVISION, partRevision);
+            putFeatures(entry, part, format);
+
             final Map<String, Object> state = new LinkedHashMap<>();
             for(final Parameter parameter : stored.getState()) {
                 state.put(parameter.getName(), parameter.getValue());
             }
             entry.put(MultiModelParts.STATE, state);
         } else if(storage instanceof ONNXModelStorage onnx) {
+            putFeatures(entry, part, format);
             entry.put(MultiModelParts.CONTENT, Base64.getEncoder().encodeToString(onnx.getContent().orElseThrow()));
         } else {
             throw new IllegalStateException("A part of a multi-model cannot be stored as '" + format + "'.");
         }
 
         return entry;
+    }
+
+    /**
+     * @param stored The configuration that the writer of a part stored.
+     * @return The format revision that the writer wrote.
+     * @throws IllegalStateException naming the model type if the writer wrote none, since the file would have no
+     *   valid revision.
+     */
+    private static int formatRevisionOf(final SurrogateConfiguration stored) {
+        final Integer revision = stored.getFormatRevision();
+        if(revision == null) {
+            throw new IllegalStateException("The writer of the model type '" + stored.getName() + "' wrote no format "
+                                            + "revision, so its part of a multi-model cannot be stored.");
+        }
+
+        return revision;
+    }
+
+    /**
+     * Adds the inputs, the outputs and the format of a part to its dictionary.
+     */
+    private static void putFeatures(final Map<String, Object> entry, final ModelFunction part, final String format) {
+        entry.put(MultiModelParts.INPUTS, namesOf(part.getInput()));
+        entry.put(MultiModelParts.OUTPUTS, namesOf(part.getOutput()));
+        entry.put(MultiModelParts.FORMAT, format);
     }
 
     /**
@@ -95,7 +125,9 @@ public class MultiModelPSONWriter extends AbstractPSONWriter {
         return MultiModelLearner.PART_FORMATS.stream()
                                              .filter(formats::contains)
                                              .findFirst()
-                                             .orElseThrow(() -> new IllegalStateException("The model type '" + modelName + "' cannot be a part of a multi-model."));
+                                             .orElseThrow(() -> new IllegalStateException(
+                                                     "The model type '" + modelName + "' cannot be a part of a "
+                                                     + "multi-model."));
     }
 
     private static List<Object> namesOf(final Space space) {

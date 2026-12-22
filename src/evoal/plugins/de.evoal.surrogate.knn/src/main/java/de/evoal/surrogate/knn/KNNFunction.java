@@ -15,8 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.core.api.ecore.EObjectPair;
-import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.api.function.ModelFunction;
@@ -30,16 +28,26 @@ import de.evoal.surrogate.api.function.ModelFunction;
  *   All outputs are predicted from the same neighbours. If k is at least the number of training
  *   rows, every prediction is the mean of all rows.
  * <p>
- * The training rows are the complete pairs of the supplier, so a row with a missing value in any
- *   input or output is left out for all outputs.
+ * The training rows are two matrices of the same number of rows, the inputs and the outputs, whose
+ *   columns are the features of the input and the output space in their order. The learner gives
+ *   it the complete rows only, so a row with a missing value in any input or output is left out
+ *   for all outputs.
  */
 @Slf4j
 public class KNNFunction extends ModelFunction {
     /**
-     * The training pairs, as the model file stores them.
+     * The relative tolerance of a tie: the squared distances a and b of two rows are tied when
+     *   |a - b| is at most this tolerance times the larger one. It absorbs the rounding of the
+     *   distances, so that rows on a decimal grid at the same distance count as tied.
      */
-    @Getter
-    private final EObjectPairStreamSupplier trainingDataSupplier;
+    public static final double TIE_TOLERANCE = 1e-12;
+
+    private final List<EStructuralFeature> inputFeatures;
+
+    /**
+     * The inputs of the training rows, one array per row in the order of {@link #inputFeatures}.
+     */
+    private final double[][] inputs;
 
     /**
      * The number of neighbours.
@@ -47,12 +55,12 @@ public class KNNFunction extends ModelFunction {
     @Getter
     private final int k;
 
+    private final List<EStructuralFeature> outputFeatures;
+
     /**
-     * The relative tolerance of a tie: the squared distances a and b of two rows are tied when
-     *   |a - b| is at most this tolerance times the larger one. It absorbs the rounding of the
-     *   distances, so that rows on a decimal grid at the same distance count as tied.
+     * The outputs of the training rows, one array per row in the order of {@link #outputFeatures}.
      */
-    public static final double TIE_TOLERANCE = 1e-12;
+    private final double[][] outputs;
 
     /**
      * The rule for the rows tied at the k-th distance.
@@ -65,56 +73,52 @@ public class KNNFunction extends ModelFunction {
      */
     private final TieNumbers tieNumbers;
 
-    private final List<EStructuralFeature> inputFeatures;
-    private final List<EStructuralFeature> outputFeatures;
-
     /**
-     * The inputs of the training rows, one array per row in the order of {@link #inputFeatures}.
-     */
-    private final double[][] inputs;
-
-    /**
-     * The outputs of the training rows, one array per row in the order of {@link #outputFeatures}.
-     */
-    private final double[][] outputs;
-
-    /**
-     * Creates the function from the complete training pairs of {@code data}.
+     * Creates the function from training rows.
      *
      * @param input The input space of the model.
      * @param output The output space of the model.
-     * @param data The training pairs.
+     * @param inputs The inputs of the training rows, one array per row in the order of the input space. The
+     *   function keeps a copy.
+     * @param outputs The outputs of the training rows, one array per row in the order of the output space. The
+     *   function keeps a copy.
      * @param k The number of neighbours, at least 1.
      * @param tieBreaking The rule for the rows tied at the k-th distance, not
      *   {@link TieBreaking#RANDOMISATION}, which needs its numbers.
-     * @throws IllegalArgumentException if k is below 1 or the rule is
-     *   {@link TieBreaking#RANDOMISATION}.
+     * @throws IllegalArgumentException as {@link #KNNFunction(Space, Space, double[][], double[][], int, TieBreaking,
+     *   TieNumbers)}.
      */
     public KNNFunction(final @NonNull Space input,
                        final @NonNull Space output,
-                       final @NonNull EObjectPairStreamSupplier data,
+                       final @NonNull double[][] inputs,
+                       final @NonNull double[][] outputs,
                        final int k,
                        final @NonNull TieBreaking tieBreaking) {
-        this(input, output, data, k, tieBreaking, null);
+        this(input, output, inputs, outputs, k, tieBreaking, null);
     }
 
     /**
-     * Creates the function from the complete training pairs of {@code data}.
+     * Creates the function from training rows.
      *
      * @param input The input space of the model.
      * @param output The output space of the model.
-     * @param data The training pairs.
+     * @param inputs The inputs of the training rows, one array per row in the order of the input space. The
+     *   function keeps a copy.
+     * @param outputs The outputs of the training rows, one array per row in the order of the output space. The
+     *   function keeps a copy.
      * @param k The number of neighbours, at least 1.
      * @param tieBreaking The rule for the rows tied at the k-th distance.
-     * @param tieNumbers The numbers of the tie breaking by randomisation, one per complete
-     *   training row. Required for {@link TieBreaking#RANDOMISATION}, {@code null} for the
-     *   other rules.
-     * @throws IllegalArgumentException if k is below 1, or the numbers are missing, not
-     *   needed or do not match the number of complete training rows.
+     * @param tieNumbers The numbers of the tie breaking by randomisation, one per training row. Required for
+     *   {@link TieBreaking#RANDOMISATION}, {@code null} for the other rules.
+     * @throws IllegalArgumentException if k is below 1, if there is no training row, if the inputs and the outputs
+     *   have different numbers of rows, if a row has another number of values than the space has features, if a
+     *   value is not a finite number, or if the numbers are missing, not needed or do not match the number of
+     *   training rows.
      */
     public KNNFunction(final @NonNull Space input,
                        final @NonNull Space output,
-                       final @NonNull EObjectPairStreamSupplier data,
+                       final @NonNull double[][] inputs,
+                       final @NonNull double[][] outputs,
                        final int k,
                        final @NonNull TieBreaking tieBreaking,
                        final TieNumbers tieNumbers) {
@@ -126,22 +130,58 @@ public class KNNFunction extends ModelFunction {
 
         this.inputFeatures = input.stream().toList();
         this.outputFeatures = output.stream().toList();
-        this.trainingDataSupplier = data;
         this.k = k;
         this.tieBreaking = tieBreaking;
-
-        final List<EObjectPair> pairs = data.get().toList();
-        this.inputs = pairs.stream()
-                           .map(pair -> valuesOf(pair.getFirst(), inputFeatures))
-                           .toArray(double[][]::new);
-        this.outputs = pairs.stream()
-                            .map(pair -> valuesOf(pair.getSecond(), outputFeatures))
-                            .toArray(double[][]::new);
-
-        this.tieNumbers = checkedTieNumbers(tieBreaking, tieNumbers, inputs.length);
+        requireSameNumberOfRows(inputs, outputs);
+        this.inputs = checkedCopy(inputs, inputFeatures, "input");
+        this.outputs = checkedCopy(outputs, outputFeatures, "output");
+        this.tieNumbers = checkedTieNumbers(tieBreaking, tieNumbers, this.inputs.length);
 
         final String rule = tieBreaking.getDlType();
-        log.info("kNN model with k = {} and the tie-breaking '{}' on {} training rows.", k, rule, inputs.length);
+        log.info("kNN model with k = {} and the tie-breaking '{}' on {} training rows.", k, rule, this.inputs.length);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The step {@code 'model-prediction'} of surrogate.api checks before that every input is a finite number.
+     */
+    @Override
+    public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
+        final double[] query = valuesOf(input, inputFeatures);
+        final double[] prediction = predict(query);
+        for(int j = 0; j < outputFeatures.size(); ++j) {
+            output.eSet(outputFeatures.get(j), prediction[j]);
+        }
+    }
+
+    /**
+     * @param rows The inputs or the outputs of the training rows.
+     * @param features The features of the columns.
+     * @param role {@code input} or {@code output}, for the messages.
+     * @return A copy of the rows.
+     * @throws IllegalArgumentException if there is no row, a row has another number of values than there are
+     *   features, or a value is not a finite number.
+     */
+    private static double[][] checkedCopy(final double[][] rows, final List<EStructuralFeature> features,
+                                          final String role) {
+        if(rows.length == 0) {
+            throw new IllegalArgumentException("The kNN model needs at least one training row, but has none.");
+        }
+
+        final double[][] copy = new double[rows.length][];
+        for(int i = 0; i < rows.length; ++i) {
+            final double[] row = rows[i];
+            if(row.length != features.size()) {
+                final String names = names(features);
+                throw new IllegalArgumentException("A training row of the kNN model has " + row.length + " " + role
+                                                   + " values, but the model has the " + role + "s " + names + ".");
+            }
+            requireFinite(row, features, role);
+            copy[i] = row.clone();
+        }
+
+        return copy;
     }
 
     private static TieNumbers checkedTieNumbers(final TieBreaking tieBreaking, final TieNumbers tieNumbers,
@@ -158,15 +198,32 @@ public class KNNFunction extends ModelFunction {
 
         if(tieNumbers == null) {
             throw new IllegalArgumentException("The tie breaking '" + randomisation
-                                               + "' of the kNN model needs one number per training row, but has none.");
+                                               + "' of the kNN model needs one number per training row, but has "
+                                               + "none.");
         }
         final int numbers = tieNumbers.rows().length;
         if(numbers != rows) {
             throw new IllegalArgumentException("The tie breaking '" + randomisation + "' of the kNN model has "
-                                               + numbers + " numbers for " + rows + " complete training rows.");
+                                               + numbers + " numbers for " + rows + " training rows.");
         }
 
         return tieNumbers;
+    }
+
+    /**
+     * @return A copy of the matrix.
+     */
+    private static double[][] copyOf(final double[][] matrix) {
+        return Arrays.stream(matrix)
+                     .map(double[]::clone)
+                     .toArray(double[][]::new);
+    }
+
+    /**
+     * @return The number of training rows.
+     */
+    public int getNumberOfRows() {
+        return inputs.length;
     }
 
     /**
@@ -177,31 +234,40 @@ public class KNNFunction extends ModelFunction {
     }
 
     /**
-     * @return The number of complete training rows.
+     * @return A copy of the inputs of the training rows, one array per row in the order of the input space.
      */
-    public int getNumberOfRows() {
-        return inputs.length;
+    public double[][] getTrainingInputs() {
+        return copyOf(inputs);
     }
 
     /**
-     * {@inheritDoc}
-     * <p>
-     * The step {@code 'model-prediction'} of surrogate.api checks before that every input is a finite number.
-     *
-     * @throws IllegalStateException if the model has no training row.
+     * @return A copy of the outputs of the training rows, one array per row in the order of the output space.
      */
-    @Override
-    public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
-        if(inputs.length == 0) {
-            final String outputs = names(outputFeatures);
-            throw new IllegalStateException("The kNN model has no complete training row for the outputs "
-                                            + outputs + ".");
-        }
+    public double[][] getTrainingOutputs() {
+        return copyOf(outputs);
+    }
 
-        final double[] query = valuesOf(input, inputFeatures);
-        final double[] prediction = predict(query);
-        for(int j = 0; j < outputFeatures.size(); ++j) {
-            output.eSet(outputFeatures.get(j), prediction[j]);
+    /**
+     * @throws IllegalArgumentException naming the feature and the value if a value of the row is not a finite number.
+     */
+    private static void requireFinite(final double[] row, final List<EStructuralFeature> features, final String role) {
+        for(int j = 0; j < row.length; ++j) {
+            if(!Double.isFinite(row[j])) {
+                final String name = features.get(j).getName();
+                throw new IllegalArgumentException("The " + role + " '" + name + "' of a training row of the kNN "
+                                                   + "model is " + row[j] + ", but the model needs a finite "
+                                                   + "number.");
+            }
+        }
+    }
+
+    /**
+     * @throws IllegalArgumentException if the inputs and the outputs have different numbers of rows.
+     */
+    private static void requireSameNumberOfRows(final double[][] inputs, final double[][] outputs) {
+        if(inputs.length != outputs.length) {
+            throw new IllegalArgumentException("The kNN model has " + inputs.length + " training rows of inputs, "
+                                               + "but " + outputs.length + " of outputs.");
         }
     }
 

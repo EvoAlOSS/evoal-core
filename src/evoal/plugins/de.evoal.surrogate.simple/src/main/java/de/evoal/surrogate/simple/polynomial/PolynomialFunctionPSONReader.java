@@ -19,7 +19,7 @@ public class PolynomialFunctionPSONReader extends AbstractPSONReader {
      *   is less than 1, or if the number of coefficients does not fit the degree.
      */
     @Override
-    public ModelFunction load() {
+    protected ModelFunction read(final int revision) {
         final int degree = readStateEntry(storage, PolynomialFunctionPSONWriter.DEGREE_PARAMETER_NAME, Integer.class);
         final double[] coefficients = readStateEntry(storage, PolynomialFunctionPSONWriter.COEFFICIENTS_PARAMETER_NAME,
                                                      double[].class);

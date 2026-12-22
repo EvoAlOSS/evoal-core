@@ -1,5 +1,7 @@
 package de.evoal.surrogate.smile.gaussian;
 
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.surrogate.smile.FrozenModelFiles;
 import de.evoal.surrogate.smile.KernelConfigurations;
 import de.evoal.surrogate.smile.KernelFactory;
 import org.junit.jupiter.api.Assertions;
@@ -8,12 +10,14 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import smile.math.kernel.GaussianKernel;
 import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 
+import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -213,6 +217,49 @@ public class GaussianProcessPSONReaderTest {
 
             Assertions.assertEquals(expectedEstimation[0], actualEstimation[0], 1e-9, "prediction at " + x[0]);
             Assertions.assertEquals(expectedEstimation[1], actualEstimation[1], 1e-9, "standard deviation at " + x[0]);
+        }
+    }
+
+    /**
+     * The frozen Gaussian process of the example {@code training.gaussianprocess}: the Forrester function, a
+     *   Gaussian kernel with σ 0.2 and 10 iterations of the fit of the hyperparameters (see {@link FrozenModelFiles}).
+     */
+    @Nested
+    @DisplayName("given the frozen Gaussian process of revision 1")
+    class FrozenModelFile {
+        private final FrozenModelFiles files = new FrozenModelFiles();
+
+        @Test
+        public void theReaderReadsItsRevision() {
+            // when / then: a raised revision needs a new frozen file
+            Assertions.assertEquals(1, new GaussianProcessPSONReader().getFormatRevision());
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+            "0.0, 2.837337894399861, 0.7750245006849555",
+            "0.15, -0.9147692029750134, 0.6874674671441106",
+            "0.45, 0.5651534802855318, 0.6872548366219059",
+            "0.75, -2.283973123845027, 2.8054101136221496",
+            "0.9, 6.0417858571687315, 0.7845180031008375",
+            "1.0, 15.290263753181376, 0.7848963501652481"
+        })
+        public void itPredictsTheStoredMeansAndStandardDeviations(final double xValue, final double mean,
+                                                                  final double standardDeviation)
+                throws URISyntaxException {
+            // given
+            final GaussianProcessFunction function =
+                    (GaussianProcessFunction) files.loadPson(new GaussianProcessPSONReader(),
+                                                             "gaussian-process-revision-1.pson");
+
+            // when
+            final double prediction = files.predict(function, xValue);
+            final TypedEObject input = files.at(xValue);
+            final double deviation = function.standardDeviation(input, files.getY());
+
+            // then
+            FrozenModelFiles.assertClose(mean, prediction);
+            FrozenModelFiles.assertClose(standardDeviation, deviation);
         }
     }
 }

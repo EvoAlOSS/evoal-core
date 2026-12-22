@@ -9,10 +9,10 @@ import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
 
 /**
  * Base of the writers of ONNX model files. The writer of a model type builds the ONNX graph of
- *   the model ({@link #toConfiguration}); the file stores the model information (the content of
- *   a PSON file) in the metadata of the model. The graph is the state of the model; the state of
- *   the model information only holds small values that are not part of the graph
- *   ({@link #toState}).
+ *   the model ({@link #toConfiguration}). The file stores the model information (the content of
+ *   a PSON file, with the format revision of the model type, {@link #getFormatRevision()}) in the
+ *   metadata of the model. The graph is the state of the model. The state of the model information
+ *   only holds small values that are not part of the graph ({@link #toState}).
  * <p>
  * The graph has one input per input feature and one output per output feature, each named after
  *   the feature and holding one value (shape {@code [1]}, {@code [1, 1]}, or dynamic dimensions,
