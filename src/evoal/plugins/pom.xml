@@ -126,6 +126,37 @@
 				<artifactId>cyclonedx-maven-plugin</artifactId>
 			</plugin>
 
+            <plugin>
+                <!--
+                  Copies the options of the plugin (src/main/options, e.g. JVM_OPTS) next to the plugin jar.
+                  The start scripts read them from plugins/<plugin> of a release (paths.env), and developers
+                  link plugins/<plugin> of a local release to target/<artifactId>, so the folder has to be
+                  complete without the release script. Not filtered, since the files are shell code that
+                  may use ${...}. A plugin without src/main/options gets nothing. The version of the plugin
+                  is pinned in the pluginManagement of the aggregation POM.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-options</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/${project.artifactId}</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/src/main/options</directory>
+                                    <filtering>false</filtering>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
 			<plugin>
 				<!--
 				  Checks the credits of the module (de.evoal.core.main.credits.CreditsCheck): every jar in

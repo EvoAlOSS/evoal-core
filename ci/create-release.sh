@@ -65,6 +65,9 @@ done
 ###############################################################################
 ###############################################################################
 ### copy options
+# only those of core.main, which is no plugin: they go into modules/. A plugin has its options (e.g.
+#   JVM_OPTS) in target/<plugin> already (copy-options of core.plugin), so that they come with the copied
+#   plugin folder and a developer who links plugins/<plugin> to target/<plugin> gets them too
 echo "Copying options ..."
 if [ -e "$PROJECT_HOME/core/de.evoal.core.main/src/main/options" ]; then
   echo "    ... core.main"
@@ -73,16 +76,6 @@ if [ -e "$PROJECT_HOME/core/de.evoal.core.main/src/main/options" ]; then
     cp $FILE "$EVOAL_HOME/modules"
   done
 fi
-
-for NAME in $RELEASE_PLUGINS; do
-    if [ -e "$PROJECT_HOME/plugins/de.evoal.$NAME/src/main/options" ]; then
-      echo "    ... plugin $NAME"
-
-      for FILE in $PROJECT_HOME/plugins/de.evoal.$NAME/src/main/options/*; do
-        cp $FILE "$EVOAL_HOME/plugins/$NAME"
-      done
-    fi
-done
 
 ###############################################################################
 ###############################################################################
