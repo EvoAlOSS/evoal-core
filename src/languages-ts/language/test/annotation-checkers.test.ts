@@ -385,6 +385,211 @@ describe("given the @Requires of the correlation-aware operators (de.evoal.optim
     });
 });
 
+describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
+    /**
+     * @returns The diagnostics of an MLL module with the model.
+     */
+    async function modelDiagnostics(model: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'kernels.ddl': "module 'kernels' { data: quotient real data 'x'; quotient real data 'y'; }",
+            'test.mll': `
+                import "definitions" from 'de.evoal.surrogate.ml';
+                import "definitions" from 'de.evoal.surrogate.smile.ml';
+                import "data" from 'kernels';
+                module 'test' {
+                    specify learning-task {
+                        input features 'x'
+                        output features 'y'
+                        learning from [ "training.csv" ]
+                        serialise to "model.pson"
+                    }
+                    specify model ${model}
+                }`
+        });
+        const diagnostics = await workspace.validate('test.mll');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    /**
+     * @returns A 'gaussian-process' with the kernel, the iterations and the noise.
+     */
+    function process(kernel: string, iterations: number, noise = '0.01'): string {
+        return `'gaussian-process' { 'kernel' := ${kernel}; 'noise' := ${noise}; 'tolerance' := 1e-5; `
+               + `'iterations' := ${iterations}; }`;
+    }
+
+    /**
+     * @returns An 'epsilon-svr' with the kernel.
+     */
+    function svr(kernel: string): string {
+        return `'epsilon-svr' { 'soft-margin' := 1.0; 'tolerance' := 0.001; 'ε' := 0.1; kernel := ${kernel}; }`;
+    }
+
+    /**
+     * @returns The warning of the fit about the scale and the offset of a polynomial or hyperbolic tangent kernel.
+     */
+    function scaleAndOffset(type: string): string {
+        return `warning: '${type}' violates a constraint: the fit of the 'gaussian-process' moves 'scale' into `
+               + "[0.01, 100] and 'offset' into [1e-5, 1e5].";
+    }
+
+    /** The warning about a negative offset of a hyperbolic tangent kernel in a 'gaussian-process'. */
+    const NEGATIVE_OFFSET = "warning: 'hyperbolic-tangent' violates a constraint: with a negative 'offset' the kernel "
+                            + "matrix of the 'gaussian-process' is likely indefinite.";
+
+    /**
+     * @returns The messages of the warnings of the diagnostics.
+     */
+    function warnings(diagnostics: string[]): string[] {
+        return diagnostics.filter(diagnostic => diagnostic.startsWith('warning'));
+    }
+
+    test.each([
+        'linear {}',
+        "polynomial { 'degree' := 2; 'scale' := 0.5; 'offset' := 1.0; }",
+        "gaussian { 'σ' := 0.2; }",
+        "'matérn' { 'σ' := 0.2; 'ν' := 2.5; }",
+        "laplacian { 'σ' := 0.2; }",
+        "'hyperbolic-tangent' { scale := 0.5; offset := 1.0; }",
+        "pearson { 'σ' := 0.2; 'ω' := 1.0; }",
+        'hellinger {}',
+        "sum { 'kernel-1' := linear {}; 'kernel-2' := gaussian { 'σ' := 0.2; }; }",
+        "product { 'kernel-1' := linear {}; 'kernel-2' := gaussian { 'σ' := 0.2; }; }"
+    ])("%s with starting values inside the bounds of the fit has no diagnostic in a 'gaussian-process' and an "
+       + "'epsilon-svr'", async kernel => {
+        // when
+        const inProcess = await modelDiagnostics(process(kernel, 100));
+        const inSvr = await modelDiagnostics(svr(kernel));
+
+        // then
+        expect(inProcess).toEqual([]);
+        expect(inSvr).toEqual([]);
+    });
+
+    test.each([
+        ['polynomial', "polynomial { 'degree' := 2; 'scale' := 200.0; 'offset' := 1.0; }"],
+        ['polynomial', "polynomial { 'degree' := 2; 'scale' := 0.5; 'offset' := 0.0; }"],
+        ['hyperbolic-tangent', "'hyperbolic-tangent' { scale := 0.001; offset := 1.0; }"],
+        ['hyperbolic-tangent', "'hyperbolic-tangent' { scale := 0.5; offset := 0.0; }"]
+    ])("a %s kernel %s warns in a 'gaussian-process' with 'iterations' > 0", async (type, kernel) => {
+        // when
+        const diagnostics = await modelDiagnostics(process(kernel, 100));
+
+        // then
+        expect(warnings(diagnostics)).toEqual([scaleAndOffset(type)]);
+    });
+
+    test.each([
+        ['gaussian', "gaussian { 'σ' := 1e-6; }"],
+        ['laplacian', "laplacian { 'σ' := 2e5; }"],
+        ['matérn', "'matérn' { 'σ' := 1e-6; 'ν' := 2.5; }"],
+        ['pearson', "pearson { 'σ' := 2e5; 'ω' := 1.0; }"]
+    ])("a %s kernel %s warns about 'σ' in a 'gaussian-process' with 'iterations' > 0", async (type, kernel) => {
+        // when
+        const diagnostics = await modelDiagnostics(process(kernel, 100));
+
+        // then
+        expect(warnings(diagnostics)).toEqual([`warning: '${type}' violates a constraint: the fit of the `
+                                               + "'gaussian-process' moves 'σ' into [1e-5, 1e5]."]);
+    });
+
+    test.each([
+        "gaussian { 'σ' := 1e-6; }",
+        "laplacian { 'σ' := 2e5; }",
+        "'matérn' { 'σ' := 1e-6; 'ν' := 2.5; }",
+        "pearson { 'σ' := 2e5; 'ω' := 1.0; }"
+    ])("%s does not warn about 'σ' in a 'gaussian-process' with 'iterations' 0 and in an 'epsilon-svr'",
+       async kernel => {
+        // when
+        const withoutFit = await modelDiagnostics(process(kernel, 0));
+        const inSvr = await modelDiagnostics(svr(kernel));
+
+        // then
+        expect(withoutFit).toEqual([]);
+        expect(inSvr).toEqual([]);
+    });
+
+    test.each([
+        "polynomial { 'degree' := 2; 'scale' := 200.0; 'offset' := 1.0; }",
+        "'hyperbolic-tangent' { scale := 0.001; offset := 1.0; }"
+    ])("%s does not warn in a 'gaussian-process' with 'iterations' 0 and in an 'epsilon-svr'", async kernel => {
+        // when
+        const withoutFit = await modelDiagnostics(process(kernel, 0));
+        const inSvr = await modelDiagnostics(svr(kernel));
+
+        // then
+        expect(withoutFit).toEqual([]);
+        expect(inSvr).toEqual([]);
+    });
+
+    test("a starting value outside the bounds of the fit warns inside a 'sum'", async () => {
+        // given
+        const kernel = "sum { 'kernel-1' := gaussian { 'σ' := 0.2; }; "
+                       + "'kernel-2' := polynomial { 'degree' := 2; 'scale' := 200.0; 'offset' := 1.0; }; }";
+
+        // when
+        const diagnostics = await modelDiagnostics(process(kernel, 100));
+
+        // then
+        expect(warnings(diagnostics)).toEqual([scaleAndOffset('polynomial')]);
+    });
+
+    test("a polynomial 'scale' of 0 is an error", async () => {
+        // given
+        const kernel = "polynomial { 'degree' := 2; 'scale' := 0.0; 'offset' := 1.0; }";
+
+        // when
+        const diagnostics = await modelDiagnostics(svr(kernel));
+
+        // then
+        expect(diagnostics).toEqual(["error: 'scale' is 0.0, but must be > 0.0."]);
+    });
+
+    test.each([0, 100])("a negative tanh 'offset' warns once in a 'gaussian-process' with %d iterations",
+                        async iterations => {
+        // when
+        const diagnostics = await modelDiagnostics(process("'hyperbolic-tangent' { scale := 0.5; offset := -1.0; }",
+                                                           iterations));
+
+        // then
+        expect(warnings(diagnostics)).toEqual([NEGATIVE_OFFSET]);
+    });
+
+    test("a negative tanh 'offset' does not warn in an 'epsilon-svr'", async () => {
+        // when
+        const diagnostics = await modelDiagnostics(svr("'hyperbolic-tangent' { scale := 0.5; offset := -1.0; }"));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['-2.0e5', "warning: 'offset' is -200000.0, but must be >= -100000.0."],
+        ['2.0e5', "warning: 'offset' is 200000.0, but must be <= 100000.0."]
+    ])("a tanh 'offset' of %s warns in an 'epsilon-svr'", async (offset, warning) => {
+        // when
+        const diagnostics = await modelDiagnostics(svr(`'hyperbolic-tangent' { scale := 0.5; offset := ${offset}; }`));
+
+        // then
+        expect(warnings(diagnostics)).toEqual([warning]);
+    });
+
+    test.each([
+        ['1e-12', 100, 1],
+        ['2e5', 100, 1],
+        ['1e-12', 0, 0]
+    ])("a 'noise' of %s with %d iterations gives %d warnings", async (noise, iterations, count) => {
+        // when
+        const diagnostics = await modelDiagnostics(process("gaussian { 'σ' := 0.2; }", iterations, noise));
+
+        // then
+        expect(warnings(diagnostics)).toEqual(Array(count).fill("warning: 'gaussian-process' violates a constraint: "
+                                                                + "the fit moves 'noise' into [1e-10, 1e5]."));
+    });
+});
+
 describe('given data without a name', () => {
     test.each([
         '@MultiVariateConstraint { \'expression\' := !exists(path "features"); }',

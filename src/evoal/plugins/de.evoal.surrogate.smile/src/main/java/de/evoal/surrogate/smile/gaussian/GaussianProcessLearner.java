@@ -25,9 +25,10 @@ import de.evoal.surrogate.smile.AbstractSmileLearner;
 import de.evoal.surrogate.smile.KernelFactory;
 
 /**
- * Learns a {@code 'gaussian-process'}: Smile's Gaussian process regression on the training rows. With
- *   {@code 'iterations'} > 0 it fits the hyperparameters of the kernel and the noise, and if that fit fails, it uses
- *   the configured kernel and noise.
+ * Learns a {@code 'gaussian-process'}: Smile's Gaussian process regression on the training rows as the preparation
+ *   steps leave them, without a normalisation of its own. With {@code 'iterations'} > 0 it fits the hyperparameters
+ *   of the kernel and the noise. If that fit fails, it keeps the configured kernel and noise and warns, unless the
+ *   configured kernel and noise fail as well, whose error then stops the training.
  */
 @Dependent
 @Named("de.evoal.surrogate.smile.ml.gaussian-process-learner")
@@ -44,14 +45,14 @@ public class GaussianProcessLearner extends AbstractSmileLearner {
     public static final String MLL_NOISE_PARAMETER = "noise";
 
     /**
-     * The attribute that switches the normalisation of the output on.
-     */
-    public static final String MLL_NORMALIZE_PARAMETER = "normalize";
-
-    /**
      * The attribute of the tolerance of the fit.
      */
     public static final String MLL_TOLERANCE_PARAMETER = "tolerance";
+
+    /**
+     * The model for messages.
+     */
+    private static final String MODEL = "the Gaussian process";
 
     /**
      * The parameters of the learner as the model file stores them.
@@ -72,11 +73,6 @@ public class GaussianProcessLearner extends AbstractSmileLearner {
     private double noise;
 
     /**
-     * Whether Smile centres the output and scales it to variance 1.
-     */
-    private boolean normalize;
-
-    /**
      * The learned regression model.
      */
     private GaussianProcessRegression<double[]> regression;
@@ -93,7 +89,58 @@ public class GaussianProcessLearner extends AbstractSmileLearner {
      * Creates the learner, which {@link #init(EObject)} configures.
      */
     public GaussianProcessLearner() {
-        super("the Gaussian process");
+        super(MODEL);
+    }
+
+    /**
+     * Creates a configured learner, e.g. for tests.
+     *
+     * @param noise The noise variance added to the diagonal of the kernel matrix.
+     * @param tolerance The tolerance of the fit of the hyperparameters.
+     * @param iterations The maximum number of iterations of the fit, 0 keeps the configured kernel and noise.
+     * @param kernel The kernel configuration as {@link KernelFactory#toKernelConfiguration} gives it.
+     */
+    GaussianProcessLearner(final double noise, final double tolerance, final int iterations,
+                           final Map<String, Object> kernel) {
+        this();
+
+        this.noise = noise;
+        this.tolerance = tolerance;
+        this.iterations = iterations;
+        this.reproducibility = new ReproducibilityProtocol();
+
+        this.configuration.put(MLL_ITERATIONS_PARAMETER, iterations);
+        this.configuration.put(KernelFactory.KERNEL_PARAMETER, kernel);
+        this.configuration.put(MLL_NOISE_PARAMETER, noise);
+        this.configuration.put(MLL_TOLERANCE_PARAMETER, tolerance);
+    }
+
+    /**
+     * Fits Smile's Gaussian process regression. Smile does not normalise the output: the preparation steps do.
+     *
+     * @param inputs The prepared training inputs.
+     * @param outputs The prepared training outputs.
+     * @param kernel The configured kernel.
+     * @param maxIterations The maximum number of iterations of the fit of the hyperparameters, 0 switches it off.
+     * @param kernelName The name of the kernel for messages.
+     * @return The regression.
+     * @throws IllegalStateException naming the model, the kernel and the noise if the kernel matrix plus the noise is
+     *   not positive definite, which Smile reports as a failing Cholesky decomposition.
+     */
+    private GaussianProcessRegression<double[]> fit(final double[][] inputs, final double[] outputs,
+                                                    final MercerKernel<double[]> kernel, final int maxIterations,
+                                                    final String kernelName) {
+        final GaussianProcessRegression.Options options =
+                new GaussianProcessRegression.Options(noise, false, tolerance, maxIterations);
+
+        try {
+            return GaussianProcessRegression.fit(inputs, outputs, kernel, options);
+        } catch(final ArithmeticException e) {
+            throw new IllegalStateException("The kernel matrix of " + MODEL + " with the kernel " + kernelName
+                                            + " plus the noise " + noise + " is not positive definite ("
+                                            + e.getMessage() + "). Raise 'noise' or choose a positive definite "
+                                            + "kernel.", e);
+        }
     }
 
     @Override
@@ -102,7 +149,6 @@ public class GaussianProcessLearner extends AbstractSmileLearner {
 
         noise = helper.lookup(configuration, MLL_NOISE_PARAMETER);
         tolerance = helper.lookup(configuration, MLL_TOLERANCE_PARAMETER);
-        normalize = helper.lookup(configuration, MLL_NORMALIZE_PARAMETER);
         iterations = helper.lookup(configuration, MLL_ITERATIONS_PARAMETER);
 
         final EObject kernel = helper.lookup(configuration, KernelFactory.KERNEL_PARAMETER);
@@ -111,7 +157,6 @@ public class GaussianProcessLearner extends AbstractSmileLearner {
         this.configuration.put(MLL_ITERATIONS_PARAMETER, iterations);
         this.configuration.put(KernelFactory.KERNEL_PARAMETER, kernelConfiguration);
         this.configuration.put(MLL_NOISE_PARAMETER, noise);
-        this.configuration.put(MLL_NORMALIZE_PARAMETER, normalize);
         this.configuration.put(MLL_TOLERANCE_PARAMETER, tolerance);
 
         return this;
@@ -134,20 +179,19 @@ public class GaussianProcessLearner extends AbstractSmileLearner {
         final MercerKernel<double[]> mercerKernel = KernelFactory.toKernel(kernelMap);
 
         reproducibility.reportNativeLibraries("gaussian-process");
-        GaussianProcessRegression.Options options =
-                new GaussianProcessRegression.Options(noise, normalize, tolerance, iterations);
+        final String kernelName = KernelFactory.toKernelName(kernelMap);
 
         try {
-            regression = GaussianProcessRegression.fit(sourceArray, targetArray, mercerKernel, options);
+            regression = fit(sourceArray, targetArray, mercerKernel, iterations, kernelName);
         } catch(final RuntimeException e) {
             if(iterations == 0) {
                 throw e;
             }
 
-            log.warn("Fitting the kernel hyperparameters and the noise failed ({}); using the configured kernel and "
-                     + "noise instead.", e.getMessage(), e);
-            options = new GaussianProcessRegression.Options(noise, normalize, tolerance, 0);
-            regression = GaussianProcessRegression.fit(sourceArray, targetArray, mercerKernel, options);
+            // only if the configured kernel and noise give a model, the failed fit is worth a warning
+            regression = fit(sourceArray, targetArray, mercerKernel, 0, kernelName);
+            log.warn("Fitting the hyperparameters of the kernel {} and the noise of {} failed ({}). The model keeps "
+                     + "the configured kernel and the noise {}.", kernelName, MODEL, e.getMessage(), noise, e);
         }
 
         log.info("Gaussian process with kernel {}, noise {} and log marginal likelihood {}.", regression.kernel,

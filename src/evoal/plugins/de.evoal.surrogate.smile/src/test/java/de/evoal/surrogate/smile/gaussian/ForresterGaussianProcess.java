@@ -7,7 +7,9 @@ import smile.regression.GaussianProcessRegression;
 /**
  * The Gaussian process of the example {@code training.gaussianprocess}: the Forrester
  *   function at 0, 0.1, ..., 0.6, 0.9 and 1.0, i.e. with a gap around its global minimum at
- *   0.757, and a Gaussian kernel.
+ *   0.757, and a Gaussian kernel. As the {@code 'z-score-normalisation'} of the example, it
+ *   standardises the output with the population standard deviation, and Smile does not
+ *   normalise it again.
  */
 final class ForresterGaussianProcess {
     /**
@@ -21,9 +23,9 @@ final class ForresterGaussianProcess {
     static final double SIGMA = 0.2;
 
     /**
-     * The configured noise.
+     * The configured noise, the starting value of the fit, from which the fit converges.
      */
-    static final double NOISE = 0.01;
+    static final double NOISE = 0.1;
 
     private ForresterGaussianProcess() {
     }
@@ -51,10 +53,32 @@ final class ForresterGaussianProcess {
             x[i] = new double[] {TRAINING[i]};
             y[i] = forrester(TRAINING[i]);
         }
+        zScore(y);
 
         final GaussianProcessRegression.Options options =
-                new GaussianProcessRegression.Options(NOISE, true, 1e-5, iterations);
+                new GaussianProcessRegression.Options(NOISE, false, 1e-5, iterations);
         return GaussianProcessRegression.fit(x, y, kernel, options);
+    }
+
+    /**
+     * Standardises the values in place to mean 0 and population standard deviation 1, as
+     *   {@code 'z-score-normalisation'} does.
+     */
+    static void zScore(final double[] values) {
+        double mean = 0.0;
+        for(final double value : values) {
+            mean += value / values.length;
+        }
+
+        double variance = 0.0;
+        for(final double value : values) {
+            variance += (value - mean) * (value - mean) / values.length;
+        }
+
+        final double sd = Math.sqrt(variance);
+        for(int i = 0; i < values.length; ++i) {
+            values[i] = (values[i] - mean) / sd;
+        }
     }
 
     /**

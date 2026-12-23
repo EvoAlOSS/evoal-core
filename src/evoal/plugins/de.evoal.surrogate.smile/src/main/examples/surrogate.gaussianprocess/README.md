@@ -17,12 +17,13 @@ evaluations, the default, would never stop a search on a model.
 ## Files
 
 - `surrogate.ddl`: the variable `x:0` in [0, 1] and the prediction `y:0`.
-- `gaussian-process.pson`: the trained model (output of `training.gaussianprocess`).
+- `gaussian-process.pson`: the trained model, an earlier output of `training.gaussianprocess`,
+  trained with `'normalize'` before 2027.4.0, kept so the search results stay comparable.
 - `search.ol`: the problem and the EA (see the example `surrogate.simple` for the
-  configuration); `'optimisation-function' := 'surrogate' { 'model-file' :=
+  configuration). `'optimisation-function' := 'surrogate' { 'model-file' :=
   "gaussian-process.pson"; ... }` loads the model. The statistics writer
   `'reference-values-per-individual'` evaluates the Forrester function (`'benchmark-function'`
-  with `forrester`) on the candidates of the search; it does not change the search.
+  with `forrester`) on the candidates of the search. It does not change the search.
 
 ## Run
 

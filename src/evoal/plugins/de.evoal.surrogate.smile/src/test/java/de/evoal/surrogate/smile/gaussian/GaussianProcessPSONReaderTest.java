@@ -15,7 +15,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import smile.math.kernel.GaussianKernel;
 import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 
@@ -131,7 +130,7 @@ public class GaussianProcessPSONReaderTest {
 
             // when
             final GaussianProcessRegression<double[]> restored =
-                    GaussianProcessPSONReader.toRegression(configured, entries(stored));
+                    GaussianProcessPSONReader.toRegression(kernel, entries(stored));
 
             // then
             Assertions.assertEquals(configured.getClass(), fitted.kernel.getClass(), "the fit changed the kernel type");
@@ -147,11 +146,10 @@ public class GaussianProcessPSONReaderTest {
             final Map<String, Object> hellinger = KernelConfigurations.kernel("hellinger");
             final GaussianProcessRegression<double[]> fitted = fit(KernelFactory.toKernel(hellinger), iterations);
             final Map<String, Object> stored = GaussianProcessPSONWriter.toConfiguration(fitted);
-            final MercerKernel<double[]> configured = KernelFactory.toKernel(hellinger);
 
             // when
             final GaussianProcessRegression<double[]> restored =
-                    GaussianProcessPSONReader.toRegression(configured, entries(stored));
+                    GaussianProcessPSONReader.toRegression(hellinger, entries(stored));
 
             // then: √(0.25 · 0.64) = 0.4, the linear kernel would give 0.16
             Assertions.assertEquals(0.4, fitted.kernel.k(new double[] {0.25}, new double[] {0.64}), 1e-12);
@@ -167,10 +165,9 @@ public class GaussianProcessPSONReaderTest {
             final double sigma = fitted.kernel.hyperparameters()[0];
 
             // when
-            final MercerKernel<double[]> configured = KernelFactory.toKernel(sum);
             final Map<String, Object> stored = GaussianProcessPSONWriter.toConfiguration(fitted);
             final GaussianProcessRegression<double[]> restored =
-                    GaussianProcessPSONReader.toRegression(configured, entries(stored));
+                    GaussianProcessPSONReader.toRegression(sum, entries(stored));
 
             // then: √(0.25 · 0.64) + exp(−(0.25 − 0.64)² / (2σ²))
             final double expected = 0.4 + Math.exp(-Math.pow(0.25 - 0.64, 2) / (2.0 * sigma * sigma));
@@ -308,7 +305,7 @@ public class GaussianProcessPSONReaderTest {
     }
 
     private static GaussianProcessRegression<double[]> restore(final Map<String, Object> configuration) {
-        final MercerKernel<double[]> configured = new GaussianKernel(SIGMA);
+        final Map<String, Object> configured = KernelConfigurations.kernel("gaussian", "σ", SIGMA);
         return GaussianProcessPSONReader.toRegression(configured, entries(configuration));
     }
 

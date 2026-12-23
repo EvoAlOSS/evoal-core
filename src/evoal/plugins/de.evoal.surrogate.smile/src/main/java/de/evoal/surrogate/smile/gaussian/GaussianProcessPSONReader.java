@@ -27,8 +27,18 @@ import de.evoal.surrogate.smile.KernelFactory;
 @Dependent
 @Slf4j
 public class GaussianProcessPSONReader extends AbstractSmilePSONReader {
+    /**
+     * @param kernel The kernel of the stored Gaussian process.
+     * @param regressors The stored regressors.
+     * @param noise The stored noise.
+     * @param kernelName The name of the kernel for messages.
+     * @param model The model file for messages.
+     * @return The Cholesky factor of K + noise · I.
+     * @throws IllegalStateException naming the model file, the kernel and the noise if K + noise · I is not positive
+     *   definite.
+     */
     private static Cholesky cholesky(final MercerKernel<double[]> kernel, final double[][] regressors,
-                                     final double noise) {
+                                     final double noise, final String kernelName, final String model) {
         final DenseMatrix matrix = kernel.K(regressors);
         for(int i = 0; i < regressors.length; ++i) {
             matrix.add(i, i, noise);
@@ -36,9 +46,10 @@ public class GaussianProcessPSONReader extends AbstractSmilePSONReader {
 
         try {
             return matrix.cholesky();
-        } catch(final RuntimeException e) {
-            throw new IllegalStateException("The kernel matrix of the stored Gaussian process plus its noise is not "
-                                            + "positive definite: " + e.getMessage(), e);
+        } catch(final ArithmeticException e) {
+            throw new IllegalStateException("The kernel matrix of the Gaussian process of the " + model + " with the "
+                                            + "kernel " + kernelName + " plus the noise " + noise + " is not positive "
+                                            + "definite (" + e.getMessage() + "). Train the model again.", e);
         }
     }
 
@@ -55,8 +66,7 @@ public class GaussianProcessPSONReader extends AbstractSmilePSONReader {
 
         final Map<String, Object> parameterMap = (Map<String, Object>) parameters.values();
         final Map<String, Object> kernelMap = parameters.get(KernelFactory.KERNEL_PARAMETER, Map.class);
-        final MercerKernel<double[]> configured = KernelFactory.toKernel(kernelMap);
-        final GaussianProcessRegression<double[]> restored = toRegression(configured, regression);
+        final GaussianProcessRegression<double[]> restored = toRegression(kernelMap, regression);
         final Space input = getInput();
         final Space output = getOutput();
 
@@ -90,14 +100,16 @@ public class GaussianProcessPSONReader extends AbstractSmilePSONReader {
      *   deviation needs, is recomputed from the regressors instead of being stored (n² values). The fit computed the
      *   same factor.
      *
-     * @param configured The kernel of the MLL file.
+     * @param kernelConfiguration The configuration of the kernel of the MLL file (see
+     *   {@link KernelFactory#toKernelConfiguration}).
      * @param regression The stored regression (see {@link GaussianProcessPSONWriter#toConfiguration}).
      * @return The regression with the fitted kernel, if the hyperparameters are stored.
      * @throws IllegalStateException naming the model file and the entry if an entry is missing or has another type,
-     *   or if K + noise · I is not positive definite.
+     *   or naming the model file, the kernel and the noise if K + noise · I is not positive definite.
      */
-    static GaussianProcessRegression<double[]> toRegression(final MercerKernel<double[]> configured,
+    static GaussianProcessRegression<double[]> toRegression(final Map<String, Object> kernelConfiguration,
                                                             final Entries regression) {
+        final MercerKernel<double[]> configured = KernelFactory.toKernel(kernelConfiguration);
         final MercerKernel<double[]> kernel = regression.find(GaussianProcessPSONWriter.HYPERPARAMETERS,
                                                               double[].class)
                                                         .map(configured::of)
@@ -114,7 +126,8 @@ public class GaussianProcessPSONReader extends AbstractSmilePSONReader {
         final double logMarginalLikelihood = regression.find(GaussianProcessPSONWriter.LOG_MARGINAL_LIKELIHOOD,
                                                              Double.class)
                                                        .orElse(Double.NaN);
-        final Cholesky cholesky = cholesky(kernel, regressors, noise);
+        final String kernelName = KernelFactory.toKernelName(kernelConfiguration);
+        final Cholesky cholesky = cholesky(kernel, regressors, noise, kernelName, regression.model());
 
         return new GaussianProcessRegression<>(kernel, regressors, weights, noise, mean, sd, cholesky,
                                                logMarginalLikelihood);

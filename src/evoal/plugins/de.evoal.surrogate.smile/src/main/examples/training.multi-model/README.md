@@ -22,8 +22,11 @@ NSGA-II then searches for the Pareto front on the model and compares the candida
 - `surrogate.ddl`: the variables `x:0` and `x:1` in [0, 1] and the objectives `f:1` and `f:2`.
 - `training-data.generator`: writes 256 training points of a randomly shifted Sobol' sequence
   (`output/training.csv`) and 100 uniform test points (`output/test.csv`), with ZDT1 on them.
-- `training.mll`: the learning task and the `'multi-model'` with two `'model-part'`s, a
-  `'gaussian-process'` for `f:1` and a `'gradient-boosting'` model for `f:2`.
+- `training.mll`: the learning task, a `'z-score-normalisation'` of `f:1` and the
+  `'multi-model'` with two `'model-part'`s, a `'gaussian-process'` for `f:1` and a
+  `'gradient-boosting'` model for `f:2`. The prior of the Gaussian process has the mean 0 and
+  the variance 1, so its output is standardised, and the model file undoes the step after the
+  prediction.
 - `search.ol`: NSGA-II on the model file. Its `'evaluation-budget'` counts the predictions
   of the model. The statistics writer `'reference-values-per-individual'` evaluates ZDT1 at the
   candidates, it does not change the search.
@@ -56,7 +59,7 @@ the search to `output/search/`.
 
 ## Try next
 
-- Learn `f:1` with gradient boosting as well, or `f:2` with a Gaussian process, and compare
-  the goodness of fit.
+- Learn `f:1` with gradient boosting as well, or `f:2` with a Gaussian process (add `f:2` to
+  the `'z-score-normalisation'`), and compare the goodness of fit.
 - Remove `'inputs'` from the first part, so that it uses both variables.
 - Reduce the training data to 64 points and compare the front with the true one.

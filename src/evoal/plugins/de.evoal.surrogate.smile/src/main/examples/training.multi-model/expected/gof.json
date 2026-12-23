@@ -1,8 +1,8 @@
 {
   "f:1" : {
     "de.evoal.surrogate.ml.rmse" : {
-      "training" : 0.0011616303186234042,
-      "test" : 0.0010000141884032993
+      "training" : 0.001161630318623388,
+      "test" : 0.0010000141884033051
     },
     "de.evoal.surrogate.ml.R²" : {
       "training" : 0.9999838071329508,

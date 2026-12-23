@@ -13,11 +13,7 @@ import smile.math.kernel.GaussianKernel;
 import smile.math.kernel.HyperbolicTangentKernel;
 import smile.math.kernel.LaplacianKernel;
 import smile.math.kernel.LinearKernel;
-import smile.math.kernel.MaternKernel;
 import smile.math.kernel.MercerKernel;
-import smile.math.kernel.PearsonKernel;
-import smile.math.kernel.PolynomialKernel;
-import smile.math.kernel.ProductKernel;
 import smile.math.kernel.SumKernel;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -162,6 +158,27 @@ public final class KernelFactory {
         return result;
     }
 
+    /**
+     * @param configuration A kernel configuration (see {@link #toKernelConfiguration}).
+     * @return The name of the kernel for messages: its DL type in quotes, e.g. {@code 'gaussian'}, with the names of
+     *   the kernels of a {@code 'sum'} or {@code 'product'} in parentheses, e.g. {@code 'sum'('linear', 'gaussian')}.
+     */
+    @SuppressWarnings("unchecked")
+    public static String toKernelName(final Map<String, Object> configuration) {
+        final String type = (String) configuration.get(TYPE_PARAMETER);
+        final String name = "'" + type.substring(type.lastIndexOf('.') + 1) + "'";
+        final Object first = configuration.get(KERNEL_1_PARAMETER);
+        final Object second = configuration.get(KERNEL_2_PARAMETER);
+        if(!(first instanceof Map<?, ?> firstMap) || !(second instanceof Map<?, ?> secondMap)) {
+            return name;
+        }
+
+        final String firstName = toKernelName((Map<String, Object>) firstMap);
+        final String secondName = toKernelName((Map<String, Object>) secondMap);
+
+        return name + "(" + firstName + ", " + secondName + ")";
+    }
+
     private static MercerKernel<double[]> toLaplacianKernel(final Map<String, Object> parameters) {
         final double sigma = (double) parameters.get(SIGMA_PARAMETER);
 
@@ -176,7 +193,7 @@ public final class KernelFactory {
 
     /**
      * @param parameters The configuration of a {@code 'matérn'} kernel: length scale σ and smoothness ν.
-     * @return The Matérn kernel. Smile rejects a ν other than 0.5, 1.5, 2.5 or infinity.
+     * @return EvoAl's Matérn kernel ({@link MaternKernel}), which rejects a ν other than 0.5, 1.5 and 2.5.
      */
     private static MercerKernel<double[]> toMaternKernel(final Map<String, Object> parameters) {
         final double sigma = (double) parameters.get(SIGMA_PARAMETER);
@@ -188,7 +205,7 @@ public final class KernelFactory {
 
     /**
      * @param parameters The configuration of a {@code 'pearson'} kernel: width σ and tailing factor ω.
-     * @return The Pearson VII universal kernel.
+     * @return EvoAl's Pearson VII universal kernel ({@link PearsonKernel}).
      */
     private static MercerKernel<double[]> toPearsonKernel(final Map<String, Object> parameters) {
         final double sigma = (double) parameters.get(SIGMA_PARAMETER);
@@ -201,7 +218,8 @@ public final class KernelFactory {
     /**
      * @param parameters The configuration of a {@code 'polynomial'} kernel: degree d, scale γ and offset λ of
      *   (γ uᵀv + λ)^d.
-     * @return The polynomial kernel. Smile rejects a degree below 1 and a negative offset.
+     * @return EvoAl's polynomial kernel ({@link PolynomialKernel}), which rejects a degree below 1 and a negative
+     *   offset.
      */
     private static MercerKernel<double[]> toPolynomialKernel(final Map<String, Object> parameters) {
         final int degree = (int) parameters.get(DEGREE_PARAMETER);
@@ -220,7 +238,7 @@ public final class KernelFactory {
         final MercerKernel<double[]> k1 = toKernel(k1Parameters);
         final MercerKernel<double[]> k2 = toKernel(k2Parameters);
 
-        return new ProductKernel<>(k1, k2);
+        return new ProductKernel(k1, k2);
     }
 
     @SuppressWarnings("unchecked")

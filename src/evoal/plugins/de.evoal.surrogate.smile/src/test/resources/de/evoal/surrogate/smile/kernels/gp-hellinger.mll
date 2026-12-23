@@ -17,7 +17,6 @@ module 'gp-hellinger' {
     specify model 'gaussian-process' {
         'kernel' := hellinger {};
         'noise' := 0.01;
-        'normalize' := true;
         'tolerance' := 1e-5;
         'iterations' := 0;
     }

@@ -19,6 +19,16 @@ module 'training' {
 		serialise to "model/multi-model.pson" and "output/gof.json"
 	}
 
+	// f:1 with mean 0 and standard deviation 1 for the Gaussian process, whose prior has the
+	// mean 0 and the variance 1. The model file undoes the step after the prediction
+	specify preparation steps [
+		step {
+			component 'z-score-normalisation' {
+				'features' := [data 'f:1'];
+			}
+		}
+	]
+
 	// one part per objective: f:1 = x:0 depends on x:0 only and is learned by a Gaussian
 	// process, f:2 depends on both variables and is learned by gradient boosting
 	specify model 'multi-model' {
@@ -29,7 +39,6 @@ module 'training' {
 				'model' := 'gaussian-process' {
 					'kernel' := gaussian { 'σ' := 0.2; };
 					'noise' := 0.01;
-					'normalize' := true;
 					'tolerance' := 1e-5;
 					'iterations' := 0;
 				};

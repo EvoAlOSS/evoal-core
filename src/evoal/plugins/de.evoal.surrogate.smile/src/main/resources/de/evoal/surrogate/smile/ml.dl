@@ -49,20 +49,31 @@ module de.evoal.surrogate.smile.ml {
      * where γ is the scale of the used inner product, λ the offset of the used
      *   inner product, and d the order of the polynomial kernel.
 	 */
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]")
+			OR max(path "(..)+[gaussian-process]/iterations") = 0
+			OR self.'scale' >= 0.01 AND self.'scale' <= 100.0
+				AND self.'offset' >= 1.0e-5 AND self.'offset' <= 1.0e5;
+		message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
+		severity := Severity.warning;
+	}
 	type polynomial extends kernel {
 		/**
-		 * Order of the polynomial.
+		 * Order of the polynomial. A 'gaussian-process' does not fit it.
 		 */
 		@LowerBoundary{ boundary := 1; }
 		'degree'        : integer;
 		
 		/**
-		 * Scale of the inner product.
+		 * Scale of the inner product, positive (Hsu, Chang and Lin). In a 'gaussian-process' with
+		 *   'iterations' > 0 it is the starting value of the fit, which keeps it in [0.01, 100].
 		 */
+		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'scale'         : real;
 		
 		/**
-		 * Offset of the inner product.
+		 * Offset of the inner product. In a 'gaussian-process' with 'iterations' > 0 it is the
+		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
 		 */
 		@LowerBoundary{ boundary := 0.0; }
 		'offset'        : real;
@@ -108,9 +119,17 @@ module de.evoal.surrogate.smile.ml {
 	 * The Gaussian kernel is a good choice for a great deal of applications, although
 	 *   sometimes it is remarked as being overused.
 	 */
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]")
+			OR max(path "(..)+[gaussian-process]/iterations") = 0
+			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+		severity := Severity.warning;
+	}
 	type  'gaussian' extends kernel {
 		/**
-		 * The length scale of kernel.
+		 * The length scale of kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
+		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'σ'             : real;
@@ -127,16 +146,24 @@ module de.evoal.surrogate.smile.ml {
      *   differentiable functions).
 	 */
 	@MultiVariateConstraint { 'expression' := self.'ν' = 0.5 OR self.'ν' = 1.5 OR self.'ν' = 2.5; }
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]")
+			OR max(path "(..)+[gaussian-process]/iterations") = 0
+			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+		severity := Severity.warning;
+	}
 	type 'matérn' extends kernel {
 		/**
-		 * The length scale of the kernel.
+		 * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
+		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'σ'				: real;
 
 		/**
 		 * The smoothness of the kernel function: 0.5, 1.5 or 2.5. For an infinite ν use the
-		 *   'gaussian' kernel.
+		 *   'gaussian' kernel. A 'gaussian-process' does not fit it.
 		 */
 	    'ν'				: real;
 	}
@@ -171,9 +198,17 @@ module de.evoal.surrogate.smile.ml {
 	 * </math><br/>
 	 * where σ > 0 is the scale parameter of the kernel.
 	 */
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]")
+			OR max(path "(..)+[gaussian-process]/iterations") = 0
+			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+		severity := Severity.warning;
+	}
 	type laplacian extends kernel {
 		/**
-		 * The length scale of kernel.
+		 * The length scale of kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
+		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'σ'             : real;		
@@ -211,25 +246,43 @@ module de.evoal.surrogate.smile.ml {
 	 * used inner product. If the offset is negative the likelihood of obtaining
 	 * a kernel matrix that is not positive definite is much higher (since then
 	 * even some diagonal elements may be negative), hence if this kernel has to
-	 * be used, the offset should always be positive; a negative offset gives a
-	 * warning. Note, however, that this is no guarantee that the kernel will be
-	 * positive.<br/>
+	 * be used in a 'gaussian-process', the offset should always be positive (Burges 1998); a
+	 * negative offset gives a warning there. Note, however, that this is no guarantee that
+	 * the kernel will be positive.<br/>
 	 * The hyperbolic tangent kernel was quite popular for support vector machines
 	 * due to its origin from neural networks. However, it should be used carefully
 	 * since the kernel matrix may not be positive semi-definite. Besides, it was
 	 * reported the hyperbolic tangent kernel is not better than the Gaussian kernel
 	 * in general.
 	 */
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]")
+			OR max(path "(..)+[gaussian-process]/iterations") = 0
+			OR self.'offset' < 0.0
+			OR self.'scale' >= 0.01 AND self.'scale' <= 100.0 AND self.'offset' >= 1.0e-5;
+		message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
+		severity := Severity.warning;
+	}
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]") OR self.'offset' >= 0.0;
+		message := "with a negative 'offset' the kernel matrix of the 'gaussian-process' is likely indefinite";
+		severity := Severity.warning;
+	}
 	type 'hyperbolic-tangent' extends kernel {
 		/**
-		 * The scale parameter.
+		 * The scale parameter. In a 'gaussian-process' with 'iterations' > 0 it is the starting
+		 *   value of the fit, which keeps it in [0.01, 100].
 		 */
 		scale           : real;
 		
 		/**
-		 * The offset parameter.
+		 * The offset parameter. In a 'gaussian-process' with 'iterations' > 0 it is the starting
+		 *   value of the fit, which keeps it in [1e-5, 1e5]. Beyond ±1e5 the kernel
+		 *   tanh(scale · uᵀv + offset) is ±1 for prepared inputs and a usual scale, a constant
+		 *   kernel, which the two warning boundaries report.
 		 */
-		@LowerBoundary{ boundary := 0.0; severity := Severity.warning; }
+		@LowerBoundary{ boundary := -1.0e5; severity := Severity.warning; }
+		@UpperBoundary{ boundary := 1.0e5; severity := Severity.warning; }
 		offset          : real;		
 	}
 	
@@ -240,16 +293,24 @@ module de.evoal.surrogate.smile.ml {
 	 * Reference: Üstün, Melssen and Buydens 2006.
 	 */
 	@Literature { keys := ["uestuen2006facilitating"]; }
+	@MultiVariateConstraint {
+		'expression' := !exists(path "(..)+[gaussian-process]")
+			OR max(path "(..)+[gaussian-process]/iterations") = 0
+			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+		severity := Severity.warning;
+	}
 	type 'pearson' extends 'kernel' {
 		
 		/**
-		 * Pearson width.
+		 * Pearson width. In a 'gaussian-process' with 'iterations' > 0 it is the starting value of
+		 *   the fit, which keeps it in [1e-5, 1e5].
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'σ'             : real;
 
 		/**
-		 * The tailing factor of the peak.
+		 * The tailing factor of the peak. A 'gaussian-process' does not fit it.
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'ω'             : real;
@@ -382,11 +443,20 @@ module de.evoal.surrogate.smile.ml {
      *   kernel (e.g. the length scale σ of a Gaussian kernel) and the noise are fitted by
      *   maximising the log marginal likelihood of the training data; the configured values are
      *   the starting point. The model file stores the fitted values.<br/>
-     * <br/>
+     * The process learns on the data as the preparation steps leave them. Its prior has the
+     *   mean 0 and, with the kernels of this module, the variance k(x, x) = 1 (Rasmussen and
+     *   Williams 2006, eqs. 2.31 and 5.1), so the output needs a 'z-score-normalisation':
+     *   without it the predictions are pulled towards 0 away from the training data. Before
+     *   EvoAl 2027.4.0 the attribute 'normalize' did this.<br/>
      * Reference: Rasmussen and Williams 2006.
      */
     @Literature { keys := ["rasmussen2006gaussian"]; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    @MultiVariateConstraint {
+        'expression' := self.'iterations' = 0 OR self.'noise' >= 1.0e-10 AND self.'noise' <= 1.0e5;
+        message := "the fit moves 'noise' into [1e-10, 1e5]";
+        severity := Severity.warning;
+    }
     type 'gaussian-process' extends surrogate {
 
         /**
@@ -395,22 +465,18 @@ module de.evoal.surrogate.smile.ml {
         'kernel' : instance kernel;
 
         /**
-         * The noise variance added to the diagonal of the kernel matrix. With 'normalize' it
-         *   refers to the normalised output (variance 1). A small value (e.g. 1e-6) makes the
-         *   model interpolate the training data, a larger one smooths it. With
-         *   'iterations' > 0 it is the starting value of the fit, which stays in [1e-10, 1e5].
+         * The noise variance added to the diagonal of the kernel matrix, in the unit of the
+         *   prepared output, e.g. a share of its variance with a 'z-score-normalisation' of the
+         *   output. A small value (e.g. 1e-6) makes the model interpolate the training data, a
+         *   larger one smooths it. With 'iterations' > 0 it is the starting value of the fit,
+         *   which keeps it in [1e-10, 1e5].
          */
         @LowerBoundary{ boundary := 0.0; inclusive := false; }
         'noise' : real;
 
         /**
-         * Whether the output is centred and scaled to variance 1 before fitting; the
-         *   predictions are scaled back.
-         */
-        'normalize' : boolean;
-
-        /**
-         * The convergence tolerance of the fit of the hyperparameters (BFGS); used only with
+         * The gradient tolerance of the fit of the hyperparameters (L-BFGS-B): the fit stops
+         *   when the projected gradient of the log marginal likelihood is smaller. Used only with
          *   'iterations' > 0.
          */
         @LowerBoundary{ boundary := 0.0; inclusive := false; }
@@ -418,8 +484,15 @@ module de.evoal.surrogate.smile.ml {
 
         /**
          * The maximum number of iterations of the fit of the kernel hyperparameters and the
-         *   noise (BFGS). 0 keeps the configured kernel and noise. During the fit a length scale
-         *   stays in [1e-5, 1e5]; the smoothness ν of a Matérn kernel is not fitted.
+         *   noise, which runs L-BFGS-B with 5 corrections (Byrd et al. 1995). 0 switches the fit
+         *   off and keeps the configured kernel and noise. The fit keeps σ in [1e-5, 1e5] for
+         *   'gaussian', laplacian, 'matérn' and 'pearson', 'scale' in [0.01, 100] and 'offset'
+         *   in [1e-5, 1e5] for polynomial and 'hyperbolic-tangent', both kernels of a sum or a
+         *   product, and 'noise' in [1e-10, 1e5]. It fits nothing of linear and hellinger, and
+         *   ν, ω and 'degree' stay as configured. A starting value outside these bounds gives a
+         *   warning, the fit moves it into them. If the fit fails, the learner warns and the
+         *   model keeps the configured kernel and noise. The model file stores the fitted
+         *   kernel and noise and the configured 'iterations'.
          */
         @LowerBoundary{ boundary := 0; }
         'iterations' : integer;

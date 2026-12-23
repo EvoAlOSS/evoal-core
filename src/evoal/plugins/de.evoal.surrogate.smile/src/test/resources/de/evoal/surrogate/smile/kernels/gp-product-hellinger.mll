@@ -17,7 +17,6 @@ module 'gp-product-hellinger' {
     specify model 'gaussian-process' {
         'kernel' := product { 'kernel-1' := hellinger {}; 'kernel-2' := gaussian { 'σ' := 0.2; }; };
         'noise' := 0.01;
-        'normalize' := true;
         'tolerance' := 1e-5;
         'iterations' := 0;
     }
