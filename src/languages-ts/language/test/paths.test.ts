@@ -22,7 +22,7 @@ import {
 import { describeEvaluation } from './expressions.js';
 import { uriOf, Workspace } from './workspace.js';
 
-/** The files of Java's `PathEvaluatorTest`. */
+/** The files that the paths of the tests select from. */
 const FILES = {
     'de/evoal/core/constraints.dl': `
         module 'de.evoal.core.constraints' {

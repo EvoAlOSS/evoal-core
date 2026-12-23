@@ -20,7 +20,6 @@ import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.ValueConverter;
 import de.evoal.core.api.ecore.info.ConstraintAnnotations;
 import de.evoal.core.api.languages.base.DynamicSwitch;
-import de.evoal.core.api.languages.paths.PathEvaluator;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.interpreter.ConstantEvaluator;
 import de.evoal.languages.interpreter.IntDivisions;
@@ -51,14 +50,7 @@ public class IntDivisionsTest {
                 const integer 'top' := 1 / 2 * 4;
                 def integer 'count'();
 
-                type 't' {
-                    'n' : integer;
-                    'ns' : array integer;
-                    'r' : real;
-                }
-
                 const %s 'probe' := %s;
-                const instance 't' 'instance' := 't' { 'n' := 5 / 2; 'ns' := [5 / 2, 3]; 'r' := 5 / 2; };
             }
             """;
 
@@ -261,27 +253,6 @@ public class IntDivisionsTest {
             // then
             Assertions.assertEquals("3", eClass.getEStructuralFeature("n").getDefaultValueLiteral());
             Assertions.assertEquals("3.5", eClass.getEStructuralFeature("r").getDefaultValueLiteral());
-        }
-    }
-
-    @Nested
-    @DisplayName("given a path to an attribute of type integer (PathEvaluator)")
-    public class GivenAPath {
-        private final Instance instance = (Instance) constant(module("1"), "instance").getValue();
-
-        @Test
-        public void theValueOfAnIntIsCut() {
-            Assertions.assertEquals(List.of(2), PathEvaluator.evaluate("n", instance));
-        }
-
-        @Test
-        public void eachElementOfAnArrayOfIntIsCut() {
-            Assertions.assertEquals(List.of(2, 3), PathEvaluator.evaluate("ns", instance));
-        }
-
-        @Test
-        public void theValueOfARealIsNotCut() {
-            Assertions.assertEquals(List.of(2.5), PathEvaluator.evaluate("r", instance));
         }
     }
 }

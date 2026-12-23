@@ -57,7 +57,7 @@ const STEP_START = /[.*[('\p{L}_]/u;
 const WHITESPACE = /[ \t\n\v\f\r]*/y;
 
 /**
- * Parses the text of a path expression (`path "…"`), with the syntax of Java's `PathParser`. It follows
+ * Parses the text of a path expression (`path "…"`). It follows
  *   XPath, with groups and repetitions of the property paths of SPARQL 1.1:
  *
  * ```

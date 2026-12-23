@@ -61,10 +61,6 @@ const MAXIMUM_REPETITIONS = 10_000;
  * The result keeps the order of the selection. A node is selected at most once, a value as often as it is
  *   reached.
  *
- * Java's `PathEvaluator` has the same rules but does not know the place of a use: there `..` leads from the instance of
- *   a constant to the constant, and all uses of a constant have the same instance. Only this function checks a
- *   configuration.
- *
  * @param text The text of the path, e.g. `../mover[arpso-mover]`.
  * @param start The node the path starts at.
  * @param knownTypes The types that a type filter can name.
