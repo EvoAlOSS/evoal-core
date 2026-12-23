@@ -22,7 +22,9 @@ whose global minimum is f(0.757) = −6.02. The training data (example
 `surrogate.adaption-training`, which created `model.pson`) is a grid with step
 0.01 that leaves out (0.69, 0.81): the model has never seen the region around
 the minimum. It fits the training data closely (R² = 0.998), but inside the gap
-it predicts a shallower valley than the true one.
+it predicts a shallower valley than the true one. The SVR learns on x and y with
+`'z-score-normalisation'`, which the interval of `'prediction-interval'` assumes
+for the output.
 
 ## Files
 
@@ -48,7 +50,7 @@ it in `setup.reproducibility` of `execution-information.json`.
 
 - `output/search/candidates-per-iteration.csv`: without adaption, the search
   walks down the valley into the gap and stops at `x:0` = 0.78, where the model
-  predicts −4.86 (the true value is −5.73). It ends at a point the model has
+  predicts −4.84 (the true value is −5.73). It ends at a point the model has
   never seen.
 - `output/adapted-search/candidates-per-iteration.csv`: an adaption is meant to
   penalise such predictions, so the search should stop at the border of the

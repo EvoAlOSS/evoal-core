@@ -1,8 +1,13 @@
 package de.evoal.surrogate.smile;
 
 import java.io.Serial;
+import java.util.List;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import smile.math.kernel.MercerKernel;
+
+import de.evoal.models.core.ecore.Space;
 
 /**
  * The Hellinger kernel k(u, v) = Σ √(u_i v_i) on non-negative vectors (Vedaldi and Zisserman
@@ -13,10 +18,10 @@ import smile.math.kernel.MercerKernel;
  *   itself.
  * <p>
  * The kernel is only defined on non-negative vectors. A negative product u_i v_i is an error
- *   ({@link NegativeInputException}) instead of the NaN of its square root. A Gaussian process
- *   checks its prepared training inputs, so at prediction time the error comes from a prepared
- *   input outside the training range, e.g. from a search space whose bounds the preparation
- *   steps map below 0.
+ *   ({@link NegativeInputException}) instead of the NaN of its square root. The SVR and the
+ *   Gaussian process check their prepared training inputs, so at prediction time the error comes
+ *   from a prepared input outside the training range, e.g. from a search space whose bounds the
+ *   preparation steps map below 0.
  */
 public final class HellingerKernel implements MercerKernel<double[]> {
     @Serial
@@ -51,6 +56,25 @@ public final class HellingerKernel implements MercerKernel<double[]> {
          */
         public int getComponent() {
             return component;
+        }
+
+        /**
+         * @param model The model that uses the kernel, e.g. {@code the SVR}.
+         * @param inputs The input features of the model, in the order of the components.
+         * @param point The prepared input of the prediction.
+         * @return The error for the prediction, naming the input feature of the component and its value.
+         */
+        public IllegalArgumentException toPredictionError(final String model, final Space inputs,
+                                                          final double[] point) {
+            final List<EStructuralFeature> features = List.copyOf(inputs);
+            final String name = features.get(component)
+                                        .getName();
+            final double value = point[component];
+
+            return new IllegalArgumentException("The Hellinger kernel of " + model + " needs non-negative inputs, but "
+                                                + "the input '" + name + "' is " + value + " after the preparation "
+                                                + "steps. The search space must keep the prepared inputs "
+                                                + "non-negative.", this);
         }
     }
 

@@ -1,9 +1,6 @@
 /** The test configurations of `de.evoal.core.main`. */
 const CORE_TEST = 'src/evoal/core/de.evoal.core.main/src/test/resources/de/evoal/core/test';
 
-/** The test configurations of the kernels of `de.evoal.surrogate.smile`. */
-const KERNELS_TEST = 'src/evoal/plugins/de.evoal.surrogate.smile/src/test/resources/de/evoal/surrogate/smile/kernels';
-
 /** The test configurations of `de.evoal.surrogate.api`. */
 const SURROGATE_TEST = 'src/evoal/plugins/de.evoal.surrogate.api/src/test/resources/de/evoal/surrogate/main/internal';
 
@@ -33,10 +30,6 @@ const LINEAR_DECREASE = "18 'linear-decrease' violates 'count(path "
 const NO_CHROMOSOME_OF_DATA = 'requires path "(..)+[double-chromosome] | (..)+[integer-chromosome] '
                               + '| (..)+[categorical-chromosome] | (..)+[bit-chromosome] | (..)+[gray-chromosome]" '
                               + 'to select something, but it selects nothing.';
-
-/** The violation of a kernel that only works in a Gaussian process. */
-const NO_GAUSSIAN_PROCESS = "21 'hellinger' requires path \"(..)+[gaussian-process]\" to select something, but it "
-                            + 'selects nothing.';
 
 /** The violations of a regression with two inputs or two outputs. */
 const ONE_INPUT = 'violates a constraint: it predicts from exactly one input.';
@@ -106,10 +99,6 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         "23 'test-preparation' transforms the output feature 'y:0' but cannot be undone after the prediction; use an "
         + 'invertible preparation step.'
     ]],
-    // '@Requires' of 'hellinger' (de.evoal.surrogate.ml), read only here: gp-hellinger.mll and gp-product-hellinger.mll
-    // in the same folder have no error
-    [`${KERNELS_TEST}/svr-hellinger.mll`, [NO_GAUSSIAN_PROCESS]],
-    [`${KERNELS_TEST}/svr-sum-hellinger.mll`, [NO_GAUSSIAN_PROCESS]],
     // the constraints of 'simple-regression' and the bound of the degree (de.evoal.surrogate.simple.ml), read only
     // here. Without an error are one-of-each.mll, part-of-each.mll (a 'multi-model' whose parts have one input and one
     // output each) and step-with-one-input.mll (a 'model-learner' that uses one of the two inputs of the learning task)

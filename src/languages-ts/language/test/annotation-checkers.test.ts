@@ -385,64 +385,6 @@ describe("given the @Requires of the correlation-aware operators (de.evoal.optim
     });
 });
 
-describe("given the @Requires of the kernel 'hellinger' (de.evoal.surrogate.smile.ml)", () => {
-    /**
-     * @returns The errors of an MLL module with the model.
-     */
-    async function modelErrors(model: string): Promise<string[]> {
-        workspace.write({
-            ...OPERATORS_AND_KERNELS,
-            'kernels.ddl': "module 'kernels' { data: quotient real data 'x'; quotient real data 'y'; }",
-            'test.mll': `
-                import "definitions" from 'de.evoal.surrogate.ml';
-                import "definitions" from 'de.evoal.surrogate.smile.ml';
-                import "data" from 'kernels';
-                module 'test' {
-                    specify learning-task {
-                        input features 'x'
-                        output features 'y'
-                        learning from [ "training.csv" ]
-                        serialise to "model.pson"
-                    }
-                    specify model ${model}
-                }`
-        });
-        const diagnostics = await workspace.validate('test.mll');
-
-        return diagnostics.map(describeDiagnostic)
-                          .filter(diagnostic => diagnostic.startsWith('error'));
-    }
-
-    /** The attributes of a 'gaussian-process' apart from its kernel. */
-    const PROCESS = "'noise' := 0.01; 'normalize' := true; 'tolerance' := 1e-5; 'iterations' := 0;";
-
-    test.each([
-        'hellinger {}',
-        "product { 'kernel-1' := hellinger {}; 'kernel-2' := gaussian { 'σ' := 0.2; }; }",
-        "sum { 'kernel-1' := gaussian { 'σ' := 0.2; }; 'kernel-2' := hellinger {}; }"
-    ])("a 'gaussian-process' allows it: %s", async kernel => {
-        // when
-        const errors = await modelErrors(`'gaussian-process' { 'kernel' := ${kernel}; ${PROCESS} }`);
-
-        // then
-        expect(errors).toEqual([]);
-    });
-
-    test.each([
-        'hellinger {}',
-        "sum { 'kernel-1' := gaussian { 'σ' := 0.2; }; 'kernel-2' := hellinger {}; }"
-    ])("an 'epsilon-svr' rejects it: %s", async kernel => {
-        // when
-        const errors = await modelErrors(`'epsilon-svr' { 'soft-margin' := 1.0; 'tolerance' := 0.001; 'ε' := 0.1; `
-                                         + `kernel := ${kernel}; }`);
-
-        // then
-        expect(errors).toEqual([
-            "error: 'hellinger' requires path \"(..)+[gaussian-process]\" to select something, but it selects nothing."
-        ]);
-    });
-});
-
 describe('given data without a name', () => {
     test.each([
         '@MultiVariateConstraint { \'expression\' := !exists(path "features"); }',

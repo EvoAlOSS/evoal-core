@@ -278,17 +278,15 @@ module de.evoal.surrogate.smile.ml {
 	 * </math>
 	 * The kernel is meant for non-negative features such as histograms. For probability vectors
 	 *   (non-negative, sum 1) it equals 1 − H²(u, v), with H the Hellinger distance.<br/>
-	 * The kernel needs non-negative inputs after the preparation steps, so the Gaussian process
-	 *   stops at the start of the training if a prepared training input is negative, and a
-	 *   prediction at a negative input is an error that names the input and ends the run. A
-	 *   search must therefore keep the prepared inputs non-negative, for example through the
-	 *   bounds of its search space and the preparation steps of the model. It can only be used
-	 *   in a 'gaussian-process',
-	 *   also inside a 'sum' or a 'product'. The 'epsilon-svr' standardises its inputs, which makes
-	 *   some of them negative.
+	 * The kernel needs non-negative inputs after the preparation steps, so the 'epsilon-svr' and the
+	 *   'gaussian-process' stop at the start of the training if a prepared training input is
+	 *   negative, and a prediction at a negative input is an error that names the input and ends
+	 *   the run. A search must therefore keep the prepared inputs non-negative, for example through
+	 *   the bounds of its search space and the preparation steps of the model. A
+	 *   'z-score-normalisation' makes some inputs negative, a 'min-max-normalisation' to [0, 1]
+	 *   keeps them non-negative.
 	 */
 	@Literature { keys := ["vedaldi2012efficient"]; }
-	@Requires { selection := path "(..)+[gaussian-process]"; }
 	type hellinger extends kernel {
 	}
 	
@@ -328,6 +326,11 @@ module de.evoal.surrogate.smile.ml {
      *   the cost function ignores any training data close to the model prediction
      *   (within a threshold ε).<br/>
      * <br/>
+	 * The SVR learns on the data as the preparation steps leave them, without a standardisation
+	 *   of its own. A 'z-score-normalisation' of the inputs and the output gives ε, C and the
+	 *   kernel parameters the meaning of standard deviations, as the SVR of EvoAl had before
+	 *   EvoAl 2027.4.0 (its model files have to be trained again).<br/>
+	 * <br/>
 	 * References: Smola and Schoelkopf 2004; Flake and Lawrence 2002; Burges 1998;
 	 *   Platt 1998; Fan, Chen and Lin 2005; Bordes et al. 2005; Glasmachers and Igel
 	 *   2008; Chang and Lin 2011 (LIBSVM).
@@ -339,7 +342,10 @@ module de.evoal.surrogate.smile.ml {
 		/**
 	     * The soft margin penalty parameter C > 0: the weight of the training errors outside
 	     *   the ε-tube against the flatness of the model. A larger C fits the training data more
-	     *   closely. C = 0 would ignore the training data and give a constant model.
+	     *   closely. C = 0 would ignore the training data and give a constant model. The errors
+	     *   are in the unit of the prepared output, so C must suit it: with a
+	     *   'z-score-normalisation' of the output a C of about 1 to 100 is usual, without it a
+	     *   large output needs a much larger C, and the training becomes much slower.
 	     */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'soft-margin'   : real;
@@ -352,21 +358,19 @@ module de.evoal.surrogate.smile.ml {
 		tolerance       : real;
 
 		/**
-		 * The width of the ε-tube: errors up to ε are not penalised. The learner standardises
-		 *   the output (mean 0, standard deviation 1) before training, so ε is given in standard
-		 *   deviations of the training output. An ε of at least half the range of the
-		 *   standardised output gives a constant model, and the learner warns about it.
+		 * The width of the ε-tube: errors up to ε are not penalised. The SVR learns on the data
+		 *   as the preparation steps leave them, so ε is in the unit of the prepared output, e.g.
+		 *   in standard deviations of the output with a 'z-score-normalisation' of the output. An
+		 *   ε of at least half the range of the prepared output gives a constant model, and the
+		 *   learner warns about it.
 		 */
 		@LowerBoundary{ boundary := 0.0; inclusive := false; }
 		'ε'             : real;
 
 		/**
-		 * The kernel function that is used. The learner standardises every input (mean 0,
-		 *   standard deviation 1 of its training values, after the preparation steps) before
-		 *   training, so the kernel parameters such as σ are given in standard deviations of
-		 *   the prepared inputs. A constant input or a single training row has a standard
-		 *   deviation of 0, which is taken as 1, so the input is only shifted. The learner
-		 *   warns about it. The same holds for the output.
+		 * The kernel function that is used. Its parameters such as σ are in the unit of the
+		 *   prepared inputs, e.g. in standard deviations of the inputs with a
+		 *   'z-score-normalisation' of the inputs.
 		 */
 		kernel			: instance kernel;
 	}

@@ -10,8 +10,7 @@ import smile.math.kernel.MercerKernel;
 
 /**
  * EvoAl's {@link HellingerKernel}: its values on non-negative vectors, the error on a negative
- *   product and its hyperparameters. {@code evoal-lang} checks the {@code @Requires} of
- *   {@code 'hellinger'}, which allows it in a {@code 'gaussian-process'} only.
+ *   product and its hyperparameters. The 'epsilon-svr' and the 'gaussian-process' both use it.
  */
 public class HellingerKernelTest {
     private final HellingerKernel kernel = new HellingerKernel();

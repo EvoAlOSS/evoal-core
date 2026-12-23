@@ -2,6 +2,7 @@ package de.evoal.surrogate.api.io.pson;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -75,6 +76,18 @@ public abstract class AbstractPSONReader<F extends ModelFunction, T extends PSON
         return new TreeSet<>(List.of(getFormatRevision()));
     }
 
+    /**
+     * The advice that the error for a format revision that the reader does not read appends, e.g. which preparation
+     *   step the model needs since the format changed. By default there is none. The reader of a {@code 'multi-model'} also
+     *   appends the advice of the reader of a part.
+     *
+     * @param revision The format revision of the model file, not one of {@link #getReadableFormatRevisions()}.
+     * @return The advice, a sentence, or empty for none.
+     */
+    public Optional<String> adviceForRevision(final int revision) {
+        return Optional.empty();
+    }
+
     @Override
     public Collection<Parameter> getInputFeatureInformation(final EStructuralFeature feature) {
         return storage.getConfiguration()
@@ -107,13 +120,14 @@ public abstract class AbstractPSONReader<F extends ModelFunction, T extends PSON
      *
      * @return The model.
      * @throws IllegalStateException naming the model file, the model type, the revision of the file and the revisions
-     *   that the reader reads if the reader does not read the format revision of the file.
+     *   that the reader reads, followed by {@link #adviceForRevision(int)}, if the reader does not read the format
+     *   revision of the file.
      */
     @Override
     public final @NonNull F load() {
         final FormatRevision stored = storage.readFormatRevision();
         final String model = describe(storage);
-        stored.requireReadable(model, getReadableFormatRevisions());
+        stored.requireReadable(model, getReadableFormatRevisions(), this::adviceForRevision);
         checkBeforeLoading();
 
         storage.load();

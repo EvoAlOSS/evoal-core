@@ -153,7 +153,8 @@ do not use `EvoalMath`, so their results can differ between platforms. Examples
 that train or evaluate such models either compare with a tolerance (e.g.
 `training.gaussianprocess`, see [Tolerance](#tolerance)) or are smoke tests without
 `expected/` if their results differ by more (e.g. `surrogate.adaption-training`, whose SVR
-keeps a different number of support vectors on another platform).
+keeps a different number of support vectors on another platform, and `training.svr`, whose SVR
+weights differ between platforms).
 
 `ci/regressions-in-docker.sh [--update] [--examples] [--reuse-evoal-lang]` does the same in the
 EvoAl CI image, e.g., to reproduce a pipeline failure. It builds the bundle itself and needs the

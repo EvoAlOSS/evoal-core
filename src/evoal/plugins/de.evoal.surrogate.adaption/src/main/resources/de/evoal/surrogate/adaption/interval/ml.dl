@@ -1,3 +1,11 @@
 module de.evoal.surrogate.adaption.interval.ml {
-	def void 'predictive-error'();
+    /**
+     * Stores the prediction error data of an 'epsilon-svr' with the model, for the adaption
+     *   'prediction-interval'. It evaluates the kernel of the SVR on the training inputs as the
+     *   preparation steps of the model leave them, the same kernel values that the SVR uses, and
+     *   adds 1/C to the diagonal of the kernel matrix, with the soft margin C of the SVR. This
+     *   assumes an SVR trained on an output with a 'z-score-normalisation': with the output in its
+     *   own unit and a large C the kernel matrix is nearly singular.
+     */
+    def void 'predictive-error'();
 }

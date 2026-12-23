@@ -4,8 +4,9 @@
 
 An evolutionary algorithm maximises the prediction of a support vector
 regression (SVR) model instead of a real function. The model `svr.pson` has
-one input `x:0` and one output `y:0`; the example `training.svr` shows how such
-a model is trained. The search variable `x:0` lies in [-5, 5].
+one input `x:0` and one output `y:0`. It is the model of the example
+`training.svr`, which learned y = 10 − (x − 1)² with noise. The search variable
+`x:0` lies in [-5, 5].
 
 The configuration of the EA is the same as in the example `surrogate.simple`;
 only the model differs.
@@ -29,8 +30,10 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
 
 ## What to look at
 
-- `output/search/best-candidate-per-iteration.csv`: `x:0` approaches -5 and
-  `y:0` about 11.54.
+- `output/search/best-candidate-per-iteration.csv`: `x:0` approaches 1.02 and
+  `y:0` 9.85, the maximum of the model near the vertex (1, 10) of the learned
+  function. The example `surrogate.simple` finds the vertex of a polynomial
+  trained on the same data.
 - `output/search/candidates-per-iteration.csv`: plot `y:0` against `x:0` over
   all generations to see the shape of the prediction in the part of the range
   the EA explored.

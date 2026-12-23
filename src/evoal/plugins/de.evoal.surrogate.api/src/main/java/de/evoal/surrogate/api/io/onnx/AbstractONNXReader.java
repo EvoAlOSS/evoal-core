@@ -2,6 +2,7 @@ package de.evoal.surrogate.api.io.onnx;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -67,6 +68,18 @@ public abstract class AbstractONNXReader implements ModelReader {
         return new TreeSet<>(List.of(getFormatRevision()));
     }
 
+    /**
+     * The advice that the error for a format revision that the reader does not read appends, e.g. which preparation
+     *   step the model needs since the format changed. By default there is none. The reader of a {@code 'multi-model'} also
+     *   appends the advice of the reader of a part.
+     *
+     * @param revision The format revision of the model file, not one of {@link #getReadableFormatRevisions()}.
+     * @return The advice, a sentence, or empty for none.
+     */
+    public Optional<String> adviceForRevision(final int revision) {
+        return Optional.empty();
+    }
+
     @Override
     public void setSpace(final @NonNull Space input, final @NonNull Space output) {
         this.input = input;
@@ -93,7 +106,8 @@ public abstract class AbstractONNXReader implements ModelReader {
      *
      * @return The model.
      * @throws IllegalStateException naming the model file, the model type, the revision of the file and the revisions
-     *   that the reader reads if the reader does not read the format revision of the file.
+     *   that the reader reads, followed by {@link #adviceForRevision(int)}, if the reader does not read the format
+     *   revision of the file.
      */
     @Override
     public final @NonNull ONNXFunction load() {
@@ -102,7 +116,7 @@ public abstract class AbstractONNXReader implements ModelReader {
                                     .orElse("model in memory");
         final SortedSet<Integer> readable = getReadableFormatRevisions();
         storage.readFormatRevision()
-               .ifPresent(stored -> stored.requireReadable(model, readable));
+               .ifPresent(stored -> stored.requireReadable(model, readable, this::adviceForRevision));
 
         storage.load();
 

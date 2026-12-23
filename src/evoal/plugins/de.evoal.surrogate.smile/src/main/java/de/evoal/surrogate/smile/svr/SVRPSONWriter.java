@@ -19,10 +19,10 @@ import de.evoal.surrogate.smile.AbstractSmilePSONReader;
 import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
 
 /**
- * Writes an {@code 'epsilon-svr'} to a PSON model file. The state entry {@value AbstractSmilePSONReader#MODEL} holds
- *   the parameters of the learner ({@value #PARAMETERS}), the standardisation of the inputs and the output
- *   ({@value #NORMALIZATION}) and the kernel machine ({@value #REGRESSION}): the support vectors
- *   ({@value #INSTANCES}), their weights ({@value #WEIGHTS}) and the intercept ({@value #INTERCEPT}).
+ * Writes an {@code 'epsilon-svr'} to a PSON model file of the format revision {@value SVRPSONReader#FORMAT_REVISION}.
+ *   The state entry {@value AbstractSmilePSONReader#MODEL} holds the parameters of the learner ({@value #PARAMETERS})
+ *   and the kernel machine ({@value #REGRESSION}): the support vectors ({@value #INSTANCES}), which are prepared
+ *   training inputs, their weights ({@value #WEIGHTS}) and the intercept ({@value #INTERCEPT}).
  */
 @Dependent
 @Named("de.evoal.surrogate.smile.ml.epsilon-svr-writer-pson")
@@ -38,11 +38,6 @@ public class SVRPSONWriter extends AbstractPSONWriter {
     public static final String INTERCEPT = "intercept";
 
     /**
-     * The key of the standardisation in the model.
-     */
-    public static final String NORMALIZATION = "normalization";
-
-    /**
      * The key of the parameters of the learner in the model.
      */
     public static final String PARAMETERS = "parameters";
@@ -53,29 +48,17 @@ public class SVRPSONWriter extends AbstractPSONWriter {
     public static final String REGRESSION = "regression";
 
     /**
-     * The key of the means of the inputs in {@value #NORMALIZATION}.
-     */
-    public static final String SOURCE_MEANS = "kernel-source-means";
-
-    /**
-     * The key of the standard deviations of the inputs in {@value #NORMALIZATION}.
-     */
-    public static final String SOURCE_SDS = "kernel-source-sds";
-
-    /**
-     * The key of the mean of the output in {@value #NORMALIZATION}.
-     */
-    public static final String TARGET_MEANS = "kernel-target-means";
-
-    /**
-     * The key of the standard deviation of the output in {@value #NORMALIZATION}.
-     */
-    public static final String TARGET_SDS = "kernel-target-sds";
-
-    /**
      * The key of the weights of the support vectors in {@value #REGRESSION}.
      */
     public static final String WEIGHTS = "weights";
+
+    /**
+     * @return {@value SVRPSONReader#FORMAT_REVISION}.
+     */
+    @Override
+    public int getFormatRevision() {
+        return SVRPSONReader.FORMAT_REVISION;
+    }
 
     @Override
     protected void toConfiguration(final @NonNull ModelFunction function,
@@ -86,15 +69,8 @@ public class SVRPSONWriter extends AbstractPSONWriter {
         final Map<String, Object> regression = toConfiguration(machine);
 
         final Map<String, Object> modelConfiguration = new HashMap<>();
-        final Map<String, Object> normalizationConfiguration = new HashMap<>();
         modelConfiguration.put(PARAMETERS, parameters);
-        modelConfiguration.put(NORMALIZATION, normalizationConfiguration);
         modelConfiguration.put(REGRESSION, regression);
-
-        normalizationConfiguration.put(SOURCE_MEANS, svrFunction.getSourceMeans());
-        normalizationConfiguration.put(SOURCE_SDS, svrFunction.getSourceSDs());
-        normalizationConfiguration.put(TARGET_MEANS, svrFunction.getTargetMeans());
-        normalizationConfiguration.put(TARGET_SDS, svrFunction.getTargetSDs());
 
         final Parameter model = Parameter.builder()
                                          .name(AbstractSmilePSONReader.MODEL)

@@ -1,20 +1,5 @@
 package de.evoal.surrogate.smile.api;
 
-import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
-import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import org.eclipse.emf.ecore.EAttribute;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.EcoreFactory;
-import org.eclipse.emf.ecore.EcorePackage;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import smile.math.kernel.GaussianKernel;
-import smile.regression.KernelMachine;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,8 +9,29 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import smile.math.kernel.GaussianKernel;
+import smile.regression.KernelMachine;
+
+import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.surrogate.smile.HellingerKernel;
+
 /**
- * An ε-SVR model: its use by several threads (#293) and a stored standard deviation of 0.
+ * An ε-SVR model: it predicts with the kernel machine on the input as it is, several threads can use it (#293), and
+ *   a Hellinger kernel names a negative input.
  */
 public class KernelBasedSVRFunctionTest {
     private final EAttribute x = attribute("x:0");
@@ -34,17 +40,50 @@ public class KernelBasedSVRFunctionTest {
 
     private final Space data = space(x, y);
 
+    private final Space input = data.subSpace(List.of(x));
+
+    private final Space output = data.subSpace(List.of(y));
+
     /**
-     * A kernel machine with three support vectors and normalised inputs and outputs.
+     * A kernel machine with three support vectors.
      */
-    private final KernelBasedSVRFunction function = new KernelBasedSVRFunction(
-            data.subSpace(List.of(x)),
-            data.subSpace(List.of(y)),
-            Map.of(),
-            new KernelMachine<>(new GaussianKernel(0.5), new double[][] {{-1.0}, {0.0}, {1.0}}, new double[] {0.5, -1.0, 2.0}, 0.25),
-            2.0,
-            new double[] {5.0}, new double[] {2.0},
-            new double[] {100.0}, new double[] {10.0});
+    private final KernelMachine<double[]> machine = new KernelMachine<>(new GaussianKernel(0.5),
+                                                                        new double[][] {{-1.0}, {0.0}, {1.0}},
+                                                                        new double[] {0.5, -1.0, 2.0}, 0.25);
+
+    private final KernelBasedSVRFunction function = new KernelBasedSVRFunction(input, output, Map.of(), machine, 2.0);
+
+    @Nested
+    @DisplayName("given an input")
+    class Prediction {
+        @Test
+        public void thePredictionIsTheKernelMachineOnTheInputAsItIs() {
+            // given
+            final double[] point = {0.3};
+            final double expected = machine.predict(point);
+            final TypedEObject candidate = at(0.3);
+
+            // when
+            final double prediction = predict(function, candidate);
+
+            // then
+            Assertions.assertEquals(expected, prediction);
+        }
+
+        @Test
+        public void thePredictionIsTheSumOfTheWeightedKernelValuesAndTheIntercept() {
+            // given: Σ wᵢ exp(−(x − svᵢ)² / (2 σ²)) + b at x = 0.5
+            final double expected = 0.5 * Math.exp(-2.25 / 0.5) - 1.0 * Math.exp(-0.25 / 0.5)
+                                    + 2.0 * Math.exp(-0.25 / 0.5) + 0.25;
+            final TypedEObject candidate = at(0.5);
+
+            // when
+            final double prediction = predict(function, candidate);
+
+            // then
+            Assertions.assertEquals(expected, prediction, 1e-12);
+        }
+    }
 
     @Nested
     @DisplayName("given several threads")
@@ -81,78 +120,41 @@ public class KernelBasedSVRFunctionTest {
     }
 
     @Nested
-    @DisplayName("given a model file that stores a standard deviation of 0")
-    class StoredStandardDeviationOfZero {
-        /**
-         * The kernel machine of {@link #function}, with the input and output standard
-         *   deviations 0, as a learner before EvoAl 2027.4.0 stored them for a constant
-         *   feature.
-         */
-        private final KernelBasedSVRFunction stored = new KernelBasedSVRFunction(
-                data.subSpace(List.of(x)),
-                data.subSpace(List.of(y)),
-                Map.of(),
-                function.getRegression(),
-                2.0,
-                new double[] {5.0}, new double[] {0.0},
-                new double[] {100.0}, new double[] {0.0});
+    @DisplayName("given a Hellinger kernel and a negative input")
+    class NegativeHellingerInput {
+        private final KernelMachine<double[]> hellinger = new KernelMachine<>(new HellingerKernel(),
+                                                                              new double[][] {{1.0}, {4.0}},
+                                                                              new double[] {1.0, -0.5}, 0.0);
+
+        private final KernelBasedSVRFunction svr = new KernelBasedSVRFunction(input, output, Map.of(), hellinger,
+                                                                              2.0);
 
         @Test
-        public void theStandardDeviationsAreTakenAsOne() {
-            // when / then
-            Assertions.assertArrayEquals(new double[] {1.0}, stored.getSourceSDs());
-            Assertions.assertArrayEquals(new double[] {1.0}, stored.getTargetSDs());
-        }
-
-        @Test
-        public void thePredictionsAreFinite() {
-            // when / then
-            for(int i = 0; i < 100; ++i) {
-                final double prediction = predict(stored, at(i / 10.0));
-                Assertions.assertTrue(Double.isFinite(prediction), "not finite at " + (i / 10.0) + ": " + prediction);
-            }
-        }
-
-        @Test
-        public void thePredictionUsesOneAsTheStandardDeviation() {
-            // given: (x − 5) / 1 = 0 is the support vector at 0, the output is (k · w + b) · 1 + 100
-            final double expected = function.getRegression().predict(new double[] {0.0}) + 100.0;
-
-            // when / then
-            Assertions.assertEquals(expected, predict(stored, at(5.0)), 1e-12);
-        }
-
-        @Test
-        public void theGivenArraysAreNotChanged() {
+        public void thePredictionNamesTheInput() {
             // given
-            final double[] sds = {0.0};
-
-            final Space input = data.subSpace(List.of(x));
-            final Space output = data.subSpace(List.of(y));
-            final KernelMachine<double[]> regression = function.getRegression();
+            final TypedEObject negative = at(-0.5);
 
             // when
-            new KernelBasedSVRFunction(input, output, Map.of(), regression, 2.0, new double[] {5.0}, sds,
-                                       new double[] {100.0}, new double[] {10.0});
+            final IllegalArgumentException error = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                           () -> predict(svr, negative));
 
             // then
-            Assertions.assertArrayEquals(new double[] {0.0}, sds);
-        }
-    }
-
-    @Nested
-    @DisplayName("given a standard deviation")
-    class StandardDeviationOrOne {
-        @Test
-        public void zeroIsTakenAsOne() {
-            // when / then
-            Assertions.assertEquals(1.0, KernelBasedSVRFunction.standardDeviationOrOne(0.0));
+            Assertions.assertEquals("The Hellinger kernel of the SVR needs non-negative inputs, but the input 'x:0' "
+                                    + "is -0.5 after the preparation steps. The search space must keep the prepared "
+                                    + "inputs non-negative.", error.getMessage());
         }
 
         @Test
-        public void anyOtherIsKept() {
-            // when / then
-            Assertions.assertEquals(0.25, KernelBasedSVRFunction.standardDeviationOrOne(0.25));
+        public void aNonNegativeInputIsPredicted() {
+            // given: √(1 · 2.25) − 0.5 √(4 · 2.25)
+            final double expected = 1.5 - 0.5 * 3.0;
+            final TypedEObject positive = at(2.25);
+
+            // when
+            final double prediction = predict(svr, positive);
+
+            // then
+            Assertions.assertEquals(expected, prediction, 1e-12);
         }
     }
 

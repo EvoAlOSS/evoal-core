@@ -187,8 +187,9 @@ public class MultiModelPSONReader extends AbstractPSONReader {
      *
      * @param index The position of the part, from 0.
      * @param part The dictionary of the part in the content of the file.
-     * @throws IllegalStateException naming the file of the multi-model if the reader of the part does not read its
-     *   format revision or its model type or format revision cannot be read.
+     * @throws IllegalStateException naming the file of the multi-model, with the advice of the reader of the part, if
+     *   that reader does not read its format revision, or naming the file if its model type or format revision cannot
+     *   be read.
      */
     @SuppressWarnings("unchecked")
     private void requireReadablePart(final int index, final JsonNode part) {
@@ -227,7 +228,7 @@ public class MultiModelPSONReader extends AbstractPSONReader {
         if(reader instanceof AbstractPSONReader psonReader) {
             final String multiModel = describe(storage);
             final SortedSet<Integer> readable = psonReader.getReadableFormatRevisions();
-            stored.requireReadable(multiModel, readable);
+            stored.requireReadable(multiModel, readable, psonReader::adviceForRevision);
         }
     }
 

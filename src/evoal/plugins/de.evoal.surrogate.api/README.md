@@ -144,7 +144,8 @@ an extension is rejected, missing folders are created, and the path may contain 
   revision. A reader checks the revision before it reads the state, the reader of a `'multi-model'`
   also the revisions of its PSON parts. A model file of an older or newer format revision than the
   reader reads stops with an error that names the file, the model type, the revision of the file
-  and the revisions that the reader reads, and asks to train the model again. A revision that is no
+  and the revisions that the reader reads, and asks to train the model again, followed by the advice
+  of the reader for the revision (`adviceForRevision`), if it has one. A revision that is no
   integer stops with an error that names the file, for a part also the part. A foreign ONNX model
   has no revision.
 
@@ -183,7 +184,8 @@ their types or their meaning change, or for ONNX the inputs and outputs of its g
 meaning, so that an older file stops with an error instead of loading as a wrong model. The frozen
 file of the old revision stays, the new revision gets a new frozen file, and the test of the old
 file then expects the error (or the reader still reads the old revision,
-`getReadableFormatRevisions()`). The frozen file is never regenerated: a failing test of it means
+`getReadableFormatRevisions()`). `adviceForRevision` of the reader can add to the error what the
+model needs since the change, e.g. a preparation step. The frozen file is never regenerated: a failing test of it means
 that the format changed. The references of the regressions cannot guard the format, since they
 are regenerated with the code, but a changed `state` in a model file reference is the sign to
 check whether the revision has to rise.

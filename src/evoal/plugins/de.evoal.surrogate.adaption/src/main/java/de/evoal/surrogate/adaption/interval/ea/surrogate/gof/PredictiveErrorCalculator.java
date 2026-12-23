@@ -204,6 +204,22 @@ public class PredictiveErrorCalculator extends SurrogateInformationCalculator {
         final TypedEObject sp1 = prepared.get(index1);
         final TypedEObject sp2 = prepared.get(index2);
 
+        return kernelValue(regression, space, sp1, sp2);
+    }
+
+    /**
+     * The kernel value of the SVR between two prepared inputs, the value that the SVR itself computes.
+     *
+     * @param regression The SVR of the model.
+     * @param space The input features of the model.
+     * @param sp1 The first input after the preparation steps of the model.
+     * @param sp2 The second input after the preparation steps of the model.
+     * @return The kernel value.
+     */
+    static double kernelValue(final KernelBasedSVRFunction regression,
+                              final Space space,
+                              final TypedEObject sp1,
+                              final TypedEObject sp2) {
         final double [] data1 = new double[space.size()];
         final double [] data2 = new double[space.size()];
 

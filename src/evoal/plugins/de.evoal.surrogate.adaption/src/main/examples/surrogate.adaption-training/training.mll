@@ -21,6 +21,16 @@ module 'training' {
 		serialise to "output/model.pson" and "output/gof.json"
 	}
 
+	// x:0 and y:0 with mean 0 and standard deviation 1: the interval of 'predictive-error' assumes
+	// an SVR on a z-scored output, and ε and σ are in standard deviations of the prepared data
+	specify preparation steps [
+		step {
+			component 'z-score-normalisation' {
+				'features' := [data 'x:0', data 'y:0'];
+			}
+		}
+	]
+
 	specify model 'epsilon-svr' {
 		'ε' := 0.05;
 		'soft-margin' := 100.0;

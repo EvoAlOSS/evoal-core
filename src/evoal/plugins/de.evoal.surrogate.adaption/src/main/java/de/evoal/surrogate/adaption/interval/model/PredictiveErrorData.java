@@ -128,7 +128,6 @@ public final class PredictiveErrorData {
      */
     public Pair<Double, Double> calculateBoundaries(final TypedEObject candidate, final int regressionIndex, final KernelBasedSVRFunction function,
                                                     final PredictionPipeline pipeline, final double confidence, final EAnnotationHelper helper) {
-        final Space inputSpace = function.getInput();
         final Space outputSpace = function.getOutput();
 
         final EStructuralFeature oFeature = new ArrayList<>(outputSpace).get(regressionIndex);
@@ -140,25 +139,9 @@ public final class PredictiveErrorData {
 
         // Calculating Ω
         final DenseMatrix omega = DenseMatrix.zeros(ScalarType.Float64, 1, numberOfPoints);
+        final double[] kernelValues = kernelValues(function, prepared);
         IntStream.range(0, trainingPoints.length)
-                .forEach(i -> {
-                    double [] v1 = new double[inputSpace.size()];
-                    double [] v2 = new double[inputSpace.size()];
-
-                    int j = 0;
-                    for(final EStructuralFeature feature : inputSpace) {
-                        v1[j] = prepared.eGetAsDouble(feature);
-                        v2[j] = trainingPoints[i][j];
-
-                        j++;
-                    }
-
-                    final double kv = function.getRegression()
-                            .kernel()
-                            .k(v1, v2);
-
-                    omega.set(0, i, kv);
-                });
+                .forEach(i -> omega.set(0, i, kernelValues[i]));
 
         final DenseMatrix candidateSmoothing = omega
                 .mm(independentSmoothingMatrix)
@@ -194,6 +177,34 @@ public final class PredictiveErrorData {
         final double upper = output.eGetAsDouble(oFeature) - bias + v;
 
         return new Pair<>(lower, upper);
+    }
+
+    /**
+     * The kernel values of the SVR between a prepared candidate and the prepared training inputs, the values that the
+     *   SVR itself computes for the candidate.
+     *
+     * @param function The SVR of the model.
+     * @param prepared The candidate after the preparation steps of the model.
+     * @return One kernel value per training input, in the order of the training inputs.
+     */
+    double[] kernelValues(final KernelBasedSVRFunction function, final TypedEObject prepared) {
+        final Space inputSpace = function.getInput();
+        final double[] candidate = new double[inputSpace.size()];
+
+        int j = 0;
+        for(final EStructuralFeature feature : inputSpace) {
+            candidate[j] = prepared.eGetAsDouble(feature);
+            j++;
+        }
+
+        final double[] result = new double[trainingPoints.length];
+        for(int i = 0; i < trainingPoints.length; ++i) {
+            result[i] = function.getRegression()
+                                .kernel()
+                                .k(candidate, trainingPoints[i]);
+        }
+
+        return result;
     }
 
     public void setTrainingData(final double[][] trainingPoints) {

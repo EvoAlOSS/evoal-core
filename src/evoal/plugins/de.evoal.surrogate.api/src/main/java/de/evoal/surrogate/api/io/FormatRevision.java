@@ -2,7 +2,9 @@ package de.evoal.surrogate.api.io;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.SortedSet;
+import java.util.function.IntFunction;
 
 import lombok.NonNull;
 
@@ -70,15 +72,33 @@ public record FormatRevision(String modelType, int revision) {
      *   reader does not read the revision.
      */
     public void requireReadable(final @NonNull String model, final @NonNull SortedSet<Integer> readable) {
+        requireReadable(model, readable, revision -> Optional.empty());
+    }
+
+    /**
+     * Checks that a reader reads the format revision, and appends the reader's advice for the revision to the error.
+     *
+     * @param model The model for the message, e.g. {@code model file '<file>'} or {@code model in memory}.
+     * @param readable The format revisions that the reader reads, at least one.
+     * @param adviceForRevision The advice of the reader for a revision that it does not read, e.g. which preparation
+     *   step the model needs now, empty for none.
+     * @throws IllegalStateException naming the model, the model type, the revision and the readable revisions, followed
+     *   by the advice, if the reader does not read the revision.
+     */
+    public void requireReadable(final @NonNull String model, final @NonNull SortedSet<Integer> readable,
+                                final @NonNull IntFunction<Optional<String>> adviceForRevision) {
         if(readable.contains(revision)) {
             return;
         }
 
         final String revisions = readable.size() == 1 ? "the revision " + readable.first()
                                                       : "the revisions " + enumerate(readable);
+        final String advice = adviceForRevision.apply(revision)
+                                               .map(text -> " " + text)
+                                               .orElse("");
         throw new IllegalStateException("The " + model + " stores the model type '" + modelType + "' in the format "
                                         + "revision " + revision + ", but EvoAl reads it in " + revisions + ". Train "
-                                        + "the model again.");
+                                        + "the model again." + advice);
     }
 
     /**

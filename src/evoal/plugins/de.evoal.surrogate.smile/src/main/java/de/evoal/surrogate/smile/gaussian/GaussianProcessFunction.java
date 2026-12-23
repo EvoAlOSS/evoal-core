@@ -1,6 +1,5 @@
 package de.evoal.surrogate.smile.gaussian;
 
-import java.util.List;
 import java.util.Map;
 
 import lombok.Getter;
@@ -71,7 +70,7 @@ public class GaussianProcessFunction extends ModelFunction implements Predictive
         try {
             predictedValue = regression.predict(point);
         } catch(final HellingerKernel.NegativeInputException e) {
-            throw negativeInput(point, e);
+            throw e.toPredictionError("the Gaussian process", this.input, point);
         }
         final EStructuralFeature oFeature = this.output.iterator().next();
 
@@ -91,21 +90,6 @@ public class GaussianProcessFunction extends ModelFunction implements Predictive
     }
 
     /**
-     * @return The error for a negative prepared input of the Hellinger kernel, naming the input
-     *   feature and its value.
-     */
-    private IllegalArgumentException negativeInput(final double[] point,
-                                                   final HellingerKernel.NegativeInputException cause) {
-        final int component = cause.getComponent();
-        final List<EStructuralFeature> features = List.copyOf(input);
-        final String name = features.get(component).getName();
-
-        return new IllegalArgumentException("The Hellinger kernel of the Gaussian process needs non-negative inputs, "
-                + "but the input '" + name + "' is " + point[component] + " after the preparation steps. "
-                + "The search space must keep the prepared inputs non-negative.", cause);
-    }
-
-    /**
      * The standard deviation of the latent function, without the noise. A negative variance
      *   from rounding (at a training point with a tiny noise) gives 0. One thread at a time
      *   computes it (see {@link #NATIVE_LOCK}).
@@ -122,7 +106,7 @@ public class GaussianProcessFunction extends ModelFunction implements Predictive
             try {
                 regression.predict(point, estimation);
             } catch(final HellingerKernel.NegativeInputException e) {
-                throw negativeInput(point, e);
+                throw e.toPredictionError("the Gaussian process", this.input, point);
             }
         }
 

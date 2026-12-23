@@ -1,6 +1,7 @@
 package de.evoal.surrogate.api.io;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -105,6 +106,23 @@ public class FormatRevisionTest {
             Assertions.assertEquals("The model in memory stores the model type '" + MODEL + "' in the format "
                                     + "revision 1, but EvoAl reads it in the revision 2. Train the model again.",
                                     e.getMessage());
+        }
+
+        @Test
+        public void theAdviceOfTheReaderIsAppended() {
+            // given
+            final SortedSet<Integer> readable = new TreeSet<>(List.of(2));
+            final FormatRevision revision = new FormatRevision(MODEL, 1);
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                    () -> revision.requireReadable("model in memory", readable,
+                                                   stored -> Optional.of("Revision " + stored + " needs a step.")));
+
+            // then
+            Assertions.assertEquals("The model in memory stores the model type '" + MODEL + "' in the format "
+                                    + "revision 1, but EvoAl reads it in the revision 2. Train the model again. "
+                                    + "Revision 1 needs a step.", e.getMessage());
         }
     }
 }

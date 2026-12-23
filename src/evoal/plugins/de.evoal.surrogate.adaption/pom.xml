@@ -12,6 +12,11 @@
 	<artifactId>surrogate.adaption</artifactId>
 	<name>EvoAl - Plugins - Surrogate - Adaption</name>
 
+	<properties>
+		<!-- set by jacoco's agent when the coverage is measured -->
+		<argLine></argLine>
+	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
@@ -155,4 +160,35 @@
 		-->
 
 	</dependencies>
+
+	<build>
+		<plugins>
+			<!--
+			  The tests of the kernel values learn an SVR with Smile, whose kernel machine is in smile.core, which the
+			  module does not read.
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-testCompile</id>
+						<configuration>
+							<compilerArgs>
+								<arg>--add-reads</arg>
+								<arg>de.evoal.surrogate.adaption=smile.core</arg>
+							</compilerArgs>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>@{argLine} --add-reads de.evoal.surrogate.adaption=smile.core</argLine>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 </project>

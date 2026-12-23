@@ -71,10 +71,12 @@
 	<build>
 		<plugins>
 			<!--
-			  The tests store and load ONNX model files: the storage needs the module loader of
-			  generator.main and the model transformer of surrogate.api, which the tests mock. The
-			  module does not read generator.main, and surrogate.api does not export the
-			  transformer, so the tests get access to them.
+			  The tests store and load ONNX model files and an SVR as a part of a multi-model: the
+			  storage needs the module loader of generator.main and the model transformer of
+			  surrogate.api, which the tests mock, and the multi-model writer and reader of
+			  surrogate.api get their factories from the tests. The module does not read
+			  generator.main, and surrogate.api exports neither the transformer nor the multi-model,
+			  so the tests get access to them.
 			-->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -88,6 +90,8 @@
 								<arg>de.evoal.surrogate.smile=de.evoal.generator.main</arg>
 								<arg>--add-exports</arg>
 								<arg>de.evoal.surrogate.api/de.evoal.surrogate.main.internal=de.evoal.surrogate.smile</arg>
+								<arg>--add-exports</arg>
+								<arg>de.evoal.surrogate.api/de.evoal.surrogate.main.multi=de.evoal.surrogate.smile</arg>
 							</compilerArgs>
 						</configuration>
 					</execution>
@@ -97,7 +101,7 @@
 			<plugin>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<argLine>@{argLine} --add-reads de.evoal.surrogate.smile=de.evoal.generator.main --add-opens de.evoal.surrogate.api/de.evoal.surrogate.main.internal=de.evoal.surrogate.smile</argLine>
+					<argLine>@{argLine} --add-reads de.evoal.surrogate.smile=de.evoal.generator.main --add-opens de.evoal.surrogate.api/de.evoal.surrogate.main.internal=de.evoal.surrogate.smile --add-opens de.evoal.surrogate.api/de.evoal.surrogate.main.multi=de.evoal.surrogate.smile</argLine>
 				</configuration>
 			</plugin>
 		</plugins>
