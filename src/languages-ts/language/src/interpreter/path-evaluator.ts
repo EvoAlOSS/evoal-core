@@ -113,6 +113,9 @@ class PathEvaluator {
     /** What the path met first that is missing in the file. */
     private missing: string | undefined;
 
+    /** What the path met first that it leaves out, since it is only known during the run or is wrong. */
+    private leftOut: string | undefined;
+
     /**
      * @param needsAllValues Whether a value that is only known during the run is missing, see
      *   {@link evaluateCompletePath}.
@@ -148,6 +151,7 @@ class PathEvaluator {
             case 'repetition': return this.repeat(path.path, path.atLeastOnce, selection);
             case 'sequence': return path.steps.reduce((current, step) => this.apply(step, current), selection);
             case 'union': return distinct(path.alternatives.flatMap(alternative => this.apply(alternative, selection)));
+            case 'otherwise': return distinct(selection.flatMap(node => this.otherwise(path.paths, node)));
         }
     }
 
@@ -197,9 +201,13 @@ class PathEvaluator {
         if(evaluation.kind === 'invalid') {
             if(this.needsAllValues) {
                 this.miss(evaluation.message);
+            } else {
+                this.leftOut ??= evaluation.message;
             }
         } else if(evaluation.isIncomplete || this.needsAllValues) {
             this.miss(evaluation.reason);
+        } else {
+            this.leftOut ??= evaluation.reason;
         }
 
         return [];
@@ -271,6 +279,31 @@ class PathEvaluator {
      */
     private miss(reason: string): void {
         this.missing ??= reason;
+    }
+
+    /**
+     * Evaluates the paths of an `otherwise` for one object: a path is evaluated only if the paths before it select
+     *   nothing. If a path selects nothing but left out a value, the next path would win only by chance, so the path
+     *   is incomplete.
+     */
+    private otherwise(paths: readonly Path[], node: Value): readonly Value[] {
+        const last = paths.length - 1;
+        for(let i = 0; i < last; ++i) {
+            const leftOutBefore = this.leftOut;
+            this.leftOut = undefined;
+            const selection = this.apply(paths[i], [node]);
+            const leftOutHere = this.leftOut;
+            this.leftOut = leftOutBefore ?? leftOutHere;
+            if(selection.length > 0) {
+                return selection;
+            }
+
+            if(leftOutHere !== undefined) {
+                this.miss(leftOutHere);
+            }
+        }
+
+        return this.apply(paths[last], [node]);
     }
 
     /**

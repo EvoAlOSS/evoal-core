@@ -60,6 +60,7 @@ const FILES = {
                 'decreases' : array instance 'decrease';
             }
             def void group(literal value);
+            def real 'limit-of-the-run'();
         }`,
     'data.ddl': `
         module 'data' {
@@ -238,6 +239,50 @@ describe('given a well-formed path', () => {
             kind: 'union', alternatives: [{ kind: 'child', name: 'a' }, { kind: 'child', name: 'b' }]
         } });
     });
+
+    test("'otherwise' separates its paths", () => {
+        expect(parsePath('a otherwise b')).toEqual({ kind: 'value', value: {
+            kind: 'otherwise', paths: [{ kind: 'child', name: 'a' }, { kind: 'child', name: 'b' }]
+        } });
+    });
+
+    test("'otherwise' binds less tightly than a union", () => {
+        expect(parsePath('a | b otherwise c')).toEqual({ kind: 'value', value: {
+            kind: 'otherwise',
+            paths: [{ kind: 'union', alternatives: [{ kind: 'child', name: 'a' }, { kind: 'child', name: 'b' }] },
+                    { kind: 'child', name: 'c' }]
+        } });
+    });
+
+    test("a group holds an 'otherwise'", () => {
+        expect(parsePath('(a otherwise b)/c')).toEqual({ kind: 'value', value: {
+            kind: 'sequence',
+            steps: [{ kind: 'otherwise', paths: [{ kind: 'child', name: 'a' }, { kind: 'child', name: 'b' }] },
+                    { kind: 'child', name: 'c' }]
+        } });
+    });
+
+    test("a chain of 'otherwise' has all paths", () => {
+        expect(parsePath('a otherwise b otherwise c')).toEqual({ kind: 'value', value: {
+            kind: 'otherwise',
+            paths: [{ kind: 'child', name: 'a' }, { kind: 'child', name: 'b' }, { kind: 'child', name: 'c' }]
+        } });
+    });
+
+    test.each([
+        ["'otherwise'", { kind: 'child', name: 'otherwise' }],
+        ['a/otherwise', { kind: 'sequence', steps: [{ kind: 'child', name: 'a' },
+                                                    { kind: 'child', name: 'otherwise' }] }],
+        ['otherwise/x', { kind: 'sequence', steps: [{ kind: 'child', name: 'otherwise' },
+                                                    { kind: 'child', name: 'x' }] }],
+        ['otherwise otherwise b', { kind: 'otherwise', paths: [{ kind: 'child', name: 'otherwise' },
+                                                               { kind: 'child', name: 'b' }] }],
+        ['a | otherwise', { kind: 'union', alternatives: [{ kind: 'child', name: 'a' },
+                                                          { kind: 'child', name: 'otherwise' }] }],
+        ['..otherwise b', { kind: 'otherwise', paths: [{ kind: 'parent' }, { kind: 'child', name: 'b' }] }]
+    ])("'otherwise' in %j is a keyword only between two paths", (path, expected) => {
+        expect(parsePath(path)).toEqual({ kind: 'value', value: expected });
+    });
 });
 
 describe('given a malformed path', () => {
@@ -251,7 +296,10 @@ describe('given a malformed path', () => {
         ['..[1]', 4, "expected a name, but found '1'"],
         ['..[', 4, 'expected a name'],
         ['', 1, 'expected a step'],
-        ['a |', 4, 'expected a step']
+        ['a |', 4, 'expected a step'],
+        ['a otherwise', 12, 'expected a step'],
+        ['a otherwisex', 3, "unexpected 'o'"],
+        ['a otherwise-b', 3, "unexpected 'o'"]
     ])('%j is invalid at position %d: %s', (path, position, problem) => {
         expect(parsePath(path)).toEqual({
             kind: 'invalid', message: `Invalid path "${path}" at position ${position}: ${problem}.`
@@ -292,6 +340,22 @@ describe('given the mover of the configuration as the start of a path', () => {
     test('an unknown type is invalid, with its position', () => {
         expect(select('..[unknown-mover]'))
             .toBe('invalid: Invalid path "..[unknown-mover]" at position 4: unknown type \'unknown-mover\'.');
+    });
+
+    test.each([
+        ['../swarm otherwise ../mover', ["'swarm'"]],
+        ['../unknown otherwise ../swarm', ["'swarm'"]],
+        ['../unknown otherwise ../swarm/limit otherwise ../features', ["'x'", "'y'"]],
+        ['../criteria/(criteria otherwise maximum)', ['100', "'count-criterion'", "'any-of'", "'count-criterion'"]]
+    ])("%s selects %j: 'otherwise' takes the next path for each object for which a path selects nothing",
+       (path, expected) => {
+        expect(select(path)).toEqual(expected);
+    });
+
+    test("an unknown type in a path of an 'otherwise' that is not used is invalid", () => {
+        expect(select('../swarm otherwise ..[unknown-mover]'))
+            .toBe('invalid: Invalid path "../swarm otherwise ..[unknown-mover]" at position 23: unknown type '
+                  + "'unknown-mover'.");
     });
 
     test('an unknown type is no error if a module is not found', () => {
@@ -361,6 +425,29 @@ describe('given a file that is not finished', () => {
 
     test('a path that does not meet the missing value is evaluated', async () => {
         expect(await selectFrom("'mover' := 'special-mvoer' {}; 'swarm' := 'swarm' {};", 'swarm/size')).toEqual(['5']);
+    });
+
+    test("a missing value in the first path of an 'otherwise' leaves it incomplete", async () => {
+        expect(await selectFrom("'mover' := 'special-mvoer' {}; 'swarm' := 'swarm' {};",
+                                'mover[special-mover] otherwise swarm')).toBe('incomplete');
+    });
+
+    test("a missing value in a path of an 'otherwise' that is not used does not", async () => {
+        expect(await selectFrom("'mover' := 'special-mvoer' {}; 'swarm' := 'swarm' {};",
+                                'swarm otherwise mover[special-mover]')).toEqual(["'swarm'"]);
+    });
+
+    test("a value of the run in the first path of an 'otherwise' leaves it incomplete", async () => {
+        // given
+        const attributes = "'swarm' := 'swarm' { 'limit' := 'limit-of-the-run'(); };";
+
+        // when
+        const alone = await selectFrom(attributes, 'swarm/limit');
+        const first = await selectFrom(attributes, 'swarm/limit otherwise swarm/size');
+
+        // then
+        expect(alone).toEqual([]);
+        expect(first).toBe('incomplete');
     });
 });
 

@@ -1,6 +1,7 @@
 import "definitions" from 'de.evoal.core.base';
 import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.surrogate.ml';
+import "definitions" from 'de.evoal.surrogate.pipeline';
 
 /**
  * Module providing k-nearest-neighbour regression.
@@ -25,7 +26,7 @@ module de.evoal.surrogate.knn.ml {
      *   number after the preparation steps is an error.
      */
     @Literature { keys := ["cover1968estimation", "hastie2009elements"]; }
-    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
     type knn extends surrogate {
         /**
          * The number of neighbours to take into account.

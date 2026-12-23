@@ -32,8 +32,6 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.core.api.dynamic.DynamicArrays;
 import de.evoal.core.api.languages.ExpressionText;
-import de.evoal.core.api.languages.paths.PathException;
-import de.evoal.core.api.languages.paths.PathParser;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
 import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 import de.evoal.core.api.validation.constraints.RuntimeChecker;
@@ -110,7 +108,6 @@ public class MultiVariateChecker implements RuntimeChecker {
             throw new InitializationException("A @MultiVariateConstraint needs an 'expression'.");
         }
 
-        requireValidPaths(condition);
         expression = condition;
 
         return this;
@@ -150,28 +147,6 @@ public class MultiVariateChecker implements RuntimeChecker {
         }
 
         return "its condition '" + text + "' calls '" + name + "', which cannot be evaluated on a value of the run";
-    }
-
-    /**
-     * Parses every path expression of the condition, so a syntax error is reported once for the
-     *   annotation, not for every instance.
-     *
-     * @throws InitializationException for the first invalid path.
-     */
-    private static void requireValidPaths(final Expression condition) throws InitializationException {
-        // the condition itself can be a path, too
-        final TreeIterator<Object> contents = EcoreUtil.getAllContents(Set.of(condition));
-        while(contents.hasNext()) {
-            if(!(contents.next() instanceof PathExpression path)) {
-                continue;
-            }
-
-            try {
-                PathParser.parse(path.getPath());
-            } catch(final PathException e) {
-                throw new InitializationException(e.getMessage(), e);
-            }
-        }
     }
 
     /**

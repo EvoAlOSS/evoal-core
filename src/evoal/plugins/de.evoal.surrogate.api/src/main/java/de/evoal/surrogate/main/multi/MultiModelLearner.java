@@ -28,7 +28,8 @@ import de.evoal.surrogate.main.training.ModelLearnerFactory;
 
 /**
  * Learns a multi-model (DL type {@code 'multi-model'}): one learner per part, each with the
- *   part's inputs (all inputs of the learning task without {@code 'inputs'}) and its outputs.
+ *   part's inputs and its outputs. Without {@code 'inputs'}, the part uses all inputs of the
+ *   multi-model, those of its learner, otherwise those of the learning task.
  *   Every row of the training data goes to every part.
  */
 @Dependent
@@ -97,7 +98,8 @@ public class MultiModelLearner extends AbstractModelLearner {
     }
 
     /**
-     * @return The inputs of the part: its {@code 'inputs'}, or all inputs of the task.
+     * @return The inputs of the part: its {@code 'inputs'}. Without it, the part uses all inputs of the
+     *   multi-model, those of its learner, otherwise those of the learning task.
      */
     private Space partInputs(final EObject part) throws InitializationException {
         final List<EStructuralFeature> inputs = helper.lookup(part, "inputs");

@@ -26,6 +26,8 @@ export interface TypeFilter {
  * - `repetition` (`(p)*` or `(p)+`): the path any number of times, at least once for `+`.
  * - `sequence` (`p1/p2`): the steps one after the other.
  * - `union` (`p1 | p2`): the selections of all paths.
+ * - `otherwise` (`p1 otherwise p2`): for each object, what the first path selects, or what the next one selects if
+ *   it selects nothing (the operator `otherwise` of XPath 4.0).
  */
 export type Path =
     { readonly kind: 'self' | 'parent' | 'root' | 'allChildren' | 'descendants' }
@@ -33,10 +35,14 @@ export type Path =
     | TypeFilter
     | { readonly kind: 'repetition'; readonly path: Path; readonly atLeastOnce: boolean }
     | { readonly kind: 'sequence'; readonly steps: readonly Path[] }
-    | { readonly kind: 'union'; readonly alternatives: readonly Path[] };
+    | { readonly kind: 'union'; readonly alternatives: readonly Path[] }
+    | { readonly kind: 'otherwise'; readonly paths: readonly Path[] };
 
 /** The keyword of a filter that keeps only instances of exactly the type. */
 const EXACTLY = 'exactly';
+
+/** The keyword between the paths of an `otherwise`. */
+const OTHERWISE = 'otherwise';
 
 /** The first character of a name without quotes. */
 const NAME_START = /[\p{L}_]/u;
@@ -55,19 +61,21 @@ const WHITESPACE = /[ \t\n\v\f\r]*/y;
  *   XPath, with groups and repetitions of the property paths of SPARQL 1.1:
  *
  * ```
+ * path     := union ('otherwise' union)*
  * union    := sequence ('|' sequence)*
  * sequence := ('/' | '//')? step? (('/' | '//') step)*
  * step     := primary postfix*
  * primary  := '.' | '..' | '*' | name | filter | group
  * postfix  := filter | group
  * filter   := '[' 'exactly'? name ']'
- * group    := '(' union ')' ('*' | '+')?
+ * group    := '(' path ')' ('*' | '+')?
  * name     := an unquoted name of letters, digits, '_' and '-' | a name in single quotes
  * ```
  *
  * A `/` at the start is the module of the file, and `//` selects the objects and all objects below them
  *   before the next step. A `*` directly after a group is the repetition, everywhere else it selects all
- *   children.
+ *   children. `otherwise` binds less tightly than `|`, as in XPath 4.0, and is a keyword only between two
+ *   paths, as a whole unquoted name: elsewhere `otherwise` is the name of a step.
  *
  * @returns The path, or an invalid evaluation that names the position of the problem.
  */
@@ -103,6 +111,7 @@ export function typeFiltersOf(path: Path): TypeFilter[] {
         case 'repetition': return typeFiltersOf(path.path);
         case 'sequence': return path.steps.flatMap(typeFiltersOf);
         case 'union': return path.alternatives.flatMap(typeFiltersOf);
+        case 'otherwise': return path.paths.flatMap(typeFiltersOf);
         default: return [];
     }
 }
@@ -159,7 +168,7 @@ class PathParser {
 
     private group(): Path {
         this.expect('(');
-        const path = this.union();
+        const path = this.path();
         this.expect(')');
         if(this.reads('*')) {
             return { kind: 'repetition', path, atLeastOnce: false };
@@ -196,13 +205,22 @@ class PathParser {
     }
 
     parse(): Path {
-        const path = this.union();
+        const path = this.path();
         this.skip(WHITESPACE);
         if(!this.isAtEnd()) {
             throw this.error(`unexpected '${this.current()}'`);
         }
 
         return path;
+    }
+
+    private path(): Path {
+        const paths = [this.union()];
+        while(this.readsOtherwise()) {
+            paths.push(this.union());
+        }
+
+        return paths.length === 1 ? paths[0] : { kind: 'otherwise', paths };
     }
 
     private primary(): Path {
@@ -252,6 +270,24 @@ class PathParser {
         }
 
         return isNext;
+    }
+
+    /**
+     * Reads the keyword `otherwise` if the next unquoted name is exactly it, so that e.g. `otherwisex` is no keyword.
+     */
+    private readsOtherwise(): boolean {
+        this.skip(WHITESPACE);
+        const start = this.position;
+        if(!NAME_START.test(this.current())) {
+            return false;
+        }
+
+        const isKeyword = this.skip(NAME) === OTHERWISE;
+        if(!isKeyword) {
+            this.position = start;
+        }
+
+        return isKeyword;
     }
 
     /**

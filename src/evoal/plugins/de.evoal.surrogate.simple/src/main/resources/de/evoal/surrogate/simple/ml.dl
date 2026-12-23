@@ -27,17 +27,14 @@ module de.evoal.surrogate.simple.ml {
      *   prediction.<br/>
      * For several outputs, a 'multi-model' has a part with one input and one output per output.
      */
-    @MultiVariateConstraint { 'expression' := count(path "../inputs") = 1
-                                  OR !exists(path "../inputs")
-                                     AND (count(path "/task/inputs") = 1
-                                          OR count(path "//[model-learner]/input-features") = 1);
+    @MultiVariateConstraint { 'expression' := count('model-inputs') = 1;
                               message := "it predicts from exactly one input"; }
     @MultiVariateConstraint { 'expression' := count(path "../outputs") = 1
                                   OR !exists(path "../outputs")
                                      AND (count(path "/task/outputs") = 1
                                           OR count(path "//[model-learner]/output-features") = 1);
                               message := "it predicts exactly one output"; }
-    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
     abstract type 'simple-regression' extends surrogate {
     }
 

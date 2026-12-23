@@ -1,5 +1,6 @@
 import "definitions" from 'de.evoal.core.constraints';
 import "definitions" from 'de.evoal.surrogate.ml';
+import "definitions" from 'de.evoal.surrogate.pipeline';
 
 /**
  * Module containing the surrogate models of Smile: support vector regression, Gaussian
@@ -401,7 +402,7 @@ module de.evoal.surrogate.smile.ml {
      */
     @Literature { keys := ["smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential",
                            "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm"]; }
-    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
     type 'epsilon-svr' extends surrogate {
         /**
          * The soft margin penalty parameter C > 0: the weight of the training errors outside
@@ -454,7 +455,7 @@ module de.evoal.surrogate.smile.ml {
      * References: Rasmussen and Williams 2006, Byrd et al. 1995 (L-BFGS-B).
      */
     @Literature { keys := ["rasmussen2006gaussian", "byrd1995limited"]; }
-    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
     @MultiVariateConstraint {
         'expression' := self.'iterations' = 0 OR self.'noise' >= 1.0e-10 AND self.'noise' <= 1.0e5;
         message := "the fit moves 'noise' into [1e-10, 1e5]";
@@ -530,7 +531,7 @@ module de.evoal.surrogate.smile.ml {
      */
     @Literature { keys := ["friedman2001greedy", "friedman2002stochastic", "koenker1978regression",
                            "chernozhukov2010quantile"]; }
-    @RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "/task/inputs"; }
+    @RequiresScale { minimum := 'measurement-scale.ordinal'; features := 'model-inputs'; }
     type 'gradient-boosting' extends surrogate {
         /**
          * The prediction of the model. With mean the trees minimise the squared error (good

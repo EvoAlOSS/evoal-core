@@ -8,6 +8,10 @@ const SURROGATE_TEST = 'src/evoal/plugins/de.evoal.surrogate.api/src/test/resour
 const SIMPLE_REGRESSION_FEATURES_TEST = 'src/evoal/plugins/de.evoal.surrogate.simple/src/test/resources'
                                         + '/de/evoal/surrogate/simple/features';
 
+/** The test configurations of `de.evoal.surrogate.smile` for the scales of the inputs and outputs of its models. */
+const SMILE_SCALES_TEST = 'src/evoal/plugins/de.evoal.surrogate.smile/src/test/resources'
+                          + '/de/evoal/surrogate/smile/scales';
+
 /** The test configurations of `de.evoal.optimisation.local_search`. */
 const LINEAR_DECREASE_TEST = 'src/evoal/plugins/de.evoal.optimisation.local_search/src/test/resources'
                                     + '/de/evoal/optimisation/local_search/test/linear';
@@ -34,6 +38,9 @@ const NO_CHROMOSOME_OF_DATA = 'requires path "(..)+[double-chromosome] | (..)+[i
 /** The violations of a regression with two inputs or two outputs. */
 const ONE_INPUT = 'violates a constraint: it predicts from exactly one input.';
 const ONE_OUTPUT = 'violates a constraint: it predicts exactly one output.';
+
+/** The violation of the scale of the inputs of a smile model by the ordinal input 'o:0'. */
+const ORDINAL_INPUT = "needs data of at least cardinal scale, but 'o:0' is ordinal.";
 
 /**
  * The errors of the test files that break a rule on purpose, by the file: the line and the message. The checks have to
@@ -116,5 +123,13 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-inputs.mll`, [`17 'linear-regression' ${ONE_INPUT}`]],
     // imports no pipeline module: the constraints find the type 'model-learner' through the imports of the DL module
     [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-inputs-without-pipeline.mll`, [`15 'polynomial-regression' ${ONE_INPUT}`]],
-    [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-outputs.mll`, [`17 'linear-regression' ${ONE_OUTPUT}`]]
+    [`${SIMPLE_REGRESSION_FEATURES_TEST}/two-outputs.mll`, [`17 'linear-regression' ${ONE_OUTPUT}`]],
+    // the scales of the inputs of the smile models (de.evoal.surrogate.smile.ml), read only here. Without an error are
+    // part-with-own-inputs.mll (a Gaussian process part with its own cardinal input), learner-with-one-input.mll (a
+    // 'model-learner' that uses the cardinal input only) and two-outputs-without-pipeline.mll
+    [`${SMILE_SCALES_TEST}/ordinal-input.mll`, [`18 'gaussian-process' ${ORDINAL_INPUT}`]],
+    [`${SMILE_SCALES_TEST}/part-with-ordinal-input.mll`, [`23 'gaussian-process' ${ORDINAL_INPUT}`]],
+    // two 'model-learner' steps with a model, inputs and an output of their own: only the model of the step with the
+    // ordinal input breaks the rule, and each model predicts one output
+    [`${SMILE_SCALES_TEST}/two-learners.mll`, [`47 'gaussian-process' ${ORDINAL_INPUT}`]]
 ]);

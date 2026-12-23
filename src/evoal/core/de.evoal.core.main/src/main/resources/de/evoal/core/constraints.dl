@@ -180,6 +180,8 @@ module 'de.evoal.core.constraints' {
          * Selects the data the requirement applies to, starting at the annotated instance, e.g.
          *   {@code path "/algorithm/problem/searchSpace"} for the search variables of the problem
          *   or {@code path "../features"} for the features of the containing instance.
+         *   {@code path "../inputs otherwise /task/inputs"} selects the inputs of the containing
+         *   instance, or those of the task if it has none.
          */
         features : path;
 
@@ -311,9 +313,10 @@ module 'de.evoal.core.constraints' {
      * The path must select at least one object, e.g.
      *   {@code @Requires { selection := path "../mover[arpso-mover]"; }} on a component that only
      *   works with a particular sibling. Alternatives are a union in the path
-     *   ({@code path "../mover[a] | ../mover[b]"}), and several {@code @Requires} on a type must all
-     *   hold. Checked for every instance of the annotated type when a configuration is loaded,
-     *   only in the configuration.
+     *   ({@code path "../mover[a] | ../mover[b]"}) or an "or else" that takes the second path only
+     *   if the first selects nothing ({@code path "../mover[a] otherwise /mover[a]"}), and several
+     *   {@code @Requires} on a type must all hold. Checked for every instance of the annotated type
+     *   when a configuration is loaded, only in the configuration.
      */
     type Requires extends Constraint {
         /**

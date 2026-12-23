@@ -19,7 +19,8 @@ module de.evoal.surrogate.ml {
     type 'model-part' extends configuration {
         /**
          * The inputs of the part, a subset of the inputs of the learning task. Without it, the
-         *   part uses all inputs of the task.
+         *   part uses all inputs of the multi-model, those of its learner, otherwise those of the
+         *   learning task.
          */
         'inputs' : optional array data;
 
@@ -52,6 +53,24 @@ module de.evoal.surrogate.ml {
          */
         'parts' : array instance 'model-part';
     }
+
+    /**
+     * The input features of a model, evaluated from the model: the 'inputs' of its 'model-part', otherwise the
+     *   'input-features' of the 'model-learner' whose 'model' holds the model, otherwise those of the 'model-learner'
+     *   steps of the file (for a model of <code>specify model</code>), otherwise the inputs of the learning task. A
+     *   part without 'inputs' uses those of the learner or the task. The path names the type 'model-learner' of the
+     *   module 'de.evoal.surrogate.pipeline', which a module that uses the constant imports.
+     */
+    const path 'model-inputs' := path "../inputs otherwise (..)+[model-learner]/input-features otherwise //[model-learner]/input-features otherwise /task/inputs";
+
+    /**
+     * The output features of a model, evaluated from the model: the 'outputs' of its 'model-part', otherwise the
+     *   'output-features' of the 'model-learner' whose 'model' holds the model, otherwise those of the 'model-learner'
+     *   steps of the file (for a model of <code>specify model</code>), otherwise the outputs of the learning task. The
+     *   path names the type 'model-learner' of the module 'de.evoal.surrogate.pipeline', which a module that uses the
+     *   constant imports.
+     */
+    const path 'model-outputs' := path "../outputs otherwise (..)+[model-learner]/output-features otherwise //[model-learner]/output-features otherwise /task/outputs";
 
     /**
      * Calculates the coefficient of determination <i>R²</i> of every output feature on the

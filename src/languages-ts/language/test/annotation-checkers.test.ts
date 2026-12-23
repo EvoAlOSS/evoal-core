@@ -278,12 +278,17 @@ describe('given @Requires and @Excludes', () => {
     });
 });
 
-/** The DL files of EvoAl with the operators of the evolutionary algorithm and the kernels of smile, by their paths. */
+/**
+ * The DL files of EvoAl with the operators of the evolutionary algorithm and the kernels of smile, by their paths. The
+ *   pipeline modules make the type 'model-learner' in the paths of the smile models known.
+ */
 const OPERATORS_AND_KERNELS = Object.fromEntries([
     ['core/de.evoal.core.main', 'de/evoal/core/base.dl'],
     ['plugins/de.evoal.optimisation.api', 'de/evoal/optimisation/core.dl'],
     ['plugins/de.evoal.optimisation.ea', 'de/evoal/optimisation/ea/optimisation.dl'],
+    ['plugins/de.evoal.generator.main', 'de/evoal/pipeline/base.dl'],
     ['plugins/de.evoal.surrogate.api', 'de/evoal/surrogate/ml.dl'],
+    ['plugins/de.evoal.surrogate.api', 'de/evoal/surrogate/pipeline.dl'],
     ['plugins/de.evoal.surrogate.smile', 'de/evoal/surrogate/smile/ml.dl']
 ].map(([folder, path]) => [path, coreDefinitions(folder, path)]));
 
@@ -387,12 +392,12 @@ describe("given the @Requires of the correlation-aware operators (de.evoal.optim
 
 describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
     /**
-     * @returns The diagnostics of an MLL module with the model.
+     * @returns The diagnostics of an MLL module with the model, whose input 'x' is of the scale.
      */
-    async function modelDiagnostics(model: string): Promise<string[]> {
+    async function modelDiagnostics(model: string, inputScale = 'quotient'): Promise<string[]> {
         workspace.write({
             ...OPERATORS_AND_KERNELS,
-            'kernels.ddl': "module 'kernels' { data: quotient real data 'x'; quotient real data 'y'; }",
+            'kernels.ddl': `module 'kernels' { data: ${inputScale} real data 'x'; quotient real data 'y'; }`,
             'test.mll': `
                 import "definitions" from 'de.evoal.surrogate.ml';
                 import "definitions" from 'de.evoal.surrogate.smile.ml';
@@ -587,6 +592,15 @@ describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
         // then
         expect(warnings(diagnostics)).toEqual(Array(count).fill("warning: 'gaussian-process' violates a constraint: "
                                                                 + "the fit moves 'noise' into [1e-10, 1e5]."));
+    });
+
+    test("a 'gaussian-process' on an ordinal input is an error", async () => {
+        // when
+        const diagnostics = await modelDiagnostics(process("gaussian { 'σ' := 0.2; }", 100), 'ordinal');
+
+        // then
+        expect(diagnostics).toEqual(["error: 'gaussian-process' needs data of at least cardinal scale, but 'x' is "
+                                     + 'ordinal.']);
     });
 });
 

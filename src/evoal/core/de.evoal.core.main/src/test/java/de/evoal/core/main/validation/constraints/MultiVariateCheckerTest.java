@@ -81,16 +81,6 @@ public class MultiVariateCheckerTest {
     @Nested
     @DisplayName("given a condition that is only a path")
     public class GivenAPath {
-        @Test
-        public void anInvalidPathIsReportedForTheAnnotation() {
-            // given
-            final EObject annotation = annotation("../[");
-            final MultiVariateChecker configured = new MultiVariateChecker();
-
-            // when and then
-            Assertions.assertThrows(InitializationException.class, () -> configured.init(annotation));
-        }
-
         /**
          * @return The annotation with the path as its expression.
          */

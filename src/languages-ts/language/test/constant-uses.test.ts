@@ -433,6 +433,28 @@ describe('given a path in a constant', () => {
         expect(errors).toHaveLength(1);
         expect(errors[0]).toMatch(/^error: The annotation @\w+ is invalid: /);
     });
+
+    test('each instance counts what the path of the constant selects from it', async () => {
+        // given
+        workspace.write({
+            'types.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                import "definitions" from 'parts';
+                module 'types' {
+                    @MultiVariateConstraint { 'expression' := count('to-leaf') = 1; message := "not one leaf"; }
+                    type 'one-leaf' extends 'group' {}
+                    const instance 'one-leaf' 'one' := 'one-leaf' { 'children' := ['leaf' {}]; };
+                    const instance 'one-leaf' 'two' := 'one-leaf' { 'children' := ['leaf' {}, 'leaf' {}]; };
+                }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('types.dl');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual(["error: 'one-leaf' violates a constraint: not one leaf."]);
+        expect(diagnostics[0].range.start.line).toBe(7);
+    });
 });
 
 describe('given a constant in an optimisation', () => {
