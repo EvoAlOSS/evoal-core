@@ -1,84 +1,34 @@
 package de.evoal.surrogate.smile.gaussian;
 
-import de.evoal.surrogate.api.function.ModelFunction;
-import de.evoal.surrogate.api.io.pson.AbstractPSONReader;
-import de.evoal.surrogate.api.io.pson.Parameter;
-import de.evoal.surrogate.api.io.pson.SurrogateConfiguration;
-import de.evoal.surrogate.smile.KernelFactory;
+import java.util.Map;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+
 import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 import smile.tensor.Cholesky;
 import smile.tensor.DenseMatrix;
 import smile.tensor.Vector;
 
-import java.util.Map;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.surrogate.api.function.ModelFunction;
+
+import de.evoal.surrogate.smile.AbstractSmilePSONReader;
+import de.evoal.surrogate.smile.KernelFactory;
 
 /**
- * Reads a Gaussian process surrogate from a PSON model file.
+ * Reads a {@code 'gaussian-process'} from a PSON model file, whose state {@link GaussianProcessPSONWriter} describes.
  */
 @Named("de.evoal.surrogate.smile.ml.gaussian-process-reader-pson")
 @Dependent
 @Slf4j
-public class GaussianProcessPSONReader extends AbstractPSONReader {
-    @Override
-    protected @NonNull ModelFunction read(final int revision) {
-        final SurrogateConfiguration configuration = storage
-                .getConfiguration()
-                .get();
-
-        final Parameter modelParameter = configuration
-                .getState()
-                .stream()
-                .filter(p -> "model".equals(p.getName()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("The model parameter is missing."));
-
-        final Map<String, Object> modelMap = (Map<String, Object>)modelParameter.getValue();
-        final Map<String, Object> parameterMap = (Map<String, Object>)modelMap.get("parameters");
-        final Map<String, Object> regressionMap = (Map<String, Object>)modelMap.get("regression");
-
-        final Map<String, Object> kernelMap = (Map<String, Object>)parameterMap.get(KernelFactory.KERNEL_PARAMETER);
-
-        return new GaussianProcessFunction(
-                getInput(),
-                getOutput(),
-                toRegression(KernelFactory.toKernel(kernelMap), regressionMap),
-                parameterMap);
-    }
-
-    /**
-     * Restores the regression of a model file. The Cholesky factor of K + noise · I, which
-     *   the predictive standard deviation needs, is recomputed from the regressors instead of
-     *   being stored (n² values); the fit computed the same factor.
-     *
-     * @param configured The kernel of the MLL file.
-     * @param regression The stored regression (see {@link KernelFactory#toConfiguration}).
-     * @return The regression with the fitted kernel, if the hyperparameters are stored.
-     * @throws IllegalStateException if K + noise · I is not positive definite.
-     */
-    static GaussianProcessRegression<double[]> toRegression(final MercerKernel<double[]> configured,
-                                                            final Map<String, Object> regression) {
-        MercerKernel<double[]> kernel = configured;
-        if(regression.get(KernelFactory.GP_HYPERPARAMETERS) instanceof double[] hyperparameters) {
-            kernel = configured.of(hyperparameters);
-        }
-        log.info("Gaussian process with kernel {}.", kernel);
-
-        final double[][] regressors = (double[][]) regression.get(KernelFactory.GP_REGRESSORS);
-        final Vector weights = Vector.column(toArray(regression.get(KernelFactory.GP_WEIGHTS)));
-        final double noise = (double) regression.get(KernelFactory.GP_NOISE);
-        final double mean = (double) regression.get(KernelFactory.GP_MEAN);
-        final double sd = (double) regression.get(KernelFactory.GP_SD);
-        final double logMarginalLikelihood = regression.get(KernelFactory.GP_LOG_MARGINAL_LIKELIHOOD) instanceof Double value ? value : Double.NaN;
-
-        return new GaussianProcessRegression<>(kernel, regressors, weights, noise, mean, sd, cholesky(kernel, regressors, noise), logMarginalLikelihood);
-    }
-
-    private static Cholesky cholesky(final MercerKernel<double[]> kernel, final double[][] regressors, final double noise) {
+public class GaussianProcessPSONReader extends AbstractSmilePSONReader {
+    private static Cholesky cholesky(final MercerKernel<double[]> kernel, final double[][] regressors,
+                                     final double noise) {
         final DenseMatrix matrix = kernel.K(regressors);
         for(int i = 0; i < regressors.length; ++i) {
             matrix.add(i, i, noise);
@@ -87,13 +37,35 @@ public class GaussianProcessPSONReader extends AbstractPSONReader {
         try {
             return matrix.cholesky();
         } catch(final RuntimeException e) {
-            throw new IllegalStateException("The kernel matrix of the stored Gaussian process plus its noise is not positive definite: " + e.getMessage(), e);
+            throw new IllegalStateException("The kernel matrix of the stored Gaussian process plus its noise is not "
+                                            + "positive definite: " + e.getMessage(), e);
         }
     }
 
     /**
-     * @param weights The stored weights: an array, or a one-column matrix (files written with
-     *   Smile 5 before the weights were stored as an array).
+     * @throws IllegalStateException naming the model file and the entry if an entry is missing or has another type,
+     *   or if the kernel matrix of the stored Gaussian process plus its noise is not positive definite.
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    protected @NonNull ModelFunction read(final int revision) {
+        final Entries model = readModel(storage);
+        final Entries parameters = model.nested(GaussianProcessPSONWriter.PARAMETERS);
+        final Entries regression = model.nested(GaussianProcessPSONWriter.REGRESSION);
+
+        final Map<String, Object> parameterMap = (Map<String, Object>) parameters.values();
+        final Map<String, Object> kernelMap = parameters.get(KernelFactory.KERNEL_PARAMETER, Map.class);
+        final MercerKernel<double[]> configured = KernelFactory.toKernel(kernelMap);
+        final GaussianProcessRegression<double[]> restored = toRegression(configured, regression);
+        final Space input = getInput();
+        final Space output = getOutput();
+
+        return new GaussianProcessFunction(input, output, restored, parameterMap);
+    }
+
+    /**
+     * @param weights The stored weights: an array, or a one-column matrix (files written with Smile 5 before the
+     *   weights were stored as an array).
      * @return The weights as an array.
      */
     private static double[] toArray(final Object weights) {
@@ -109,6 +81,42 @@ public class GaussianProcessPSONReader extends AbstractPSONReader {
             return array;
         }
 
-        throw new IllegalStateException("The weights of the Gaussian process are neither an array nor a column vector.");
+        throw new IllegalStateException("The weights of the Gaussian process are neither an array nor a column "
+                                        + "vector.");
+    }
+
+    /**
+     * Restores the regression of a model file. The Cholesky factor of K + noise · I, which the predictive standard
+     *   deviation needs, is recomputed from the regressors instead of being stored (n² values). The fit computed the
+     *   same factor.
+     *
+     * @param configured The kernel of the MLL file.
+     * @param regression The stored regression (see {@link GaussianProcessPSONWriter#toConfiguration}).
+     * @return The regression with the fitted kernel, if the hyperparameters are stored.
+     * @throws IllegalStateException naming the model file and the entry if an entry is missing or has another type,
+     *   or if K + noise · I is not positive definite.
+     */
+    static GaussianProcessRegression<double[]> toRegression(final MercerKernel<double[]> configured,
+                                                            final Entries regression) {
+        final MercerKernel<double[]> kernel = regression.find(GaussianProcessPSONWriter.HYPERPARAMETERS,
+                                                              double[].class)
+                                                        .map(configured::of)
+                                                        .orElse(configured);
+        log.info("Gaussian process with kernel {}.", kernel);
+
+        final double[][] regressors = regression.get(GaussianProcessPSONWriter.REGRESSORS, double[][].class);
+        final Object storedWeights = regression.get(GaussianProcessPSONWriter.WEIGHTS, Object.class);
+        final double[] weightArray = toArray(storedWeights);
+        final Vector weights = Vector.column(weightArray);
+        final double noise = regression.get(GaussianProcessPSONWriter.NOISE, Double.class);
+        final double mean = regression.get(GaussianProcessPSONWriter.MEAN, Double.class);
+        final double sd = regression.get(GaussianProcessPSONWriter.SD, Double.class);
+        final double logMarginalLikelihood = regression.find(GaussianProcessPSONWriter.LOG_MARGINAL_LIKELIHOOD,
+                                                             Double.class)
+                                                       .orElse(Double.NaN);
+        final Cholesky cholesky = cholesky(kernel, regressors, noise);
+
+        return new GaussianProcessRegression<>(kernel, regressors, weights, noise, mean, sd, cholesky,
+                                               logMarginalLikelihood);
     }
 }

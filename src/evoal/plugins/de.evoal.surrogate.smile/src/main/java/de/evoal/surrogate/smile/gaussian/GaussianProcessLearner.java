@@ -1,87 +1,99 @@
 package de.evoal.surrogate.smile.gaussian;
 
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
-import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.core.api.utils.Requirements;
-import de.evoal.surrogate.api.function.ModelFunction;
-import de.evoal.surrogate.api.training.AbstractModelLearner;
-import de.evoal.surrogate.api.training.ModelLearner;
-import de.evoal.surrogate.smile.KernelFactory;
-import de.evoal.surrogate.smile.utils.Converter;
+import java.util.HashMap;
+import java.util.Map;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
+
 import smile.math.kernel.MercerKernel;
 import smile.regression.GaussianProcessRegression;
 
-import java.util.*;
-import java.util.function.Function;
+import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.api.training.ModelLearner;
+
+import de.evoal.surrogate.smile.AbstractSmileLearner;
+import de.evoal.surrogate.smile.KernelFactory;
 
 /**
- * class for the gaussian process algorithm
+ * Learns a {@code 'gaussian-process'}: Smile's Gaussian process regression on the training rows. With
+ *   {@code 'iterations'} > 0 it fits the hyperparameters of the kernel and the noise, and if that fit fails, it uses
+ *   the configured kernel and noise.
  */
 @Dependent
 @Named("de.evoal.surrogate.smile.ml.gaussian-process-learner")
 @Slf4j
-public class GaussianProcessLearner extends AbstractModelLearner {
-    @Inject
-    private ReproducibilityProtocol reproducibility;
-
+public class GaussianProcessLearner extends AbstractSmileLearner {
+    /**
+     * The attribute of the maximum number of iterations of the fit.
+     */
     public static final String MLL_ITERATIONS_PARAMETER = "iterations";
-    public static final String MLL_KERNEL_PARAMETER = "kernel";
+
+    /**
+     * The attribute of the noise.
+     */
     public static final String MLL_NOISE_PARAMETER = "noise";
+
+    /**
+     * The attribute that switches the normalisation of the output on.
+     */
     public static final String MLL_NORMALIZE_PARAMETER = "normalize";
+
+    /**
+     * The attribute of the tolerance of the fit.
+     */
     public static final String MLL_TOLERANCE_PARAMETER = "tolerance";
 
-    protected final Map<String, Object> configuration = new HashMap<>();
+    /**
+     * The parameters of the learner as the model file stores them.
+     */
+    private final Map<String, Object> configuration = new HashMap<>();
 
     @Inject
     private AttributeHelper helper;
 
     /**
-     * Number of iterations.
+     * The maximum number of iterations of the fit of the hyperparameters, 0 keeps the configured kernel and noise.
      */
-    private int iterations = 10;
+    private int iterations;
 
     /**
-     * Noise level.
+     * The noise variance added to the diagonal of the kernel matrix.
      */
-    private double noise = 0.15;
+    private double noise;
 
     /**
-     * Whether to normalize the data.
+     * Whether Smile centres the output and scales it to variance 1.
      */
-    private boolean normalize = true;
+    private boolean normalize;
 
     /**
      * The learned regression model.
      */
     private GaussianProcessRegression<double[]> regression;
 
-    /**
-     * Specifies the tolerance value used in the Gaussian Process optimization process.
-     * This value controls the precision of the optimization algorithm by determining
-     * the acceptable level of error or convergence criteria.
-     */
-    private double tolerance = 0.15;
+    @Inject
+    private ReproducibilityProtocol reproducibility;
 
     /**
-     * The training data to use.
+     * The tolerance of the fit of the hyperparameters.
      */
-    private final List<TypedEObject> trainingData = new ArrayList<>();
+    private double tolerance;
 
-
-    @Override
-    public void add(final TypedEObject features) {
-        final TypedEObject copy = features.copy();
-
-        trainingData.add(copy);
+    /**
+     * Creates the learner, which {@link #init(EObject)} configures.
+     */
+    public GaussianProcessLearner() {
+        super("the Gaussian process");
     }
 
     @Override
@@ -93,10 +105,11 @@ public class GaussianProcessLearner extends AbstractModelLearner {
         normalize = helper.lookup(configuration, MLL_NORMALIZE_PARAMETER);
         iterations = helper.lookup(configuration, MLL_ITERATIONS_PARAMETER);
 
-        final EObject kernel = helper.lookup(configuration, KernelFactory.MLL_KERNEL_PARAMETER);
+        final EObject kernel = helper.lookup(configuration, KernelFactory.KERNEL_PARAMETER);
+        final Map<String, Object> kernelConfiguration = KernelFactory.toKernelConfiguration(kernel);
 
         this.configuration.put(MLL_ITERATIONS_PARAMETER, iterations);
-        this.configuration.put(KernelFactory.KERNEL_PARAMETER, KernelFactory.toKernelConfiguration(kernel));
+        this.configuration.put(KernelFactory.KERNEL_PARAMETER, kernelConfiguration);
         this.configuration.put(MLL_NOISE_PARAMETER, noise);
         this.configuration.put(MLL_NORMALIZE_PARAMETER, normalize);
         this.configuration.put(MLL_TOLERANCE_PARAMETER, tolerance);
@@ -104,41 +117,25 @@ public class GaussianProcessLearner extends AbstractModelLearner {
         return this;
     }
 
-
     @Override
+    @SuppressWarnings("unchecked")
     public void learn() {
         log.info("Fitting a Gaussian process from {} to {}.", inputFeatures, outputFeatures);
+        requireFeatures();
 
-        Requirements.requireSizeGreaterThan(inputFeatures, 0);
-        Requirements.requireSize(outputFeatures, 1);
+        final double[][] sourceArray = toInputMatrix();
+        final double[] targetArray = toOutputVector();
+        log.info("Using {} points for regression.", sourceArray.length);
 
-        // do sanity checks and log information for the user
-        final Function<TypedEObject, double []> sourceConverter = Converter.create(inputFeatures);
-        final Function<TypedEObject, double []> targetConverter = Converter.create(outputFeatures);
-
-        final List<double []> sources = new ArrayList<>();
-        final List<Double> targets = new ArrayList<>();
-
-        trainingData
-                .forEach(p -> {
-                    sources.add(sourceConverter.apply(p));
-                    targets.add(targetConverter.apply(p)[0]);
-                });
-
-        log.info("Using {} points for regression.", sources.size());
-
-        double [][] sourceArray = sources.toArray(new double [][] {});
-        double [] targetArray = targets.stream().mapToDouble(Double.class::cast).toArray();
-
-
-        final Map<String, Object> kernelMap = (Map<String, Object>)configuration.get("kernel");
+        final Map<String, Object> kernelMap = (Map<String, Object>) configuration.get(KernelFactory.KERNEL_PARAMETER);
         if(KernelFactory.usesHellingerKernel(kernelMap)) {
             requireNonNegativeInputs(sourceArray);
         }
         final MercerKernel<double[]> mercerKernel = KernelFactory.toKernel(kernelMap);
 
         reproducibility.reportNativeLibraries("gaussian-process");
-        GaussianProcessRegression.Options options = new GaussianProcessRegression.Options(noise, normalize, tolerance, iterations);
+        GaussianProcessRegression.Options options =
+                new GaussianProcessRegression.Options(noise, normalize, tolerance, iterations);
 
         try {
             regression = GaussianProcessRegression.fit(sourceArray, targetArray, mercerKernel, options);
@@ -147,47 +144,18 @@ public class GaussianProcessLearner extends AbstractModelLearner {
                 throw e;
             }
 
-            log.warn("Fitting the kernel hyperparameters and the noise failed ({}); using the configured kernel and noise instead.", e.getMessage(), e);
+            log.warn("Fitting the kernel hyperparameters and the noise failed ({}); using the configured kernel and "
+                     + "noise instead.", e.getMessage(), e);
             options = new GaussianProcessRegression.Options(noise, normalize, tolerance, 0);
             regression = GaussianProcessRegression.fit(sourceArray, targetArray, mercerKernel, options);
         }
 
-        log.info("Gaussian process with kernel {}, noise {} and log marginal likelihood {}.", regression.kernel, regression.noise, regression.L);
-    }
-
-    /**
-     * The Hellinger kernel is only defined on non-negative inputs. The check runs on the
-     *   training inputs after the preparation steps, e.g. a {@code 'z-score-normalisation'},
-     *   so that a negative input stops the training instead of a later prediction.
-     *
-     * @param sources The prepared training inputs, one row per training point.
-     * @throws IllegalArgumentException if a training input is negative.
-     */
-    void requireNonNegativeInputs(final double[][] sources) {
-        final List<String> names = inputFeatures.stream()
-                                                .map(EStructuralFeature::getName)
-                                                .toList();
-
-        for(int row = 0; row < sources.length; ++row) {
-            for(int feature = 0; feature < sources[row].length; ++feature) {
-                if(sources[row][feature] < 0.0) {
-                    final String name = names.get(feature);
-                    final double value = sources[row][feature];
-                    throw new IllegalArgumentException("The Hellinger kernel of the Gaussian process needs "
-                            + "non-negative inputs, but the input '" + name + "' of training row " + (row + 1)
-                            + " is " + value + " after the preparation steps.");
-                }
-            }
-        }
+        log.info("Gaussian process with kernel {}, noise {} and log marginal likelihood {}.", regression.kernel,
+                 regression.noise, regression.L);
     }
 
     @Override
     public @NonNull ModelFunction toFunction() {
-        return new GaussianProcessFunction(
-                getInputFeatures(),
-                getOutputFeatures(),
-                regression,
-                configuration
-        );
+        return new GaussianProcessFunction(inputFeatures, outputFeatures, regression, configuration);
     }
 }

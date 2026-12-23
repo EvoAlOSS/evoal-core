@@ -3,6 +3,7 @@ package de.evoal.surrogate.smile.boosting;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.SplittableRandom;
 import java.util.function.ToLongFunction;
@@ -13,19 +14,27 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
 import org.mockito.Mockito;
+
 import smile.base.cart.InternalNode;
+import smile.base.cart.LeafNode;
 import smile.base.cart.Loss;
 import smile.base.cart.Node;
 import smile.base.cart.OrdinalNode;
 import smile.data.DataFrame;
+import smile.data.Tuple;
 import smile.data.formula.Formula;
+import smile.data.type.StructType;
 import smile.math.MathEx;
 import smile.regression.GradientTreeBoost;
 import smile.regression.RegressionTree;
@@ -187,7 +196,9 @@ public class GradientBoostingTest {
             points.add(new double[] {generator.nextDouble(-0.5, 1.5), generator.nextDouble(-0.5, 1.5)});
         }
 
-        for(final GradientTreeBoost model : List.of(function.getPrediction(), function.getLower(), function.getUpper())) {
+        final List<GradientTreeBoost> models = List.of(function.getPrediction(), function.getLower(),
+                                                       function.getUpper());
+        for(final GradientTreeBoost model : models) {
             for(final RegressionTree tree : model.trees()) {
                 addSplitPoints(tree.root(), generator, points);
             }
@@ -210,216 +221,285 @@ public class GradientBoostingTest {
     }
 
     private static void assertClose(final double expected, final double actual, final String what) {
-        Assertions.assertTrue(Math.abs(expected - actual) <= TOLERANCE * Math.max(1.0, Math.max(Math.abs(expected), Math.abs(actual))),
-                              what + ": expected " + expected + ", got " + actual);
+        final double largest = Math.max(Math.abs(expected), Math.abs(actual));
+        final double scale = Math.max(1.0, largest);
+        final double difference = Math.abs(expected - actual);
+
+        Assertions.assertTrue(difference <= TOLERANCE * scale, what + ": expected " + expected + ", got " + actual);
     }
 
-    @Test
-    public void theStoredModelComputesTheThreeModels() {
-        // given
-        final GradientBoostingFunction function = fit(Data.of(300, 1), settings(false, 0.7, true), SEEDS);
+    /**
+     * @return Whether both models predict the same three values at the point, before the rearrangement.
+     */
+    private static boolean samePredictions(final GradientBoostingFunction first,
+                                           final GradientBoostingFunction second, final double[] point) {
+        final double[] firstValues = first.predictUnarranged(point);
+        final double[] secondValues = second.predictUnarranged(point);
 
-        // when
-        final ONNXFunction stored = unarranged(function);
-
-        // then
-        final List<double[]> points = testPoints(function, 500);
-        Assertions.assertTrue(points.size() > 1000, "points on split values: " + points.size());
-        for(final double[] point : points) {
-            final double[] expected = function.predictUnarranged(point);
-            final TypedEObject out = stored.getOutput().newEObject();
-            stored.apply(at(point), out);
-
-            assertClose(expected[0], out.eGetAsDouble(y), "prediction at " + point[0] + ", " + point[1]);
-            assertClose(expected[1], out.eGetAsDouble(lower), "lower bound at " + point[0] + ", " + point[1]);
-            assertClose(expected[2], out.eGetAsDouble(upper), "upper bound at " + point[0] + ", " + point[1]);
-        }
+        return Arrays.equals(firstValues, secondValues);
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    public void theReaderGivesTheModelWithItsInterval(final boolean median) {
-        // given
-        final GradientBoostingFunction function = fit(Data.of(300, 2), settings(median, 0.7, true), SEEDS);
-        final GradientBoostingONNXReader reader = new GradientBoostingONNXReader();
-        reader.setStorage(storeAndLoad(function, output));
-        reader.setSpace(input, output);
+    @Nested
+    @DisplayName("given a model stored as ONNX file")
+    class StoredModel {
+        @Test
+        public void theStoredModelComputesTheThreeModels() {
+            // given
+            final GradientBoostingFunction function = fit(Data.of(300, 1), settings(false, 0.7, true), SEEDS);
 
-        // when
-        final ONNXFunction loaded = reader.load();
+            // when
+            final ONNXFunction stored = unarranged(function);
 
-        // then
-        final IntervalONNXFunction interval = Assertions.assertInstanceOf(IntervalONNXFunction.class, loaded);
-        Assertions.assertEquals(GradientBoostingFunction.MODEL_NAME, loaded.getModelName());
-        Assertions.assertEquals(0.8, interval.coverage(y));
-        for(final double[] point : testPoints(function, 200)) {
-            final TypedEObject expected = output.newEObject();
-            function.apply(at(point), expected);
-            final TypedEObject actual = output.newEObject();
-            loaded.apply(at(point), actual);
-            final Interval expectedInterval = function.interval(at(point), y);
-            final Interval actualInterval = interval.interval(at(point), y);
+            // then
+            final List<double[]> points = testPoints(function, 500);
+            Assertions.assertTrue(points.size() > 1000, "points on split values: " + points.size());
+            for(final double[] point : points) {
+                final double[] expected = function.predictUnarranged(point);
+                final TypedEObject out = stored.getOutput().newEObject();
+                final TypedEObject in = at(point);
+                stored.apply(in, out);
 
-            assertClose(expected.eGetAsDouble(y), actual.eGetAsDouble(y), "prediction");
-            assertClose(expectedInterval.lower(), actualInterval.lower(), "lower bound");
-            assertClose(expectedInterval.upper(), actualInterval.upper(), "upper bound");
-        }
-    }
-
-    @Test
-    public void treesThatAreASingleLeafAreStored() {
-        // given: constant data, so no split improves a tree
-        final double[][] sources = new double[50][];
-        final double[] targets = new double[50];
-        for(int i = 0; i < sources.length; ++i) {
-            sources[i] = new double[] {i / 50.0, (i % 7) / 7.0};
-            targets[i] = 3.0;
-        }
-        final GradientBoostingFunction function = GradientBoostingLearner.fit(input, output, sources, targets,
-                                                                              new Settings(true, 5, 0.1, 2, 2, 1, 1.0, true, 0.8), SEEDS);
-        Assertions.assertInstanceOf(smile.base.cart.LeafNode.class, function.getPrediction().trees()[0].root());
-
-        // when
-        final ONNXFunction stored = unarranged(function);
-
-        // then
-        for(final double[] point : List.of(new double[] {0.0, 0.0}, new double[] {-1.0, 2.0}, new double[] {0.5, 0.5})) {
-            final TypedEObject out = stored.getOutput().newEObject();
-            stored.apply(at(point), out);
-
-            Assertions.assertEquals(3.0, out.eGetAsDouble(y), 1e-12);
-            Assertions.assertEquals(3.0, out.eGetAsDouble(lower), 1e-12);
-            Assertions.assertEquals(3.0, out.eGetAsDouble(upper), 1e-12);
-        }
-    }
-
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    public void theIntervalHoldsTheCoverageAndFollowsTheNoise(final boolean sharedRows) {
-        // given
-        final Settings settings = new Settings(true, 200, 0.05, 4, 8, 20, 0.7, sharedRows, 0.8);
-        final GradientBoostingFunction function = fit(Data.of(2000, 3), settings, SEEDS);
-        final Data test = Data.of(2000, 4);
-
-        // when
-        int inside = 0;
-        double narrow = 0.0;
-        int narrowCount = 0;
-        double wide = 0.0;
-        int wideCount = 0;
-        for(int i = 0; i < test.targets().length; ++i) {
-            final double[] point = test.sources()[i];
-            final Interval interval = function.interval(at(point), y);
-            if(interval.lower() <= test.targets()[i] && test.targets()[i] <= interval.upper()) {
-                inside += 1;
-            }
-            if(point[0] < 0.2) {
-                narrow += interval.width();
-                narrowCount += 1;
-            } else if(point[0] > 0.8) {
-                wide += interval.width();
-                wideCount += 1;
+                final String where = " at " + point[0] + ", " + point[1];
+                assertClose(expected[0], out.eGetAsDouble(y), "prediction" + where);
+                assertClose(expected[1], out.eGetAsDouble(lower), "lower bound" + where);
+                assertClose(expected[2], out.eGetAsDouble(upper), "upper bound" + where);
             }
         }
 
-        // then: the noise at x0 > 0.8 is more than 4 times the noise at x0 < 0.2
-        final double share = inside / (double) test.targets().length;
-        Assertions.assertEquals(0.8, share, 0.05, "share of the test rows in the interval");
-        Assertions.assertTrue(wide / wideCount > 2 * narrow / narrowCount,
-                              "mean width " + narrow / narrowCount + " at x0 < 0.2, " + wide / wideCount + " at x0 > 0.8");
-    }
+        @ParameterizedTest
+        @ValueSource(booleans = {false, true})
+        public void theReaderGivesTheModelWithItsInterval(final boolean median) {
+            // given
+            final GradientBoostingFunction function = fit(Data.of(300, 2), settings(median, 0.7, true), SEEDS);
+            final ONNXModelStorage storage = storeAndLoad(function, output);
+            final GradientBoostingONNXReader reader = new GradientBoostingONNXReader();
+            reader.setStorage(storage);
+            reader.setSpace(input, output);
 
-    @Test
-    public void theMedianLiesInTheInterval() {
-        // given
-        final GradientBoostingFunction function = fit(Data.of(300, 5), settings(true, 0.7, true), SEEDS);
+            // when
+            final ONNXFunction loaded = reader.load();
 
-        // then
-        for(final double[] point : testPoints(function, 500)) {
-            final TypedEObject out = output.newEObject();
-            function.apply(at(point), out);
-            final Interval interval = function.interval(at(point), y);
+            // then
+            final IntervalONNXFunction interval = Assertions.assertInstanceOf(IntervalONNXFunction.class, loaded);
+            Assertions.assertEquals(GradientBoostingFunction.MODEL_NAME, loaded.getModelName());
+            Assertions.assertEquals(0.8, interval.coverage(y));
+            for(final double[] point : testPoints(function, 200)) {
+                final TypedEObject in = at(point);
+                final TypedEObject expected = output.newEObject();
+                function.apply(in, expected);
+                final TypedEObject actual = output.newEObject();
+                loaded.apply(in, actual);
+                final Interval expectedInterval = function.interval(in, y);
+                final Interval actualInterval = interval.interval(in, y);
 
-            Assertions.assertTrue(interval.lower() <= out.eGetAsDouble(y) && out.eGetAsDouble(y) <= interval.upper());
+                assertClose(expected.eGetAsDouble(y), actual.eGetAsDouble(y), "prediction");
+                assertClose(expectedInterval.lower(), actualInterval.lower(), "lower bound");
+                assertClose(expectedInterval.upper(), actualInterval.upper(), "upper bound");
+            }
+        }
+
+        @Test
+        public void treesThatAreASingleLeafAreStored() {
+            // given: constant data, so no split improves a tree
+            final double[][] sources = new double[50][];
+            final double[] targets = new double[50];
+            for(int i = 0; i < sources.length; ++i) {
+                sources[i] = new double[] {i / 50.0, (i % 7) / 7.0};
+                targets[i] = 3.0;
+            }
+            final Settings settings = new Settings(true, 5, 0.1, 2, 2, 1, 1.0, true, 0.8);
+            final GradientBoostingFunction function = GradientBoostingLearner.fit(input, output, sources, targets,
+                                                                                  settings, SEEDS);
+            final Node root = function.getPrediction().trees()[0].root();
+            Assertions.assertInstanceOf(LeafNode.class, root);
+
+            // when
+            final ONNXFunction stored = unarranged(function);
+
+            // then
+            final List<double[]> points = List.of(new double[] {0.0, 0.0}, new double[] {-1.0, 2.0},
+                                                  new double[] {0.5, 0.5});
+            for(final double[] point : points) {
+                final TypedEObject out = stored.getOutput().newEObject();
+                final TypedEObject in = at(point);
+                stored.apply(in, out);
+
+                Assertions.assertEquals(3.0, out.eGetAsDouble(y), 1e-12);
+                Assertions.assertEquals(3.0, out.eGetAsDouble(lower), 1e-12);
+                Assertions.assertEquals(3.0, out.eGetAsDouble(upper), 1e-12);
+            }
         }
     }
 
-    @Test
-    public void theMeanIsALeastSquaresModelWithTheSameAttributesAndSeed() {
-        // given
-        final Data data = Data.of(300, 6);
-        final GradientBoostingFunction function = fit(data, settings(false, 0.7, true), SEEDS);
+    @Nested
+    @DisplayName("given the prediction interval")
+    class PredictionInterval {
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        public void theIntervalHoldsTheCoverageAndFollowsTheNoise(final boolean sharedRows) {
+            // given
+            final Settings settings = new Settings(true, 200, 0.05, 4, 8, 20, 0.7, sharedRows, 0.8);
+            final GradientBoostingFunction function = fit(Data.of(2000, 3), settings, SEEDS);
+            final Data test = Data.of(2000, 4);
 
-        // when: Smile's least-squares model, fitted directly
-        final double[][] rows = new double[data.targets().length][];
-        for(int i = 0; i < rows.length; ++i) {
-            rows[i] = new double[] {data.sources()[i][0], data.sources()[i][1], data.targets()[i]};
+            // when
+            int inside = 0;
+            double narrow = 0.0;
+            int narrowCount = 0;
+            double wide = 0.0;
+            int wideCount = 0;
+            for(int i = 0; i < test.targets().length; ++i) {
+                final double[] point = test.sources()[i];
+                final TypedEObject in = at(point);
+                final Interval interval = function.interval(in, y);
+                final double target = test.targets()[i];
+                final boolean isInside = interval.lower() <= target && target <= interval.upper();
+                if(isInside) {
+                    inside += 1;
+                }
+                if(point[0] < 0.2) {
+                    narrow += interval.width();
+                    narrowCount += 1;
+                } else if(point[0] > 0.8) {
+                    wide += interval.width();
+                    wideCount += 1;
+                }
+            }
+
+            // then: the noise at x0 > 0.8 is more than 4 times the noise at x0 < 0.2
+            final double share = inside / (double) test.targets().length;
+            final double narrowWidth = narrow / narrowCount;
+            final double wideWidth = wide / wideCount;
+            Assertions.assertEquals(0.8, share, 0.05, "share of the test rows in the interval");
+            Assertions.assertTrue(wideWidth > 2 * narrowWidth,
+                                  "mean width " + narrowWidth + " at x0 < 0.2, " + wideWidth + " at x0 > 0.8");
         }
-        MathEx.setSeed(SEEDS.applyAsLong(""));
-        final GradientTreeBoost leastSquares = GradientTreeBoost.fit(Formula.lhs("y"), DataFrame.of(rows, "x0", "x1", "y"),
-                                                                     new GradientTreeBoost.Options(Loss.ls(), 50, 6, 16, 5, 0.1, 0.7, null, null));
 
-        // then
-        for(final double[] point : testPoints(function, 200)) {
-            final TypedEObject out = output.newEObject();
-            function.apply(at(point), out);
+        @Test
+        public void theMedianLiesInTheInterval() {
+            // given
+            final GradientBoostingFunction function = fit(Data.of(300, 5), settings(true, 0.7, true), SEEDS);
 
-            Assertions.assertEquals(leastSquares.predict(smile.data.Tuple.of(GradientBoostingFunction.schemaOf(2), point)), out.eGetAsDouble(y));
+            // when / then
+            for(final double[] point : testPoints(function, 500)) {
+                final TypedEObject in = at(point);
+                final TypedEObject out = output.newEObject();
+                function.apply(in, out);
+                final Interval interval = function.interval(in, y);
+                final double median = out.eGetAsDouble(y);
+
+                Assertions.assertTrue(interval.lower() <= median && median <= interval.upper());
+            }
         }
     }
 
-    @Test
-    public void theSameSeedGivesTheSameModelAndAnotherSeedAnotherOne() {
-        // given
-        final Data data = Data.of(300, 8);
-        final Settings settings = settings(true, 0.7, true);
+    @Nested
+    @DisplayName("given the seeds of the fits")
+    class Seeds {
+        @Test
+        public void theMeanIsALeastSquaresModelWithTheSameAttributesAndSeed() {
+            // given
+            final Data data = Data.of(300, 6);
+            final GradientBoostingFunction function = fit(data, settings(false, 0.7, true), SEEDS);
 
-        // when
-        final GradientBoostingFunction first = fit(data, settings, SEEDS);
-        final GradientBoostingFunction second = fit(data, settings, SEEDS);
-        final GradientBoostingFunction other = fit(data, settings, RandomService.withSeed(43)::seedFor);
+            // when: Smile's least-squares model, fitted directly
+            final double[][] rows = new double[data.targets().length][];
+            for(int i = 0; i < rows.length; ++i) {
+                rows[i] = new double[] {data.sources()[i][0], data.sources()[i][1], data.targets()[i]};
+            }
+            final long seed = SEEDS.applyAsLong("");
+            MathEx.setSeed(seed);
+            final Formula formula = Formula.lhs("y");
+            final DataFrame frame = DataFrame.of(rows, "x0", "x1", "y");
+            final Loss loss = Loss.ls();
+            final GradientTreeBoost.Options options = new GradientTreeBoost.Options(loss, 50, 6, 16, 5, 0.1, 0.7,
+                                                                                    null, null);
+            final GradientTreeBoost leastSquares = GradientTreeBoost.fit(formula, frame, options);
 
-        // then
-        final List<double[]> points = testPoints(first, 200);
-        Assertions.assertTrue(points.stream().allMatch(p -> java.util.Arrays.equals(first.predictUnarranged(p), second.predictUnarranged(p))));
-        Assertions.assertFalse(points.stream().allMatch(p -> java.util.Arrays.equals(first.predictUnarranged(p), other.predictUnarranged(p))));
+            // then
+            final StructType schema = GradientBoostingFunction.schemaOf(2);
+            for(final double[] point : testPoints(function, 200)) {
+                final TypedEObject in = at(point);
+                final TypedEObject out = output.newEObject();
+                function.apply(in, out);
+                final Tuple tuple = Tuple.of(schema, point);
+
+                Assertions.assertEquals(leastSquares.predict(tuple), out.eGetAsDouble(y));
+            }
+        }
+
+        @Test
+        public void theSameSeedGivesTheSameModelAndAnotherSeedAnotherOne() {
+            // given
+            final Data data = Data.of(300, 8);
+            final Settings settings = settings(true, 0.7, true);
+            final ToLongFunction<String> otherSeeds = RandomService.withSeed(43)::seedFor;
+
+            // when
+            final GradientBoostingFunction first = fit(data, settings, SEEDS);
+            final GradientBoostingFunction second = fit(data, settings, SEEDS);
+            final GradientBoostingFunction other = fit(data, settings, otherSeeds);
+
+            // then
+            final List<double[]> points = testPoints(first, 200);
+            Assertions.assertTrue(points.stream().allMatch(p -> samePredictions(first, second, p)));
+            Assertions.assertFalse(points.stream().allMatch(p -> samePredictions(first, other, p)));
+        }
     }
 
-    @Test
-    public void sharedRowsUseOneStreamForTheThreeModelsAndIndependentRowsOneEach() {
-        final Settings shared = settings(true, 0.7, true);
-        final Settings independent = settings(true, 0.7, false);
+    @Nested
+    @DisplayName("given shared or independent rows")
+    class RowSampling {
+        @Test
+        public void sharedRowsUseOneStreamForTheThreeModelsAndIndependentRowsOneEach() {
+            // given
+            final Settings shared = settings(true, 0.7, true);
+            final Settings independent = settings(true, 0.7, false);
 
-        Assertions.assertEquals(List.of("", "", ""),
-                                List.of(GradientBoostingLearner.streamOf(shared, "prediction"), GradientBoostingLearner.streamOf(shared, "lower"),
-                                        GradientBoostingLearner.streamOf(shared, "upper")));
-        Assertions.assertEquals(List.of("/prediction", "/lower", "/upper"),
-                                List.of(GradientBoostingLearner.streamOf(independent, "prediction"), GradientBoostingLearner.streamOf(independent, "lower"),
-                                        GradientBoostingLearner.streamOf(independent, "upper")));
+            // when
+            final List<String> sharedStreams = List.of(GradientBoostingLearner.streamOf(shared, "prediction"),
+                                                       GradientBoostingLearner.streamOf(shared, "lower"),
+                                                       GradientBoostingLearner.streamOf(shared, "upper"));
+            final List<String> independentStreams =
+                    List.of(GradientBoostingLearner.streamOf(independent, "prediction"),
+                            GradientBoostingLearner.streamOf(independent, "lower"),
+                            GradientBoostingLearner.streamOf(independent, "upper"));
+
+            // then
+            Assertions.assertEquals(List.of("", "", ""), sharedStreams);
+            Assertions.assertEquals(List.of("/prediction", "/lower", "/upper"), independentStreams);
+        }
+
+        @Test
+        public void sharedAndIndependentRowsDifferOnlyWithASamplingFractionBelowOne() {
+            // given
+            final Data data = Data.of(300, 9);
+
+            // when
+            final GradientBoostingFunction sharedSample = fit(data, settings(true, 0.7, true), SEEDS);
+            final GradientBoostingFunction independentSample = fit(data, settings(true, 0.7, false), SEEDS);
+            final GradientBoostingFunction sharedAll = fit(data, settings(true, 1.0, true), SEEDS);
+            final GradientBoostingFunction independentAll = fit(data, settings(true, 1.0, false), SEEDS);
+
+            // then
+            final List<double[]> points = testPoints(sharedSample, 200);
+            Assertions.assertFalse(points.stream().allMatch(p -> samePredictions(sharedSample, independentSample, p)));
+            Assertions.assertTrue(points.stream().allMatch(p -> samePredictions(sharedAll, independentAll, p)));
+        }
     }
 
-    @Test
-    public void sharedAndIndependentRowsDifferOnlyWithASamplingFractionBelowOne() {
-        // given
-        final Data data = Data.of(300, 9);
+    @Nested
+    @DisplayName("given the outputs of the model")
+    class Outputs {
+        @Test
+        public void theOutputMustBeASingleFeature() {
+            // given
+            final Space outputs = input.merge(output).subSpace(List.<EStructuralFeature>of(y, lower));
 
-        // when
-        final GradientBoostingFunction sharedSample = fit(data, settings(true, 0.7, true), SEEDS);
-        final GradientBoostingFunction independentSample = fit(data, settings(true, 0.7, false), SEEDS);
-        final GradientBoostingFunction sharedAll = fit(data, settings(true, 1.0, true), SEEDS);
-        final GradientBoostingFunction independentAll = fit(data, settings(true, 1.0, false), SEEDS);
-
-        // then
-        final List<double[]> points = testPoints(sharedSample, 200);
-        Assertions.assertFalse(points.stream().allMatch(p -> java.util.Arrays.equals(sharedSample.predictUnarranged(p), independentSample.predictUnarranged(p))));
-        Assertions.assertTrue(points.stream().allMatch(p -> java.util.Arrays.equals(sharedAll.predictUnarranged(p), independentAll.predictUnarranged(p))));
-    }
-
-    @Test
-    public void theOutputMustBeASingleFeature() {
-        final Space outputs = input.merge(output).subSpace(List.<EStructuralFeature>of(y, lower));
-
-        Assertions.assertThrows(IllegalArgumentException.class,
-                                () -> new GradientBoostingFunction(input, outputs, null, null, null, 0.1, 0.8, IntervalONNXFunction.MEAN));
+            // when / then
+            Assertions.assertThrows(IllegalArgumentException.class,
+                                    () -> new GradientBoostingFunction(input, outputs, null, null, null, 0.1, 0.8,
+                                                                       IntervalONNXFunction.MEAN));
+        }
     }
 }

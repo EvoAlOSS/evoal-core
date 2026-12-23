@@ -18,11 +18,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * The standardisation of {@link SVRLerner}: a standard deviation of 0 is taken as 1 with a
+ * The standardisation of {@link SVRLearner}: a standard deviation of 0 is taken as 1 with a
  *   warning, and the warning about an ε-tube that contains the whole standardised training
  *   output.
  */
-public class SVRLernerTest {
+public class SVRLearnerTest {
     private final EAttribute x0 = dataAttribute("x:0");
     private final EAttribute x1 = dataAttribute("x:1");
     private final EAttribute y = dataAttribute("y:0");
@@ -57,7 +57,7 @@ public class SVRLernerTest {
     }
 
     private KernelBasedSVRFunction learn(final List<TypedEObject> rows) {
-        final SVRLerner learner = new SVRLerner(0.1, 10.0, 0.001, KernelConfigurations.kernel("gaussian", "σ", 1.0));
+        final SVRLearner learner = new SVRLearner(0.1, 10.0, 0.001, KernelConfigurations.kernel("gaussian", "σ", 1.0));
         learner.setFeatureSpaces(inputs, outputs);
         rows.forEach(learner::add);
         learner.learn();
@@ -111,7 +111,7 @@ public class SVRLernerTest {
         @Test
         public void aWarningNamesTheFeature() {
             // when
-            final String warning = SVRLerner.constantFeatureWarning("x:1", 3.0, 0.0).orElseThrow();
+            final String warning = SVRLearner.constantFeatureWarning("x:1", 3.0, 0.0).orElseThrow();
 
             // then
             Assertions.assertTrue(warning.contains("'x:1'"), warning);
@@ -121,7 +121,7 @@ public class SVRLernerTest {
         @Test
         public void aVaryingFeatureGivesNoWarning() {
             // when / then
-            Assertions.assertTrue(SVRLerner.constantFeatureWarning("x:0", 0.0, Math.sqrt(2.5)).isEmpty());
+            Assertions.assertTrue(SVRLearner.constantFeatureWarning("x:0", 0.0, Math.sqrt(2.5)).isEmpty());
         }
     }
 
@@ -167,7 +167,7 @@ public class SVRLernerTest {
             final double[] standardised = {0.0, 0.0, 0.0, 0.0};
 
             // when
-            final Optional<String> warning = SVRLerner.constantModelWarning(0.1, standardised, "y:0");
+            final Optional<String> warning = SVRLearner.constantModelWarning(0.1, standardised, "y:0");
 
             // then
             Assertions.assertTrue(warning.isPresent());
@@ -182,16 +182,16 @@ public class SVRLernerTest {
         @Test
         public void anEpsilonBelowHalfTheRangeGivesNoWarning() {
             // when / then
-            Assertions.assertTrue(SVRLerner.constantModelWarning(1.4, OUTPUT, "y").isEmpty());
+            Assertions.assertTrue(SVRLearner.constantModelWarning(1.4, OUTPUT, "y").isEmpty());
         }
 
         @Test
         public void anEpsilonOfAtLeastHalfTheRangeGivesAWarning() {
             // given
-            Assertions.assertTrue(SVRLerner.constantModelWarning(1.5, OUTPUT, "y").isPresent());
+            Assertions.assertTrue(SVRLearner.constantModelWarning(1.5, OUTPUT, "y").isPresent());
 
             // when / then
-            final String warning = SVRLerner.constantModelWarning(2.0, OUTPUT, "y").orElseThrow();
+            final String warning = SVRLearner.constantModelWarning(2.0, OUTPUT, "y").orElseThrow();
             Assertions.assertTrue(warning.contains("'y'"), warning);
             Assertions.assertTrue(warning.contains("[-1.500, 1.500]"), warning);
             Assertions.assertTrue(warning.contains("constant"), warning);
@@ -200,7 +200,7 @@ public class SVRLernerTest {
         @Test
         public void noOutputGivesNoWarning() {
             // when / then
-            Assertions.assertTrue(SVRLerner.constantModelWarning(1.0, new double[0], "y").isEmpty());
+            Assertions.assertTrue(SVRLearner.constantModelWarning(1.0, new double[0], "y").isEmpty());
         }
     }
 }

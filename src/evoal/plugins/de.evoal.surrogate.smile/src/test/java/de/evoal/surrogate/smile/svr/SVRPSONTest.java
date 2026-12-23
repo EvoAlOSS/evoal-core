@@ -1,5 +1,6 @@
 package de.evoal.surrogate.smile.svr;
 
+import java.io.File;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.io.pson.PSONModelStorage;
+import de.evoal.surrogate.api.io.pson.Parameter;
 import de.evoal.surrogate.smile.FrozenModelFiles;
 import de.evoal.surrogate.smile.KernelConfigurations;
 import de.evoal.surrogate.smile.KernelFactory;
@@ -61,7 +63,8 @@ public class SVRPSONTest {
     }
 
     private KernelBasedSVRFunction learned() {
-        final SVRLerner learner = new SVRLerner(0.05, 10.0, 0.001, KernelConfigurations.kernel("gaussian", "σ", 0.5));
+        final Map<String, Object> kernel = KernelConfigurations.kernel("gaussian", "σ", 0.5);
+        final SVRLearner learner = new SVRLearner(0.05, 10.0, 0.001, kernel);
         learner.setFeatureSpaces(inputs, outputs);
         for(int i = 0; i <= 10; ++i) {
             final double value = i / 10.0;
@@ -70,6 +73,52 @@ public class SVRPSONTest {
         learner.learn();
 
         return (KernelBasedSVRFunction) learner.toFunction();
+    }
+
+    /**
+     * Writes the model to a model file in memory, which names the file {@code broken.pson} in messages.
+     */
+    private PSONModelStorage writtenInMemory(final KernelBasedSVRFunction function) {
+        final File file = new File("broken.pson");
+        final PSONModelStorage storage = new PSONModelStorage().keepInMemory();
+        storage.setLocation(file.toURI())
+               .setSpaces(inputs, outputs);
+
+        final SVRPSONWriter writer = new SVRPSONWriter();
+        writer.setStorage(storage);
+        writer.store(function);
+
+        return storage;
+    }
+
+    /**
+     * @return The state entry {@code model} of the model file.
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> modelOf(final PSONModelStorage storage) {
+        final Object value = storage.getConfiguration()
+                                    .orElseThrow()
+                                    .getState()
+                                    .stream()
+                                    .filter(parameter -> "model".equals(parameter.getName()))
+                                    .map(Parameter::getValue)
+                                    .findFirst()
+                                    .orElseThrow();
+
+        return (Map<String, Object>) value;
+    }
+
+    /**
+     * @return The message of the error of the reader.
+     */
+    private String readError(final PSONModelStorage storage) {
+        final SVRPSONReader reader = new SVRPSONReader();
+        reader.setSpace(inputs, outputs);
+        reader.setStorage(storage);
+
+        final IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, reader::load);
+
+        return thrown.getMessage();
     }
 
     /**
@@ -109,7 +158,7 @@ public class SVRPSONTest {
         public void itKeepsTheParameters() {
             // when / then
             Assertions.assertEquals(function.getParameters(), loaded.getParameters());
-            Assertions.assertEquals(10.0, loaded.getParameters().get(KernelFactory.MLL_SOFT_MARGIN_PARAMETER));
+            Assertions.assertEquals(10.0, loaded.getParameters().get(SVRLearner.SOFT_MARGIN_PARAMETER));
         }
 
         @Test
@@ -153,6 +202,57 @@ public class SVRPSONTest {
             for(int i = 0; i <= 20; ++i) {
                 Assertions.assertEquals(predict(function, i / 20.0), predict(loadedTwice, i / 20.0));
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given a broken model file")
+    class BrokenModelFile {
+        private final PSONModelStorage storage = writtenInMemory(learned());
+
+        @Test
+        public void aFileWithoutTheModelNamesTheFileAndTheEntry() {
+            // given
+            storage.getConfiguration()
+                   .orElseThrow()
+                   .getState()
+                   .removeIf(parameter -> "model".equals(parameter.getName()));
+
+            // when
+            final String message = readError(storage);
+
+            // then
+            Assertions.assertTrue(message.contains("broken.pson'"), message);
+            Assertions.assertTrue(message.contains("'model'"), message);
+        }
+
+        @Test
+        public void aFileWithoutTheRegressionNamesTheFileAndThePath() {
+            // given
+            modelOf(storage).remove("regression");
+
+            // when
+            final String message = readError(storage);
+
+            // then
+            Assertions.assertTrue(message.contains("broken.pson'"), message);
+            Assertions.assertTrue(message.contains("'model/regression'"), message);
+        }
+
+        @Test
+        @SuppressWarnings("unchecked")
+        public void anEntryOfTheWrongTypeNamesTheFileAndThePath() {
+            // given
+            final Map<String, Object> regression = (Map<String, Object>) modelOf(storage).get("regression");
+            regression.put("weights", "no weights");
+
+            // when
+            final String message = readError(storage);
+
+            // then
+            Assertions.assertTrue(message.contains("broken.pson'"), message);
+            Assertions.assertTrue(message.contains("'model/regression/weights'"), message);
+            Assertions.assertTrue(message.contains("String"), message);
         }
     }
 

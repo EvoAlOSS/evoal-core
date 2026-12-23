@@ -2,7 +2,9 @@ package de.evoal.surrogate.smile.boosting;
 
 import lombok.Getter;
 import lombok.NonNull;
+
 import org.eclipse.emf.ecore.EStructuralFeature;
+
 import smile.data.Tuple;
 import smile.data.type.DataTypes;
 import smile.data.type.StructField;
@@ -75,7 +77,8 @@ public class GradientBoostingFunction extends ModelFunction implements Predictio
      *   {@value IntervalONNXFunction#MEAN}.
      */
     public GradientBoostingFunction(final Space input, final Space output,
-                                    final GradientTreeBoost prediction, final GradientTreeBoost lower, final GradientTreeBoost upper,
+                                    final GradientTreeBoost prediction, final GradientTreeBoost lower,
+                                    final GradientTreeBoost upper,
                                     final double shrinkage, final double coverage, final String pointPrediction) {
         super(MODEL_NAME, input, output);
 
@@ -114,13 +117,17 @@ public class GradientBoostingFunction extends ModelFunction implements Predictio
 
     @Override
     public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
-        output.eSet(this.output.iterator().next(), predict(input).prediction());
+        final EStructuralFeature feature = this.output.iterator().next();
+        final double prediction = predict(input).prediction();
+
+        output.eSet(feature, prediction);
     }
 
     @Override
     public Interval interval(final @NonNull TypedEObject input, final @NonNull EStructuralFeature output) {
         if(!this.output.contains(output)) {
-            throw new IllegalArgumentException("'" + output.getName() + "' is not the output of the gradient boosting model.");
+            throw new IllegalArgumentException("'" + output.getName() + "' is not the output of the gradient "
+                                               + "boosting model.");
         }
 
         return predict(input).interval();
