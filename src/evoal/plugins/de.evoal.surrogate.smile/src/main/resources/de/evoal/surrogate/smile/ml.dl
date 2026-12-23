@@ -6,451 +6,454 @@ import "definitions" from 'de.evoal.surrogate.ml';
  *   processes and gradient boosting, and the kernels of the first two.
  */
 module de.evoal.surrogate.smile.ml {
-	/**
-	 * Base type for all supported Mercer kernels (used by SVR and Gaussian
-	 *   Processes).
-	 */
-	abstract type kernel {
-	}
-	
-	/**
-	 * The linear kernel k(u, v) = uᵀv.
-	 */
-	type linear extends kernel {
-	}
+    /**
+     * Base type of the kernels of the 'epsilon-svr' and the 'gaussian-process'. A kernel
+     *   k(u, v) compares two prepared input vectors u and v. Rasmussen and Williams (2006,
+     *   chapter 4) describe the kernels, their sums and their products as covariance functions.
+     */
+    @Literature { keys := ["rasmussen2006gaussian"]; }
+    abstract type kernel {
+    }
 
-	/**
-	 * The polynomial kernel: 
-	 * 
-	 * <math class="tml-display" style="display:block math;">
-	 *   <mrow>
-	 *     <mi>k</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>u</mi>
-	 *     <mo separator="true">,</mo>
-	 *     <mi>v</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *     <mo>=</mo>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>γ</mi>
- 	 *     <msup>
-	 *       <mi>u</mi>
-	 *       <mi class="tml-sml-pad">T</mi>
-	 *     </msup>
-	 *     <mi>v</mi>
-	 *     <mo>+</mo>
-	 *     <mi>λ</mi>
-	 *     <msup>
-	 *       <mo form="postfix" stretchy="false">)</mo>
-	 *       <mi>d</mi>
-	 *     </msup>
-	 *   </mrow>
-	 * </math> <br/>
-     * where γ is the scale of the used inner product, λ the offset of the used
-     *   inner product, and d the order of the polynomial kernel.
-	 */
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]")
-			OR max(path "(..)+[gaussian-process]/iterations") = 0
-			OR self.'scale' >= 0.01 AND self.'scale' <= 100.0
-				AND self.'offset' >= 1.0e-5 AND self.'offset' <= 1.0e5;
-		message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
-		severity := Severity.warning;
-	}
-	type polynomial extends kernel {
-		/**
-		 * Order of the polynomial. A 'gaussian-process' does not fit it.
-		 */
-		@LowerBoundary{ boundary := 1; }
-		'degree'        : integer;
-		
-		/**
-		 * Scale of the inner product, positive (Hsu, Chang and Lin). In a 'gaussian-process' with
-		 *   'iterations' > 0 it is the starting value of the fit, which keeps it in [0.01, 100].
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'scale'         : real;
-		
-		/**
-		 * Offset of the inner product. In a 'gaussian-process' with 'iterations' > 0 it is the
-		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
-		 */
-		@LowerBoundary{ boundary := 0.0; }
-		'offset'        : real;
-	}
-	
-	/**
-	 * Gaussian kernel, also referred as RBF kernel or squared exponential kernel:
-	 * <math class="tml-display" style="display:block math;">
-	 *   <mrow>
-	 *     <mi>k</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>u</mi>
-	 *     <mo separator="true">,</mo>
-	 *     <mi>v</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *     <mo>=</mo>
-	 *     <mi>e</mi>
-	 *     <mi>x</mi>
-	 *     <mi>p</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mo form="prefix" stretchy="false">−</mo>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>u</mi>
-	 *     <mo>−</mo>
-	 *     <mi>v</mi>
-	 *     <mi>|</mi>
-	 *     <msup>
-	 *       <mi>|</mi>
-	 *       <mn>2</mn>
-	 *     </msup>
-	 *     <mi>/</mi>
-	 *     <mn>2</mn>
-	 *     <msup>
-	 *       <mi>σ</mi>
-	 *       <mn>2</mn>
-	 *     </msup>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *   </mrow>
-	 * </math><br/>
-	 * 
-	 * where σ > 0 is the scale parameter of the kernel.<br/>
-	 * The Gaussian kernel is a good choice for a great deal of applications, although
-	 *   sometimes it is remarked as being overused.
-	 */
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]")
-			OR max(path "(..)+[gaussian-process]/iterations") = 0
-			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
-		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
-		severity := Severity.warning;
-	}
-	type  'gaussian' extends kernel {
-		/**
-		 * The length scale of kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
-		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'σ'             : real;
-	}
-	
-	/**
-	 * The class of Matérn kernels is a generalization of the Gaussian/RBF. It
-	 *   has an additional parameter ν, which controls the smoothness of the
-	 *   kernel function. The smaller ν, the less smooth the approximated function
-	 *   is. As ν -> inf, the kernel becomes equivalent to the Gaussian/RBF kernel.
-	 *   When ν = 1/2, the kernel becomes identical to the Laplacian kernel. The
-	 *   Matérn kernel become especially simple when ν is half-integer. Important
-     *   intermediate values are 3/2 (once differentiable functions) and 5/2 (twice
-     *   differentiable functions).
-	 */
-	@MultiVariateConstraint { 'expression' := self.'ν' = 0.5 OR self.'ν' = 1.5 OR self.'ν' = 2.5; }
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]")
-			OR max(path "(..)+[gaussian-process]/iterations") = 0
-			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
-		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
-		severity := Severity.warning;
-	}
-	type 'matérn' extends kernel {
-		/**
-		 * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
-		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'σ'				: real;
+    /**
+     * The linear kernel:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <msup><mi>u</mi><mi>T</mi></msup><mi>v</mi>
+     *   </mrow>
+     * </math>
+     */
+    type linear extends kernel {
+    }
 
-		/**
-		 * The smoothness of the kernel function: 0.5, 1.5 or 2.5. For an infinite ν use the
-		 *   'gaussian' kernel. A 'gaussian-process' does not fit it.
-		 */
-	    'ν'				: real;
-	}
-	
-	/**
-	 * Laplacian kernel, also referred as exponential kernel:
-	 * <math class="tml-display" style="display:block math;">
-	 *   <mrow>
-	 *     <mi>k</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>u</mi>
-	 *     <mo separator="true">,</mo>
-	 *     <mi>v</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *     <mo>=</mo>
-	 *     <mi>e</mi>
-	 *     <mi>x</mi>
-	 *     <mi>p</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mo form="prefix" stretchy="false">−</mo>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>u</mi>
-	 *     <mo>−</mo>
-	 *     <mi>v</mi>
-	 *     <mi>|</mi>
-	 *     <mi>|</mi>
-	 *     <mi>/</mi>
-	 *     <mi>σ</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *   </mrow>
-	 * </math><br/>
-	 * where σ > 0 is the scale parameter of the kernel.
-	 */
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]")
-			OR max(path "(..)+[gaussian-process]/iterations") = 0
-			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
-		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
-		severity := Severity.warning;
-	}
-	type laplacian extends kernel {
-		/**
-		 * The length scale of kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
-		 *   starting value of the fit, which keeps it in [1e-5, 1e5].
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'σ'             : real;		
-	}
-	
-	/**
-	 * The hyperbolic tangent kernel:
-	 * <math class="tml-display" style="display:block math;">
-	 *   <mrow>
-	 *     <mi>k</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>u</mi>
-	 *     <mo separator="true">,</mo>
-	 *     <mi>v</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *     <mo>=</mo>
-	 *     <mi>t</mi>
-	 *     <mi>a</mi>
-	 *     <mi>n</mi>
- 	 *    <mi>h</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>γ</mi>
-	 *     <msup>
-	 *       <mi>u</mi>
-	 *       <mi class="tml-sml-pad">T</mi>
-	 *     </msup>
-	 *     <mi>v</mi>
-	 *     <mo>+</mo>
-	 *     <mi>λ</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *   </mrow>
-	 * </math><br/>
-	 * 
-	 * where γ is the scale of the used inner product and λ is the offset of the
-	 * used inner product. If the offset is negative the likelihood of obtaining
-	 * a kernel matrix that is not positive definite is much higher (since then
-	 * even some diagonal elements may be negative), hence if this kernel has to
-	 * be used in a 'gaussian-process', the offset should always be positive (Burges 1998); a
-	 * negative offset gives a warning there. Note, however, that this is no guarantee that
-	 * the kernel will be positive.<br/>
-	 * The hyperbolic tangent kernel was quite popular for support vector machines
-	 * due to its origin from neural networks. However, it should be used carefully
-	 * since the kernel matrix may not be positive semi-definite. Besides, it was
-	 * reported the hyperbolic tangent kernel is not better than the Gaussian kernel
-	 * in general.
-	 */
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]")
-			OR max(path "(..)+[gaussian-process]/iterations") = 0
-			OR self.'offset' < 0.0
-			OR self.'scale' >= 0.01 AND self.'scale' <= 100.0 AND self.'offset' >= 1.0e-5;
-		message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
-		severity := Severity.warning;
-	}
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]") OR self.'offset' >= 0.0;
-		message := "with a negative 'offset' the kernel matrix of the 'gaussian-process' is likely indefinite";
-		severity := Severity.warning;
-	}
-	type 'hyperbolic-tangent' extends kernel {
-		/**
-		 * The scale parameter. In a 'gaussian-process' with 'iterations' > 0 it is the starting
-		 *   value of the fit, which keeps it in [0.01, 100].
-		 */
-		scale           : real;
-		
-		/**
-		 * The offset parameter. In a 'gaussian-process' with 'iterations' > 0 it is the starting
-		 *   value of the fit, which keeps it in [1e-5, 1e5]. Beyond ±1e5 the kernel
-		 *   tanh(scale · uᵀv + offset) is ±1 for prepared inputs and a usual scale, a constant
-		 *   kernel, which the two warning boundaries report.
-		 */
-		@LowerBoundary{ boundary := -1.0e5; severity := Severity.warning; }
-		@UpperBoundary{ boundary := 1.0e5; severity := Severity.warning; }
-		offset          : real;		
-	}
-	
-	/**
-	 * Pearson VII universal kernel. The Pearson VII function is often used for curve
-     *   fitting of X-ray diffraction scans and single bands in infrared spectra.<br/>
-     * <br/>
-	 * Reference: Üstün, Melssen and Buydens 2006.
-	 */
-	@Literature { keys := ["uestuen2006facilitating"]; }
-	@MultiVariateConstraint {
-		'expression' := !exists(path "(..)+[gaussian-process]")
-			OR max(path "(..)+[gaussian-process]/iterations") = 0
-			OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
-		message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
-		severity := Severity.warning;
-	}
-	type 'pearson' extends 'kernel' {
-		
-		/**
-		 * Pearson width. In a 'gaussian-process' with 'iterations' > 0 it is the starting value of
-		 *   the fit, which keeps it in [1e-5, 1e5].
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'σ'             : real;
+    /**
+     * The polynomial kernel:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <msup>
+     *       <mrow>
+     *         <mo stretchy="false">(</mo><mi>γ</mi><msup><mi>u</mi><mi>T</mi></msup><mi>v</mi>
+     *         <mo>+</mo><mi>λ</mi><mo stretchy="false">)</mo>
+     *       </mrow>
+     *       <mi>d</mi>
+     *     </msup>
+     *   </mrow>
+     * </math>
+     * where γ is the 'scale', λ the 'offset' and d the 'degree' (Smola and Schölkopf 2004,
+     *   eqs. 29 to 31, with the parameter names of LIBSVM).
+     */
+    @Literature { keys := ["smola2004tutorial", "chang2011libsvm", "hsu2003practical"]; }
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]")
+            OR max(path "(..)+[gaussian-process]/iterations") = 0
+            OR self.'scale' >= 0.01 AND self.'scale' <= 100.0
+                AND self.'offset' >= 1.0e-5 AND self.'offset' <= 1.0e5;
+        message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
+        severity := Severity.warning;
+    }
+    type polynomial extends kernel {
+        /**
+         * The degree d of the polynomial. A 'gaussian-process' does not fit it.
+         */
+        @LowerBoundary{ boundary := 1; }
+        'degree' : integer;
 
-		/**
-		 * The tailing factor of the peak. A 'gaussian-process' does not fit it.
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'ω'             : real;
-	}
+        /**
+         * The scale γ of the inner product, positive (Hsu, Chang and Lin 2003). In a
+         *   'gaussian-process' with 'iterations' > 0 it is the starting value of the fit, which
+         *   keeps it in [0.01, 100].
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'scale' : real;
 
-	/**
-	 * The Hellinger kernel (Vedaldi and Zisserman 2012, also called the Bhattacharyya kernel):
-	 * <math class="tml-display" style="display:block math;">
-	 *   <mrow>
-	 *     <mi>k</mi>
-	 *     <mo form="prefix" stretchy="false">(</mo>
-	 *     <mi>u</mi>
-	 *     <mo separator="true">,</mo>
-	 *     <mi>v</mi>
-	 *     <mo form="postfix" stretchy="false">)</mo>
-	 *     <mo>=</mo>
-	 *     <munder>
-	 *       <mo movablelimits="false">∑</mo>
-	 *       <mi>i</mi>
-	 *     </munder>
-	 *     <msqrt>
-	 *       <msub><mi>u</mi><mi>i</mi></msub>
-	 *       <msub><mi>v</mi><mi>i</mi></msub>
-	 *     </msqrt>
-	 *   </mrow>
-	 * </math>
-	 * The kernel is meant for non-negative features such as histograms. For probability vectors
-	 *   (non-negative, sum 1) it equals 1 − H²(u, v), with H the Hellinger distance.<br/>
-	 * The kernel needs non-negative inputs after the preparation steps, so the 'epsilon-svr' and the
-	 *   'gaussian-process' stop at the start of the training if a prepared training input is
-	 *   negative, and a prediction at a negative input is an error that names the input and ends
-	 *   the run. A search must therefore keep the prepared inputs non-negative, for example through
-	 *   the bounds of its search space and the preparation steps of the model. A
-	 *   'z-score-normalisation' makes some inputs negative, a 'min-max-normalisation' to [0, 1]
-	 *   keeps them non-negative.
-	 */
-	@Literature { keys := ["vedaldi2012efficient"]; }
-	type hellinger extends kernel {
-	}
-	
-	/**
-	 * The sum kernel k(u, v) = k1(u, v) + k2(u, v) of two kernels.
-	 */
-	type sum extends kernel {
-		/**
-		 * The first kernel to combine
-		 */
-		'kernel-1' : instance kernel;
+        /**
+         * The offset λ of the inner product. In a 'gaussian-process' with 'iterations' > 0 it is
+         *   the starting value of the fit, which keeps it in [1e-5, 1e5].
+         */
+        @LowerBoundary{ boundary := 0.0; }
+        'offset' : real;
+    }
 
-		/**
-		 * The second kernel to combine
-		 */
-		'kernel-2' : instance kernel;
-	}
+    /**
+     * The Gaussian kernel, also called RBF kernel or squared exponential kernel:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <mi>exp</mi>
+     *     <mrow>
+     *       <mo>(</mo><mo>−</mo>
+     *       <mfrac>
+     *         <msup><mrow><mo>‖</mo><mi>u</mi><mo>−</mo><mi>v</mi><mo>‖</mo></mrow><mn>2</mn></msup>
+     *         <mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow>
+     *       </mfrac>
+     *       <mo>)</mo>
+     *     </mrow>
+     *   </mrow>
+     * </math>
+     * where σ > 0 is the length scale of the kernel (Rasmussen and Williams 2006, eq. 4.9). The
+     *   Gaussian kernel suits many applications, although it is sometimes called overused.
+     */
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]")
+            OR max(path "(..)+[gaussian-process]/iterations") = 0
+            OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+        message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+        severity := Severity.warning;
+    }
+    type 'gaussian' extends kernel {
+        /**
+         * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
+         *   starting value of the fit, which keeps it in [1e-5, 1e5].
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'σ' : real;
+    }
 
-	/**
-	 * The product kernel k(u, v) = k1(u, v) · k2(u, v) of two kernels.
-	 */
-	type product extends kernel {
-		/**
-		 * The first kernel to combine
-		 */
-		'kernel-1' : instance kernel;
+    /**
+     * The Matérn kernel of the smoothness ν with the length scale σ and r = ‖u − v‖
+     *   (Rasmussen and Williams 2006, eq. 4.17, in the simple forms of a half-integer ν):
+     * <math class="tml-display" style="display:block math;">
+     *   <mtable>
+     *     <mtr><mtd>
+     *       <msub><mi>k</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>=</mo>
+     *       <mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo><mfrac><mi>r</mi><mi>σ</mi></mfrac>
+     *       <mo stretchy="false">)</mo>
+     *     </mtd></mtr>
+     *     <mtr><mtd>
+     *       <msub><mi>k</mi><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>=</mo>
+     *       <mo stretchy="false">(</mo><mn>1</mn><mo>+</mo>
+     *       <mfrac><mrow><msqrt><mn>3</mn></msqrt><mi>r</mi></mrow><mi>σ</mi></mfrac>
+     *       <mo stretchy="false">)</mo>
+     *       <mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo>
+     *       <mfrac><mrow><msqrt><mn>3</mn></msqrt><mi>r</mi></mrow><mi>σ</mi></mfrac>
+     *       <mo stretchy="false">)</mo>
+     *     </mtd></mtr>
+     *     <mtr><mtd>
+     *       <msub><mi>k</mi><mrow><mn>5</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>=</mo>
+     *       <mo stretchy="false">(</mo><mn>1</mn><mo>+</mo>
+     *       <mfrac><mrow><msqrt><mn>5</mn></msqrt><mi>r</mi></mrow><mi>σ</mi></mfrac><mo>+</mo>
+     *       <mfrac><mrow><mn>5</mn><msup><mi>r</mi><mn>2</mn></msup></mrow>
+     *         <mrow><mn>3</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac>
+     *       <mo stretchy="false">)</mo>
+     *       <mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo>
+     *       <mfrac><mrow><msqrt><mn>5</mn></msqrt><mi>r</mi></mrow><mi>σ</mi></mfrac>
+     *       <mo stretchy="false">)</mo>
+     *     </mtd></mtr>
+     *   </mtable>
+     * </math>
+     * The smaller ν, the less smooth the modelled function: ν = 1/2 is the 'laplacian' kernel,
+     *   3/2 gives once and 5/2 twice differentiable functions, and as ν grows the kernel
+     *   approaches the 'gaussian' kernel.
+     */
+    @MultiVariateConstraint { 'expression' := self.'ν' = 0.5 OR self.'ν' = 1.5 OR self.'ν' = 2.5; }
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]")
+            OR max(path "(..)+[gaussian-process]/iterations") = 0
+            OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+        message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+        severity := Severity.warning;
+    }
+    type 'matérn' extends kernel {
+        /**
+         * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
+         *   starting value of the fit, which keeps it in [1e-5, 1e5].
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'σ' : real;
 
-		/**
-		 * The second kernel to combine
-		 */
-		'kernel-2' : instance kernel;
-	}
+        /**
+         * The smoothness of the kernel function: 0.5, 1.5 or 2.5. For an infinite ν use the
+         *   'gaussian' kernel. A 'gaussian-process' does not fit it.
+         */
+        'ν' : real;
+    }
 
-	/**
-	 * Epsilon support vector regression. Like SVMs for classification, the model
-	 *   produced by SVR depends only on a subset of the training data, because
-     *   the cost function ignores any training data close to the model prediction
-     *   (within a threshold ε).<br/>
-     * <br/>
-	 * The SVR learns on the data as the preparation steps leave them, without a standardisation
-	 *   of its own. A 'z-score-normalisation' of the inputs and the output gives ε, C and the
-	 *   kernel parameters the meaning of standard deviations, as the SVR of EvoAl had before
-	 *   EvoAl 2027.4.0 (its model files have to be trained again).<br/>
-	 * <br/>
-	 * References: Smola and Schoelkopf 2004; Flake and Lawrence 2002; Burges 1998;
-	 *   Platt 1998; Fan, Chen and Lin 2005; Bordes et al. 2005; Glasmachers and Igel
-	 *   2008; Chang and Lin 2011 (LIBSVM).
-	 */
-	@Literature { keys := ["smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential",
-	                       "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm"]; }
-	@RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
-	type 'epsilon-svr' extends surrogate {
-		/**
-	     * The soft margin penalty parameter C > 0: the weight of the training errors outside
-	     *   the ε-tube against the flatness of the model. A larger C fits the training data more
-	     *   closely. C = 0 would ignore the training data and give a constant model. The errors
-	     *   are in the unit of the prepared output, so C must suit it: with a
-	     *   'z-score-normalisation' of the output a C of about 1 to 100 is usual, without it a
-	     *   large output needs a much larger C, and the training becomes much slower.
-	     */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'soft-margin'   : real;
+    /**
+     * The Laplacian kernel with the Euclidean distance:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <mi>exp</mi>
+     *     <mrow>
+     *       <mo>(</mo><mo>−</mo>
+     *       <mfrac><mrow><mo>‖</mo><mi>u</mi><mo>−</mo><mi>v</mi><mo>‖</mo></mrow><mi>σ</mi></mfrac>
+     *       <mo>)</mo>
+     *     </mrow>
+     *   </mrow>
+     * </math>
+     * where σ > 0 is the length scale of the kernel. It equals the 'matérn' kernel with ν = 1/2,
+     *   the exponential covariance function of Rasmussen and Williams (2006, eq. 4.18).
+     */
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]")
+            OR max(path "(..)+[gaussian-process]/iterations") = 0
+            OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+        message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+        severity := Severity.warning;
+    }
+    type laplacian extends kernel {
+        /**
+         * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
+         *   starting value of the fit, which keeps it in [1e-5, 1e5].
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'σ' : real;
+    }
 
-		/**
-		 * The tolerance of the convergence test of the solver. Training stops when the
-		 *   optimality conditions hold up to this tolerance (e.g. 0.001).
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		tolerance       : real;
+    /**
+     * The hyperbolic tangent kernel, also called sigmoid kernel:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <mi>tanh</mi><mo stretchy="false">(</mo><mi>γ</mi><msup><mi>u</mi><mi>T</mi></msup>
+     *     <mi>v</mi><mo>+</mo><mi>λ</mi><mo stretchy="false">)</mo>
+     *   </mrow>
+     * </math>
+     * where γ is the 'scale' and λ the 'offset' (Smola and Schölkopf 2004, eqs. 29 to 31, with
+     *   the parameter names of LIBSVM). It comes from neural networks and was popular for support
+     *   vector machines, but its kernel matrix is not positive semi-definite for every γ and λ
+     *   (Burges 1998), and it is in general not better than the Gaussian kernel (Lin and Lin
+     *   2003). For an SVM, Lin and Lin (2003) find γ > 0 and λ < 0 the most suitable parameters,
+     *   where the kernel matrix is conditionally positive definite once λ is small enough. A
+     *   'gaussian-process' needs a positive definite kernel, and the kernel is positive definite
+     *   only if γ ≥ 0 and λ ≥ 0 (Burges 1999, cited by Lin and Lin 2003), so a negative offset
+     *   gives a warning there. A positive offset is no guarantee either.
+     */
+    @Literature { keys := ["smola2004tutorial", "chang2011libsvm", "lin2003sigmoid", "burges1998tutorial"]; }
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]")
+            OR max(path "(..)+[gaussian-process]/iterations") = 0
+            OR self.'offset' < 0.0
+            OR self.'scale' >= 0.01 AND self.'scale' <= 100.0 AND self.'offset' >= 1.0e-5;
+        message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
+        severity := Severity.warning;
+    }
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]") OR self.'offset' >= 0.0;
+        message := "with a negative 'offset' the kernel matrix of the 'gaussian-process' is likely indefinite";
+        severity := Severity.warning;
+    }
+    type 'hyperbolic-tangent' extends kernel {
+        /**
+         * The scale γ of the inner product. In a 'gaussian-process' with 'iterations' > 0 it is
+         *   the starting value of the fit, which keeps it in [0.01, 100].
+         */
+        'scale' : real;
 
-		/**
-		 * The width of the ε-tube: errors up to ε are not penalised. The SVR learns on the data
-		 *   as the preparation steps leave them, so ε is in the unit of the prepared output, e.g.
-		 *   in standard deviations of the output with a 'z-score-normalisation' of the output. An
-		 *   ε of at least half the range of the prepared output gives a constant model, and the
-		 *   learner warns about it.
-		 */
-		@LowerBoundary{ boundary := 0.0; inclusive := false; }
-		'ε'             : real;
+        /**
+         * The offset λ of the inner product. In a 'gaussian-process' with 'iterations' > 0 it is
+         *   the starting value of the fit, which keeps it in [1e-5, 1e5]. Beyond ±1e5 the kernel
+         *   is ±1 for prepared inputs and a usual scale, a constant kernel, which the two warning
+         *   boundaries report.
+         */
+        @LowerBoundary{ boundary := -1.0e5; severity := Severity.warning; }
+        @UpperBoundary{ boundary := 1.0e5; severity := Severity.warning; }
+        'offset' : real;
+    }
 
-		/**
-		 * The kernel function that is used. Its parameters such as σ are in the unit of the
-		 *   prepared inputs, e.g. in standard deviations of the inputs with a
-		 *   'z-score-normalisation' of the inputs.
-		 */
-		kernel			: instance kernel;
-	}
+    /**
+     * The Pearson VII universal kernel (Üstün, Melssen and Buydens 2006):
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <mfrac>
+     *       <mn>1</mn>
+     *       <msup>
+     *         <mrow>
+     *           <mo>(</mo><mn>1</mn><mo>+</mo>
+     *           <mfrac>
+     *             <mrow>
+     *               <mn>4</mn><msup><mrow><mo>‖</mo><mi>u</mi><mo>−</mo><mi>v</mi><mo>‖</mo></mrow><mn>2</mn></msup>
+     *               <mo stretchy="false">(</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>ω</mi></mrow></msup>
+     *               <mo>−</mo><mn>1</mn><mo stretchy="false">)</mo>
+     *             </mrow>
+     *             <msup><mi>σ</mi><mn>2</mn></msup>
+     *           </mfrac>
+     *           <mo>)</mo>
+     *         </mrow>
+     *         <mi>ω</mi>
+     *       </msup>
+     *     </mfrac>
+     *   </mrow>
+     * </math>
+     * where σ is the width and ω the tailing factor. The Pearson VII function is often used to
+     *   fit X-ray diffraction scans and single bands in infrared spectra.
+     */
+    @Literature { keys := ["uestuen2006facilitating"]; }
+    @MultiVariateConstraint {
+        'expression' := !exists(path "(..)+[gaussian-process]")
+            OR max(path "(..)+[gaussian-process]/iterations") = 0
+            OR self.'σ' >= 1.0e-5 AND self.'σ' <= 1.0e5;
+        message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
+        severity := Severity.warning;
+    }
+    type 'pearson' extends kernel {
+        /**
+         * The width σ. In a 'gaussian-process' with 'iterations' > 0 it is the starting value of
+         *   the fit, which keeps it in [1e-5, 1e5].
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'σ' : real;
+
+        /**
+         * The tailing factor ω of the peak. A 'gaussian-process' does not fit it.
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'ω' : real;
+    }
+
+    /**
+     * The Hellinger kernel (Vedaldi and Zisserman 2012), also called the Bhattacharyya kernel:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <munder><mo movablelimits="false">∑</mo><mi>i</mi></munder>
+     *     <msqrt><msub><mi>u</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></msqrt>
+     *   </mrow>
+     * </math>
+     * The kernel is meant for non-negative features such as histograms. For probability vectors
+     *   (non-negative, sum 1) it equals 1 − H²(u, v) with the Hellinger distance
+     *   H²(u, v) = ½ ‖√u − √v‖².<br/>
+     * The kernel needs non-negative inputs after the preparation steps, so the 'epsilon-svr' and
+     *   the 'gaussian-process' stop at the start of the training if a prepared training input is
+     *   negative, and a prediction at a negative input is an error that names the input and ends
+     *   the run. A search must therefore keep the prepared inputs non-negative, for example
+     *   through the bounds of its search space and the preparation steps of the model. A
+     *   'z-score-normalisation' makes some inputs negative, a 'min-max-normalisation' to [0, 1]
+     *   keeps them non-negative.
+     */
+    @Literature { keys := ["vedaldi2012efficient"]; }
+    type hellinger extends kernel {
+    }
+
+    /**
+     * The sum of two kernels:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <msub><mi>k</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>u</mi>
+     *     <mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>+</mo>
+     *     <msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>u</mi>
+     *     <mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo>
+     *   </mrow>
+     * </math>
+     * The sum of two kernels is a kernel (Rasmussen and Williams 2006, section 4.2.4).
+     */
+    type sum extends kernel {
+        /**
+         * The first kernel k1.
+         */
+        'kernel-1' : instance kernel;
+
+        /**
+         * The second kernel k2.
+         */
+        'kernel-2' : instance kernel;
+    }
+
+    /**
+     * The product of two kernels:
+     * <math class="tml-display" style="display:block math;">
+     *   <mrow>
+     *     <mi>k</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi>
+     *     <mo stretchy="false">)</mo><mo>=</mo>
+     *     <msub><mi>k</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>u</mi>
+     *     <mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>·</mo>
+     *     <msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>u</mi>
+     *     <mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo>
+     *   </mrow>
+     * </math>
+     * The product of two kernels is a kernel (Rasmussen and Williams 2006, section 4.2.4).
+     */
+    type product extends kernel {
+        /**
+         * The first kernel k1.
+         */
+        'kernel-1' : instance kernel;
+
+        /**
+         * The second kernel k2.
+         */
+        'kernel-2' : instance kernel;
+    }
+
+    /**
+     * Epsilon support vector regression. Like SVMs for classification, the model produced by
+     *   SVR depends only on a subset of the training data, because the cost function ignores any
+     *   training data close to the model prediction (within a threshold ε).<br/>
+     * The SVR learns on the data as the preparation steps leave them, without a standardisation
+     *   of its own. A 'z-score-normalisation' of the inputs and the output puts ε, C and the
+     *   kernel parameters on the scale of standardised data, as the SVR of EvoAl had it before
+     *   EvoAl 2027.4.0 (its model files have to be trained again).<br/>
+     * References: Smola and Schölkopf 2004, Flake and Lawrence 2002, Burges 1998, Platt 1998,
+     *   Fan, Chen and Lin 2005, Bordes et al. 2005, Glasmachers and Igel 2008, Chang and Lin
+     *   2011 (LIBSVM).
+     */
+    @Literature { keys := ["smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential",
+                           "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm"]; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
+    type 'epsilon-svr' extends surrogate {
+        /**
+         * The soft margin penalty parameter C > 0: the weight of the training errors outside
+         *   the ε-tube against the flatness of the model. A larger C fits the training data more
+         *   closely. C = 0 would ignore the training data and give a constant model. The errors
+         *   are in the unit of the prepared output, so C must suit the unit of the output: with a
+         *   'z-score-normalisation' of the output a C of about 1 to 100 is usual, without it a
+         *   large output needs a much larger C, and the training becomes much slower.
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'soft-margin' : real;
+
+        /**
+         * The tolerance of the convergence test of the solver. Training stops when the
+         *   optimality conditions hold up to this tolerance (e.g. 0.001).
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'tolerance' : real;
+
+        /**
+         * The width of the ε-tube: errors up to ε are not penalised. The SVR learns on the data
+         *   as the preparation steps leave them, so ε is in the unit of the prepared output. An ε
+         *   of at least half the range of the prepared output gives a constant model, and the
+         *   learner warns about it.
+         */
+        @LowerBoundary{ boundary := 0.0; inclusive := false; }
+        'ε' : real;
+
+        /**
+         * The kernel function that is used. Its parameters such as σ are in the unit of the
+         *   prepared inputs.
+         */
+        'kernel' : instance kernel;
+    }
 
     /**
      * Gaussian process regression (kriging): the kernel is the covariance of the modelled
      *   function, and the prediction at a point is the mean of the function given the training
      *   data. It models a single output. With 'iterations' > 0 the hyperparameters of the
      *   kernel (e.g. the length scale σ of a Gaussian kernel) and the noise are fitted by
-     *   maximising the log marginal likelihood of the training data; the configured values are
-     *   the starting point. The model file stores the fitted values.<br/>
-     * The process learns on the data as the preparation steps leave them. Its prior has the
-     *   mean 0 and, with the kernels of this module, the variance k(x, x) = 1 (Rasmussen and
-     *   Williams 2006, eqs. 2.31 and 5.1), so the output needs a 'z-score-normalisation':
-     *   without it the predictions are pulled towards 0 away from the training data. Before
-     *   EvoAl 2027.4.0 the attribute 'normalize' did this.<br/>
-     * Reference: Rasmussen and Williams 2006.
+     *   maximising the log marginal likelihood of the training data (Rasmussen and Williams
+     *   2006, section 5.4.1), starting from the configured values. The model file stores the
+     *   fitted values.<br/>
+     * The process learns on the data as the preparation steps leave them. The prior has the
+     *   mean 0 and, with a stationary kernel (Gaussian, Laplacian, Matérn, Pearson), the
+     *   variance 1 (Rasmussen and Williams 2006, eqs. 2.31 and 5.1). The output should
+     *   therefore be centred at 0 with a spread of about 1, e.g. by a 'z-score-normalisation'.
+     *   Otherwise the predictions are pulled towards 0 away from the training data. Before
+     *   EvoAl 2027.4.0 the attribute 'normalize' standardised the output.<br/>
+     * References: Rasmussen and Williams 2006, Byrd et al. 1995 (L-BFGS-B).
      */
-    @Literature { keys := ["rasmussen2006gaussian"]; }
+    @Literature { keys := ["rasmussen2006gaussian", "byrd1995limited"]; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/task/inputs"; }
     @MultiVariateConstraint {
         'expression' := self.'iterations' = 0 OR self.'noise' >= 1.0e-10 AND self.'noise' <= 1.0e5;
@@ -458,7 +461,6 @@ module de.evoal.surrogate.smile.ml {
         severity := Severity.warning;
     }
     type 'gaussian-process' extends surrogate {
-
         /**
          * The covariance function of the modelled function.
          */
@@ -514,26 +516,26 @@ module de.evoal.surrogate.smile.ml {
      *   output ('point-prediction'), the other two predict the lower and the upper quantile of
      *   the output, (1 − 'coverage') / 2 and (1 + 'coverage') / 2 (quantile regression). The
      *   bounds form a prediction interval that holds a new observation with the probability
-     *   'coverage'; its width follows the noise of the data, e.g. wide where the output
+     *   'coverage'. Its width follows the noise of the data, e.g. wide where the output
      *   scatters. The three values are sorted at every point, so the bounds do not cross. The
-     *   model has a single output; its model file is an ONNX file ('.onnx') with the outputs
+     *   model has a single output. Its model file is an ONNX file ('.onnx') with the outputs
      *   y, y.lower and y.upper for the output y.<br/>
      * <br/>
-     * Each model starts with a constant and adds one tree at a time; a tree is fitted to the
+     * Each model starts with a constant and adds one tree at a time. A tree is fitted to the
      *   negative gradient of the loss of the model so far, on a random sample of the training
      *   rows, and is added with the weight 'shrinkage'.<br/>
      * <br/>
-     * References: Friedman 2001; Friedman 2002 (sampling of rows); Koenker and Bassett 1978
-     *   (quantile regression); Chernozhukov, Fernández-Val and Galichon 2010 (rearrangement).
+     * References: Friedman 2001, Friedman 2002 (sampling of rows), Koenker and Bassett 1978
+     *   (quantile regression), Chernozhukov, Fernández-Val and Galichon 2010 (rearrangement).
      */
     @Literature { keys := ["friedman2001greedy", "friedman2002stochastic", "koenker1978regression",
                            "chernozhukov2010quantile"]; }
     @RequiresScale { minimum := 'measurement-scale.ordinal'; features := path "/task/inputs"; }
     type 'gradient-boosting' extends surrogate {
         /**
-         * The prediction of the model: mean, the trees minimise the squared error (good for
-         *   data without outliers); median, the trees fit the 0.5 quantile (robust against
-         *   outliers, and it lies between the bounds).
+         * The prediction of the model. With mean the trees minimise the squared error (good
+         *   for data without outliers). With median the trees fit the 0.5 quantile (robust
+         *   against outliers, and it lies between the bounds).
          */
         'point-prediction' : enum 'point-prediction';
 
@@ -549,7 +551,7 @@ module de.evoal.surrogate.smile.ml {
          */
         @LowerBoundary{ boundary := 0.0; inclusive := false; }
         @UpperBoundary{ boundary := 1.0; }
-        shrinkage : real;
+        'shrinkage' : real;
 
         /**
          * The maximum depth of a tree.
@@ -572,7 +574,7 @@ module de.evoal.surrogate.smile.ml {
 
         /**
          * The share of the training rows each tree is fitted on, drawn without replacement for
-         *   every tree. 1 uses all rows; a value below 1 (e.g. 0.7) makes the trees differ and
+         *   every tree. 1 uses all rows, a value below 1 (e.g. 0.7) makes the trees differ and
          *   often generalises better.
          */
         @LowerBoundary{ boundary := 0.0; inclusive := false; }
@@ -581,9 +583,9 @@ module de.evoal.surrogate.smile.ml {
 
         /**
          * Which rows the trees of the three models (prediction, lower and upper bound) are
-         *   fitted on with 'sampling-fraction' < 1: shared, tree t of every model sees the same
-         *   rows; independent, every model draws its own rows. With 'sampling-fraction' 1, every
-         *   tree sees all rows, and both give the same model.
+         *   fitted on with 'sampling-fraction' < 1. With shared, tree t of every model sees the
+         *   same rows. With independent, every model draws its own rows. With
+         *   'sampling-fraction' 1, every tree sees all rows, and both give the same model.
          */
         'row-sampling' : enum 'row-sampling';
 
@@ -593,6 +595,6 @@ module de.evoal.surrogate.smile.ml {
          */
         @LowerBoundary{ boundary := 0.0; inclusive := false; }
         @UpperBoundary{ boundary := 1.0; inclusive := false; }
-        coverage : real;
+        'coverage' : real;
     }
 }
