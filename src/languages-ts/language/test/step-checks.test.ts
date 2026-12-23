@@ -24,6 +24,7 @@ const DEFINITIONS = [
     [GENERATOR, 'de/evoal/pipeline/io.dl'],
     [GENERATOR, 'de/evoal/pipeline/misc.dl'],
     [GENERATOR, 'de/evoal/pipeline/optimisation.dl'],
+    [GENERATOR, 'de/evoal/pipeline/split.dl'],
     [SURROGATE, 'de/evoal/surrogate/ml.dl'],
     [SURROGATE, 'de/evoal/surrogate/pipeline.dl']
 ];
@@ -33,6 +34,7 @@ const IMPORTS = `
     import "definitions" from 'de.evoal.pipeline.base';
     import "definitions" from 'de.evoal.pipeline.io';
     import "definitions" from 'de.evoal.pipeline.optimisation';
+    import "definitions" from 'de.evoal.pipeline.split';
     import "definitions" from 'de.evoal.surrogate.pipeline';
     import "data" from 'data';`;
 
@@ -490,15 +492,6 @@ describe("given a 'write' in a module with structured data", () => {
         expect(diagnostics).toEqual([problem]);
     });
 
-    test('a step in an MLL section is an error', async () => {
-        // when
-        const diagnostics = await learningDiagnostics(`specify validation steps [ ${step} ]`,
-                                                      write.replace('numbers', 'validation'));
-
-        // then
-        expect(diagnostics).toEqual([problem]);
-    });
-
     test("'execute' is valid", async () => {
         // given
         const pipelines = `pipeline 'models' [ ${step} ]`;
@@ -644,16 +637,90 @@ describe("given the file name of a 'write'", () => {
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]).toContain("'i' is no number");
     });
+});
 
-    test('an MLL file has the check as well', async () => {
+describe('given the file names of a split', () => {
+    const pipeline = "pipeline 'p' [ step { component empty {} writes [data 'x']; } ]";
+
+    /**
+     * @returns A split of all rows of the pipeline into the files.
+     */
+    function split(first: string, second: string): string {
+        return `write all samples from executing ['p'] split with 'ordered-split' {} into "${first}" with 0.5, `
+               + `"${second}" with 0.5;`;
+    }
+
+    /**
+     * @returns A step 'split-writer' in 'execute' with the files.
+     */
+    function splitWriter(first: string, second: string): string {
+        return "execute([pipeline 'p', step { component 'split-writer' { targets := ["
+               + `'split-target' { filename := "${first}"; share := 0.5; }, `
+               + `'split-target' { filename := "${second}"; share := 0.5; }]; scheme := 'ordered-split' {}; } `
+               + "reads [data 'x']; }]);";
+    }
+
+    test.each([
+        loop('i', split('a-${i}.csv', 'b-${i:2}.csv')),
+        loop('i', splitWriter('a-${i}.csv', 'b-${i:2}.csv'))
+    ])('%s is valid', async statement => {
         // when
-        const diagnostics = await moduleDiagnostics({
-            sections: "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
-            useCases: learning('write "${n}.csv" with 1 samples from executing [\'validation\'];')
-        });
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        split('a.csv', '${n}.csv'),
+        splitWriter('a.csv', '${n}.csv')
+    ])('an unknown variable in %s is an error', async statement => {
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
 
         // then
         expect(diagnostics).toEqual([`error: The file name '\${n}.csv' uses the variable 'n', ${UNKNOWN}`]);
+    });
+
+    test.each([
+        [split('out/A.csv', 'out/./a.csv'),
+         'The files 1 and 2 of \'write all samples ... into "out/A.csv", "out/./a.csv"\' are both "out/./a.csv".'],
+        [splitWriter('out/A.csv', 'out/x/../a.csv'),
+         'The targets 1 and 2 of \'split-writer\' are both "out/x/../a.csv".']
+    ])('names of one file that differ only in case are an error in %s', async (statement, problem) => {
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual([`error: ${problem} Every target needs a file of its own.`]);
+    });
+
+    test('a split in a module with structured data is an error', async () => {
+        // given
+        const pipelines = `${pipeline} pipeline 'models' [ step { component empty {} writes [data 'tree']; } ]`;
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipelines, split('a.csv', 'b.csv'));
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: 'write all samples ... into "a.csv", "b.csv"' writes all data of the module, but cannot write the `
+            + `structured data [tree], ${NO_MODELS} Use 'execute' with a step 'writer' that reads only the other data.`
+        ]);
+    });
+
+    test("structured data in the reads of 'split-writer' is an error", async () => {
+        // given
+        const statement = splitWriter('a.csv', 'b.csv').replace("reads [data 'x']", "reads [data 'x', data 'tree']");
+
+        // when
+        const diagnostics = await generatorDiagnostics(pipeline, statement);
+
+        // then
+        expect(diagnostics).toEqual([
+            `error: 'split-writer' cannot write the structured data [tree], ${NO_MODELS} Remove it from the 'reads' of `
+            + 'the step.'
+        ]);
     });
 });
 
@@ -723,9 +790,9 @@ describe.each(FILE_STEPS)('given the file name of %s', step => {
     });
 });
 
+// #405: an MLL file cannot use 'write', so only the steps of 'execute' have file names in 'specify gof'
 describe.each([
-    ...FILE_STEPS.map(([step]) => `execute([${step}]);`),
-    'write NAME with 1 samples from executing [\'validation\'];'
+    ...FILE_STEPS.map(([step]) => `execute([${step}]);`)
 ])("given the file name of %s in 'specify gof'", statement => {
     /**
      * @param calling The statements of the learning use case after the one that records the training rows.
@@ -960,7 +1027,8 @@ describe('given the DL types that the checks name', () => {
      */
     async function attributesOfSteps(): Promise<Map<string, string[]>> {
         const attributes = new Map<string, string[]>();
-        const paths = ['de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl', 'de/evoal/pipeline/optimisation.dl'];
+        const paths = ['de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl', 'de/evoal/pipeline/optimisation.dl',
+                       'de/evoal/pipeline/split.dl'];
         for(const path of paths) {
             const document = await workspace.build(path);
             const root = document.parseResult.value;

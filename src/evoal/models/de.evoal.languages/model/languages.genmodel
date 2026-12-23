@@ -388,11 +388,13 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ConcreteStep/reads"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference generator.ecore#//ConcreteStep/writes"/>
     </genClasses>
+    <genClasses image="false" ecoreClass="generator.ecore#//WriteStatement">
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference generator.ecore#//WriteStatement/count"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//WriteStatement/all"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference generator.ecore#//WriteStatement/pipelines"/>
+    </genClasses>
     <genClasses ecoreClass="generator.ecore#//ApplyStatement">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/file"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/count"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute generator.ecore#//ApplyStatement/all"/>
-      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference generator.ecore#//ApplyStatement/pipelines"/>
     </genClasses>
   </genPackages>
   <genPackages prefix="Mll" basePackage="de.evoal.languages.v202704" ecorePackage="mll.ecore#/">

@@ -10,9 +10,9 @@ import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.languages.v202704.execution.*;
 import de.evoal.languages.v202704.execution.util.ExecutionSwitch;
-import de.evoal.languages.v202704.generator.ApplyStatement;
 import de.evoal.languages.v202704.generator.PipelineDefinition;
 import de.evoal.languages.v202704.generator.Step;
+import de.evoal.languages.v202704.generator.WriteStatement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
@@ -185,10 +185,13 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
         return definition.eContainer() instanceof DefinitionModule module && BASE_MODULE.equals(module.getName());
     }
 
+    /**
+     * Converts a {@code write} statement of either form into the call of its function.
+     */
     @Override
     public Object caseStatement(final Statement obj) {
-        if(obj instanceof ApplyStatement applyStatement) {
-            return converter.caseApplyStatement(applyStatement);
+        if(obj instanceof WriteStatement statement) {
+            return converter.doSwitch(statement);
         }
 
         return super.caseStatement(obj);

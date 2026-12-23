@@ -1,0 +1,28 @@
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.io';
+import "definitions" from 'de.evoal.pipeline.split';
+
+import "data" from 'de.evoal.pipeline.test.split';
+
+module 'de.evoal.pipeline.test.split-write' {
+    pipeline 'main' [
+        step {
+            component 'reader' {
+                filename := "rows.csv";
+            }
+
+            writes [data 'x', data 'trace', data 'label'];
+        }
+    ]
+
+    begin
+        write all samples from executing ['main'] split with 'random-split' { groups := data 'trace'; }
+            into "training.csv" with 0.8, "test.csv" with 0.2;
+
+        for n in [10, 20]
+        begin
+            write n samples from executing ['main'] split with 'ordered-split' {}
+                into "first-${n}.csv" with 0.5, "second-${n}.csv" with 0.5;
+        end
+    end
+}

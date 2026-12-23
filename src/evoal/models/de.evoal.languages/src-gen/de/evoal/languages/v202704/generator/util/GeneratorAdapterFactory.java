@@ -111,9 +111,24 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 				return createConcreteStepAdapter();
 			}
 			@Override
+			public Adapter caseWriteStatement(WriteStatement object)
+			{
+				return createWriteStatementAdapter();
+			}
+			@Override
 			public Adapter caseApplyStatement(ApplyStatement object)
 			{
 				return createApplyStatementAdapter();
+			}
+			@Override
+			public Adapter caseSplitWriteStatement(SplitWriteStatement object)
+			{
+				return createSplitWriteStatementAdapter();
+			}
+			@Override
+			public Adapter caseSplitTarget(SplitTarget object)
+			{
+				return createSplitTargetAdapter();
 			}
 			@Override
 			public Adapter caseModule(de.evoal.languages.v202704.base.Module object)
@@ -253,6 +268,21 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 	}
 
 	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.generator.WriteStatement <em>Write Statement</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.languages.v202704.generator.WriteStatement
+	 * @generated
+	 */
+	public Adapter createWriteStatementAdapter()
+	{
+		return null;
+	}
+
+	/**
 	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.generator.ApplyStatement <em>Apply Statement</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
@@ -263,6 +293,36 @@ public class GeneratorAdapterFactory extends AdapterFactoryImpl
 	 * @generated
 	 */
 	public Adapter createApplyStatementAdapter()
+	{
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.generator.SplitWriteStatement <em>Split Write Statement</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.languages.v202704.generator.SplitWriteStatement
+	 * @generated
+	 */
+	public Adapter createSplitWriteStatementAdapter()
+	{
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link de.evoal.languages.v202704.generator.SplitTarget <em>Split Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see de.evoal.languages.v202704.generator.SplitTarget
+	 * @generated
+	 */
+	public Adapter createSplitTargetAdapter()
 	{
 		return null;
 	}

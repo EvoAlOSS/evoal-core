@@ -1,14 +1,19 @@
 import { AstUtils, type AstNode, type LangiumCoreServices, type ValidationAcceptor } from 'langium';
 
 import {
+    isApplyStatement,
+    isArrayExpression,
     isCall,
     isForStatement,
+    isInstance,
     isMachineLearningModule,
+    isSplitWriteStatement,
     isValueRange,
-    type ApplyStatement,
     type ConcreteStep,
     type EvoalAstType,
-    type NamedVariable
+    type Instance,
+    type NamedVariable,
+    type WriteStatement
 } from '../generated/ast.js';
 import { qualifiedNameOf } from '../names.js';
 import { supertypesOf } from '../scope-provider.js';
@@ -52,22 +57,37 @@ interface Variables {
 }
 
 /**
- * Registers the checks of the variables in the file names of `write` and of the steps inside `execute([...])` with
- *   the language. A step of a named pipeline has no check, since its variables depend on the place that runs it.
+ * Registers the checks of the variables in the file names of `write` (each file of a split) and of the steps inside
+ *   `execute([...])`, also of each target of a step `'split-writer'`, with the language. A step of a named pipeline
+ *   has no check, since its variables depend on the place that runs it.
  */
 export function registerFileNameChecks(services: LangiumCoreServices): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        ApplyStatement: checkStatement,
-        ConcreteStep: checkStep
+        ConcreteStep: checkStep,
+        WriteStatement: checkStatement
     });
 }
 
+/** The type of the step that writes the files of its targets. */
+const SPLIT_WRITER = 'de.evoal.pipeline.io.split-writer';
+
 /**
- * Checks the file name of `write`.
+ * Checks the file name of `write`, and each of a split.
  */
-function checkStatement(statement: ApplyStatement, accept: ValidationAcceptor): void {
-    for(const problem of problemsOf(statement.file, statement)) {
-        accept('error', problem, { node: statement, property: 'file' });
+function checkStatement(statement: WriteStatement, accept: ValidationAcceptor): void {
+    if(isApplyStatement(statement)) {
+        for(const problem of problemsOf(statement.file, statement)) {
+            accept('error', problem, { node: statement, property: 'file' });
+        }
+
+        return;
+    }
+
+    const targets = isSplitWriteStatement(statement) ? statement.targets : [];
+    for(const target of targets) {
+        for(const problem of problemsOf(target.file, statement)) {
+            accept('error', problem, { node: target, property: 'file' });
+        }
     }
 }
 
@@ -79,9 +99,13 @@ function checkStep(step: ConcreteStep, accept: ValidationAcceptor): void {
     const definition = call?.function?.ref;
     const isExecuted = definition !== undefined && qualifiedNameOf(definition) === EXECUTE;
     const component = step.instance;
-    const attribute = supertypesOf(component?.definition?.ref)
-        .map(type => FILE_NAME_ATTRIBUTES.get(qualifiedNameOf(type) ?? ''))
-        .find(name => name !== undefined);
+    const types = supertypesOf(component?.definition?.ref);
+    const attribute = types.map(type => FILE_NAME_ATTRIBUTES.get(qualifiedNameOf(type) ?? ''))
+                           .find(name => name !== undefined);
+    const isSplitWriter = types.some(type => qualifiedNameOf(type) === SPLIT_WRITER);
+    if(isExecuted && isSplitWriter && component !== undefined) {
+        checkTargets(component, step, accept);
+    }
     if(!isExecuted || attribute === undefined) {
         return;
     }
@@ -94,6 +118,26 @@ function checkStep(step: ConcreteStep, accept: ValidationAcceptor): void {
 
     for(const problem of problemsOf(fileName, step)) {
         accept('error', problem, { node });
+    }
+}
+
+/**
+ * Checks the file name of each target of a step `'split-writer'` that is written as an argument of `execute`, e.g.
+ *   `targets := ['split-target' { filename := "a-${i}.csv"; share := 0.8; }, ...];`.
+ */
+function checkTargets(component: Instance, step: ConcreteStep, accept: ValidationAcceptor): void {
+    const targets = valueNodeOf(component, 'targets');
+    const elements = isArrayExpression(targets) ? targets.values : [];
+    for(const target of elements.filter(isInstance)) {
+        const fileName = new Settings(target).valueOf('filename');
+        const node = valueNodeOf(target, 'filename');
+        if(typeof fileName !== 'string' || node === undefined) {
+            continue;
+        }
+
+        for(const problem of problemsOf(fileName, step)) {
+            accept('error', problem, { node });
+        }
     }
 }
 

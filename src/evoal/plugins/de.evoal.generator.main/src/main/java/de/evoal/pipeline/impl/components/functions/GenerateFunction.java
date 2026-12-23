@@ -62,7 +62,8 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     public Optional<Object> call(final InterpreterState context, final Object[] arguments) {
         final String configuredName = (String) arguments[0];
         final String filename = FileNameVariables.resolve(configuredName, context);
-        final int count = countOf(filename, arguments[1]);
+        final String statement = "'write \"" + filename + "\"'";
+        final int count = countOf(statement, arguments[1]);
         final List<PipelineDefinition> pipelines  = (List<PipelineDefinition>) arguments[2];
 
         configureLimit(pipelines, count);
@@ -71,20 +72,21 @@ public class GenerateFunction implements EvoalBuiltinFunction {
         final Result result = run(context, configuredName, pipelines);
 
         if(result.written() < count && !result.exhausted().isEmpty()) {
-            throw new IllegalStateException(tooFewRows(filename, count, result));
+            final String withCount = "'write \"" + filename + "\" with " + count + " samples'";
+            throw new IllegalStateException(tooFewRows(withCount, result, "'with all samples'"));
         }
 
         return Optional.empty();
     }
 
     /**
-     * @param filename The resolved file name.
+     * @param statement The statement for the message, e.g. {@code 'write "data.csv"'}.
      * @param value The value of the number of rows.
      * @return The number of rows to write.
      * @throws IllegalArgumentException if the value is no whole number, negative or too large.
      */
-    static int countOf(final String filename, final Object value) {
-        final String message = "The number of samples of 'write \"" + filename + "\"' has to be a whole number "
+    static int countOf(final String statement, final Object value) {
+        final String message = "The number of samples of " + statement + " has to be a whole number "
                                + "from 0 to " + Integer.MAX_VALUE + ", but it is '" + value + "'.";
 
         final int count;
@@ -102,33 +104,14 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     }
 
     /**
-     * @return The message for a write that ended before it had written {@code count} rows.
-     */
-    static String tooFewRows(final String filename, final long count, final Result result) {
-        return "'write \"" + filename + "\" with " + count + " samples' wrote only " + result.written()
-               + (result.written() == 1 ? " row" : " rows") + ": " + String.join(" and ", result.exhausted())
-               + " has no more rows. The samples are counted after the filters, 'with all samples' writes"
-               + " every row.";
-    }
-
-    /**
-     * Runs the pipelines and writes the rows to the file.
+     * Runs the pipelines, whose last one writes the rows, e.g. the writer pipeline.
      *
      * @param context The interpreter state.
-     * @param configuredName The file name, possibly with variables. The step {@code writer} of the
-     *   writer pipeline replaces them, so they are replaced only once.
-     * @param pipelines The pipelines, the writer pipeline last.
-     * @return The number of rows written and the finite components without more rows.
-     * @throws IllegalArgumentException if the space has structured data, before the file is created.
+     * @param pipelines The pipelines, configured.
+     * @return The number of rows that left the pipelines and the finite components without more rows.
      */
-    protected Result run(final InterpreterState context, final String configuredName,
-                         final List<PipelineDefinition> pipelines) {
+    protected static Result execute(final InterpreterState context, final List<PipelineDefinition> pipelines) {
         final Space space = context.getSpace();
-
-        configureWriter(pipelines, configuredName);
-        final String filename = FileNameVariables.resolve(configuredName, context);
-        requireNoModels(filename, space);
-        createFolderOf(filename);
 
         log.info("There are {} pipelines.", pipelines.size());
 
@@ -148,6 +131,37 @@ public class GenerateFunction implements EvoalBuiltinFunction {
         log.info("Wrote {} data points.", written);
 
         return new Result(written, exhausted);
+    }
+
+    /**
+     * Runs the pipelines and writes the rows to the file.
+     *
+     * @param context The interpreter state.
+     * @param configuredName The file name, possibly with variables. The step {@code writer} of the
+     *   writer pipeline replaces them, so they are replaced only once.
+     * @param pipelines The pipelines, the writer pipeline last.
+     * @return The number of rows written and the finite components without more rows.
+     * @throws IllegalArgumentException if the space has structured data, before the file is created.
+     */
+    protected Result run(final InterpreterState context, final String configuredName,
+                         final List<PipelineDefinition> pipelines) {
+        configureWriter(pipelines, configuredName);
+        final String filename = FileNameVariables.resolve(configuredName, context);
+        requireNoModels("'write \"" + filename + "\"'", context.getSpace());
+        createFolderOf(filename);
+
+        return execute(context, pipelines);
+    }
+
+    /**
+     * @param statement The statement with its number of samples, e.g. {@code 'write "data.csv" with 20 samples'}.
+     * @param allSamples The form of the statement that writes every row, e.g. {@code 'with all samples'}.
+     * @return The message for a write that ended before it had written its rows.
+     */
+    static String tooFewRows(final String statement, final Result result, final String allSamples) {
+        return statement + " wrote only " + result.written() + (result.written() == 1 ? " row" : " rows") + ": "
+               + String.join(" and ", result.exhausted()) + " has no more rows. The samples are counted after the "
+               + "filters, " + allSamples + " writes every row.";
     }
 
     /**
@@ -173,7 +187,7 @@ public class GenerateFunction implements EvoalBuiltinFunction {
      * Sets the number of rows in the configuration of the limit pipeline. It is found by its
      *   position, since a pipeline of the module may have the same name.
      */
-    private static void configureLimit(final List<PipelineDefinition> pipelines, final int count) {
+    protected static void configureLimit(final List<PipelineDefinition> pipelines, final int count) {
         final int position = pipelines.size() - 2;
         final PipelineDefinition limit = position < 0 ? null : pipelines.get(position);
         if(limit == null || !GeneratorDSLConverter.LIMIT_PIPELINE.equals(limit.getName())) {
@@ -211,16 +225,18 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     }
 
     /**
-     * Checks the data of the file before the step {@code writer} does, since a user knows only
+     * Checks the data of the files before the writing step does, since a user knows only
      *   {@code write}, which writes the whole space.
+     *
+     * @param statement The statement for the message, e.g. {@code 'write "data.csv"'}.
      */
-    private static void requireNoModels(final String filename, final Space space) {
+    protected static void requireNoModels(final String statement, final Space space) {
         final List<String> models = StructuredData.namesIn(space);
         if(models.isEmpty()) {
             return;
         }
 
-        final String action = "'write \"" + filename + "\"' writes all data of the module, but cannot write";
+        final String action = statement + " writes all data of the module, but cannot write";
         final String message = StructuredData.messageFor(action, models,
                                                          "Use 'execute' with a step 'writer' that reads only the other "
                                                          + "data.");

@@ -70,6 +70,8 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 			case GeneratorPackage.PIPELINE_STEP: return createPipelineStep();
 			case GeneratorPackage.CONCRETE_STEP: return createConcreteStep();
 			case GeneratorPackage.APPLY_STATEMENT: return createApplyStatement();
+			case GeneratorPackage.SPLIT_WRITE_STATEMENT: return createSplitWriteStatement();
+			case GeneratorPackage.SPLIT_TARGET: return createSplitTarget();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -133,6 +135,30 @@ public class GeneratorFactoryImpl extends EFactoryImpl implements GeneratorFacto
 	{
 		ApplyStatementImpl applyStatement = new ApplyStatementImpl();
 		return applyStatement;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public SplitWriteStatement createSplitWriteStatement()
+	{
+		SplitWriteStatementImpl splitWriteStatement = new SplitWriteStatementImpl();
+		return splitWriteStatement;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public SplitTarget createSplitTarget()
+	{
+		SplitTargetImpl splitTarget = new SplitTargetImpl();
+		return splitTarget;
 	}
 
 	/**

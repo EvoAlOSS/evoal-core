@@ -29,6 +29,18 @@ export const READER: TypeChecker = {
 };
 
 /**
+ * The step `'split-writer'` writes no structured data, as `SplitWriter` of Java requires before it creates the files.
+ */
+export const SPLIT_WRITER_DATA: TypeChecker = {
+    type: 'de.evoal.pipeline.io.split-writer',
+    check: (instance, accept) => {
+        const solution = "Remove it from the 'reads' of the step.";
+        checkNoModels(instance, 'reads', names => noModelsMessage("'split-writer' cannot write", names, solution),
+                      accept);
+    }
+};
+
+/**
  * The step `template` uses values of the pipeline and no data, as `TemplateSink` of Java says at its start.
  */
 export const TEMPLATE: TypeChecker = {

@@ -3,11 +3,11 @@ import { AstUtils, type LangiumCoreServices, type ValidationAcceptor } from 'lan
 import {
     isConstantDefinition,
     isValueDefinitionReference,
-    type ApplyStatement,
     type ConstantDefinition,
     type EvoalAstType,
     type RealLiteral,
-    type TargetGoal
+    type TargetGoal,
+    type WriteStatement
 } from '../generated/ast.js';
 import type { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import { textOfExpression } from '../interpreter/expression-text.js';
@@ -15,6 +15,7 @@ import { valueOfRealLiteral } from '../interpreter/number-literals.js';
 import { SI_PREFIXES } from '../interpreter/si-prefixes.js';
 import { fitsInt, isNumber, LARGEST_INT, textOfReal, textOfValue, toDouble } from '../interpreter/values.js';
 import type { TypeChecks } from '../types/type-checks.js';
+import { statementText } from './write-checks.js';
 
 /**
  * Registers the checks of constants, and of numbers that a run reads once, before it uses them, with the language.
@@ -26,10 +27,10 @@ export function registerConstantChecks(services: LangiumCoreServices,
                                        evaluator: ConstantEvaluator,
                                        typeChecks: TypeChecks): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        ApplyStatement: (statement, accept) => checkNumberOfSamples(statement, evaluator, accept),
         ConstantDefinition: checkConstantIsAcyclic,
         RealLiteral: checkRealSize,
-        TargetGoal: (goal, accept) => checkTarget(goal, evaluator, typeChecks, accept)
+        TargetGoal: (goal, accept) => checkTarget(goal, evaluator, typeChecks, accept),
+        WriteStatement: (statement, accept) => checkNumberOfSamples(statement, evaluator, accept)
     });
 }
 
@@ -50,7 +51,7 @@ function checkConstantIsAcyclic(constant: ConstantDefinition, accept: Validation
  * Reports a negative number of samples, with the message of Java. The check of the types reports a number that is no
  *   `integer`.
  */
-function checkNumberOfSamples(statement: ApplyStatement,
+function checkNumberOfSamples(statement: WriteStatement,
                               evaluator: ConstantEvaluator,
                               accept: ValidationAcceptor): void {
     const count = statement.count;
@@ -63,7 +64,7 @@ function checkNumberOfSamples(statement: ApplyStatement,
     if(isNegative) {
         const value = textOfValue(evaluation.value);
         accept('error',
-               `The number of samples of 'write "${statement.file}"' has to be a whole number from 0 to `
+               `The number of samples of ${statementText(statement)} has to be a whole number from 0 to `
                + `${LARGEST_INT}, but it is '${value}'.`,
                { node: count });
     }

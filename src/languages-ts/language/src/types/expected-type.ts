@@ -1,7 +1,6 @@
 import {
     isAddOrSubtractExpression,
     isAndExpression,
-    isApplyStatement,
     isArrayExpression,
     isAttribute,
     isAttributeDefinition,
@@ -14,8 +13,10 @@ import {
     isOrExpression,
     isPartialComparisonExpression,
     isPowerOfExpression,
+    isSplitTarget,
     isTargetGoal,
     isUnaryAddOrSubtractExpression,
+    isWriteStatement,
     isXorExpression,
     type AddOrSubtractExpression,
     type ArrayExpression,
@@ -29,7 +30,7 @@ import {
 } from '../generated/ast.js';
 import { isOrder } from '../interpreter/comparison-operations.js';
 import { qualifiedNameOf } from '../names.js';
-import { BOOLEAN, INT, type EvoalType } from './evoal-type.js';
+import { BOOLEAN, INT, REAL, type EvoalType } from './evoal-type.js';
 import { hasOrder } from './operand-types.js';
 import { declaredType, operandTypeOf, typeOfChain, typeOfComparisons } from './type-inference.js';
 
@@ -71,8 +72,8 @@ const RANGE_SUBJECTS: ReadonlyMap<string | undefined, string> = new Map([
 /**
  * @returns What the context of the expression asks for: the declared type of an attribute, a constant or a
  *   parameter, the elements of an array, the operands of an operator, the numbers of a loop, the number of
- *   samples or the target of a goal. It is `undefined` if the context takes anything or if the type that it
- *   asks for is not known.
+ *   samples, the share of a file of a split or the target of a goal. It is `undefined` if the context takes
+ *   anything or if the type that it asks for is not known.
  */
 export function expectationOf(expression: Expression): Expectation | undefined {
     const container = expression.$container;
@@ -103,8 +104,12 @@ export function expectationOf(expression: Expression): Expectation | undefined {
         return { subject, type: INT };
     }
 
-    if(isApplyStatement(container)) {
+    if(isWriteStatement(container) && expression.$containerProperty === 'count') {
         return { subject: 'The number of samples', type: INT };
+    }
+
+    if(isSplitTarget(container)) {
+        return { subject: `The share of "${container.file}"`, type: REAL };
     }
 
     if(isTargetGoal(container) && expression.$containerProperty === 'value') {

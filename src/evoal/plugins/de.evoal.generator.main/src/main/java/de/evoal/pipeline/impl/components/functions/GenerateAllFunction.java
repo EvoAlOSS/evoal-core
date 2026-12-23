@@ -35,7 +35,7 @@ public class GenerateAllFunction extends GenerateFunction {
         final String filename = FileNameVariables.resolve(configuredName, context);
         final List<PipelineDefinition> pipelines = (List<PipelineDefinition>) arguments[1];
 
-        requireFiniteStep(filename, pipelines);
+        requireFiniteStep("'write \"" + filename + "\" with all samples'", pipelines);
 
         log.info("Writing all data points.");
         run(context, configuredName, pipelines);
@@ -44,23 +44,25 @@ public class GenerateAllFunction extends GenerateFunction {
     }
 
     /**
+     * @param statement The statement for the message, e.g. {@code 'write "data.csv" with all samples'}.
      * @throws IllegalArgumentException if no step of the pipelines has a DL type with
      *   {@code @Finite}.
      */
-    static void requireFiniteStep(final String filename, final List<PipelineDefinition> pipelines) {
+    static void requireFiniteStep(final String statement, final List<PipelineDefinition> pipelines) {
         if(!FiniteSteps.of(pipelines).isEmpty()) {
             return;
         }
 
-        final Set<String> generated = Set.of(GeneratorDSLConverter.EMPTY_PIPELINE, GeneratorDSLConverter.WRITER_PIPELINE);
+        final Set<String> generated = Set.of(GeneratorDSLConverter.EMPTY_PIPELINE,
+                                             GeneratorDSLConverter.WRITER_PIPELINE,
+                                             GeneratorDSLConverter.SPLIT_WRITER_PIPELINE);
         final List<String> names = pipelines.stream()
                                             .map(PipelineDefinition::getName)
                                             .filter(name -> !generated.contains(name))
                                             .map(name -> "'" + name + "'")
                                             .toList();
 
-        throw new IllegalArgumentException("'write \"" + filename + "\" with all samples' needs a pipeline with a"
-                                           + " finite component (a type with @Finite, e.g. 'reader'), but " + names
-                                           + " has none.");
+        throw new IllegalArgumentException(statement + " needs a pipeline with a finite component (a type with "
+                                           + "@Finite, e.g. 'reader'), but " + names + " has none.");
     }
 }

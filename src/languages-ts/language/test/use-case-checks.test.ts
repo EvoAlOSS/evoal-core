@@ -10,6 +10,7 @@ const DEFINITIONS = [
     ['core/de.evoal.core.main', 'de/evoal/core/math.dl'],
     ['plugins/de.evoal.generator.main', 'de/evoal/pipeline/base.dl'],
     ['plugins/de.evoal.generator.main', 'de/evoal/pipeline/misc.dl'],
+    ['plugins/de.evoal.generator.main', 'de/evoal/pipeline/split.dl'],
     ['plugins/de.evoal.surrogate.api', 'de/evoal/surrogate/ml.dl'],
     ['plugins/de.evoal.surrogate.api', 'de/evoal/surrogate/pipeline.dl']
 ];

@@ -1,0 +1,100 @@
+import "definitions" from 'de.evoal.core.base';
+import "definitions" from 'de.evoal.core.constraints';
+
+module 'de.evoal.pipeline.split' {
+    /**
+     * Divides rows among several parts, e.g. the files of
+     *   <code>write all samples from executing [...] split with 'random-split' {} into "a.csv" with 0.8,
+     *   "b.csv" with 0.2;</code>. Each row goes to exactly one part, the sizes of the parts add up to the number
+     *   of rows, and the rows keep their order within a part. The shares of the parts add up to 1.
+     *
+     * The units of a split are the groups (see <code>groups</code>), or the rows if there are none, in the order
+     *   of their first row. Each share counts units. The number of units of a part is rounded with Hamilton's
+     *   method (largest remainder, Pukelsheim 2017, Chapter 5): every part gets its exact share rounded down, and
+     *   the units that are left go to the parts with the largest remainders. With strata (see
+     *   <code>'random-split'</code>), the units of each stratum are divided as well, with every count of a
+     *   stratum and a part its exact share rounded down or up, the counts of a stratum adding up to its units and
+     *   those of a part to the number of units of the part. This is a controlled rounding (Cox and Ernst 1982),
+     *   also called matrix rounding, computed as a flow in a network with bounds (Bacharach 1966). If the numbers
+     *   of Hamilton's method leave no such rounding, every part gets its exact share rounded down or up instead.
+     *   Such a rounding always exists by the integer form of Hoffman's circulation theorem (Hoffman 1960,
+     *   Schrijver 2017, Theorem 4.7): the exact, unrounded counts are a solution, so there is one in whole
+     *   numbers. So every part and every count of a stratum and a part is within one unit of its share, e.g. 45,
+     *   27 and 18 groups for 10 strata of 9 groups and the shares 0.5, 0.3 and 0.2.
+     *
+     * The split holds all rows in memory until the stream ends, since a group or a stratum can go on until the
+     *   last row.
+     */
+    @Literature { keys := ["pukelsheim2017proportional", "cox1982controlled", "bacharach1966matrix",
+                           "hoffman1960recent", "schrijver2017course"]; }
+    abstract type 'split-scheme' extends configuration {}
+
+    /**
+     * The hold-out method (Arlot and Celisse 2010, Kohavi 1995), extended to several parts: the units are
+     *   divided at random. The name is not a literature term, but the one of tools such as PyTorch
+     *   (random_split) and Spark (randomSplit).
+     *
+     * The units of every stratum are shuffled (Fisher-Yates), and the parts get their counts of the stratum in
+     *   their order, the first part the first units of the shuffled stratum. Then every row goes to the part of
+     *   its unit. Remainders of the same size are ordered at random, and so are the strata where the counts of a
+     *   stratum and a part are rounded.
+     *
+     * The random numbers come from the stream
+     *   <code>de.evoal.pipeline.split.random-split@&lt;path of the instance&gt;</code> of the seed of the run, so
+     *   the same seed gives the same parts. A statement added before the split changes the path and with it the
+     *   numbers of a seed. In a loop, every pass draws on from the same stream.
+     *
+     * A stratified split keeps the shares of the strata in every part, so the parts are more alike than random
+     *   parts are. A measure of the error on such parts can therefore spread less than it does on new data
+     *   (scikit-learn user guide, "Cross-validation: evaluating estimator performance",
+     *   https://scikit-learn.org/stable/modules/cross_validation.html).
+     */
+    @Literature { keys := ["arlot2010survey", "kohavi1995study", "neyman1934two", "saeb2017need"]; }
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string',
+                                                  'representation.enum'];
+                              features := path "groups"; }
+    @RequiresRepresentation { representations := ['representation.integer', 'representation.boolean',
+                                                  'representation.string', 'representation.enum'];
+                              features := path "strata"; }
+    type 'random-split' extends 'split-scheme' {
+        /**
+         * Data whose equal values mark the rows of a group (Neyman 1934, Saeb et al. 2017), e.g. the measured
+         *   object of a row. A group is never divided, and the shares count groups. Every row needs a value,
+         *   otherwise the run stops. <code>write n samples</code> cannot have groups, since the n-th row can end
+         *   a group in its middle.
+         */
+        groups : optional data;
+
+        /**
+         * Data whose values are the strata (Neyman 1934, Kohavi 1995): the shares hold for every stratum
+         *   (proportional allocation), e.g. for every class of a classification. Every row needs a value, and
+         *   with groups, all rows of a group need the same one, otherwise the run stops before a file is created.
+         *   A stratum with fewer units than parts leaves some parts without a unit of it, with a warning. Real
+         *   data cannot be a stratum, since every value would be a stratum of its own.
+         */
+        strata : optional data;
+    }
+
+    /**
+     * Gives the first units to the first part, the next to the second, and so on, e.g. the last rows of a time
+     *   series as test data (an out-of-sample evaluation, Tashman 2000, Cerqueira, Torgo and Mozetič 2020). It
+     *   keeps the order of the stream and sorts nothing: the order is the temporal one only if the stream is.
+     *   It uses no random numbers, and remainders of the same size go to the earlier part. The name is not a
+     *   literature term. The same scheme is called temporal split (Teinemaa et al. 2019) and chronological split
+     *   (Tax et al. 2017). It has no strata: the parts are one cut through all units.
+     */
+    @Literature { keys := ["tashman2000outofsample", "cerqueira2020evaluating", "teinemaa2019outcome",
+                           "tax2017predictive"]; }
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
+                                                  'representation.boolean', 'representation.string',
+                                                  'representation.enum'];
+                              features := path "groups"; }
+    type 'ordered-split' extends 'split-scheme' {
+        /**
+         * Data whose equal values mark the rows of a group, as for <code>'random-split'</code>. The groups are
+         *   in the order of their first row.
+         */
+        groups : optional data;
+    }
+}

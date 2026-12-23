@@ -3,10 +3,10 @@ import type { AstNode, LangiumCoreServices, Reference, ValidationAcceptor } from
 import {
     isPipelineDefinition,
     isValueDefinitionReference,
-    type ApplyStatement,
     type EvoalAstType,
     type PipelineStep,
-    type ValueDefinitionReference
+    type ValueDefinitionReference,
+    type WriteStatement
 } from '../generated/ast.js';
 import { isPipelineAsValue } from './pipeline-value-checks.js';
 
@@ -16,16 +16,16 @@ import { isPipelineAsValue } from './pipeline-value-checks.js';
  */
 export function registerSectionChecks(services: LangiumCoreServices): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        ApplyStatement: checkPipelines,
         PipelineStep: checkReference,
-        ValueDefinitionReference: checkReference
+        ValueDefinitionReference: checkReference,
+        WriteStatement: checkPipelines
     });
 }
 
 /**
  * Reports each pipeline of a `write` whose section is missing.
  */
-function checkPipelines(statement: ApplyStatement, accept: ValidationAcceptor): void {
+function checkPipelines(statement: WriteStatement, accept: ValidationAcceptor): void {
     for(const [index, reference] of statement.pipelines.entries()) {
         const name = missingSectionOf(reference);
         if(name !== undefined) {

@@ -30,6 +30,7 @@ const DEFINITIONS = {
         }`,
     'de/evoal/core/base.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/base.dl'),
     'de/evoal/core/constraints.dl': coreDefinitions('core/de.evoal.core.main', 'de/evoal/core/constraints.dl'),
+    'de/evoal/pipeline/split.dl': coreDefinitions('plugins/de.evoal.generator.main', 'de/evoal/pipeline/split.dl'),
     'de/evoal/optimisation/core.dl': coreDefinitions('plugins/de.evoal.optimisation.api',
                                                      'de/evoal/optimisation/core.dl'),
     'de/x/o.dl': `
@@ -243,8 +244,33 @@ describe('given logical expressions, calls and references to attributes', () => 
             '//@body/@statements.0/@body/@statements.0/@call Call function=0.xmi#//@functions.0',
             '//@body/@statements.0/@body/@statements.0/@call/@parameters.0 ValueDefinitionReference '
             + 'definition=1.xmi#//@body/@statements.0/@var',
-            '//@body/@statements.0/@body/@statements.1 ApplyStatement file="${i}.csv" all=true '
-            + 'pipelines=1.xmi#//@pipelines.0,1.xmi#//@pipelines.0'
+            '//@body/@statements.0/@body/@statements.1 ApplyStatement all=true '
+            + 'pipelines=1.xmi#//@pipelines.0,1.xmi#//@pipelines.0 file="${i}.csv"'
+        ]);
+    });
+
+    test('a write statement that splits its rows keeps its scheme and its files with their shares', async () => {
+        // when
+        const model = await loadedModelOf('generator', `
+            pipeline 'p' [ ]
+            begin
+                write 10 samples from executing ['p'] split with 'random-split' { }
+                    into "a.csv" with 0.8, "b.csv" with 0.2;
+            end`, "import \"definitions\" from 'de.evoal.pipeline.split';");
+
+        // then
+        expect(model).toEqual([
+            '/ GeneratorModule name="test"',
+            '//@imports.0 Import language="definitions" importedNamespace="de.evoal.pipeline.split"',
+            '//@pipelines.0 PipelineDefinition name="p"',
+            '//@body Block',
+            '//@body/@statements.0 SplitWriteStatement pipelines=3.xmi#//@pipelines.0',
+            '//@body/@statements.0/@count IntegerLiteral literal=10',
+            '//@body/@statements.0/@scheme Instance definition=2.xmi#//@types.1',
+            '//@body/@statements.0/@targets.0 SplitTarget file="a.csv"',
+            '//@body/@statements.0/@targets.0/@share RealLiteral literal=0.8',
+            '//@body/@statements.0/@targets.1 SplitTarget file="b.csv"',
+            '//@body/@statements.0/@targets.1/@share RealLiteral literal=0.2'
         ]);
     });
 });

@@ -276,23 +276,14 @@ public interface GeneratorPackage extends EPackage
 	int CONCRETE_STEP_FEATURE_COUNT = STEP_FEATURE_COUNT + 3;
 
 	/**
-	 * The meta object id for the '{@link de.evoal.languages.v202704.generator.impl.ApplyStatementImpl <em>Apply Statement</em>}' class.
+	 * The meta object id for the '{@link de.evoal.languages.v202704.generator.impl.WriteStatementImpl <em>Write Statement</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see de.evoal.languages.v202704.generator.impl.ApplyStatementImpl
-	 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getApplyStatement()
+	 * @see de.evoal.languages.v202704.generator.impl.WriteStatementImpl
+	 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getWriteStatement()
 	 * @generated
 	 */
-	int APPLY_STATEMENT = 5;
-
-	/**
-	 * The feature id for the '<em><b>File</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int APPLY_STATEMENT__FILE = ExecutionPackage.STATEMENT_FEATURE_COUNT + 0;
+	int WRITE_STATEMENT = 5;
 
 	/**
 	 * The feature id for the '<em><b>Count</b></em>' containment reference.
@@ -301,7 +292,7 @@ public interface GeneratorPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int APPLY_STATEMENT__COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 1;
+	int WRITE_STATEMENT__COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>All</b></em>' attribute.
@@ -310,7 +301,7 @@ public interface GeneratorPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int APPLY_STATEMENT__ALL = ExecutionPackage.STATEMENT_FEATURE_COUNT + 2;
+	int WRITE_STATEMENT__ALL = ExecutionPackage.STATEMENT_FEATURE_COUNT + 1;
 
 	/**
 	 * The feature id for the '<em><b>Pipelines</b></em>' reference list.
@@ -319,7 +310,62 @@ public interface GeneratorPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int APPLY_STATEMENT__PIPELINES = ExecutionPackage.STATEMENT_FEATURE_COUNT + 3;
+	int WRITE_STATEMENT__PIPELINES = ExecutionPackage.STATEMENT_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of structural features of the '<em>Write Statement</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WRITE_STATEMENT_FEATURE_COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 3;
+
+	/**
+	 * The meta object id for the '{@link de.evoal.languages.v202704.generator.impl.ApplyStatementImpl <em>Apply Statement</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see de.evoal.languages.v202704.generator.impl.ApplyStatementImpl
+	 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getApplyStatement()
+	 * @generated
+	 */
+	int APPLY_STATEMENT = 6;
+
+	/**
+	 * The feature id for the '<em><b>Count</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLY_STATEMENT__COUNT = WRITE_STATEMENT__COUNT;
+
+	/**
+	 * The feature id for the '<em><b>All</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLY_STATEMENT__ALL = WRITE_STATEMENT__ALL;
+
+	/**
+	 * The feature id for the '<em><b>Pipelines</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLY_STATEMENT__PIPELINES = WRITE_STATEMENT__PIPELINES;
+
+	/**
+	 * The feature id for the '<em><b>File</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLY_STATEMENT__FILE = WRITE_STATEMENT_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Apply Statement</em>' class.
@@ -328,7 +374,108 @@ public interface GeneratorPackage extends EPackage
 	 * @generated
 	 * @ordered
 	 */
-	int APPLY_STATEMENT_FEATURE_COUNT = ExecutionPackage.STATEMENT_FEATURE_COUNT + 4;
+	int APPLY_STATEMENT_FEATURE_COUNT = WRITE_STATEMENT_FEATURE_COUNT + 1;
+
+	/**
+	 * The meta object id for the '{@link de.evoal.languages.v202704.generator.impl.SplitWriteStatementImpl <em>Split Write Statement</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see de.evoal.languages.v202704.generator.impl.SplitWriteStatementImpl
+	 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getSplitWriteStatement()
+	 * @generated
+	 */
+	int SPLIT_WRITE_STATEMENT = 7;
+
+	/**
+	 * The feature id for the '<em><b>Count</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_WRITE_STATEMENT__COUNT = WRITE_STATEMENT__COUNT;
+
+	/**
+	 * The feature id for the '<em><b>All</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_WRITE_STATEMENT__ALL = WRITE_STATEMENT__ALL;
+
+	/**
+	 * The feature id for the '<em><b>Pipelines</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_WRITE_STATEMENT__PIPELINES = WRITE_STATEMENT__PIPELINES;
+
+	/**
+	 * The feature id for the '<em><b>Scheme</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_WRITE_STATEMENT__SCHEME = WRITE_STATEMENT_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Targets</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_WRITE_STATEMENT__TARGETS = WRITE_STATEMENT_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of structural features of the '<em>Split Write Statement</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_WRITE_STATEMENT_FEATURE_COUNT = WRITE_STATEMENT_FEATURE_COUNT + 2;
+
+	/**
+	 * The meta object id for the '{@link de.evoal.languages.v202704.generator.impl.SplitTargetImpl <em>Split Target</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see de.evoal.languages.v202704.generator.impl.SplitTargetImpl
+	 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getSplitTarget()
+	 * @generated
+	 */
+	int SPLIT_TARGET = 8;
+
+	/**
+	 * The feature id for the '<em><b>File</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_TARGET__FILE = 0;
+
+	/**
+	 * The feature id for the '<em><b>Share</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_TARGET__SHARE = 1;
+
+	/**
+	 * The number of structural features of the '<em>Split Target</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SPLIT_TARGET_FEATURE_COUNT = 2;
 
 
 	/**
@@ -459,6 +606,49 @@ public interface GeneratorPackage extends EPackage
 	EReference getConcreteStep_Writes();
 
 	/**
+	 * Returns the meta object for class '{@link de.evoal.languages.v202704.generator.WriteStatement <em>Write Statement</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Write Statement</em>'.
+	 * @see de.evoal.languages.v202704.generator.WriteStatement
+	 * @generated
+	 */
+	EClass getWriteStatement();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.generator.WriteStatement#getCount <em>Count</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Count</em>'.
+	 * @see de.evoal.languages.v202704.generator.WriteStatement#getCount()
+	 * @see #getWriteStatement()
+	 * @generated
+	 */
+	EReference getWriteStatement_Count();
+
+	/**
+	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.generator.WriteStatement#isAll <em>All</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>All</em>'.
+	 * @see de.evoal.languages.v202704.generator.WriteStatement#isAll()
+	 * @see #getWriteStatement()
+	 * @generated
+	 */
+	EAttribute getWriteStatement_All();
+
+	/**
+	 * Returns the meta object for the reference list '{@link de.evoal.languages.v202704.generator.WriteStatement#getPipelines <em>Pipelines</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Pipelines</em>'.
+	 * @see de.evoal.languages.v202704.generator.WriteStatement#getPipelines()
+	 * @see #getWriteStatement()
+	 * @generated
+	 */
+	EReference getWriteStatement_Pipelines();
+
+	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.generator.ApplyStatement <em>Apply Statement</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -480,37 +670,68 @@ public interface GeneratorPackage extends EPackage
 	EAttribute getApplyStatement_File();
 
 	/**
-	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.generator.ApplyStatement#getCount <em>Count</em>}'.
+	 * Returns the meta object for class '{@link de.evoal.languages.v202704.generator.SplitWriteStatement <em>Split Write Statement</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference '<em>Count</em>'.
-	 * @see de.evoal.languages.v202704.generator.ApplyStatement#getCount()
-	 * @see #getApplyStatement()
+	 * @return the meta object for class '<em>Split Write Statement</em>'.
+	 * @see de.evoal.languages.v202704.generator.SplitWriteStatement
 	 * @generated
 	 */
-	EReference getApplyStatement_Count();
+	EClass getSplitWriteStatement();
 
 	/**
-	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.generator.ApplyStatement#isAll <em>All</em>}'.
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.generator.SplitWriteStatement#getScheme <em>Scheme</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>All</em>'.
-	 * @see de.evoal.languages.v202704.generator.ApplyStatement#isAll()
-	 * @see #getApplyStatement()
+	 * @return the meta object for the containment reference '<em>Scheme</em>'.
+	 * @see de.evoal.languages.v202704.generator.SplitWriteStatement#getScheme()
+	 * @see #getSplitWriteStatement()
 	 * @generated
 	 */
-	EAttribute getApplyStatement_All();
+	EReference getSplitWriteStatement_Scheme();
 
 	/**
-	 * Returns the meta object for the reference list '{@link de.evoal.languages.v202704.generator.ApplyStatement#getPipelines <em>Pipelines</em>}'.
+	 * Returns the meta object for the containment reference list '{@link de.evoal.languages.v202704.generator.SplitWriteStatement#getTargets <em>Targets</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference list '<em>Pipelines</em>'.
-	 * @see de.evoal.languages.v202704.generator.ApplyStatement#getPipelines()
-	 * @see #getApplyStatement()
+	 * @return the meta object for the containment reference list '<em>Targets</em>'.
+	 * @see de.evoal.languages.v202704.generator.SplitWriteStatement#getTargets()
+	 * @see #getSplitWriteStatement()
 	 * @generated
 	 */
-	EReference getApplyStatement_Pipelines();
+	EReference getSplitWriteStatement_Targets();
+
+	/**
+	 * Returns the meta object for class '{@link de.evoal.languages.v202704.generator.SplitTarget <em>Split Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Split Target</em>'.
+	 * @see de.evoal.languages.v202704.generator.SplitTarget
+	 * @generated
+	 */
+	EClass getSplitTarget();
+
+	/**
+	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.generator.SplitTarget#getFile <em>File</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>File</em>'.
+	 * @see de.evoal.languages.v202704.generator.SplitTarget#getFile()
+	 * @see #getSplitTarget()
+	 * @generated
+	 */
+	EAttribute getSplitTarget_File();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link de.evoal.languages.v202704.generator.SplitTarget#getShare <em>Share</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Share</em>'.
+	 * @see de.evoal.languages.v202704.generator.SplitTarget#getShare()
+	 * @see #getSplitTarget()
+	 * @generated
+	 */
+	EReference getSplitTarget_Share();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -642,6 +863,40 @@ public interface GeneratorPackage extends EPackage
 		EReference CONCRETE_STEP__WRITES = eINSTANCE.getConcreteStep_Writes();
 
 		/**
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.generator.impl.WriteStatementImpl <em>Write Statement</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see de.evoal.languages.v202704.generator.impl.WriteStatementImpl
+		 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getWriteStatement()
+		 * @generated
+		 */
+		EClass WRITE_STATEMENT = eINSTANCE.getWriteStatement();
+
+		/**
+		 * The meta object literal for the '<em><b>Count</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference WRITE_STATEMENT__COUNT = eINSTANCE.getWriteStatement_Count();
+
+		/**
+		 * The meta object literal for the '<em><b>All</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute WRITE_STATEMENT__ALL = eINSTANCE.getWriteStatement_All();
+
+		/**
+		 * The meta object literal for the '<em><b>Pipelines</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference WRITE_STATEMENT__PIPELINES = eINSTANCE.getWriteStatement_Pipelines();
+
+		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.generator.impl.ApplyStatementImpl <em>Apply Statement</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -660,28 +915,56 @@ public interface GeneratorPackage extends EPackage
 		EAttribute APPLY_STATEMENT__FILE = eINSTANCE.getApplyStatement_File();
 
 		/**
-		 * The meta object literal for the '<em><b>Count</b></em>' containment reference feature.
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.generator.impl.SplitWriteStatementImpl <em>Split Write Statement</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
+		 * @see de.evoal.languages.v202704.generator.impl.SplitWriteStatementImpl
+		 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getSplitWriteStatement()
 		 * @generated
 		 */
-		EReference APPLY_STATEMENT__COUNT = eINSTANCE.getApplyStatement_Count();
+		EClass SPLIT_WRITE_STATEMENT = eINSTANCE.getSplitWriteStatement();
 
 		/**
-		 * The meta object literal for the '<em><b>All</b></em>' attribute feature.
+		 * The meta object literal for the '<em><b>Scheme</b></em>' containment reference feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute APPLY_STATEMENT__ALL = eINSTANCE.getApplyStatement_All();
+		EReference SPLIT_WRITE_STATEMENT__SCHEME = eINSTANCE.getSplitWriteStatement_Scheme();
 
 		/**
-		 * The meta object literal for the '<em><b>Pipelines</b></em>' reference list feature.
+		 * The meta object literal for the '<em><b>Targets</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference APPLY_STATEMENT__PIPELINES = eINSTANCE.getApplyStatement_Pipelines();
+		EReference SPLIT_WRITE_STATEMENT__TARGETS = eINSTANCE.getSplitWriteStatement_Targets();
+
+		/**
+		 * The meta object literal for the '{@link de.evoal.languages.v202704.generator.impl.SplitTargetImpl <em>Split Target</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see de.evoal.languages.v202704.generator.impl.SplitTargetImpl
+		 * @see de.evoal.languages.v202704.generator.impl.GeneratorPackageImpl#getSplitTarget()
+		 * @generated
+		 */
+		EClass SPLIT_TARGET = eINSTANCE.getSplitTarget();
+
+		/**
+		 * The meta object literal for the '<em><b>File</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SPLIT_TARGET__FILE = eINSTANCE.getSplitTarget_File();
+
+		/**
+		 * The meta object literal for the '<em><b>Share</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference SPLIT_TARGET__SHARE = eINSTANCE.getSplitTarget_Share();
 
 	}
 

@@ -66,7 +66,7 @@ module 'de.evoal.pipeline.base' {
      *   to 99. A real number without a fraction, e.g. 7.0, counts as a whole number. An unknown
      *   variable, and digits for a value that is no whole number or is negative, stop the run. The
      *   following attributes support variables in the same way: filename of 'reader', 'writer',
-     *   'csv-writer' and 'template', and folder of 'memory-model-reader'. The steps of 'resample' and
+     *   'csv-writer', 'template' and 'split-target', and folder of 'memory-model-reader'. The steps of 'resample' and
      *   of a prediction pipeline have no variables, so a variable stops the run there.
      *
      * @param filename The filename to write, possibly with variables.
@@ -87,6 +87,40 @@ module 'de.evoal.pipeline.base' {
      * @param pipelines The pipelines to execute for data generation.
      */
     def void 'generate-all'(string filename, array literal pipelines);
+
+    /**
+     * Function for calling the pipeline-based generator: <code>write n samples from executing [...] split with
+     *   &lt;scheme&gt; into "a.csv" with 0.8, "b.csv" with 0.2;</code>. It divides n rows, counted after the
+     *   filters, among the files: each row goes to exactly one file, the sizes of the files add up to n, and the
+     *   rows keep their order within a file. The scheme decides which row goes to which file (see
+     *   'split-scheme' in 'de.evoal.pipeline.split'). It is no argument: the last of the pipelines, a step
+     *   'split-writer' with the files and the scheme, holds it. The pipelines run once for all files. The data
+     *   that is written and the variables in the file names are the same as for generate. A scheme with groups
+     *   needs <code>write all samples</code>.
+     *
+     * @param files The files to write, possibly with variables, at least two. Two names that are the same file
+     *   after their variables stop the run before a file is created.
+     * @param shares The share of the rows of each file, in the order of the files. Every share is a number in
+     *   (0, 1], and the shares add up to 1 within 1e-9, e.g. 1/3 or 0.333333333333 for a third. Other values stop
+     *   the run before a file is created.
+     * @param count The number of data points to write to all files together, a whole number that is not
+     *   negative, as for generate.
+     * @param pipelines The pipelines to execute for data generation.
+     */
+    def void 'generate-split'(array string files, array real shares,
+                              @LowerBoundary { boundary := 0; inclusive := true; } integer count,
+                              array literal pipelines);
+
+    /**
+     * Function for calling the pipeline-based generator: <code>write all samples from executing [...] split with
+     *   &lt;scheme&gt; into ...;</code>. It divides every row until a component with @Finite has no more rows, as
+     *   'generate-all' writes them, and is otherwise the same as 'generate-split'.
+     *
+     * @param files The files to write, possibly with variables, at least two.
+     * @param shares The share of the rows of each file, in the order of the files, as for 'generate-split'.
+     * @param pipelines The pipelines to execute for data generation.
+     */
+    def void 'generate-all-split'(array string files, array real shares, array literal pipelines);
 
     /**
      * Executes a pipeline or an array of steps once: its first step is the source (e.g. 'reader'), and the

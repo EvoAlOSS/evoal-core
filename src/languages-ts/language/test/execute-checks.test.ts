@@ -10,6 +10,7 @@ const MODULES = {
     'de/evoal/core/base.dl': coreDefinitions(CORE, 'de/evoal/core/base.dl'),
     'de/evoal/core/constraints.dl': coreDefinitions(CORE, 'de/evoal/core/constraints.dl'),
     'de/evoal/pipeline/base.dl': coreDefinitions('plugins/de.evoal.generator.main', 'de/evoal/pipeline/base.dl'),
+    'de/evoal/pipeline/split.dl': coreDefinitions('plugins/de.evoal.generator.main', 'de/evoal/pipeline/split.dl'),
     'types.dl': `
         module 'types' {
             type 'model' {}

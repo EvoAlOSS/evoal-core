@@ -47,7 +47,7 @@ BodyRule returns Block:
 ;
 
 StatementRule returns Statement:
-    ForStatementRule | ApplyStatementRule | CallStatementRule
+    ForStatementRule | ApplyStatementRule | SplitWriteStatementRule | CallStatementRule
 ;
 
 ForStatementRule returns ForStatement:
@@ -74,6 +74,21 @@ CounterRangeRule returns CounterRange:
 ApplyStatementRule returns ApplyStatement:
     'write' file = STRING 'with' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
     '[' pipelines += [PipelineDefinition:StringOrId] (',' pipelines += [PipelineDefinition:StringOrId])* ']' ';'
+;
+
+/*
+ * Divides the rows among several files, e.g.
+ *   write all samples from executing ['main'] split with 'random-split' {} into "a.csv" with 0.8, "b.csv" with 0.2;
+ */
+SplitWriteStatementRule returns SplitWriteStatement:
+    'write' (all ?= 'all' | count = ExpressionRule) 'samples' 'from' 'executing'
+    '[' pipelines += [PipelineDefinition:StringOrId] (',' pipelines += [PipelineDefinition:StringOrId])* ']'
+    'split' 'with' scheme = InstanceLiteralRule
+    'into' targets += SplitTargetRule (',' targets += SplitTargetRule)* ';'
+;
+
+SplitTargetRule returns SplitTarget:
+    file = STRING 'with' share = ExpressionRule
 ;
 
 CallStatementRule returns CallStatement:

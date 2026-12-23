@@ -342,3 +342,19 @@ describe('given the services of a language server', () => {
         expect(renameProviders).toEqual([undefined, undefined, undefined, undefined, undefined]);
     });
 });
+
+describe('given a write statement of a generator file', () => {
+    // #405: the rows of a write can be split into several files
+    test.each([
+        ['split', `write all samples from executing ['p'] ${CURSOR}`],
+        ['with', `write all samples from executing ['p'] split ${CURSOR}`],
+        ['into', `write all samples from executing ['p'] split with 's' {} ${CURSOR}`]
+    ])('%s is proposed', async (keyword, statement) => {
+        // when
+        const keywords = await keywordsAt(`test/split-${keyword}.generator`,
+                                          `module 'test' { pipeline 'p' [] begin ${statement} end }`);
+
+        // then
+        expect(keywords).toContain(keyword);
+    });
+});

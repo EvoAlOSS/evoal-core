@@ -1,9 +1,12 @@
 package de.evoal.pipeline.impl.internal;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import org.junit.jupiter.api.Assertions;
@@ -20,16 +23,19 @@ import de.evoal.languages.v202704.base.expressions.ArrayExpression;
 import de.evoal.languages.v202704.base.expressions.Call;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.execution.CallStatement;
+import de.evoal.languages.v202704.execution.ForStatement;
 import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Statement;
 import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.core.CorePackage;
+import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
 /**
- * The conversion of {@code write ... with n samples} and {@code write ... with all samples}
- *   ({@link GeneratorDSLConverter}) and the finite steps of the converted pipelines
+ * The conversion of {@code write ... with n samples}, {@code write ... with all samples} and the split into several
+ *   files ({@link GeneratorDSLConverter}) and the finite steps of the converted pipelines
  *   ({@link FiniteSteps}).
  */
 public class WriteConversionTest {
@@ -205,6 +211,89 @@ public class WriteConversionTest {
 
             // then
             Assertions.assertEquals(List.of("reader"), finiteSteps);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a write statement that splits its rows")
+    public class WriteIntoSeveralFiles {
+        private static List<CallStatement> calls() {
+            final GeneratorModule module =
+                    LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/split-write.generator");
+            final PipelineModule converted = convert(module);
+            final List<Statement> statements = converted.getProgram()
+                                                        .getMain()
+                                                        .getBody()
+                                                        .getStatements();
+            final CallStatement all = (CallStatement) statements.getFirst();
+            final ForStatement loop = (ForStatement) statements.get(1);
+            final CallStatement inLoop = (CallStatement) loop.getBody()
+                                                             .getStatements()
+                                                             .getFirst();
+
+            return List.of(all, inLoop);
+        }
+
+        @Test
+        public void allSamplesCallGenerateAllSplitWithTheSplitWriterLast() {
+            // when
+            final Call call = calls().getFirst()
+                                     .getCall();
+
+            // then
+            Assertions.assertEquals("generate-all-split", call.getFunction().getName());
+            Assertions.assertEquals(3, call.getParameters().size());
+            Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main",
+                                            GeneratorDSLConverter.SPLIT_WRITER_PIPELINE),
+                                    namesOf(call));
+        }
+
+        @Test
+        public void nSamplesInALoopCallGenerateSplitWithTheLimitAndTheSplitWriterLast() {
+            // when
+            final Call call = calls().getLast()
+                                     .getCall();
+
+            // then
+            Assertions.assertEquals("generate-split", call.getFunction().getName());
+            Assertions.assertEquals(4, call.getParameters().size());
+            Assertions.assertEquals(List.of(GeneratorDSLConverter.EMPTY_PIPELINE, "main",
+                                            GeneratorDSLConverter.LIMIT_PIPELINE,
+                                            GeneratorDSLConverter.SPLIT_WRITER_PIPELINE),
+                                    namesOf(call));
+        }
+
+        @Test
+        public void theSplitWriterHasTheFilesAndTheSchemeAndReadsAllData() {
+            // given
+            final Call call = calls().getFirst()
+                                     .getCall();
+
+            // when
+            final PipelineDefinition writer = pipelinesOf(call).getLast();
+
+            // then
+            final ConcreteStep step = (ConcreteStep) writer.getSteps()
+                                                           .getFirst();
+            final EObject configuration = step.getConfiguration();
+            final EStructuralFeature targetsFeature = configuration.eClass()
+                                                                   .getEStructuralFeature("targets");
+            final List<?> targets = (List<?>) configuration.eGet(targetsFeature);
+            final List<Object> files = new ArrayList<>();
+            for(final Object target : targets) {
+                final EObject object = (EObject) target;
+                final EStructuralFeature filename = object.eClass()
+                                                          .getEStructuralFeature("filename");
+                files.add(object.eGet(filename));
+            }
+
+            final EStructuralFeature schemeFeature = configuration.eClass()
+                                                                  .getEStructuralFeature("scheme");
+            final EObject scheme = (EObject) configuration.eGet(schemeFeature);
+            Assertions.assertEquals("split-writer", configuration.eClass().getName());
+            Assertions.assertEquals(List.of("training.csv", "test.csv"), files);
+            Assertions.assertEquals("random-split", scheme.eClass().getName());
+            Assertions.assertEquals(3, step.getReads().size());
         }
     }
 }

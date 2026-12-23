@@ -42,7 +42,8 @@ public class Writer extends PipelineComponentImpl {
     @SneakyThrows(EvoalIOException.class)
     public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
         writer.add(object);
-        log.info("Adding {}", ++counter);
+        ++counter;
+        log.debug("Adding {}", counter);
 
         return object;
     }

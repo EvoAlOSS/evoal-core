@@ -39,6 +39,7 @@ import de.evoal.core.api.interpreter.ExpressionInterpreter;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
 import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.EvoAlEvaluationException;
 import de.evoal.core.api.utils.EvoalIOException;
@@ -57,37 +58,60 @@ import de.evoal.optimisation.main.constraints.ImportedDataModules;
 
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.split.SplitScheme;
 import de.evoal.pipeline.impl.components.functions.ExecuteFunction;
 import de.evoal.pipeline.impl.components.functions.GenerateAllFunction;
+import de.evoal.pipeline.impl.components.functions.GenerateAllSplitFunction;
 import de.evoal.pipeline.impl.components.functions.GenerateFunction;
+import de.evoal.pipeline.impl.components.functions.GenerateSplitFunction;
 import de.evoal.pipeline.impl.components.io.CsvValueWriter;
 import de.evoal.pipeline.impl.components.io.EmptyObjectGenerator;
 import de.evoal.pipeline.impl.components.io.Reader;
+import de.evoal.pipeline.impl.components.io.SplitWriter;
 import de.evoal.pipeline.impl.components.io.TemplateSink;
 import de.evoal.pipeline.impl.components.io.Writer;
+import de.evoal.pipeline.impl.components.misc.ConditionFilter;
 import de.evoal.pipeline.impl.components.misc.Limit;
 import de.evoal.pipeline.impl.components.optimisation.MemoryModelSource;
 import de.evoal.pipeline.impl.components.optimisation.TreeMeasures;
+import de.evoal.pipeline.impl.components.split.OrderedSplit;
+import de.evoal.pipeline.impl.components.split.RandomSplit;
 import de.evoal.pipeline.impl.components.statistics.CorrelationEstimation;
 import de.evoal.pipeline.impl.internal.WriteConversionTest;
 
 /**
  * Runs the text of a generator module without CDI: the steps and the functions {@code execute},
- *   {@code generate} and {@code 'generate-all'} are the ones of EvoAl. A data file has one line per row
- *   with the values separated by commas, and {@code -} for a missing value, without a header.
+ *   {@code generate}, {@code 'generate-all'}, {@code 'generate-split'} and {@code 'generate-all-split'} are the ones
+ *   of EvoAl, and the split schemes draw from a {@link RandomService} with the seed {@value #SEED}. A data file has
+ *   one line per row with the values separated by commas, and {@code -} for a missing value, without a header.
  */
 public final class GeneratorProgram {
     private static final String MISSING = "-";
 
+    /**
+     * The seed of the random numbers of a run.
+     */
+    public static final long SEED = 42;
+
     private static final Map<String, Supplier<PipelineComponentImpl>> COMPONENTS =
-            Map.of("correlation-estimation", CorrelationEstimation::new, "csv-writer", CsvValueWriter::new, "empty",
-                   EmptyObjectGenerator::new, "limit", Limit::new, "memory-model-reader", MemoryModelSource::new,
-                   "reader", Reader::new, "template", TemplateSink::new, "tree-measures", TreeMeasures::new, "writer",
-                   Writer::new);
+            Map.ofEntries(Map.entry("condition-filter", ConditionFilter::new),
+                          Map.entry("correlation-estimation", CorrelationEstimation::new),
+                          Map.entry("csv-writer", CsvValueWriter::new), Map.entry("empty", EmptyObjectGenerator::new),
+                          Map.entry("limit", Limit::new), Map.entry("memory-model-reader", MemoryModelSource::new),
+                          Map.entry("reader", Reader::new), Map.entry("split-writer", SplitWriter::new),
+                          Map.entry("template", TemplateSink::new), Map.entry("tree-measures", TreeMeasures::new),
+                          Map.entry("writer", Writer::new));
 
     private static final Map<String, Supplier<EvoalBuiltinFunction<?>>> FUNCTIONS =
             Map.of("execute", ExecuteFunction::new, "generate", GenerateFunction::new,
-                   "generate-all", GenerateAllFunction::new);
+                   "generate-all", GenerateAllFunction::new, "generate-all-split", GenerateAllSplitFunction::new,
+                   "generate-split", GenerateSplitFunction::new);
+
+    /**
+     * The split schemes by the names of their DL types.
+     */
+    private static final Map<String, Supplier<SplitScheme>> SCHEMES =
+            Map.of("ordered-split", OrderedSplit::new, "random-split", RandomSplit::new);
 
     private final Map<Class<?>, Object> beans = new HashMap<>();
 
@@ -109,6 +133,7 @@ public final class GeneratorProgram {
         beans.put(EcoreModels.class, ecoreModels);
         beans.put(Blackboard.class, board);
         beans.put(EClassProvider.class, new EClassProvider(provider, ecoreModels));
+        beans.put(RandomService.class, RandomService.withSeed(SEED));
     }
 
     private PipelineComponentImpl createComponent(final EObject configuration,
@@ -122,6 +147,20 @@ public final class GeneratorProgram {
 
         try {
             return component.init(configuration);
+        } catch(final InitializationException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private SplitScheme createScheme(final EObject configuration) {
+        final String name = configuration.eClass()
+                                         .getName();
+        final SplitScheme scheme = SCHEMES.get(name)
+                                          .get();
+        inject(scheme);
+
+        try {
+            return scheme.init(configuration);
         } catch(final InitializationException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
@@ -173,6 +212,9 @@ public final class GeneratorProgram {
                                                            ArgumentMatchers.any(EObject.class),
                                                            ArgumentMatchers.<Consumer<PipelineComponentImpl>>any()))
                    .thenAnswer(invocation -> createComponent(invocation.getArgument(1), invocation.getArgument(2)));
+            factory.when(() -> BeanFactory.createComponent(ArgumentMatchers.eq(SplitScheme.class),
+                                                           ArgumentMatchers.any(EObject.class)))
+                   .thenAnswer(invocation -> createScheme(invocation.getArgument(1)));
             factory.when(() -> BeanFactory.create(ArgumentMatchers.anyString(),
                                                   ArgumentMatchers.eq(EObjectReader.class)))
                    .thenAnswer(invocation -> new LineReader());

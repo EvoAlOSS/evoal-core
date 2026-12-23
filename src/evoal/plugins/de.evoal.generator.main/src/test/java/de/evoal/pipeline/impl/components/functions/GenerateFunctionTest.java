@@ -13,11 +13,14 @@ import de.evoal.pipeline.impl.internal.WriteConversionTest;
  *   before n rows, and the finite step that {@code with all samples} needs.
  */
 public class GenerateFunctionTest {
+    private static final String ALL_SAMPLES = "'write \"all.csv\" with all samples'";
+
     @Test
     public void tooFewRowsNameTheFileTheExhaustedComponentAndBothCounts() {
         final GenerateFunction.Result result = new GenerateFunction.Result(9, List.of("the file 'data.csv' (12 rows)"));
 
-        final String message = GenerateFunction.tooFewRows("out.csv", 20, result);
+        final String message = GenerateFunction.tooFewRows("'write \"out.csv\" with 20 samples'", result,
+                                                           "'with all samples'");
 
         Assertions.assertEquals("'write \"out.csv\" with 20 samples' wrote only 9 rows: the file 'data.csv' (12 rows)"
                                 + " has no more rows. The samples are counted after the filters, 'with all samples'"
@@ -28,7 +31,7 @@ public class GenerateFunctionTest {
     public void allSamplesWithAReaderIsAccepted() {
         final List<PipelineDefinition> pipelines = WriteConversionTest.pipelinesOfWrite("write-all.generator");
 
-        Assertions.assertDoesNotThrow(() -> GenerateAllFunction.requireFiniteStep("all.csv", pipelines));
+        Assertions.assertDoesNotThrow(() -> GenerateAllFunction.requireFiniteStep(ALL_SAMPLES, pipelines));
     }
 
     @Test
@@ -36,7 +39,7 @@ public class GenerateFunctionTest {
         final List<PipelineDefinition> pipelines = WriteConversionTest.pipelinesOfWrite("write-all-without-finite.generator");
 
         final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> GenerateAllFunction.requireFiniteStep("all.csv", pipelines));
+                () -> GenerateAllFunction.requireFiniteStep(ALL_SAMPLES, pipelines));
 
         Assertions.assertEquals("'write \"all.csv\" with all samples' needs a pipeline with a finite component (a type with"
                                 + " @Finite, e.g. 'reader'), but ['main'] has none.", e.getMessage());

@@ -1,22 +1,25 @@
 import { AstUtils, type LangiumCoreServices, type ValidationAcceptor } from 'langium';
 
 import {
+    isApplyStatement,
     isConcreteStep,
     isTaskDescription,
-    type ApplyStatement,
     type EvoalAstType,
-    type MachineLearningModule
+    type MachineLearningModule,
+    type WriteStatement
 } from '../generated/ast.js';
 import { loaderMessage, noModelsMessage, structuredNamesOf } from './structured-data.js';
 import { useCasesOf } from './use-cases.js';
+import { statementText } from './write-checks.js';
 
 /**
- * Registers the checks that the data files of `write` and of a derived use case hold no models with the language.
+ * Registers the checks that the data files of `write` (of both forms) and of a derived use case hold no models with
+ *   the language.
  */
 export function registerDataFileChecks(services: LangiumCoreServices): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        ApplyStatement: checkStatement,
-        MachineLearningModule: checkDerivedUseCase
+        MachineLearningModule: checkDerivedUseCase,
+        WriteStatement: checkStatement
     });
 }
 
@@ -45,19 +48,24 @@ function checkDerivedUseCase(module: MachineLearningModule, accept: ValidationAc
  * Reports a `write` in a module with structured data, with the message of Java: it writes all data of the module,
  *   also of the pipelines that it does not name.
  */
-function checkStatement(statement: ApplyStatement, accept: ValidationAcceptor): void {
+function checkStatement(statement: WriteStatement, accept: ValidationAcceptor): void {
     const names = structuredNamesOf(dataAround(statement));
     if(names.length > 0) {
-        const action = `'write "${statement.file}"' writes all data of the module, but cannot write`;
+        const action = `${statementText(statement)} writes all data of the module, but cannot write`;
         const solution = "Use 'execute' with a step 'writer' that reads only the other data.";
-        accept('error', noModelsMessage(action, names, solution), { node: statement, property: 'file' });
+        const message = noModelsMessage(action, names, solution);
+        if(isApplyStatement(statement)) {
+            accept('error', message, { node: statement, property: 'file' });
+        } else {
+            accept('error', message, { node: statement, keyword: 'write' });
+        }
     }
 }
 
 /**
  * @returns The data of the steps of the module, and of the learning task of an MLL module.
  */
-function dataAround(statement: ApplyStatement): unknown[] {
+function dataAround(statement: WriteStatement): unknown[] {
     const root = AstUtils.findRootNode(statement);
     const data: unknown[] = [];
     for(const node of AstUtils.streamAst(root)) {

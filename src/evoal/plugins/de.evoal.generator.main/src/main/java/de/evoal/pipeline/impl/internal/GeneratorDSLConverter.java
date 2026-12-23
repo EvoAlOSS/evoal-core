@@ -1,5 +1,6 @@
 package de.evoal.pipeline.impl.internal;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,12 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
      */
     private static final List<String> PIPELINE_MODULES = List.of("de.evoal.pipeline.base", "de.evoal.pipeline.io",
                                                                  "de.evoal.pipeline.misc");
+
+    /**
+     * Name of the pipeline with the 'split-writer' of {@code write ... split with ... into ...}. It is the last
+     *   pipeline passed to {@code 'generate-split'} and {@code 'generate-all-split'}, which set the shares at runtime.
+     */
+    public static final String SPLIT_WRITER_PIPELINE = "split-to-files";
 
     /**
      * Name of the pipeline that writes the generated data. It is the last pipeline passed
@@ -106,6 +113,23 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     }
 
     /**
+     * @return A call of the function of {@code base.dl}.
+     */
+    private Call callOf(final String functionName) {
+        final FunctionDefinition function = loadDefinitions("base.dl")
+                .getFunctions()
+                .stream()
+                .filter(t -> functionName.equals(t.getName()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Function '" + functionName + "' not found in base.dl."));
+
+        final Call call = exprFactory.createCall();
+        call.setFunction(function);
+
+        return call;
+    }
+
+    /**
      * Converts {@code write "f" with n samples from executing [...]} into a call of
      *   {@code generate} with n and the pipelines 'empty', the listed ones, 'limit' and the writer,
      *   and {@code write "f" with all samples ...} into a call of {@code 'generate-all'} without
@@ -115,15 +139,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     public Object caseApplyStatement(final ApplyStatement obj) {
         log.info("Converting apply statement.");
         final String functionName = obj.isAll() ? "generate-all" : "generate";
-        final FunctionDefinition generateFunction = loadDefinitions("base.dl")
-                .getFunctions()
-                .stream()
-                .filter(t -> functionName.equals(t.getName()))
-                .findFirst()
-                .get();
-
-        final Call call = exprFactory.createCall();
-        call.setFunction(generateFunction);
+        final Call call = callOf(functionName);
 
         // the file name may contain ${variables}, the generate function and the writer resolve it
         final StringLiteral filename = exprFactory.createStringLiteral();
@@ -136,21 +152,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
             call.getParameters().add(count);
         }
 
-        final ArrayExpression pipelines = exprFactory.createArrayExpression();
-        pipelines.getValues().add(referenceTo(createPipeline(EMPTY_PIPELINE, type("io.dl", "empty"), Map.of())));
-        obj.getPipelines()
-                .stream()
-                .map(variables::get)
-                .map(this::referenceTo)
-                .forEach(pipelines.getValues()::add);
-
-        if(!obj.isAll()) {
-            // the generate function sets the count, whose value may differ in every run of a loop
-            final ClassDefinition limitType = type("misc.dl", "limit");
-            final NamedVariable limit = createPipeline(LIMIT_PIPELINE, limitType, Map.of());
-            final ValueDefinitionReference limitReference = referenceTo(limit);
-            pipelines.getValues().add(limitReference);
-        }
+        final ArrayExpression pipelines = pipelinesOf(obj);
 
         final ClassDefinition writerType = type("io.dl", "writer");
         final Map<String, ?> writerValues = Map.of("filename", obj.getFile());
@@ -259,6 +261,66 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     }
 
     /**
+     * Converts {@code write n samples from executing [...] split with <scheme> into "a.csv" with 0.8, ...} into a
+     *   call of {@code 'generate-split'} with the files, the shares, n and the pipelines 'empty', the listed ones,
+     *   'limit' and the split writer, and {@code write all samples ...} into a call of {@code 'generate-all-split'}
+     *   without n and the limit. The split writer has the files, without their shares, which the function sets, and
+     *   the scheme.
+     */
+    @Override
+    public Object caseSplitWriteStatement(final SplitWriteStatement obj) {
+        log.info("Converting split write statement.");
+        final String functionName = obj.isAll() ? "generate-all-split" : "generate-split";
+        final Call call = callOf(functionName);
+
+        final ArrayExpression files = exprFactory.createArrayExpression();
+        final ArrayExpression shares = exprFactory.createArrayExpression();
+        final ClassDefinition targetType = type("io.dl", "split-target");
+        final List<Object> targets = new ArrayList<>();
+        for(final SplitTarget target : obj.getTargets()) {
+            final StringLiteral file = exprFactory.createStringLiteral();
+            file.setLiteral(target.getFile());
+            files.getValues().add(file);
+
+            final Expression share = converter.copy(target.getShare());
+            shares.getValues().add(share);
+
+            final Map<String, ?> targetValues = Map.of("filename", target.getFile());
+            final Object configuration = transformer.createDynamic(targetType, targetValues);
+            targets.add(configuration);
+        }
+
+        call.getParameters().add(files);
+        call.getParameters().add(shares);
+
+        if(!obj.isAll()) {
+            final Expression count = converter.copy(obj.getCount());
+            call.getParameters().add(count);
+        }
+
+        final ArrayExpression pipelines = pipelinesOf(obj);
+
+        final ClassDefinition writerType = type("io.dl", "split-writer");
+        final Object schemeConfiguration = transformer.createDynamic(obj.getScheme());
+        final Map<String, ?> writerValues = Map.of("targets", targets, "scheme", schemeConfiguration);
+        final de.evoal.models.v202704.pipeline.PipelineDefinition writer = createPipeline(SPLIT_WRITER_PIPELINE,
+                                                                                          writerType, writerValues);
+        final de.evoal.models.v202704.pipeline.ConcreteStep step =
+                (de.evoal.models.v202704.pipeline.ConcreteStep) writer.getSteps()
+                                                                      .getFirst();
+        step.getReads().addAll(space);
+        final ValueDefinitionReference writerReference = referenceTo(writer);
+        pipelines.getValues().add(writerReference);
+
+        call.getParameters().add(pipelines);
+
+        final CallStatement result = execFactory.createCallStatement();
+        result.setCall(call);
+
+        return result;
+    }
+
+    /**
      * Converts a generator module into a pipeline module: its pipelines become variables of the program, and
      *   each {@code write} statement becomes a call of {@code generate} with the pipelines that it runs. The
      *   DL modules of the pipeline plugin are looked up when the conversion first needs them.
@@ -306,6 +368,29 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         }
 
         return pipelineDefinitions.get(file);
+    }
+
+    /**
+     * @return The pipelines of the statement before its writer: 'empty', the listed ones and, for n samples,
+     *   'limit', whose count the function sets, since it may differ in every run of a loop.
+     */
+    private ArrayExpression pipelinesOf(final WriteStatement obj) {
+        final ArrayExpression pipelines = exprFactory.createArrayExpression();
+        pipelines.getValues().add(referenceTo(createPipeline(EMPTY_PIPELINE, type("io.dl", "empty"), Map.of())));
+        obj.getPipelines()
+                .stream()
+                .map(variables::get)
+                .map(this::referenceTo)
+                .forEach(pipelines.getValues()::add);
+
+        if(!obj.isAll()) {
+            final ClassDefinition limitType = type("misc.dl", "limit");
+            final NamedVariable limit = createPipeline(LIMIT_PIPELINE, limitType, Map.of());
+            final ValueDefinitionReference limitReference = referenceTo(limit);
+            pipelines.getValues().add(limitReference);
+        }
+
+        return pipelines;
     }
 
     private ValueDefinitionReference referenceTo(final NamedVariable variable) {

@@ -22,6 +22,7 @@ module de.evoal.generator.main {
     exports de.evoal.pipeline.api.executor;
     exports de.evoal.pipeline.api.model;
     exports de.evoal.pipeline.api.sequence;
+    exports de.evoal.pipeline.api.split;
     exports de.evoal.pipeline.api.values;
     exports de.evoal.pipeline.impl.internal to de.evoal.surrogate.api;
 
@@ -41,5 +42,6 @@ module de.evoal.generator.main {
     opens de.evoal.pipeline.impl.internal to weld.core.impl;
     opens de.evoal.pipeline.impl.optimisation to weld.core.impl;
     opens de.evoal.pipeline.impl.components.sequences to weld.core.impl;
+    opens de.evoal.pipeline.impl.components.split to weld.core.impl;
     opens de.evoal.pipeline.impl.components.statistics to weld.core.impl;
 }

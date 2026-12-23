@@ -131,11 +131,36 @@ public class GeneratorSwitch<T> extends Switch<T>
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case GeneratorPackage.WRITE_STATEMENT:
+			{
+				WriteStatement writeStatement = (WriteStatement)theEObject;
+				T result = caseWriteStatement(writeStatement);
+				if (result == null) result = caseStatement(writeStatement);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case GeneratorPackage.APPLY_STATEMENT:
 			{
 				ApplyStatement applyStatement = (ApplyStatement)theEObject;
 				T result = caseApplyStatement(applyStatement);
+				if (result == null) result = caseWriteStatement(applyStatement);
 				if (result == null) result = caseStatement(applyStatement);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case GeneratorPackage.SPLIT_WRITE_STATEMENT:
+			{
+				SplitWriteStatement splitWriteStatement = (SplitWriteStatement)theEObject;
+				T result = caseSplitWriteStatement(splitWriteStatement);
+				if (result == null) result = caseWriteStatement(splitWriteStatement);
+				if (result == null) result = caseStatement(splitWriteStatement);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case GeneratorPackage.SPLIT_TARGET:
+			{
+				SplitTarget splitTarget = (SplitTarget)theEObject;
+				T result = caseSplitTarget(splitTarget);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -224,6 +249,22 @@ public class GeneratorSwitch<T> extends Switch<T>
 	}
 
 	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Write Statement</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Write Statement</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseWriteStatement(WriteStatement object)
+	{
+		return null;
+	}
+
+	/**
 	 * Returns the result of interpreting the object as an instance of '<em>Apply Statement</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
@@ -235,6 +276,38 @@ public class GeneratorSwitch<T> extends Switch<T>
 	 * @generated
 	 */
 	public T caseApplyStatement(ApplyStatement object)
+	{
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Split Write Statement</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Split Write Statement</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseSplitWriteStatement(SplitWriteStatement object)
+	{
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Split Target</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Split Target</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseSplitTarget(SplitTarget object)
 	{
 		return null;
 	}

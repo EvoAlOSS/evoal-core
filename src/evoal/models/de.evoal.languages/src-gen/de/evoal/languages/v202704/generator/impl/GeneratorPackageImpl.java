@@ -38,7 +38,10 @@ import de.evoal.languages.v202704.generator.GeneratorModule;
 import de.evoal.languages.v202704.generator.GeneratorPackage;
 import de.evoal.languages.v202704.generator.PipelineDefinition;
 import de.evoal.languages.v202704.generator.PipelineStep;
+import de.evoal.languages.v202704.generator.SplitTarget;
+import de.evoal.languages.v202704.generator.SplitWriteStatement;
 import de.evoal.languages.v202704.generator.Step;
+import de.evoal.languages.v202704.generator.WriteStatement;
 
 import de.evoal.languages.v202704.mll.MllPackage;
 
@@ -103,7 +106,28 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	private EClass writeStatementEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	private EClass applyStatementEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass splitWriteStatementEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass splitTargetEClass = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -343,6 +367,50 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
+	public EClass getWriteStatement()
+	{
+		return writeStatementEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getWriteStatement_Count()
+	{
+		return (EReference)writeStatementEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWriteStatement_All()
+	{
+		return (EAttribute)writeStatementEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getWriteStatement_Pipelines()
+	{
+		return (EReference)writeStatementEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getApplyStatement()
 	{
 		return applyStatementEClass;
@@ -365,9 +433,9 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getApplyStatement_Count()
+	public EClass getSplitWriteStatement()
 	{
-		return (EReference)applyStatementEClass.getEStructuralFeatures().get(1);
+		return splitWriteStatementEClass;
 	}
 
 	/**
@@ -376,9 +444,9 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EAttribute getApplyStatement_All()
+	public EReference getSplitWriteStatement_Scheme()
 	{
-		return (EAttribute)applyStatementEClass.getEStructuralFeatures().get(2);
+		return (EReference)splitWriteStatementEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -387,9 +455,42 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 	 * @generated
 	 */
 	@Override
-	public EReference getApplyStatement_Pipelines()
+	public EReference getSplitWriteStatement_Targets()
 	{
-		return (EReference)applyStatementEClass.getEStructuralFeatures().get(3);
+		return (EReference)splitWriteStatementEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getSplitTarget()
+	{
+		return splitTargetEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSplitTarget_File()
+	{
+		return (EAttribute)splitTargetEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getSplitTarget_Share()
+	{
+		return (EReference)splitTargetEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -440,11 +541,21 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 		createEReference(concreteStepEClass, CONCRETE_STEP__READS);
 		createEReference(concreteStepEClass, CONCRETE_STEP__WRITES);
 
+		writeStatementEClass = createEClass(WRITE_STATEMENT);
+		createEReference(writeStatementEClass, WRITE_STATEMENT__COUNT);
+		createEAttribute(writeStatementEClass, WRITE_STATEMENT__ALL);
+		createEReference(writeStatementEClass, WRITE_STATEMENT__PIPELINES);
+
 		applyStatementEClass = createEClass(APPLY_STATEMENT);
 		createEAttribute(applyStatementEClass, APPLY_STATEMENT__FILE);
-		createEReference(applyStatementEClass, APPLY_STATEMENT__COUNT);
-		createEAttribute(applyStatementEClass, APPLY_STATEMENT__ALL);
-		createEReference(applyStatementEClass, APPLY_STATEMENT__PIPELINES);
+
+		splitWriteStatementEClass = createEClass(SPLIT_WRITE_STATEMENT);
+		createEReference(splitWriteStatementEClass, SPLIT_WRITE_STATEMENT__SCHEME);
+		createEReference(splitWriteStatementEClass, SPLIT_WRITE_STATEMENT__TARGETS);
+
+		splitTargetEClass = createEClass(SPLIT_TARGET);
+		createEAttribute(splitTargetEClass, SPLIT_TARGET__FILE);
+		createEReference(splitTargetEClass, SPLIT_TARGET__SHARE);
 	}
 
 	/**
@@ -486,7 +597,9 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 		stepEClass.getESuperTypes().add(theExpressionsPackage.getLiteral());
 		pipelineStepEClass.getESuperTypes().add(this.getStep());
 		concreteStepEClass.getESuperTypes().add(this.getStep());
-		applyStatementEClass.getESuperTypes().add(theExecutionPackage.getStatement());
+		writeStatementEClass.getESuperTypes().add(theExecutionPackage.getStatement());
+		applyStatementEClass.getESuperTypes().add(this.getWriteStatement());
+		splitWriteStatementEClass.getESuperTypes().add(this.getWriteStatement());
 
 		// Initialize classes and features; add operations and parameters
 		initEClass(generatorModuleEClass, GeneratorModule.class, "GeneratorModule", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -508,11 +621,21 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 		initEReference(getConcreteStep_Reads(), theExpressionsPackage.getTypeDefinitionReference(), null, "reads", null, 0, -1, ConcreteStep.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 		initEReference(getConcreteStep_Writes(), theExpressionsPackage.getTypeDefinitionReference(), null, "writes", null, 0, -1, ConcreteStep.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 
+		initEClass(writeStatementEClass, WriteStatement.class, "WriteStatement", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getWriteStatement_Count(), theExpressionsPackage.getExpression(), null, "count", null, 0, 1, WriteStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWriteStatement_All(), ecorePackage.getEBoolean(), "all", null, 0, 1, WriteStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getWriteStatement_Pipelines(), this.getPipelineDefinition(), null, "pipelines", null, 0, -1, WriteStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, !IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
 		initEClass(applyStatementEClass, ApplyStatement.class, "ApplyStatement", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getApplyStatement_File(), ecorePackage.getEString(), "file", null, 0, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getApplyStatement_Count(), theExpressionsPackage.getExpression(), null, "count", null, 0, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getApplyStatement_All(), ecorePackage.getEBoolean(), "all", null, 0, 1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getApplyStatement_Pipelines(), this.getPipelineDefinition(), null, "pipelines", null, 0, -1, ApplyStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, !IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(splitWriteStatementEClass, SplitWriteStatement.class, "SplitWriteStatement", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getSplitWriteStatement_Scheme(), theExpressionsPackage.getInstance(), null, "scheme", null, 1, 1, SplitWriteStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getSplitWriteStatement_Targets(), this.getSplitTarget(), null, "targets", null, 1, -1, SplitWriteStatement.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(splitTargetEClass, SplitTarget.class, "SplitTarget", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getSplitTarget_File(), ecorePackage.getEString(), "file", null, 0, 1, SplitTarget.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getSplitTarget_Share(), theExpressionsPackage.getExpression(), null, "share", null, 1, 1, SplitTarget.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -562,7 +685,14 @@ public class GeneratorPackageImpl extends EPackageImpl implements GeneratorPacka
 			   "nullFree", "false"
 		   });
 		addAnnotation
-		  (getApplyStatement_Pipelines(),
+		  (getWriteStatement_Pipelines(),
+		   source,
+		   new String[]
+		   {
+			   "nullFree", "false"
+		   });
+		addAnnotation
+		  (getSplitWriteStatement_Targets(),
 		   source,
 		   new String[]
 		   {

@@ -6,7 +6,7 @@ import { supertypesOf } from '../scope-provider.js';
 import type { TypeChecker } from './type-checker.js';
 import { ALGORITHM } from './types/algorithm.js';
 import { CONSTRAINT_VALIDATION } from './types/constraint-validation.js';
-import { CSV_WRITER, READER, TEMPLATE, WRITER } from './types/data-files.js';
+import { CSV_WRITER, READER, SPLIT_WRITER_DATA, TEMPLATE, WRITER } from './types/data-files.js';
 import { TEST_DATA_LOADER, TRAINING_DATA_LOADER } from './types/data-loaders.js';
 import { GIVEN_BLOCKS } from './types/given-blocks.js';
 import {
@@ -18,6 +18,7 @@ import {
 import { MEMORY_MODEL_READER } from './types/memory-model-reader.js';
 import { MIXED_FUNCTION } from './types/mixed-function.js';
 import { PREPARATION_STEP } from './types/preparation-step.js';
+import { SPLIT_SCHEME_DATA, SPLIT_WRITER } from './types/split.js';
 import { SURROGATE } from './types/surrogate.js';
 import { TREE_MEASURES } from './types/tree-measures.js';
 
@@ -36,6 +37,9 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     MODEL_PREDICTION,
     PREPARATION_STEP,
     READER,
+    SPLIT_SCHEME_DATA,
+    SPLIT_WRITER,
+    SPLIT_WRITER_DATA,
     SURROGATE,
     TEMPLATE,
     TEST_DATA_LOADER,

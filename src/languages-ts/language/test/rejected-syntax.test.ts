@@ -439,6 +439,49 @@ const CASES: SyntaxCase[] = [
         ]
     },
     {
+        // #405: a write statement splits its rows into several files
+        situation: 'a write statement that splits its rows',
+        fileName: 'test.generator',
+        module: 'module test { begin %s end }',
+        accepted: [
+            "write all samples from executing [p] split with 'random-split' {} "
+                + 'into "a.csv" with 0.8, "b.csv" with 0.2;',
+            "write 10 samples from executing [p, 'q'] split with 'ordered-split' { groups := data 'g'; } "
+                + 'into "a.csv" with 1/2, "b.csv" with 1/2;',
+            "write n samples from executing [p] split with 'random-split' {} into \"a\" with s, \"b\" with 1 - s;",
+            'write "a.csv" with 10 samples from executing [p];'
+        ],
+        rejected: [
+            "write all samples from executing [p] split with 'random-split' {};",
+            "write all samples from executing [p] split with 'random-split' {} into \"a.csv\", \"b.csv\";",
+            "write all samples from executing [p] into \"a.csv\" with 0.5, \"b.csv\" with 0.5;",
+            "write samples from executing [p] split with 'random-split' {} into \"a\" with 0.5, \"b\" with 0.5;",
+            "write all samples from executing [p] split with 'random-split' {} into a with 0.5, b with 0.5;",
+            "write all samples split with 'random-split' {} into \"a\" with 0.5, \"b\" with 0.5;",
+            // the file of the single form and the targets of the split
+            "write \"a.csv\" with all samples from executing [p] split with 'random-split' {} "
+                + 'into "b.csv" with 0.5, "c.csv" with 0.5;',
+            "write all samples from executing [p] split with 'random-split' {} "
+                + 'into "a.csv" with 0.5 "b.csv" with 0.5;'
+        ]
+    },
+    {
+        // #405: 'split' and 'into' are keywords of the generator language, so names only in quotes
+        situation: 'the keywords of the split as names in the generator language',
+        fileName: 'test.generator',
+        module: 'module test { pipeline %s [ ] begin end }',
+        accepted: ["'split'", "'into'", 'splits', 'intoo'],
+        rejected: ['split', 'into']
+    },
+    {
+        // #405: the MLL imports the statements of the generator language, so its keywords are names only in quotes
+        situation: 'the keywords of the split as names in the MLL',
+        fileName: 'test.mll',
+        module: `module test { ${LEARNING_TASK} specify model %s {} }`,
+        accepted: ["'split'", "'into'"],
+        rejected: ['split', 'into']
+    },
+    {
         // #397: an array of steps is a whole argument of a call statement, it is no expression
         situation: 'a statement of the MLL',
         fileName: 'test.mll',

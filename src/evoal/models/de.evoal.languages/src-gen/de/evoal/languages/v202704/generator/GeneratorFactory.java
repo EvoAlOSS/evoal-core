@@ -69,6 +69,24 @@ public interface GeneratorFactory extends EFactory
 	ApplyStatement createApplyStatement();
 
 	/**
+	 * Returns a new object of class '<em>Split Write Statement</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Split Write Statement</em>'.
+	 * @generated
+	 */
+	SplitWriteStatement createSplitWriteStatement();
+
+	/**
+	 * Returns a new object of class '<em>Split Target</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Split Target</em>'.
+	 * @generated
+	 */
+	SplitTarget createSplitTarget();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

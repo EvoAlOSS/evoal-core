@@ -1,6 +1,8 @@
 import "definitions" from 'de.evoal.core.math';
 import "definitions" from 'de.evoal.pipeline.base';
 import "definitions" from 'de.evoal.core.base';
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.pipeline.split';
 
 module 'de.evoal.pipeline.io' {
     /**
@@ -34,6 +36,47 @@ module 'de.evoal.pipeline.io' {
          *   generate in 'de.evoal.pipeline.base').
          */
         filename : string;
+    }
+
+    /**
+     * Sink that divides the rows among several files with a split scheme, the sink of
+     *   <code>write ... split with ... into ...</code> (see 'generate-split' in 'de.evoal.pipeline.base'). It
+     *   writes the features of the step's reads, in the order of reads, and the extension of each file selects
+     *   its format (json, csv, arff). A step without reads is an error, and structured data (models) cannot be
+     *   written. It holds all rows in memory and, when the stream has ended, assigns every row to one file and
+     *   writes the files. So a file is created only when the rows are assigned: an error of the split, e.g. a
+     *   group with two strata, stops the run before a file exists. Two targets whose names are the same file
+     *   after their variables stop the run as well. A file that gets no row has only its header, with a warning.
+     */
+    type 'split-writer' extends Sink {
+        /**
+         * The files and their shares of the rows, at least two. The shares add up to 1.
+         */
+        @MinimumNumberOfElements { bound := 2; }
+        targets : array instance 'split-target';
+
+        /**
+         * How the rows are divided, e.g. 'random-split' {}.
+         */
+        scheme : instance 'split-scheme';
+    }
+
+    /**
+     * A file of 'split-writer' and its share of the rows.
+     */
+    type 'split-target' {
+        /**
+         * Name of the file to write, possibly with variables, e.g. "test-${i:2}.csv" (see generate in
+         *   'de.evoal.pipeline.base').
+         */
+        filename : string;
+
+        /**
+         * The share of the rows, or of the groups if the scheme has groups, e.g. 0.2.
+         */
+        @LowerBoundary { boundary := 0; inclusive := false; }
+        @UpperBoundary { boundary := 1; }
+        share : real;
     }
 
     /**

@@ -45,8 +45,7 @@ async function learningDiagnostics(sections: string, statements: string): Promis
 describe('given a pipeline of a section of an MLL file', () => {
     const statements = [
         "'execute'([pipeline 'validation']);",
-        "'execute'('validation');",
-        "write \"a.csv\" with all samples from executing ['validation'];"
+        "'execute'('validation');"
     ];
 
     test.each(statements)('%s has no warning if the file has the section', async statement => {
@@ -73,5 +72,34 @@ describe('given a pipeline of a section of an MLL file', () => {
 
         // then
         expect(diagnostics).toEqual([]);
+    });
+});
+
+describe('given a write in an MLL file', () => {
+    // #405: the training runs no write, so an MLL file cannot use one
+    test.each([
+        "write \"a.csv\" with all samples from executing ['validation'];",
+        "write all samples from executing ['validation'] split with 'random-split' {} "
+        + 'into "a.csv" with 0.5, "b.csv" with 0.5;'
+    ])('%s is an error', async statement => {
+        // when
+        const diagnostics = await learningDiagnostics('specify validation steps []', statement);
+
+        // then
+        expect(diagnostics).toContain(
+            "error: An MLL file cannot use 'write'. Only a generator file writes data files with it.");
+    });
+
+    test.each([
+        "write \"a.csv\" with all samples from executing ['validation'];",
+        "write all samples from executing ['validation'] split with 'random-split' {} "
+        + 'into "a.csv" with 0.5, "b.csv" with 0.5;'
+    ])('%s also has a warning for a missing section', async statement => {
+        // when
+        const diagnostics = await learningDiagnostics('specify preparation steps []', statement);
+
+        // then
+        expect(diagnostics).toContain(
+            "warning: The module does not specify validation steps, so the pipeline 'validation' is empty.");
     });
 });

@@ -15,6 +15,8 @@ The `begin`/`end` block of a generator file runs pipelines with `write` and `exe
 |---|---|
 | `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters (built-in `generate`). n is an expression. If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
 | `write "file" with all samples from executing ['p', …];` | the same without the limit (built-in `'generate-all'`): it writes until a finite component has no more rows. A pipeline without one is rejected before the file is created, so the write cannot run forever |
+| `write n samples from executing ['p', …] split with <scheme> into "a.csv" with 0.8, "b.csv" with 0.2;` | the same, but the rows are divided among the files by the split scheme (built-in `'generate-split'`, see "Splitting the rows") |
+| `write all samples from executing ['p', …] split with <scheme> into "a.csv" with 0.8, "b.csv" with 0.2;` | the same without the limit (built-in `'generate-all-split'`) |
 | `execute('p');` | the pipeline `p` once, without a limit and a writer: its first step is the source (e.g. `'reader'`), and the pipeline ends when the source has no more data |
 | `execute([step { … }, pipeline 'p', …]);` | the same with an array of steps instead of a pipeline |
 
@@ -40,6 +42,38 @@ do `'training-data-loader'`, `'test-data-loader'` and `'resample'` of `de.evoal.
 module with structured data writes its results with `execute` and a step `writer` that reads only the
 other data.
 
+### Splitting the rows
+
+`write ... split with <scheme> into "file" with share, …;` divides the rows among two or more files, e.g.
+into training and test data. The shares are fractions that add up to 1 (within 1e-9, so thirds can be
+written as `1/3`). The shares and the file names may use loop variables. The schemes are in
+`de.evoal.pipeline.split`, which the generator file imports:
+
+| Scheme | Divides |
+|---|---|
+| `'random-split'` | at random (hold-out, Arlot and Celisse 2010), from the random stream `de.evoal.pipeline.split.random-split@<path>`, so `EVOAL_SEED` repeats a split |
+| `'ordered-split'` | in the order of the stream: the first rows to the first file, e.g. the last cases of a process as test data (temporal split, Teinemaa et al. 2019) |
+
+Both schemes have `groups := data 'g';`: the rows with the same value of `g` (e.g. the events of a case)
+stay in one file, and the shares count groups instead of rows. `'random-split'` also has
+`strata := data 's';`: every file gets its share of every value of `s`. All rows of a group need the same
+stratum. The numbers of a file and of each stratum in it are the exact shares rounded down or up, and
+the numbers of the files are those of Hamilton's method (largest remainder) where a controlled rounding
+of the strata allows it (Cox and Ernst 1982, a small max-flow in `SplitRounding`). A stratum with fewer
+groups or rows than files and a file without rows (only its header) get a warning.
+
+`GeneratorDSLConverter` passes the files, the shares and the pipelines to the function, whose last
+pipeline `'split-to-files'` has one step `'split-writer'` of `de.evoal.pipeline.io` with the targets and
+the scheme. The function writes the shares into its targets. The step checks them when it is created,
+holds all rows until the stream ends, assigns them and creates the files. So every error of the split
+stops the run before a file exists: shares that do not add up, two names of one file (also names that
+differ only in case), a group with two strata, a row without a value of `groups` or `strata`.
+`'split-writer'` is also a step of `execute`, with
+`targets := ['split-target' { filename := "…"; share := 0.8; }, …]; scheme := …;` and the data it writes
+in its `reads`. A scheme with `groups` needs `write all samples`, since a limit can end in the middle of a
+group. The Langium checks report what is known before the run, including `write` in an MLL file, which
+the training does not run.
+
 `execute` refers to its pipeline, `execute('p');`, or names it with a string, `execute("p");`.
 `ExecutionDSLConverter` turns the string into a reference to the converted pipeline, so an unknown
 name is rejected before the program runs. It converts the steps of an array like those of a
@@ -48,7 +82,7 @@ with the first component behind them.
 
 Every run records its provenance in `provenance/<generator file>/` of the execution folder
 (`RunRecord` of core, written by core's main class after the run): `environment.json`,
-`files.json` (configuration files, the files of `reader`, `writer`, `template` and `'csv-writer'`
+`files.json` (configuration files, the files of `reader`, `writer`, `'split-writer'`, `template` and `'csv-writer'`
 and every file that `'memory-model-reader'` opens, with their SHA-256) and copies of the configuration files. `PipelineRunner` writes the literature
 of the pipelines' components and of the functions that the program calls into the same folder
 (`citations.bib`, `ConfigurationLiterature` of core over the pipeline, execution and expression
@@ -172,7 +206,8 @@ set once per execution (`write` or `execute`); a later execution replaces it.
 | `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'`; distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`; point sets `'random-points'`, `'sobol-sequence'`; randomisations `'no-randomisation'`, `'random-shift'`; copulas `'independence-copula'`, `'gaussian-copula'` |
 | `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1`, `zdt2` |
 | `de.evoal.pipeline.sequences` | `'sequence-generator'` (processor) with `'expression-based-sequence'` |
-| `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `template` and `'csv-writer'` |
+| `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `'split-writer'`, `template` and `'csv-writer'` |
+| `de.evoal.pipeline.split` | split schemes `'random-split'` and `'ordered-split'` of `'split-writer'` and of `write ... split with` |
 | `de.evoal.pipeline.statistics` | sink `'correlation-estimation'` |
 | `de.evoal.pipeline.misc` | `constants`, `limit`, filters `'condition-filter'`, `'constraint-validation'` and `'rejection-sampling'` |
 | `de.evoal.pipeline.optimisation` | `'benchmark-function'`: the benchmarks as optimisation function of a search. `'memory-model-reader'` (source) and `'tree-measures'` (processor) for the candidates of finished runs |
@@ -372,6 +407,7 @@ nested values are rejected; an empty list writes an empty file.
 | `generator-timeseries` | sequences |
 | `generator-constraints` | keeping the samples that satisfy the DDL constraints (`'constraint-validation'`) |
 | `generator-sample-counts` | training and test data of several sizes with a loop over the sample count |
+| `generator-split` | the events of cases split into training and test data at random, with the cases as groups and their outcome as strata, and in their order |
 | `generator-rejection-sampling` | data with the density 2x by rejection sampling (`'rejection-sampling'`) |
 | `generator-sobol-sequence` | evenly covering data from a randomly shifted Sobol' sequence, compared with uniform data |
 | `generator-gaussian-copula` | a normal and a log-normal variable coupled by a Gaussian copula on Sobol' points; Pearson vs. Spearman |

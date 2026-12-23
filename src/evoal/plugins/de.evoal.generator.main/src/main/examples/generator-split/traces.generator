@@ -1,0 +1,32 @@
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.io';
+import "definitions" from 'de.evoal.pipeline.split';
+
+import "data" from 'traces';
+
+module traces {
+    /**
+     * Reads the events of 20 cases, ordered by the start of their case.
+     */
+    pipeline 'events' [
+        step {
+            component 'reader' {
+                filename := "traces.csv";
+            }
+
+            writes [data 'trace', data 'event', data 'duration', data 'outcome'];
+        }
+    ]
+
+    begin
+        // a random split: the events of a case stay together, and both files get their share of the late cases
+        write all samples from executing ['events']
+            split with 'random-split' { groups := data 'trace'; strata := data 'outcome'; }
+            into "output/training.csv" with 0.7, "output/test.csv" with 0.3;
+
+        // a temporal split: the first cases for training, the last ones for testing
+        write all samples from executing ['events']
+            split with 'ordered-split' { groups := data 'trace'; }
+            into "output/earlier.csv" with 0.8, "output/later.csv" with 0.2;
+    end
+}
