@@ -160,7 +160,9 @@ reads only the search variables, so the data does not need the outputs.
 
 A plugin adds a model type with:
 
-1. a DL type that extends `surrogate` of `de.evoal.surrogate.ml`,
+1. a DL type that extends `surrogate` of `de.evoal.surrogate.ml`, or for a model that predicts
+   outputs of at least cardinal scale `regression`, or `'single-output-regression'` if it predicts
+   exactly one output,
 2. a learner, the bean `<qualified type name>-learner` (`ModelLearner`, usually a subclass of
    `AbstractModelLearner`), that collects the rows (`add`) and returns the trained
    `ModelFunction`,

@@ -403,7 +403,7 @@ module de.evoal.surrogate.smile.ml {
     @Literature { keys := ["smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential",
                            "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm"]; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
-    type 'epsilon-svr' extends surrogate {
+    type 'epsilon-svr' extends 'single-output-regression' {
         /**
          * The soft margin penalty parameter C > 0: the weight of the training errors outside
          *   the ε-tube against the flatness of the model. A larger C fits the training data more
@@ -441,11 +441,11 @@ module de.evoal.surrogate.smile.ml {
     /**
      * Gaussian process regression (kriging): the kernel is the covariance of the modelled
      *   function, and the prediction at a point is the mean of the function given the training
-     *   data. It models a single output. With 'iterations' > 0 the hyperparameters of the
-     *   kernel (e.g. the length scale σ of a Gaussian kernel) and the noise are fitted by
-     *   maximising the log marginal likelihood of the training data (Rasmussen and Williams
-     *   2006, section 5.4.1), starting from the configured values. The model file stores the
-     *   fitted values.<br/>
+     *   data. It models a single output ('single-output-regression'). With 'iterations' > 0
+     *   the hyperparameters of the kernel (e.g. the length scale σ of a Gaussian kernel) and the
+     *   noise are fitted by maximising the log marginal likelihood of the training data
+     *   (Rasmussen and Williams 2006, section 5.4.1), starting from the configured values. The
+     *   model file stores the fitted values.<br/>
      * The process learns on the data as the preparation steps leave them. The prior has the
      *   mean 0 and, with a stationary kernel (Gaussian, Laplacian, Matérn, Pearson), the
      *   variance 1 (Rasmussen and Williams 2006, eqs. 2.31 and 5.1). The output should
@@ -461,7 +461,7 @@ module de.evoal.surrogate.smile.ml {
         message := "the fit moves 'noise' into [1e-10, 1e5]";
         severity := Severity.warning;
     }
-    type 'gaussian-process' extends surrogate {
+    type 'gaussian-process' extends 'single-output-regression' {
         /**
          * The covariance function of the modelled function.
          */
@@ -519,8 +519,8 @@ module de.evoal.surrogate.smile.ml {
      *   bounds form a prediction interval that holds a new observation with the probability
      *   'coverage'. Its width follows the noise of the data, e.g. wide where the output
      *   scatters. The three values are sorted at every point, so the bounds do not cross. The
-     *   model has a single output. Its model file is an ONNX file ('.onnx') with the outputs
-     *   y, y.lower and y.upper for the output y.<br/>
+     *   model has a single output ('single-output-regression'). Its model file is an ONNX file
+     *   ('.onnx') with the outputs y, y.lower and y.upper for the output y.<br/>
      * <br/>
      * Each model starts with a constant and adds one tree at a time. A tree is fitted to the
      *   negative gradient of the loss of the model so far, on a random sample of the training
@@ -532,7 +532,7 @@ module de.evoal.surrogate.smile.ml {
     @Literature { keys := ["friedman2001greedy", "friedman2002stochastic", "koenker1978regression",
                            "chernozhukov2010quantile"]; }
     @RequiresScale { minimum := 'measurement-scale.ordinal'; features := 'model-inputs'; }
-    type 'gradient-boosting' extends surrogate {
+    type 'gradient-boosting' extends 'single-output-regression' {
         /**
          * The prediction of the model. With mean the trees minimise the squared error (good
          *   for data without outliers). With median the trees fit the 0.5 quantile (robust

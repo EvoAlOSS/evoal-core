@@ -27,7 +27,7 @@ module de.evoal.surrogate.knn.ml {
      */
     @Literature { keys := ["cover1968estimation", "hastie2009elements"]; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
-    type knn extends surrogate {
+    type knn extends regression {
         /**
          * The number of neighbours to take into account.
          */

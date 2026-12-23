@@ -25,17 +25,14 @@ module de.evoal.surrogate.simple.ml {
      *   training stops with an error. An input or an output of a training row without a value, or
      *   with one that is not a finite number, is an error as well, and so is such an input in a
      *   prediction.<br/>
-     * For several outputs, a 'multi-model' has a part with one input and one output per output.
+     * For several outputs, a 'multi-model' has a part with one input and one output per output. That
+     *   the model predicts exactly one output and needs an output of at least cardinal scale comes
+     *   from 'single-output-regression'.
      */
     @MultiVariateConstraint { 'expression' := count('model-inputs') = 1;
                               message := "it predicts from exactly one input"; }
-    @MultiVariateConstraint { 'expression' := count(path "../outputs") = 1
-                                  OR !exists(path "../outputs")
-                                     AND (count(path "/task/outputs") = 1
-                                          OR count(path "//[model-learner]/output-features") = 1);
-                              message := "it predicts exactly one output"; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-inputs'; }
-    abstract type 'simple-regression' extends surrogate {
+    abstract type 'simple-regression' extends 'single-output-regression' {
     }
 
     /**

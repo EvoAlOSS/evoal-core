@@ -392,12 +392,13 @@ describe("given the @Requires of the correlation-aware operators (de.evoal.optim
 
 describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
     /**
-     * @returns The diagnostics of an MLL module with the model, whose input 'x' is of the scale.
+     * @returns The diagnostics of an MLL module with the model, whose input 'x' is of the scale, and with the outputs.
      */
-    async function modelDiagnostics(model: string, inputScale = 'quotient'): Promise<string[]> {
+    async function modelDiagnostics(model: string, inputScale = 'quotient', outputs = "'y'"): Promise<string[]> {
         workspace.write({
             ...OPERATORS_AND_KERNELS,
-            'kernels.ddl': `module 'kernels' { data: ${inputScale} real data 'x'; quotient real data 'y'; }`,
+            'kernels.ddl': `module 'kernels' { data: ${inputScale} real data 'x'; quotient real data 'y'; `
+                           + "quotient real data 'z'; }",
             'test.mll': `
                 import "definitions" from 'de.evoal.surrogate.ml';
                 import "definitions" from 'de.evoal.surrogate.smile.ml';
@@ -405,7 +406,7 @@ describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
                 module 'test' {
                     specify learning-task {
                         input features 'x'
-                        output features 'y'
+                        output features ${outputs}
                         learning from [ "training.csv" ]
                         serialise to "model.pson"
                     }
@@ -601,6 +602,15 @@ describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
         // then
         expect(diagnostics).toEqual(["error: 'gaussian-process' needs data of at least cardinal scale, but 'x' is "
                                      + 'ordinal.']);
+    });
+
+    test("a 'gaussian-process' with two outputs is an error", async () => {
+        // when
+        const diagnostics = await modelDiagnostics(process("gaussian { 'σ' := 0.2; }", 100), 'quotient', "'y', 'z'");
+
+        // then
+        expect(diagnostics).toEqual(["error: 'gaussian-process' violates a constraint: it predicts exactly one "
+                                     + 'output.']);
     });
 });
 

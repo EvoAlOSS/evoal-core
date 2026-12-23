@@ -98,7 +98,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential", "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm", "han2012datapreprocessing", "rasmussen2006gaussian", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls" ],
+  "citations" : [ "berger2024evoal", "smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential", "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm", "borchani2015survey", "spyromitrosxioufis2016multi", "hastie2009elements", "mccullagh1980regression", "han2012datapreprocessing", "rasmussen2006gaussian", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

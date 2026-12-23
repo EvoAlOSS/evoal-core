@@ -38,8 +38,10 @@ module de.evoal.surrogate.ml {
 
     /**
      * A model whose parts are models of their own, each for some of the outputs of the learning
-     *   task, e.g. a Gaussian process for one output and gradient boosting for another. Most
-     *   models learn one output, so a learning task with several outputs needs a part per output.
+     *   task, e.g. a Gaussian process for one output and gradient boosting for another. A
+     *   'single-output-regression' learns one output, so a learning task with several outputs needs
+     *   a part per output for it. With one part per output, this is the single-target method of
+     *   problem transformation (Borchani et al. 2015, Spyromitros-Xioufis et al. 2016).
      *   The model predicts every output with its part. The predictive standard deviation and the
      *   prediction interval of an output come from its part, if the part has them. The
      *   preparation steps of the learning task are shared by all parts.
@@ -47,6 +49,7 @@ module de.evoal.surrogate.ml {
      * The model file holds all parts: a part that can be stored as PSON as its state, otherwise
      *   (e.g. gradient boosting) as its ONNX model. The multi-model itself is stored as PSON.
      */
+    @Literature { keys := ["borchani2015survey", "spyromitrosxioufis2016multi"]; }
     type 'multi-model' extends surrogate {
         /**
          * The parts of the model.
@@ -71,6 +74,29 @@ module de.evoal.surrogate.ml {
      *   constant imports.
      */
     const path 'model-outputs' := path "../outputs otherwise (..)+[model-learner]/output-features otherwise //[model-learner]/output-features otherwise /task/outputs";
+
+    /**
+     * Base type of the regressions, the models that predict outputs of at least cardinal scale. Regression in the sense
+     *   of machine learning: the outputs are quantitative (Hastie, Tibshirani and Friedman 2009, §2.2). Classification
+     *   and ordinal regression (McCullagh 1980) are not regression in this sense. A module with a subtype imports
+     *   'de.evoal.surrogate.pipeline' for the type 'model-learner'.
+     */
+    @Literature { keys := ["hastie2009elements", "mccullagh1980regression"]; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := 'model-outputs'; }
+    abstract type regression extends surrogate {
+    }
+
+    /**
+     * Base type of the regressions that predict exactly one output (single-output regression, Borchani et al. 2015).
+     *   Also called single-target regression (Spyromitros-Xioufis et al. 2016). For several outputs, a 'multi-model'
+     *   has a part per output. A module with a subtype imports 'de.evoal.surrogate.pipeline' for the type
+     *   'model-learner'.
+     */
+    @Literature { keys := ["borchani2015survey", "spyromitrosxioufis2016multi"]; }
+    @MultiVariateConstraint { 'expression' := count('model-outputs') = 1;
+                              message := "it predicts exactly one output"; }
+    abstract type 'single-output-regression' extends regression {
+    }
 
     /**
      * Calculates the coefficient of determination <i>R²</i> of every output feature on the

@@ -6,9 +6,9 @@ training, the preparation steps, the model files and the use of a model in a sea
 
 | DL type | Model | Inputs and outputs |
 |---|---|---|
-| `'epsilon-svr'` | ε support vector regression with a kernel (Smola and Schölkopf 2004) | cardinal inputs, one output |
-| `'gaussian-process'` | Gaussian process regression (kriging) with a kernel and a predictive standard deviation (Rasmussen and Williams 2006) | cardinal inputs, one output |
-| `'gradient-boosting'` | gradient boosting with regression trees and a prediction interval from quantile regression (Friedman 2001) | ordinal inputs, one output |
+| `'epsilon-svr'` | ε support vector regression with a kernel (Smola and Schölkopf 2004) | cardinal inputs, one cardinal output |
+| `'gaussian-process'` | Gaussian process regression (kriging) with a kernel and a predictive standard deviation (Rasmussen and Williams 2006) | cardinal inputs, one cardinal output |
+| `'gradient-boosting'` | gradient boosting with regression trees and a prediction interval from quantile regression (Friedman 2001) | ordinal inputs, one cardinal output |
 
 For several outputs, use a `'multi-model'` with a part per output.
 

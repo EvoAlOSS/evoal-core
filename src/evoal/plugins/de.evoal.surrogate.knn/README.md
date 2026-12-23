@@ -54,7 +54,8 @@ specify preparation steps [
 ```
 
 The inputs need the measurement scale `'cardinal'` (`@RequiresScale`), since a distance between
-categories has no meaning.
+categories has no meaning. The outputs need it as well, since the model averages their values: a
+`knn` is a `regression` of `de.evoal.surrogate.ml`.
 
 ## Training rows
 
