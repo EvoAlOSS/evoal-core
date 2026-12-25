@@ -1,26 +1,11 @@
 import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
 
 /**
- * Terminals and functions that cannot be evaluated: an input declared as a subtype of
- *   'variable', a constant without a real 'value' and a function without an operation.
+ * A function that cannot be evaluated, since the library has no operation for it. The language
+ *   rejects a subtype of 'variable' and a constant without a real 'value', so the tests declare
+ *   them in Java (Expressions.declare).
  */
 module 'de.evoal.optimisation.gp.test.broken' {
-    /**
-     * An input declared as a subtype of 'variable', as before the inputs were attributes of the
-     *   type of the problem data.
-     */
-    type x0 extends variable {}
-
-    /**
-     * A constant with an integer value.
-     */
-    type 'integer-constant' extends constant {
-        /**
-         * The value.
-         */
-        'value' : integer;
-    }
-
     /**
      * A function that the library does not know.
      */

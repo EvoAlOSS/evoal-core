@@ -7,14 +7,21 @@ import java.util.Map;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.Module;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
+import de.evoal.languages.v202704.base.definitions.DefinitionsFactory;
+import de.evoal.languages.v202704.base.types.Type;
 import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.dl.DlFactory;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.core.CorePackage;
 import de.evoal.models.v202704.optimisation.model.ModelFactory;
@@ -31,6 +38,16 @@ import de.evoal.optimisation.gp.api.ExpressionTypes;
  */
 public final class Expressions {
     /**
+     * The name of the module of the types that {@link #declare} declares.
+     */
+    public static final String DECLARED_MODULE = "de.evoal.optimisation.gp.test.declared";
+
+    /**
+     * The module of the types that {@link #declare} declares, {@code null} before the first one.
+     */
+    private DefinitionModule declared;
+
+    /**
      * The DL types of all loaded modules by their qualified names.
      */
     private final Map<String, ClassDefinition> definitions = new HashMap<>();
@@ -43,6 +60,11 @@ public final class Expressions {
     private final String module;
 
     /**
+     * The resource set of the loaded modules.
+     */
+    private final ResourceSet resources;
+
+    /**
      * @param resource The test DL module on the class path, e.g.
      *   {@code de/evoal/optimisation/gp/test/terms.dl}.
      */
@@ -50,8 +72,9 @@ public final class Expressions {
         dynamicClasses.registerPackage(CorePackage.eINSTANCE);
         final DefinitionModule loaded = LanguageHelper.loadFromClasspath(resource);
         module = loaded.getName();
+        resources = loaded.eResource().getResourceSet();
 
-        for(final Resource each : loaded.eResource().getResourceSet().getResources()) {
+        for(final Resource each : resources.getResources()) {
             each.getAllContents()
                 .forEachRemaining(this::addIfType);
         }
@@ -91,6 +114,46 @@ public final class Expressions {
         constant.eSet(constant.eClass().getEStructuralFeature(ExpressionTypes.VALUE), value);
 
         return constant;
+    }
+
+    /**
+     * @return A DL attribute of the type, for {@link #declare}.
+     */
+    public static AttributeDefinition attribute(final String name, final Type type) {
+        final AttributeDefinition attribute = DefinitionsFactory.eINSTANCE.createAttributeDefinition();
+        attribute.setName(name);
+        attribute.setType(type);
+
+        return attribute;
+    }
+
+    /**
+     * Declares a DL type in the module {@value #DECLARED_MODULE} next to the loaded modules, as a
+     *   DL file would if the language did not reject it, e.g. an input as a subtype of
+     *   {@code variable}. The concrete subtypes of a loaded type include it.
+     *
+     * @param name The name of the type.
+     * @param supertype The qualified name of the loaded DL type that it extends.
+     * @param attributes The attributes that it declares, see {@link #attribute}.
+     * @return The class of the type.
+     */
+    public EClass declare(final String name, final String supertype, final AttributeDefinition... attributes) {
+        if(declared == null) {
+            declared = DlFactory.eINSTANCE.createDefinitionModule();
+            declared.setName(DECLARED_MODULE);
+            final Resource resource = new ResourceImpl(URI.createURI("declared.dl"));
+            resource.getContents().add(declared);
+            resources.getResources().add(resource);
+        }
+
+        final ClassDefinition definition = DefinitionsFactory.eINSTANCE.createClassDefinition();
+        definition.setName(name);
+        definition.setSuperType(definitionOf(supertype));
+        definition.getAttributes().addAll(List.of(attributes));
+        declared.getTypes().add(definition);
+        definitions.put(DECLARED_MODULE + "." + name, definition);
+
+        return dynamicClasses.toEClass(definition);
     }
 
     /**
@@ -150,10 +213,7 @@ public final class Expressions {
      * @return The class of the DL type with the qualified name.
      */
     public EClass type(final String qualifiedName) {
-        final ClassDefinition definition = definitions.get(qualifiedName);
-        if(definition == null) {
-            throw new IllegalArgumentException("Unknown DL type " + qualifiedName + ", known: " + definitions.keySet());
-        }
+        final ClassDefinition definition = definitionOf(qualifiedName);
 
         return dynamicClasses.toEClass(definition);
     }
@@ -173,5 +233,14 @@ public final class Expressions {
            && definition.eContainer() instanceof Module owner) {
             definitions.put(owner.getName() + "." + definition.getName(), definition);
         }
+    }
+
+    private ClassDefinition definitionOf(final String qualifiedName) {
+        final ClassDefinition definition = definitions.get(qualifiedName);
+        if(definition == null) {
+            throw new IllegalArgumentException("Unknown DL type " + qualifiedName + ", known: " + definitions.keySet());
+        }
+
+        return definition;
     }
 }

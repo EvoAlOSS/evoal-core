@@ -17,8 +17,8 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
-import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.core.api.utils.Requirements;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -111,8 +111,13 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
     /**
      * @param root The root of an expression.
      * @return The error of the expression on the fitness cases.
+     * @throws IllegalArgumentException if the candidate has no expression, i.e. the root is
+     *   {@code null}.
      */
     double errorOf(final EObject root) {
+        Requirements.requireTrue(root != null,
+                                 () -> "The candidate has no expression in '" + function.getName() + "'.");
+
         final CompiledExpression expression = evaluator.compile(root);
         final double[][] inputs = table.inputs();
         final double[] predictions = new double[table.size()];
@@ -126,6 +131,11 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
         return measure.of(targets, predictions);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if the candidate has no expression in the {@code function}.
+     */
     @Override
     public TypedEObject evaluate(final TypedEObject candidate) {
         final EObject root = (EObject) candidate.eGet(function);
@@ -177,23 +187,18 @@ public class SymbolicRegressionFitness extends OptimisationFunctionImpl {
         return true;
     }
 
-    private static EStructuralFeature numericData(final EStructuralFeature data, final String attribute) {
-        if(!EClassifierHelper.isNumeric(data.getEType())) {
-            throw new IllegalArgumentException("The '" + attribute + "' of " + NAME + " has to be numeric data, but '"
-                                               + data.getName() + "' is " + data.getEType().getName() + ".");
-        }
-
-        return data;
-    }
-
+    /**
+     * @return The objective that gets the error. That it is real data, the annotation
+     *   {@code @RequiresRepresentation} of the DL type checks when the configuration is loaded.
+     */
     private EStructuralFeature objectiveOf(final EObject configuration) {
         final EStructuralFeature errorData = helper.lookup(configuration, "error");
-        final String message = "The 'error' of " + NAME + " has to be optimisation data, but '" + errorData.getName()
+        final String errorName = errorData.getName();
+        final String message = "The 'error' of " + NAME + " has to be optimisation data, but '" + errorName
                                + "' is not.";
-        final EStructuralFeature objective = optimisationSpace.find(errorData.getName())
-                                                              .orElseThrow(() -> new IllegalArgumentException(message));
 
-        return numericData(objective, "error");
+        return optimisationSpace.find(errorName)
+                                .orElseThrow(() -> new IllegalArgumentException(message));
     }
 
     /**

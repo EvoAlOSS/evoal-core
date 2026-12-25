@@ -1,0 +1,32 @@
+import "definitions" from 'de.evoal.core.constraints';
+import "definitions" from 'de.evoal.optimisation.gp.genetic-programming';
+
+/**
+ * The input and the constant of the expressions of the configurations of 'symbolic-regression-fitness'.
+ */
+module 'de.evoal.optimisation.gp.test.fitness.expressions' {
+    /**
+     * The input of the fitness cases.
+     */
+    type 'regression-inputs' {
+        /**
+         * The only input.
+         */
+        @LowerBoundary { boundary := -10.0; }
+        @UpperBoundary { boundary := 10.0; }
+        x0 : real;
+    }
+
+    /**
+     * An ephemeral random constant.
+     */
+    type 'c' extends constant {
+        /**
+         * The value of the constant.
+         */
+        @Scale { scale := 'measurement-scale.cardinal'; }
+        @LowerBoundary { boundary := -5.0; }
+        @UpperBoundary { boundary := 5.0; }
+        'value' : real;
+    }
+}

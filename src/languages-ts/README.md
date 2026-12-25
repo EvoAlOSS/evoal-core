@@ -252,7 +252,19 @@ name can be the misspelled one of the attribute.
   data once: the data of the steps of the module for a `write`, the `reads` of the step for a
   `'split-writer'` (`src/checks/types/split.ts`). Each `constraint` of the DDL
   modules of the data that a step with `'constraint-validation'` reads compares only read data and is
-  no equality, since generated data almost never satisfies one exactly.
+  no equality, since generated data almost never satisfies one exactly. The `model` of
+  `'uses-variable'` and the `function` of `'symbolic-regression-fitness'` are data of instance
+  `'expression'` or of a subtype (`src/checks/types/genetic-programming.ts`).
+- The rules for the subtypes of one DL type that no annotation can express (`DEFINITION_CHECKERS`,
+  also in `src/checks/type-checkers.ts`), reported in the DL file that declares the subtype. A
+  constant type of genetic programming, a subtype of
+  `de.evoal.optimisation.gp.genetic-programming.constant`, has exactly one attribute, a real
+  `'value'`, declared or inherited, and its `'value'` has `@LowerBoundary` and `@UpperBoundary`.
+  Each type is reported for the attributes that it declares, and a concrete type without a
+  `'value'` for that, so that a subtype is not reported again for an inherited attribute. No type
+  extends `de.evoal.optimisation.gp.genetic-programming.variable`, since the inputs are the
+  attributes of the type of the problem data: only a direct subtype is reported
+  (`src/checks/types/genetic-programming.ts`).
 - The name of a model file has an extension, since it names the format: in `serialise to` of an MLL
   file and in the `'model-file'` of `surrogate`, `'trained-model'` and `'model-learner'`
   (`src/checks/model-file-checks.ts`). A dot in the name of a folder starts no extension. An unknown
@@ -506,7 +518,9 @@ To add a check for an annotation:
 
 A rule for one DL type belongs into the DL if an annotation can express it, e.g. `@Excludes` or a
 `@MultiVariateConstraint` with a `message`. Otherwise it is a `TypeChecker` in `src/checks/types/`,
-listed in `TYPE_CHECKERS`.
+listed in `TYPE_CHECKERS`. A rule for the DL types that extend one DL type, e.g. types that the problem
+declares and no configuration instantiates, is a `DefinitionChecker` there, listed in
+`DEFINITION_CHECKERS`.
 
 ## Export of the models
 

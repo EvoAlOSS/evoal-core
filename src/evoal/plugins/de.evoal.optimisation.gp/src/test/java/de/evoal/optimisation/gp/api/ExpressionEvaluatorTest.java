@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
+import de.evoal.languages.v202704.base.definitions.AttributeDefinition;
+import de.evoal.languages.v202704.base.types.IntType;
+import de.evoal.languages.v202704.base.types.TypesFactory;
 
 import de.evoal.optimisation.gp.Expressions;
 
@@ -42,6 +45,15 @@ public class ExpressionEvaluatorTest {
         final EObject x1 = expressions.variable("x1");
 
         return expressions.function(function, x0, x1);
+    }
+
+    /**
+     * @return The attribute {@code 'value' : integer}, which no constant type may have.
+     */
+    private static AttributeDefinition integerValue() {
+        final IntType integer = TypesFactory.eINSTANCE.createIntType();
+
+        return Expressions.attribute(ExpressionTypes.VALUE, integer);
     }
 
     /**
@@ -262,13 +274,13 @@ public class ExpressionEvaluatorTest {
     }
 
     @Nested
-    @DisplayName("given the types of broken.dl: a subtype of variable, an integer constant and a function without "
-                 + "implementation")
+    @DisplayName("given a subtype of variable and an integer constant declared in Java and the function without "
+                 + "implementation of broken.dl")
     class GivenBrokenTypes {
         /**
          * The hint for the subtype of variable after its start.
          */
-        private static final String HINT = " de.evoal.optimisation.gp.test.broken.x0 extends variable, but the "
+        private static final String HINT = " de.evoal.optimisation.gp.test.declared.x0 extends variable, but the "
                                            + "inputs are no subtypes of variable any more: declare them as attributes "
                                            + "of the type of the 'inputs' of the problem data 'symbolic-regression' "
                                            + "('given' in the OL file), and the variable names its input by its "
@@ -280,10 +292,21 @@ public class ExpressionEvaluatorTest {
 
         private final ExpressionEvaluator brokenEvaluator = new ExpressionEvaluator(FUNCTIONS, brokenInputs);
 
+        /**
+         * A constant type with an integer {@code 'value'}, which the language rejects in a DL file.
+         */
+        private final EClass integerConstant = broken.declare("integer-constant", ExpressionTypes.CONSTANT,
+                                                              integerValue());
+
+        /**
+         * An input declared as a subtype of {@code variable}, which the language rejects in a DL
+         *   file.
+         */
+        private final EClass subtype = broken.declare("x0", ExpressionTypes.VARIABLE);
+
         @Test
         public void aSubtypeOfVariableCannotBeCompiled() {
             // given
-            final EClass subtype = broken.test("x0");
             final EObject variable = broken.node(subtype);
 
             // when
@@ -298,8 +321,6 @@ public class ExpressionEvaluatorTest {
         @Test
         public void aSubtypeOfVariableUnknownFunctionsAndConstantsWithoutRealValueAreProblems() {
             // given
-            final EClass subtype = broken.test("x0");
-            final EClass integerConstant = broken.test("integer-constant");
             final EClass sine = broken.test("sine");
             final List<EClass> types = List.of(subtype, integerConstant, sine);
 
@@ -308,7 +329,7 @@ public class ExpressionEvaluatorTest {
 
             // then
             final List<String> expected = List.of("the type" + HINT,
-                                                  "the constant type de.evoal.optimisation.gp.test.broken."
+                                                  "the constant type de.evoal.optimisation.gp.test.declared."
                                                   + "integer-constant needs exactly one real attribute 'value'",
                                                   "the type de.evoal.optimisation.gp.test.broken.sine is neither a "
                                                   + "variable, a constant nor a function");

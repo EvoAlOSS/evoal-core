@@ -48,6 +48,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.gp.Expressions;
 import de.evoal.optimisation.gp.TestCheckers;
+import de.evoal.optimisation.gp.api.ExpressionTypes;
 
 /**
  * The problem data {@code 'symbolic-regression'} ({@link SymbolicRegressionData}) and the fitness
@@ -513,34 +514,22 @@ public class SymbolicRegressionFitnessTest {
     @DisplayName("given the fitness on x0 and x1")
     class Fitness {
         @Test
-        public void bothMeasuresCompareThePredictionsWithTheTargets() throws Exception {
-            // given: the predictions of x0 + 2 * x1 are 5, 4 and 0
-            final String table = "x0,x1,y\n1,2,5\n4,0,6\n-2,1,3\n";
-            final SymbolicRegressionFitness absolute = fitnessWith(prepared("test-inputs", table));
-            final SymbolicRegressionFitness squared = fitnessWith(prepared("test-inputs", table));
-
-            // when
-            absolute.init(configuration("sum-of-absolute-errors", function));
-            squared.init(configuration("mean-squared-error", function));
-
-            // then
-            Assertions.assertEquals(5.0, absolute.errorOf(expression()));
-            Assertions.assertEquals(13.0 / 3.0, squared.errorOf(expression()), 1e-12);
-        }
-
-        @Test
-        public void theErrorIsTheObjective() throws Exception {
+        public void aCandidateWithoutAnExpressionIsRejectedWithItsData() throws Exception {
             // given
-            final SymbolicRegressionFitness fitness = fitnessWith(prepared("test-inputs", "x0,x1,y\n1,1,10\n"));
-            fitness.init(configuration("sum-of-absolute-errors", function));
+            final SymbolicRegressionData data = prepared("test-inputs", "x0,x1,y\n1,1,10\n");
+            final SymbolicRegressionFitness fitness = fitnessWith(data);
+            final EObject configuration = configuration("sum-of-absolute-errors", function);
+            fitness.init(configuration);
             final TypedEObject candidate = searchSpace.newEObject();
-            candidate.eSet(function, expression());
 
             // when
-            final TypedEObject result = fitness.evaluate(candidate);
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> fitness.evaluate(candidate));
 
             // then
-            Assertions.assertEquals(7.0, result.eGet(error));
+            final String functionName = function.getName();
+            final String message = e.getMessage();
+            Assertions.assertEquals("The candidate has no expression in '" + functionName + "'.", message);
         }
 
         @Test
@@ -557,25 +546,11 @@ public class SymbolicRegressionFitnessTest {
         }
 
         @Test
-        public void withoutTheProblemDataTheFitnessStopsAtInit() throws ReflectiveOperationException {
-            // given: the problem of the run gives no 'symbolic-regression'
-            final SymbolicRegressionFitness fitness = fitnessWith(newData());
-
-            // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> fitness.init(configuration("mean-squared-error", function)));
-
-            // then
-            final String message = e.getMessage();
-            Assertions.assertEquals("'symbolic-regression-fitness' needs the problem data 'symbolic-regression', but "
-                                    + "the problem of the run gives none: add given 'symbolic-regression' { inputs := "
-                                    + "...; 'fitness-cases' := ...; 'target' := ...; } to the problem.", message);
-        }
-
-        @Test
         public void aSubtypeOfVariableIsRejectedWithTheHint() throws Exception {
-            // given: expressions of broken.dl, which declares x0 as a subtype of variable
+            // given: expressions of broken.dl and x0 declared in Java as a subtype of variable, which the language
+            // rejects in a DL file
             final Expressions broken = new Expressions("de/evoal/optimisation/gp/test/broken.dl");
+            broken.declare("x0", ExpressionTypes.VARIABLE);
             final EReference brokenFunction = EcoreFactory.eINSTANCE.createEReference();
             brokenFunction.setName("f");
             brokenFunction.setContainment(true);
@@ -594,7 +569,7 @@ public class SymbolicRegressionFitnessTest {
 
             // then
             final String message = e.getMessage();
-            final boolean hasTheHint = message.contains("the type de.evoal.optimisation.gp.test.broken.x0 extends "
+            final boolean hasTheHint = message.contains("the type de.evoal.optimisation.gp.test.declared.x0 extends "
                                                         + "variable, but the inputs are no subtypes of variable any "
                                                         + "more: declare them as attributes of the type of the "
                                                         + "'inputs' of the problem data 'symbolic-regression'");
@@ -602,19 +577,34 @@ public class SymbolicRegressionFitnessTest {
         }
 
         @Test
-        public void theFunctionIsStructuredSearchData() throws Exception {
-            // given
-            final EClass other = EcoreFactory.eINSTANCE.createEClass();
-            final EAttribute x0 = attribute(other, "x0", EcorePackage.Literals.EDOUBLE);
-            final SymbolicRegressionFitness fitness = fitnessWith(newData());
+        public void bothMeasuresCompareThePredictionsWithTheTargets() throws Exception {
+            // given: the predictions of x0 + 2 * x1 are 5, 4 and 0
+            final String table = "x0,x1,y\n1,2,5\n4,0,6\n-2,1,3\n";
+            final SymbolicRegressionFitness absolute = fitnessWith(prepared("test-inputs", table));
+            final SymbolicRegressionFitness squared = fitnessWith(prepared("test-inputs", table));
 
             // when
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> fitness.configure(configuration("mean-squared-error", x0)));
+            absolute.init(configuration("sum-of-absolute-errors", function));
+            squared.init(configuration("mean-squared-error", function));
 
             // then
-            Assertions.assertEquals("The 'function' of 'symbolic-regression-fitness' has to be structured search data, "
-                                    + "but 'x0' is not.", e.getMessage());
+            Assertions.assertEquals(5.0, absolute.errorOf(expression()));
+            Assertions.assertEquals(13.0 / 3.0, squared.errorOf(expression()), 1e-12);
+        }
+
+        @Test
+        public void everyRunUsesItsOwnFitnessCases() throws Exception {
+            // given: two runs of an evaluation, whose files differ
+            final SymbolicRegressionFitness first = fitnessWith(prepared("test-inputs", "x0,x1,y\n1,2,5\n"));
+            final SymbolicRegressionFitness second = fitnessWith(prepared("test-inputs", "x0,x1,y\n1,2,9\n"));
+
+            // when
+            first.init(configuration("sum-of-absolute-errors", function));
+            second.init(configuration("sum-of-absolute-errors", function));
+
+            // then
+            Assertions.assertEquals(0.0, first.errorOf(expression()));
+            Assertions.assertEquals(4.0, second.errorOf(expression()));
         }
 
         @Test
@@ -635,18 +625,18 @@ public class SymbolicRegressionFitnessTest {
         }
 
         @Test
-        public void everyRunUsesItsOwnFitnessCases() throws Exception {
-            // given: two runs of an evaluation, whose files differ
-            final SymbolicRegressionFitness first = fitnessWith(prepared("test-inputs", "x0,x1,y\n1,2,5\n"));
-            final SymbolicRegressionFitness second = fitnessWith(prepared("test-inputs", "x0,x1,y\n1,2,9\n"));
+        public void theErrorIsTheObjective() throws Exception {
+            // given
+            final SymbolicRegressionFitness fitness = fitnessWith(prepared("test-inputs", "x0,x1,y\n1,1,10\n"));
+            fitness.init(configuration("sum-of-absolute-errors", function));
+            final TypedEObject candidate = searchSpace.newEObject();
+            candidate.eSet(function, expression());
 
             // when
-            first.init(configuration("sum-of-absolute-errors", function));
-            second.init(configuration("sum-of-absolute-errors", function));
+            final TypedEObject result = fitness.evaluate(candidate);
 
             // then
-            Assertions.assertEquals(0.0, first.errorOf(expression()));
-            Assertions.assertEquals(4.0, second.errorOf(expression()));
+            Assertions.assertEquals(7.0, result.eGet(error));
         }
 
         @ParameterizedTest
@@ -692,6 +682,38 @@ public class SymbolicRegressionFitnessTest {
             // then
             Assertions.assertTrue(fitness.isThreadSafe());
             Assertions.assertEquals(sequential, parallel);
+        }
+
+        @Test
+        public void theFunctionIsStructuredSearchData() throws Exception {
+            // given
+            final EClass other = EcoreFactory.eINSTANCE.createEClass();
+            final EAttribute x0 = attribute(other, "x0", EcorePackage.Literals.EDOUBLE);
+            final SymbolicRegressionFitness fitness = fitnessWith(newData());
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> fitness.configure(configuration("mean-squared-error", x0)));
+
+            // then
+            Assertions.assertEquals("The 'function' of 'symbolic-regression-fitness' has to be structured search data, "
+                                    + "but 'x0' is not.", e.getMessage());
+        }
+
+        @Test
+        public void withoutTheProblemDataTheFitnessStopsAtInit() throws ReflectiveOperationException {
+            // given: the problem of the run gives no 'symbolic-regression'
+            final SymbolicRegressionFitness fitness = fitnessWith(newData());
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> fitness.init(configuration("mean-squared-error", function)));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("'symbolic-regression-fitness' needs the problem data 'symbolic-regression', but "
+                                    + "the problem of the run gives none: add given 'symbolic-regression' { inputs := "
+                                    + "...; 'fitness-cases' := ...; 'target' := ...; } to the problem.", message);
         }
     }
 }

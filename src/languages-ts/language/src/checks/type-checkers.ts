@@ -1,13 +1,20 @@
 import type { LangiumCoreServices, ValidationAcceptor } from 'langium';
 
-import type { EvoalAstType, Instance } from '../generated/ast.js';
+import type { ClassDefinition, EvoalAstType, Instance } from '../generated/ast.js';
 import { qualifiedNameOf } from '../names.js';
 import { supertypesOf } from '../scope-provider.js';
-import type { TypeChecker } from './type-checker.js';
+import type { DefinitionChecker, TypeChecker } from './type-checker.js';
 import { ALGORITHM } from './types/algorithm.js';
 import { CONSTRAINT_VALIDATION } from './types/constraint-validation.js';
 import { CSV_WRITER, READER, SPLIT_WRITER_DATA, TEMPLATE, WRITER } from './types/data-files.js';
 import { TEST_DATA_LOADER, TRAINING_DATA_LOADER } from './types/data-loaders.js';
+import {
+    CONSTANT_BOUNDARIES,
+    CONSTANT_VALUE,
+    SYMBOLIC_REGRESSION_FITNESS,
+    USES_VARIABLE,
+    VARIABLE_SUBTYPE
+} from './types/genetic-programming.js';
 import { GIVEN_BLOCKS } from './types/given-blocks.js';
 import {
     ASSESSMENT_DATA,
@@ -41,12 +48,23 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     SPLIT_WRITER,
     SPLIT_WRITER_DATA,
     SURROGATE,
+    SYMBOLIC_REGRESSION_FITNESS,
     TEMPLATE,
     TEST_DATA_LOADER,
     TRAINED_MODEL,
     TRAINING_DATA_LOADER,
     TREE_MEASURES,
+    USES_VARIABLE,
     WRITER
+];
+
+/**
+ * The checkers of the rules for the subtypes of one DL type, one line for each.
+ */
+export const DEFINITION_CHECKERS: readonly DefinitionChecker[] = [
+    CONSTANT_BOUNDARIES,
+    CONSTANT_VALUE,
+    VARIABLE_SUBTYPE
 ];
 
 /**
@@ -66,10 +84,23 @@ export function checkTypeOf(instance: Instance, accept: ValidationAcceptor): boo
 }
 
 /**
- * Registers the checks of the DL types with the language.
+ * Checks a DL type with the checkers of its supertypes, not with the checkers of the type itself.
+ */
+export function checkDefinitionOf(definition: ClassDefinition, accept: ValidationAcceptor): void {
+    const supertypes = supertypesOf(definition).slice(1);
+    const names = new Set(supertypes.map(qualifiedNameOf));
+    const checkers = DEFINITION_CHECKERS.filter(checker => names.has(checker.type));
+    for(const checker of checkers) {
+        checker.check(definition, accept);
+    }
+}
+
+/**
+ * Registers the checks of the DL types with the language: those of the instances and those of the subtypes.
  */
 export function registerTypeCheckers(services: LangiumCoreServices): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
+        ClassDefinition: checkDefinitionOf,
         Instance: (instance, accept) => {
             checkTypeOf(instance, accept);
         }

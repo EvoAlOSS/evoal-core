@@ -24,6 +24,10 @@ const SWARM_BOUNDS_TEST = 'src/evoal/plugins/de.evoal.optimisation.pso/src/test/
 const WRAPPERS_TEST = 'src/evoal/plugins/de.evoal.optimisation.ea/src/test/resources'
                              + '/de/evoal/optimisation/ea/test/wrappers';
 
+/** The test configurations of `de.evoal.optimisation.gp` for the data of `'symbolic-regression-fitness'`. */
+const REGRESSION_FITNESS_TEST = 'src/evoal/plugins/de.evoal.optimisation.gp/src/test/resources'
+                                + '/de/evoal/optimisation/gp/test/fitness';
+
 /** The violation of `'linear-decrease'`, which stops decreasing after the run ends. */
 const LINEAR_DECREASE = "18 'linear-decrease' violates 'count(path "
                         + '"/algorithm/stopping-criteria([any-of]/criteria)*[iteration-count]") = 0 '
@@ -63,6 +67,11 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         `64 'linkage-crossover' ${NO_CHROMOSOME_OF_DATA}`,
         `67 'correlation-aware-mutation' ${NO_CHROMOSOME_OF_DATA}`,
         `69 'correlation-aware-mutation' ${NO_CHROMOSOME_OF_DATA}`
+    ]],
+    // the '@RequiresRepresentation' of the error of 'symbolic-regression-fitness' (de.evoal.optimisation.gp), read only
+    // here. real-error.ol writes the error to real data and has no error
+    [`${REGRESSION_FITNESS_TEST}/integer-error.ol`, [
+        "13 'symbolic-regression-fitness' needs real data, but 'count' is integer data."
     ]],
     // the constraint of 'linear-decrease' (de.evoal.optimisation.local_search), read only here: an iteration count
     // inside 'any-of', which the path of the constraint follows. all-of.ol has it inside 'all-of', which the path does

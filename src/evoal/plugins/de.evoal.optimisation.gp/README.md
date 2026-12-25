@@ -58,17 +58,22 @@ the `inputs`, and `'subtree-mutation'` changes it with the subtree. In its defau
 builder counts `variable` once per input, so a terminal is a variable with the probability
 n/(n+k) for n inputs and k constant types, as in Koza (1990, sec. 3.3) and Poli, Langdon and
 McPhee (2008, Algorithm 2.1). The name is a string, since it names an attribute of a type. A model
-refers to data itself with `@OneOf`. A subtype of `variable` (`type x extends variable {}`, the declaration of an
-input before #412) is rejected with the hint to declare the inputs as attributes.
+refers to data itself with `@OneOf`. The language reports a subtype of `variable`
+(`type x extends variable {}`, the declaration of an input before #412) in the DL file that
+declares it, with the hint to declare the inputs as attributes.
 
-A constant type has exactly one real attribute `'value'` with its boundaries and scale. The
-boundaries belong to the problem, since a DL subtype cannot change the annotations of its super
-type. A constant is an ephemeral random constant: its value is drawn when the tree is built and
-then changed only by mutation (`'gaussian-mutation'`, `'random-reset-mutation'`). A fixed
-constant (e.g. pi) has equal boundaries. A tree may contain every concrete subtype of
-`'expression'` of the loaded modules. The builder takes them in the order of their qualified
-names (`DynamicEClassProvider.concreteSubclassesOf`) and draws by their place in that list, so
-the place of `variable` among the terminals follows the qualified names, e.g.
+A constant type has exactly one real attribute `'value'` with its scale and both boundaries,
+`@LowerBoundary` and `@UpperBoundary`. The language (`evoal-lang`, the editor and every run)
+reports in the DL file that declares it a constant type without exactly one real `'value'`,
+declared or inherited, and a `'value'` that lacks a boundary, since the builder would draw its
+values from the whole range of real. The boundaries belong to the problem, since a DL subtype
+cannot change the annotations of its super type. A constant is an ephemeral random constant: its
+value is drawn when the tree is built and then changed only by mutation (`'gaussian-mutation'`,
+`'random-reset-mutation'`). A fixed constant (e.g. pi) has equal boundaries. A tree may contain
+every concrete subtype of `'expression'` of the loaded modules.
+The builder takes them in the order of their qualified names
+(`DynamicEClassProvider.concreteSubclassesOf`) and draws by their place in that list, so the place
+of `variable` among the terminals follows the qualified names, e.g.
 `de.evoal.optimisation.gp.genetic-programming.variable` before `gp-example.c`. The trees of a
 seed depend on this order: renaming a constant type or its module can change them.
 
@@ -142,10 +147,15 @@ measure (`'sum-of-absolute-errors'`, the fitness of the Field Guide's example in
 the function of the problem (`map with 'symbolic-regression-fitness' { ... }`) with
 `'problem-function'` in the algorithm.
 
+Before the run, the language checks that the `function` is structured data whose type extends
+`'expression'` and that the `error` is real data (`@RequiresRepresentation`), since an integer
+error stopped the run at the first error that is not a whole number. It also checks the types of
+the trees: every constant type has exactly one real `'value'`, and no type extends `variable`.
 When the function is loaded, it checks that the problem gives `'symbolic-regression'`, that the
 `function` is structured search data of type `'expression'`, that every concrete subtype of
-`'expression'` is a function, `variable` or a constant, that every constant type has exactly one
-real `'value'` and that the `error` is numeric optimisation data. It takes the arrays of the
+`'expression'` is a function, `variable` or a constant with exactly one real `'value'` and that
+the `error` is optimisation data. A candidate without an expression stops the run with an error that
+names the `function`. It takes the arrays of the
 fitness cases and a copy of the positions of the inputs out of the run-scoped provider, so the
 threads that evaluate the candidates share plain arrays, which no one changes after the
 provider prepared them. A non-finite prediction gives a non-finite error, which the
@@ -160,7 +170,8 @@ fails a new candidate (including the initial candidates) whose expression uses f
 `'input'` of the variables (`AttributeNames.valuesIn`). A `count` above the number of inputs of
 the problem stops the run at its start, since no expression could pass. Reactions: `warn`,
 `replace`, `resample`. A `'random-population'` as `'replacement-source'` needs a `method`, e.g.
-the one of the `'initialisation'`.
+the one of the `'initialisation'`. The language checks before the run that `model` is
+structured data whose type extends `'expression'`.
 
 ## Example
 
@@ -176,7 +187,8 @@ individuals, e.g. `(32.44493290334067 * (49.17922195877084 * x0))`.
   division by 0, roots of negative numbers, non-finite powers, a kept overflow, a variable that
   takes the value of the input it names, an unknown input, a variable without input, and the
   problems of a subtype of `variable`, unknown functions and constants without a real
-  `'value'`.
+  `'value'`. The subtype of `variable` and the constant type with an integer `'value'` are
+  declared in Java (`Expressions.declare`), since the language rejects them in a DL file.
 - `SymbolicRegressionFitnessTest`: the problem data (the columns by the names of the
   attributes, inputs that are no structured data or no numbers, a target that is no number or
   has the name of an input, a missing value, no rows, a row below a boundary of severity

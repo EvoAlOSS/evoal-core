@@ -137,7 +137,8 @@ module de.evoal.optimisation.gp.'genetic-programming' {
      *   McPhee 2008, sec. 3.1). Its 'input' names an attribute of the type of the 'inputs' of
      *   the problem data 'symbolic-regression', and the variable takes the value of that
      *   attribute in a fitness case. The builder draws the name among the attributes. There are
-     *   no subtypes of 'variable': the inputs are the attributes of the type of the 'inputs'.
+     *   no subtypes of 'variable': the inputs are the attributes of the type of the 'inputs'. The
+     *   language reports a subtype.
      */
     type variable extends 'expression' {
         /**
@@ -151,10 +152,13 @@ module de.evoal.optimisation.gp.'genetic-programming' {
 
     /**
      * Abstract base type of the constants of an expression, a terminal. The problem declares
-     *   the subtypes, each with exactly one real attribute 'value' with its boundaries and
-     *   scale. A constant is an ephemeral random constant: its value is drawn when the tree is
-     *   built and changed only by mutation (Poli, Langdon and McPhee 2008, sec. 3.1). A fixed
-     *   constant (e.g. pi) has equal boundaries.
+     *   the subtypes, each with exactly one real attribute 'value' with its scale and both
+     *   boundaries, @LowerBoundary and @UpperBoundary. The language reports a subtype without
+     *   exactly one real attribute 'value', declared or inherited, and a 'value' that lacks a
+     *   boundary, since its values would be drawn from the whole range of real. A constant is
+     *   an ephemeral random constant: its value is drawn when the tree is built and changed
+     *   only by mutation (Poli, Langdon and McPhee 2008, sec. 3.1). A fixed constant (e.g. pi)
+     *   has equal boundaries.
      */
     @Literature { keys := ["poli2008field"]; }
     abstract type constant extends 'expression' {}
@@ -217,12 +221,16 @@ module de.evoal.optimisation.gp.'genetic-programming' {
      *   value, and the problem minimises it. A non-finite prediction gives a non-finite error,
      *   which the comparators rank worst when the error is minimised.
      *
-     * When the function is loaded, it checks that the problem gives 'symbolic-regression' data
-     *   and that every concrete subtype of 'expression' of the loaded modules is a function of
-     *   this module, 'variable' or a constant, and that every constant type has exactly one real
-     *   attribute 'value'. The function is deterministic.
+     * The language checks before the run that the 'function' is structured data whose type
+     *   extends 'expression', that the 'error' is real data, that every constant type has
+     *   exactly one real attribute 'value' and that no type extends 'variable'. When the
+     *   function is loaded, it checks that the problem gives 'symbolic-regression' data and that
+     *   every concrete subtype of 'expression' of the loaded modules is a function of this
+     *   module, 'variable' or a constant with exactly one real attribute 'value'. It stops with
+     *   an error on a candidate without an expression. The function is deterministic.
      */
     @Literature { keys := ["koza1992genetic", "poli2008field"]; }
+    @RequiresRepresentation { representations := ['representation.real']; features := path "error"; }
     type 'symbolic-regression-fitness' extends 'fitness-function' {
         /**
          * The structured search data with the expression ('data f of instance expression').
@@ -230,7 +238,7 @@ module de.evoal.optimisation.gp.'genetic-programming' {
         function : data;
 
         /**
-         * The numeric optimisation data that gets the error.
+         * The real optimisation data that gets the error.
          */
         error : data;
 
@@ -249,7 +257,9 @@ module de.evoal.optimisation.gp.'genetic-programming' {
      */
     type 'uses-variable' extends 'candidate-check' {
         /**
-         * The structured search data with the expression.
+         * The structured search data with the expression, of type 'expression' or a subtype,
+         *   which the language checks before the run, since 'uses-variable' belongs to the
+         *   module of genetic programming.
          */
         model : data;
 
