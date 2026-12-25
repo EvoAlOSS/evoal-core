@@ -21,6 +21,7 @@ import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 
 import de.evoal.pipeline.api.executor.PipelineExecutor;
+import de.evoal.pipeline.api.executor.PipelineInstantiator;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineComponent;
@@ -29,7 +30,6 @@ import de.evoal.pipeline.api.model.StructuredData;
 import de.evoal.pipeline.api.values.FileNameVariables;
 import de.evoal.pipeline.api.values.PipelineValues;
 import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
-import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 
 /**
  * Runs {@code write "f" with n samples from executing [...]} (DL function {@code generate}):
@@ -149,7 +149,8 @@ public class GenerateFunction implements EvoalBuiltinFunction {
     }
 
     /**
-     * Runs the pipelines, whose last one writes the rows, e.g. the writer pipeline.
+     * Runs the pipelines, whose last one writes the rows, e.g. the writer pipeline, and closes them, also when the
+     *   run fails.
      *
      * @param context The interpreter state.
      * @param pipelines The pipelines, configured.
@@ -162,20 +163,21 @@ public class GenerateFunction implements EvoalBuiltinFunction {
 
         final PipelineInstantiator converter = new PipelineInstantiator(space, context);
         final PipelineComposite pipeline = converter.definitionsToComposite(pipelines);
-        pipeline.setContext(context);
+        final Result result = PipelineRuns.runAndClose(pipeline, () -> {
+            pipeline.setContext(context);
+            PipelineValues.of(context).beginExecution();
 
-        PipelineValues.of(context).beginExecution();
+            final PipelineExecutor executor = new StreamExecutor();
+            executor.setSpace(space);
+            final long written = executor.execute(pipeline);
+            final List<String> exhausted = exhaustedComponents(pipeline);
 
-        final PipelineExecutor executor = new StreamExecutor();
-        executor.setSpace(space);
-        final long written = executor.execute(pipeline);
-        final List<String> exhausted = exhaustedComponents(pipeline);
+            return new Result(written, exhausted);
+        });
 
-        pipeline.close();
+        log.info("Wrote {} data points.", result.written());
 
-        log.info("Wrote {} data points.", written);
-
-        return new Result(written, exhausted);
+        return result;
     }
 
     /**

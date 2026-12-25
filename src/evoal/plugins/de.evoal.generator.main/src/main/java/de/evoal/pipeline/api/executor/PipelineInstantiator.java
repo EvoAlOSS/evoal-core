@@ -1,8 +1,9 @@
-package de.evoal.pipeline.impl.internal;
+package de.evoal.pipeline.api.executor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.function.Function;
 
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +23,9 @@ import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.model.PipelineSource;
 
 /**
- * Helper for converting pipelines into an executable composite.
+ * Converts pipelines and steps into an executable composite. The components are created and initialised one after
+ *   the other, and a component may open a file in its {@code init}. If a component cannot be created, the components
+ *   created before it are closed before the exception is passed on, so that their files are closed.
  */
 @Slf4j
 public class PipelineInstantiator {
@@ -47,27 +50,63 @@ public class PipelineInstantiator {
     }
 
     /**
+     * Closes the components after a failure. An exception of a close is added to the failure as suppressed, so that
+     *   it does not hide it.
+     */
+    private static void closeAfterFailure(final List<PipelineComponent> components, final RuntimeException failure) {
+        try {
+            PipelineComposite.of(components)
+                             .close();
+        } catch(final RuntimeException e) {
+            failure.addSuppressed(e);
+        }
+    }
+
+    /**
+     * Creates a component for each element, in their order. If one cannot be created, the ones before it are closed.
+     */
+    private static <T> List<PipelineComponent> createAll(final List<T> elements,
+                                                         final Function<T, PipelineComponent> create) {
+        final List<PipelineComponent> components = new ArrayList<>();
+        try {
+            for(final T element : elements) {
+                final PipelineComponent component = create.apply(element);
+                components.add(component);
+            }
+        } catch(final RuntimeException e) {
+            closeAfterFailure(components, e);
+            throw e;
+        }
+
+        return components;
+    }
+
+    /**
      * Converts the list into a composite that contains each converted pipeline
      *   definition as a child.
      *
      * @param steps List of steps to combine into a single executable pipeline.
      * @return An executable pipeline
+     * @throws IllegalArgumentException if the first component is no source, after the components are closed.
+     * @throws IllegalStateException if a component cannot be initialised, after the components created before it
+     *   are closed.
      */
     public PipelineComposite definitionsToComposite(final @NonNull List<PipelineDefinition> steps) {
         log.info("Converting {} steps into a composite.", steps.size());
 
-        final List<PipelineComponent> components =
-                steps.stream()
-                        .map(this::definitionToComposite)
-                        .collect(Collectors.toUnmodifiableList());
-
+        final List<PipelineComponent> components = createAll(steps, this::definitionToComposite);
         final PipelineComposite result = new PipelineComposite(components);
         final Optional<PipelineComponent> firstComponent = result.first();
 
         // an empty pipeline has no first component
         final boolean startsWithSource = firstComponent.map(PipelineSource.class::isInstance)
                                                        .orElse(true);
-        Requirements.requireTrue(startsWithSource, "First pipeline component is not a valid source.");
+        try {
+            Requirements.requireTrue(startsWithSource, "First pipeline component is not a valid source.");
+        } catch(final IllegalArgumentException e) {
+            closeAfterFailure(components, e);
+            throw e;
+        }
 
         return result;
     }
@@ -79,7 +118,7 @@ public class PipelineInstantiator {
      * @return An executable pipeline
      */
     private PipelineComposite definitionToComposite(final @NonNull PipelineDefinition definition) {
-        log.info("Converting definition '{}# into a composite.", definition.getName());
+        log.info("Converting definition '{}' into a composite.", definition.getName());
 
         return stepsToComposite(definition.getSteps());
     }
@@ -90,14 +129,13 @@ public class PipelineInstantiator {
      *
      * @param steps List of steps to combine into a single executable pipeline.
      * @return An executable pipeline
+     * @throws IllegalStateException if a component cannot be initialised, after the components created before it
+     *   are closed.
      */
     public PipelineComposite stepsToComposite(final @NonNull List<Step> steps) {
         log.info("Converting {} steps into a composite.", steps.size());
 
-        final List<PipelineComponent> components =
-                steps.stream()
-                         .map(this::toComponent)
-                         .toList();
+        final List<PipelineComponent> components = createAll(steps, this::toComponent);
 
         return new PipelineComposite(components);
     }

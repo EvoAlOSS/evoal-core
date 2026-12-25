@@ -19,6 +19,8 @@ import {
     type MachineLearningModule
 } from '../generated/ast.js';
 import { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
+import { qualifiedNameOf } from '../names.js';
+import { supertypesOf } from '../scope-provider.js';
 import {
     calls,
     RESAMPLE,
@@ -35,6 +37,9 @@ import {
 /** What to do if learning and predicting run different preparation steps. */
 const RUN_PREPARATION = "Write the preparation steps in 'specify preparation steps [...]' and run pipeline "
                         + "'preparation' in both.";
+
+/** The type of the step that writes rows into a file. */
+const WRITER = 'de.evoal.pipeline.io.writer';
 
 /** What to do with a preparation step before `'assessment-data'`. */
 const ASSESS_FIRST = "Run 'assessment-data' before the preparation steps.";
@@ -71,6 +76,28 @@ function checkModule(module: MachineLearningModule, accept: ValidationAcceptor):
     checkRecordedRows(useCases, accept);
     const misplaced = checkAssessedRows(module, useCases, accept);
     checkPreparation(module, useCases, misplaced, accept);
+    checkPredictedWriters(useCases, accept);
+}
+
+/**
+ * Reports each step `writer` that predicting runs, itself or in a pipeline that it names. The model runs these steps
+ *   once per prediction (`PredictionPipeline` of Java), and a writer closes its file at the end of each run.
+ */
+function checkPredictedWriters({ predicting }: UseCases, accept: ValidationAcceptor): void {
+    const reported = new Set<ConcreteStep>();
+    for(const { step } of predicting) {
+        const type = step?.instance?.definition?.ref;
+        if(step === undefined || type === undefined || reported.has(step)
+           || !supertypesOf(type).some(supertype => qualifiedNameOf(supertype) === WRITER)) {
+            continue;
+        }
+
+        reported.add(step);
+        accept('error',
+               "The model runs the steps of predicting once per prediction, so 'writer' cannot be one of them. Remove "
+               + 'it.',
+               { node: step.instance, property: 'definition' });
+    }
 }
 
 /**

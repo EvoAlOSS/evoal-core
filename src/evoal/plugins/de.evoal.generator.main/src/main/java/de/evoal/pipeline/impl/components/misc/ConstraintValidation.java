@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.dynamic.DynamicArrays;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
+import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.validation.constraints.ConfiguredChecker;
 import de.evoal.core.api.validation.constraints.ConstraintCheck;
@@ -128,6 +129,11 @@ public class ConstraintValidation extends PipelineFilterImpl {
      *   their first violation.
      */
     private final Map<ViolatedConstraint, KeptViolations> kept = new LinkedHashMap<>();
+
+    /**
+     * The number of passed rows that had a read number without a value.
+     */
+    private long rowsWithUnsetNumbers;
 
     /**
      * The reaction to a violated annotation with severity warning.
@@ -313,6 +319,16 @@ public class ConstraintValidation extends PipelineFilterImpl {
     }
 
     /**
+     * @return Whether the feature is a number that the row does not set. A row from a file leaves a missing value
+     *   unset, and {@code eGet} would give 0 for it.
+     */
+    private static boolean isUnsetNumber(final TypedEObject row, final EStructuralFeature feature) {
+        final boolean isNumber = EClassifierHelper.isNumeric(feature.getEType());
+
+        return isNumber && !row.eIsSet(feature);
+    }
+
+    /**
      * @param label The violated constraint, e.g. {@code 'a' (@UpperBoundary)} or the text of a
      *   declaration in quotes.
      * @return The numbers of passed rows that violated the constraints with the label, one per
@@ -464,6 +480,7 @@ public class ConstraintValidation extends PipelineFilterImpl {
         super.streamEnded();
 
         keptWarnings().forEach(warning -> log.warn("{}", warning));
+        unsetWarning().ifPresent(warning -> log.warn("{}", warning));
     }
 
     /**
@@ -576,11 +593,31 @@ public class ConstraintValidation extends PipelineFilterImpl {
         return result;
     }
 
+    /**
+     * @return The warning about the rows that had a read number without a value, empty if there was none.
+     */
+    Optional<String> unsetWarning() {
+        if(rowsWithUnsetNumbers == 0) {
+            return Optional.empty();
+        }
+
+        return Optional.of("'constraint-validation' passed " + rowsWithUnsetNumbers + " rows with read numbers "
+                           + "without a value. Their annotations and the constraints that use them were not checked.");
+    }
+
+    /**
+     * Checks the row. A read number without a value passes its annotations and every constraint that uses it, as a
+     *   row without an object passes the checks of its type. Such a row is counted for the warning at the end if it
+     *   passes.
+     */
     @Override
     protected Optional<String> violation(final @NonNull TypedEObject row) {
         final List<Violation> violations = new ArrayList<>();
-
         for(final DataChecks data : dataChecks) {
+            if(isUnsetNumber(row, data.feature())) {
+                continue;
+            }
+
             final Object value = row.eGet(data.feature());
             final String subject = "'" + data.feature().getName() + "'";
             if(data.type() != null && value == null) {
@@ -597,6 +634,13 @@ public class ConstraintValidation extends PipelineFilterImpl {
         }
 
         for(final Constraint constraint : constraints) {
+            final boolean usesUnsetNumber = constraint.searchFeatures()
+                                                      .stream()
+                                                      .anyMatch(feature -> isUnsetNumber(row, feature));
+            if(usesUnsetNumber) {
+                continue;
+            }
+
             final double g = constraint.valueOf(feature -> ((Number) row.eGet(feature)).doubleValue());
             final boolean satisfied = constraint.isStrict() ? g > 0.0 : g >= 0.0;
 
@@ -608,7 +652,14 @@ public class ConstraintValidation extends PipelineFilterImpl {
             }
         }
 
-        return react(row, violations);
+        final Optional<String> reason = react(row, violations);
+        final boolean hasUnsetNumber = getReads().stream()
+                                                 .anyMatch(feature -> isUnsetNumber(row, feature));
+        if(reason.isEmpty() && hasUnsetNumber) {
+            ++rowsWithUnsetNumbers;
+        }
+
+        return reason;
     }
 
     /**

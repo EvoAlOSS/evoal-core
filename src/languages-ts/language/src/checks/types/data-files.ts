@@ -49,11 +49,18 @@ export const TEMPLATE: TypeChecker = {
 };
 
 /**
- * The step `writer` writes no structured data, as `Writer` of Java requires before it creates the file.
+ * The step `writer` writes the data of its `reads`, at least one and no structured data, as `Writer` of Java requires
+ *   before it creates the file.
  */
 export const WRITER: TypeChecker = {
     type: 'de.evoal.pipeline.io.writer',
     check: (instance, accept) => {
+        const step = stepOf(instance);
+        if(step !== undefined && step.reads.length === 0) {
+            accept('error', "'writer' writes the features of its 'reads'. Add reads [...] to the step.",
+                   { node: instance, property: 'definition' });
+        }
+
         const solution = "Remove it from the 'reads' of the step.";
         checkNoModels(instance, 'reads', names => noModelsMessage("'writer' cannot write", names, solution), accept);
     }

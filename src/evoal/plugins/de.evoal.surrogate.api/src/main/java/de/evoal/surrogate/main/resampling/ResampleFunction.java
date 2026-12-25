@@ -34,10 +34,10 @@ import de.evoal.languages.v202704.execution.Program;
 import de.evoal.languages.v202704.mll.TaskDescription;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.pipeline.Step;
+import de.evoal.pipeline.api.executor.PipelineInstantiator;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.values.PipelineValues;
-import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.training.GoodnessOfFit;

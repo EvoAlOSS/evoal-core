@@ -21,13 +21,12 @@ import de.evoal.pipeline.api.model.PipelineFilter;
 import de.evoal.pipeline.api.model.PipelineSink;
 import de.evoal.pipeline.api.model.PipelineSource;
 import de.evoal.pipeline.api.model.PipelineStreamProcessor;
-import de.evoal.pipeline.impl.components.misc.Limit;
 
 /**
  * Runs a pipeline as a stream of rows: a stream processor ({@link PipelineStreamProcessor})
- *   processes the whole stream, a filter ({@link PipelineFilter}) drops the rows it does not
- *   pass on, a limit shortens the stream, and every other step changes the row and passes it
- *   on. The stream ends before a {@link FiniteComponent} that has no more rows. After the last
+ *   processes the whole stream (e.g. the limit of {@code write ... with n samples} shortens it), a filter
+ *   ({@link PipelineFilter}) drops the rows it does not pass on, and every other step changes the row and passes
+ *   it on. The stream ends before a {@link FiniteComponent} that has no more rows. After the last
  *   row, the filters and sinks act in pipeline order.
  */
 @Slf4j
@@ -94,10 +93,6 @@ public class StreamExecutor implements PipelineExecutor {
             if(component instanceof PipelineFilter rowFilter) {
                 stream = stream.filter(rowFilter::test);
                 continue;
-            }
-
-            if(component instanceof Limit limit) {
-                stream = stream.limit(limit.getLimit());
             }
 
             if(component instanceof FiniteComponent finite) {

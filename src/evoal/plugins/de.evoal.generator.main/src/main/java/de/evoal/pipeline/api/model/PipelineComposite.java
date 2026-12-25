@@ -39,9 +39,30 @@ public final class PipelineComposite implements PipelineComponent {
         return object;
     }
 
+    /**
+     * Closes every child, also after one of them threw.
+     *
+     * @throws RuntimeException the exception of the first child that threw, with those of the later ones as
+     *   suppressed.
+     */
     @Override
     public void close() {
-        children.forEach(PipelineComponent::close);
+        RuntimeException failure = null;
+        for(final PipelineComponent child : children) {
+            try {
+                child.close();
+            } catch(final RuntimeException e) {
+                if(failure == null) {
+                    failure = e;
+                } else {
+                    failure.addSuppressed(e);
+                }
+            }
+        }
+
+        if(failure != null) {
+            throw failure;
+        }
     }
 
     /**

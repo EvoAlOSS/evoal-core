@@ -51,11 +51,11 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 import de.evoal.models.v202704.pipeline.Step;
 import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
+import de.evoal.pipeline.api.executor.PipelineInstantiator;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.model.PipelineSource;
-import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 
 /**
  * The sections {@code validation}, {@code preparation} and {@code gof} of a machine-learning

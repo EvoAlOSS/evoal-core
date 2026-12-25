@@ -1,10 +1,11 @@
 package de.evoal.pipeline.impl.components.misc;
 
+import java.util.stream.Stream;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.Getter;
 import lombok.NonNull;
 
 import org.eclipse.emf.ecore.EObject;
@@ -14,6 +15,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.PipelineStreamProcessor;
 
 /**
  * The step {@code 'limit'}: passes on the first {@code count} rows, the internal step of
@@ -21,11 +23,13 @@ import de.evoal.pipeline.api.model.PipelineComponentImpl;
  */
 @Dependent
 @Named("de.evoal.pipeline.misc.limit")
-public class Limit extends PipelineComponentImpl {
+public class Limit extends PipelineComponentImpl implements PipelineStreamProcessor {
     @Inject
     private AttributeEvaluator evaluator;
 
-    @Getter
+    /**
+     * The number of rows passed on.
+     */
     private int limit;
 
     /**
@@ -55,5 +59,13 @@ public class Limit extends PipelineComponentImpl {
         limit = evaluator.attributeToInteger(configuration, "count");
 
         return this;
+    }
+
+    /**
+     * @return The first {@code count} rows.
+     */
+    @Override
+    public @NonNull Stream<@NonNull TypedEObject> process(final @NonNull Stream<@NonNull TypedEObject> rows) {
+        return rows.limit(limit);
     }
 }

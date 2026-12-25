@@ -51,5 +51,16 @@ class WriterTest {
             // then
             Assertions.assertTrue(e.getMessage().contains("Add reads"), e.getMessage());
         }
+
+        @Test
+        void itHasNothingToCloseAfterTheFailedInit() {
+            // given
+            final Space space = space();
+            writer.setFeatures(space, space.subSpace(List.of()), space.subSpace(List.of()));
+            Assertions.assertThrows(InitializationException.class, () -> writer.init(null));
+
+            // when / then
+            Assertions.assertDoesNotThrow(writer::close);
+        }
     }
 }

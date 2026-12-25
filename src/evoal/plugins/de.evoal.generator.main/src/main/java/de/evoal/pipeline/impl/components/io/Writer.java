@@ -8,11 +8,9 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import lombok.NonNull;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.ecore.io.EObjectIOFactory;
 import de.evoal.core.api.ecore.io.EObjectWriter;
@@ -32,27 +30,53 @@ import de.evoal.pipeline.api.model.StructuredData;
 @Slf4j
 @Named("de.evoal.pipeline.io.writer")
 public class Writer extends PipelineComponentImpl {
-    private EStructuralFeature [] features;
+    /**
+     * The file, set when it is opened.
+     */
+    private File file;
 
     @Inject
     private AttributeHelper helper;
 
+    /**
+     * The writer of the file, {@code null} until the file is opened and after it is closed.
+     */
     private EObjectWriter writer;
 
+    /**
+     * Writes the row to the file.
+     *
+     * @throws IllegalStateException if the row cannot be written, with the {@link EvoalIOException} as cause.
+     */
     @Override
-    @SneakyThrows(EvoalIOException.class)
-    public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
-        writer.add(object);
+    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
+        try {
+            writer.add(object);
+        } catch(final EvoalIOException e) {
+            throw new IllegalStateException("Failed to write a row to '" + file.getAbsolutePath() + "'.", e);
+        }
 
         return object;
     }
 
+    /**
+     * Closes the file. A writer whose file was never opened, e.g. after a failed {@code init}, or is already closed
+     *   has nothing to close.
+     *
+     * @throws IllegalStateException if the file cannot be closed, with the exception of the file as cause.
+     */
     @Override
     public void close() {
+        if(writer == null) {
+            return;
+        }
+
+        final EObjectWriter open = writer;
+        writer = null;
         try {
-            writer.close();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            open.close();
+        } catch(final Exception e) {
+            throw new IllegalStateException("Failed to close '" + file.getAbsolutePath() + "'.", e);
         }
     }
 
@@ -81,7 +105,7 @@ public class Writer extends PipelineComponentImpl {
 
         final String configuredName = helper.lookup(configuration, "filename");
         final String filename = resolveFileName(configuredName);
-        final File file = new File(filename);
+        file = new File(filename);
 
         log.info("Writing data to {}", file.getAbsolutePath());
 

@@ -296,6 +296,32 @@ public class FiltersTest {
         }
 
         @Test
+        public void aRowWithANumberWithoutAValuePassesItsAnnotationsAndTheConstraintsThatUseIt()
+                throws InitializationException {
+            // given
+            final ConstraintValidation validation = validation(10, "a", "b");
+
+            // when
+            final boolean passes = validation.test(row(pipeline, "b", 1.6));
+
+            // then
+            Assertions.assertTrue(passes);
+        }
+
+        @Test
+        public void aRowWithANumberWithoutAValueIsStillDroppedForAnotherViolation() throws InitializationException {
+            // given
+            final ConstraintValidation validation = validation(10, "a", "b", "d");
+
+            // when
+            final boolean passes = validation.test(row(pipeline, "a", 1.2, "d", 0.0));
+
+            // then
+            Assertions.assertFalse(passes);
+            Assertions.assertEquals(Optional.empty(), validation.unsetWarning());
+        }
+
+        @Test
         public void aStrictConstraintDropsTheBoundary() throws InitializationException {
             // given
             final ConstraintValidation validation = validation(10, "a", "b");
@@ -400,6 +426,35 @@ public class FiltersTest {
 
             // then
             Assertions.assertTrue(e.getMessage().contains("{'c' = no value, 'a' = 1.2}"), e.getMessage());
+        }
+
+        @Test
+        public void theRowsWithANumberWithoutAValueAreCountedForTheWarning() throws InitializationException {
+            // given
+            final ConstraintValidation validation = validation(10, "a", "b");
+
+            // when
+            validation.test(row(pipeline, "a", 0.5, "b", 0.5));
+            validation.test(row(pipeline, "b", 0.5));
+            validation.test(row(pipeline, "a", 0.5));
+
+            // then
+            Assertions.assertEquals(Optional.of("'constraint-validation' passed 2 rows with read numbers without a "
+                                                + "value. Their annotations and the constraints that use them were "
+                                                + "not checked."),
+                                    validation.unsetWarning());
+        }
+
+        @Test
+        public void theWarningIsEmptyIfEveryReadNumberHasAValue() throws InitializationException {
+            // given
+            final ConstraintValidation validation = validation(10, "a", "b");
+
+            // when
+            validation.test(row(pipeline, "a", 0.5, "b", 0.5));
+
+            // then
+            Assertions.assertEquals(Optional.empty(), validation.unsetWarning());
         }
 
         @Test

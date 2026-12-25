@@ -152,8 +152,16 @@ the executor calls `streamEnded()` on every filter and sink in pipeline order af
 and before `close()`. A **stream processor** (`PipelineStreamProcessor`) processes the whole
 stream instead of one row at a time: the executor calls `process(stream)`, e.g. for a step that
 has to see all rows before it changes the first one (the preparation steps of the MLL, which fit
-their parameters on the training data). `StreamExecutor.execute(pipeline, rows)` runs a pipeline
-without source on given rows, e.g. the prediction pipeline stored with a surrogate model.
+their parameters on the training data) or the limit of `write ... with n samples` (`Limit`).
+`StreamExecutor.execute(pipeline, rows)` runs a pipeline without source on given rows, e.g. the
+prediction pipeline stored with a surrogate model.
+
+`PipelineInstantiator` (exported package `de.evoal.pipeline.api.executor`) creates the components one
+after the other. If the `init` of a component fails, it closes the components created before it, so
+that a file that an earlier `writer` opened is closed. `write` and `execute` close their components
+when the run ends, also when it fails: an exception of `close()` is then added to the failure as
+suppressed. A composite closes every child, also after one threw. A `writer` whose run failed leaves
+the rows it has written in its file.
 
 ### Filters
 
@@ -196,6 +204,10 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   `@MultiVariateConstraint` with a path expression), at any depth of the declared types, if a
   constraint compares data the step does not read or if a constraint is an equality. Generated
   data almost never satisfies g = 0 exactly, so compute the dependent data in a step instead.
+  A read number without a value (a source such as `reader` leaves a missing value unset) passes its
+  annotations and every constraint that uses it, as a row without an object passes the checks of
+  its type. At the end of the stream, the step logs one warning with the number of rows that had
+  such a number.
 - `'rejection-sampling'` keeps a row with the probability p that its `'acceptance-probability'`
   computes from the read data (acceptance-rejection method, von Neumann 1951, Devroye 1986). It
   draws a uniform u in [0, 1) for every row from its own random stream (`RandomStreams`) and keeps

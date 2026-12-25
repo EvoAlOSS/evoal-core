@@ -246,8 +246,8 @@ name can be the misspelled one of the attribute.
   it. A step with `'tree-measures'` reads the data of `model`, which is structured, and writes the
   data of `size` and `depth`. The attributes of a step with written data name different data. The
   steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'` and `'test-data-loader'` use no
-  structured data, and `'csv-writer'` and `template` have no `reads` and `writes`. The targets of a
-  `'split-writer'` are different files whose known shares add up to 1, and `groups`, `strata` and the
+  structured data, a `writer` reads data, and `'csv-writer'` and `template` have no `reads` and
+  `writes`. The targets of a `'split-writer'` are different files whose known shares add up to 1, and `groups`, `strata` and the
   elements of `features` of a split scheme name different data that the rows have, `features` each
   data once: the data of the steps of the module for a `write`, the `reads` of the step for a
   `'split-writer'` (`src/checks/types/split.ts`). Each `constraint` of the DDL
@@ -292,6 +292,9 @@ name can be the misspelled one of the attribute.
     assesses the learning of a training.
   - `assessing with` states each resampling scheme once. The calls of `'resample'` use each scheme
     once, and none is in a loop, since the name of the scheme is the name of its data set.
+  - Predicting runs no `writer`, itself or in `pipeline 'preparation'`: the model runs the steps of
+    predicting once per prediction (`PredictionPipeline` of Java), and a writer closes its file at
+    the end of each run.
 
   The checks follow the pipelines that a use case names, and `specify gof` where a use case calls
   `'gof-calculator'`. A use case that the file leaves out has the steps that `UseCaseDerivation` of

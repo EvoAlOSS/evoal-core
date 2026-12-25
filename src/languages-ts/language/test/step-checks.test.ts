@@ -366,6 +366,19 @@ describe.each(PLACES)('given a step with a data file in %s', (_, diagnosticsOf) 
         expect(diagnostics).toEqual([problem]);
     });
 
+    test.each([
+        ["step { component writer { filename := \"a.csv\"; } }"],
+        ["step { component writer { filename := \"a.csv\"; } reads []; }"]
+    ])('%s reads no data', async step => {
+        // when
+        const diagnostics = await diagnosticsOf(step);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'writer' writes the features of its 'reads'. Add reads [...] to the step."
+        ]);
+    });
+
     const components = [
         ['csv-writer', 'name := "v"; filename := "a.csv";'],
         ['template', 'template := "a.ftl"; filename := "a.txt"; values := ["v"];']
@@ -382,6 +395,34 @@ describe.each(PLACES)('given a step with a data file in %s', (_, diagnosticsOf) 
         expect(diagnostics).toEqual([
             `error: '${name}' reads and writes no data. Remove its 'reads' and 'writes'.`
         ]);
+    });
+});
+
+describe("given a step 'writer' in an MLL file", () => {
+    const writer = "step { component writer { filename := \"a.csv\"; } reads [data 'x']; }";
+    const prediction = "step { component 'model-prediction' {} }";
+    const message = "error: The model runs the steps of predicting once per prediction, so 'writer' cannot be one of "
+                    + 'them. Remove it.';
+
+    test.each([
+        ['the preparation steps of derived predicting', `specify preparation steps [ ${writer} ]`, ''],
+        ['the preparation steps that predicting runs', `specify preparation steps [ ${writer} ]`,
+         `use cases specify predicting begin pipeline 'preparation' ${prediction} end; end`],
+        ['the steps of predicting', '', `use cases specify predicting begin ${writer} ${prediction} end; end`]
+    ])('%s is an error', async (_, sections, useCases) => {
+        // when
+        const diagnostics = await moduleDiagnostics({ sections, useCases });
+
+        // then
+        expect(diagnostics).toEqual([message]);
+    });
+
+    test('the validation steps that predicting does not run are valid', async () => {
+        // when
+        const diagnostics = await moduleDiagnostics({ sections: `specify validation steps [ ${writer} ]` });
+
+        // then
+        expect(diagnostics).toEqual([]);
     });
 });
 

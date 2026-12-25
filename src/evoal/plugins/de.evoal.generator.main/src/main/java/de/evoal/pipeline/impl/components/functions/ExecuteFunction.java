@@ -18,13 +18,14 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.Step;
 
 import de.evoal.pipeline.api.executor.PipelineExecutor;
+import de.evoal.pipeline.api.executor.PipelineInstantiator;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.values.PipelineValues;
-import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 
 /**
- * The function {@code execute}: it executes a pipeline or an array of steps once.
+ * The function {@code execute}: it executes a pipeline or an array of steps once and closes its components, also
+ *   when the run fails.
  */
 @Slf4j
 @ApplicationScoped
@@ -61,15 +62,15 @@ public class ExecuteFunction implements EvoalBuiltinFunction {
             composite = converter.stepsToComposite(steps);
         }
 
-        composite.setContext(context);
-        PipelineValues.of(context).beginExecution();
+        PipelineRuns.runAndClose(composite, () -> {
+            composite.setContext(context);
+            PipelineValues.of(context).beginExecution();
 
-        final PipelineExecutor executor = new StreamExecutor();
+            final PipelineExecutor executor = new StreamExecutor();
+            executor.setSpace(space);
 
-        executor.setSpace(space);
-        executor.execute(composite);
-
-        composite.close();
+            return executor.execute(composite);
+        });
 
         return Optional.empty();
     }

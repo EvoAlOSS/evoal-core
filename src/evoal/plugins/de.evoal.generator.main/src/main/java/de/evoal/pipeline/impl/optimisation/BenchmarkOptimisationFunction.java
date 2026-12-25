@@ -6,7 +6,6 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EObject;
@@ -17,6 +16,7 @@ import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
 
@@ -78,9 +78,8 @@ public class BenchmarkOptimisationFunction extends OptimisationFunctionImpl {
         return result;
     }
 
-    @SneakyThrows
     @Override
-    public OptimisationFunction init(final EObject config) {
+    public OptimisationFunction init(final EObject config) throws InitializationException {
         log.info("Using benchmark function as optimisation function");
         mergedSpace = searchSpace.merge(optimisationSpace);
         // evaluate creates objects of the merged class on several threads

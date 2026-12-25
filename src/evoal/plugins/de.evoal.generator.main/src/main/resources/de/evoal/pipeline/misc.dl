@@ -48,6 +48,10 @@ module 'de.evoal.pipeline.misc' {
      *   the declared types, if a constraint compares data that the step does not read or if a
      *   constraint is an equality. Generated data almost never satisfies g = 0 exactly, so
      *   compute the dependent data in a step instead.
+     *   A read number without a value, e.g. a missing value of a file that 'reader' reads,
+     *   passes its annotations and every constraint that uses it, as a row without an object
+     *   passes the checks of its type. At the end, the step logs one warning with the number
+     *   of rows that had such a number.
      */
     type 'constraint-validation' extends Filter {
         /**
