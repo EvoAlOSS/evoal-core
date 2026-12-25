@@ -196,11 +196,16 @@ individuals, e.g. `(32.44493290334067 * (49.17922195877084 * x0))`.
 ## Tests
 
 - `ExpressionEvaluatorTest`: every function on hand-built trees, a nested tree, protected
-  division by 0, roots of negative numbers, non-finite powers, a kept overflow, a variable that
-  takes the value of the input it names, an unknown input, a variable without input, and the
-  problems of a subtype of `variable`, unknown functions and constants without a real
-  `'value'`. The subtype of `variable` and the constant type with an integer `'value'` are
-  declared in Java (`Expressions.declare`), since the language rejects them in a DL file.
+  division by 0, roots of negative numbers, non-finite powers, a kept overflow, a function that
+  implements only the operation on the array of its operands, a variable that takes the value of
+  the input it names, an unknown input, a variable without input, the compile errors of a
+  function without an operand, a function type without function, a function with another number
+  of containments than operands and a constant without a real `'value'`, and the problems of a
+  subtype of `variable`, unknown functions and constants without a real `'value'`. The subtype of
+  `variable` and the constant type with an integer `'value'` are declared in Java
+  (`Expressions.declare`), since the language rejects them in a DL file.
+- `RegressionErrorTest`: the measure of each literal of `'regression-error'` and an unknown
+  literal.
 - `SymbolicRegressionFitnessTest`: the problem data (the columns by the names of the
   attributes, inputs that are no structured data or no numbers, a target that is no number or
   has the name of an input, a missing value, no rows, a row below a boundary of severity
@@ -208,9 +213,9 @@ individuals, e.g. `(32.44493290334067 * (49.17922195877084 * x0))`.
   wording for one and for more than five kept rows, two multivariate constraints of severity
   `warning` with two warnings, the warnings logged before an error, a multivariate constraint,
   an annotation that only the configuration checks, each run reads the file anew) and the
-  fitness (both measures, the objective, a non-finite error, no problem data, a subtype of
-  `variable`, unstructured `function`, `error` outside the optimisation space, the fitness
-  cases of each run, the same errors on 1 and 4 threads).
+  fitness (both measures, the objective, a candidate without an expression, a non-finite error,
+  no problem data, a subtype of `variable`, unstructured `function`, `error` outside the
+  optimisation space, the fitness cases of each run, the same errors on 1 and 4 threads).
 - `UsesVariableCheckTest`: constant expressions, inputs counted once, the inputs of the problem,
   a `count` above them, a problem without inputs, check point and reactions.
 - The example runs in CI with its reference (memory model). The regressions

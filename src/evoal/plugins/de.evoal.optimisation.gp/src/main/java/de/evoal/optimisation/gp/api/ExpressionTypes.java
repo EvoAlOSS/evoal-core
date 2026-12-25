@@ -16,16 +16,6 @@ import de.evoal.core.api.ecore.misc.EClassifierHelper;
  */
 public final class ExpressionTypes {
     /**
-     * The DL type of the constants.
-     */
-    public static final String CONSTANT = ExpressionTypes.MODULE + ".constant";
-
-    /**
-     * The DL type of the nodes of an expression.
-     */
-    public static final String EXPRESSION = ExpressionTypes.MODULE + ".expression";
-
-    /**
      * The name of the attribute of a variable that names its input.
      */
     public static final String INPUT = "input";
@@ -36,16 +26,36 @@ public final class ExpressionTypes {
     public static final String MODULE = "de.evoal.optimisation.gp.genetic-programming";
 
     /**
-     * The name of the attribute with the value of a constant.
+     * The DL type of the constants.
      */
-    public static final String VALUE = "value";
+    public static final String CONSTANT = MODULE + ".constant";
+
+    /**
+     * The DL type of the nodes of an expression.
+     */
+    public static final String EXPRESSION = MODULE + ".expression";
 
     /**
      * The DL type of the variables.
      */
-    public static final String VARIABLE = ExpressionTypes.MODULE + ".variable";
+    public static final String VARIABLE = MODULE + ".variable";
+
+    /**
+     * The name of the attribute with the value of a constant.
+     */
+    public static final String VALUE = "value";
 
     private ExpressionTypes() {
+    }
+
+    /**
+     * @return The attribute {@code 'input'} of the class {@code variable}, empty if the class
+     *   has none.
+     */
+    public static Optional<EAttribute> inputAttributeOf(final EClass variableType) {
+        final EStructuralFeature feature = variableType.getEStructuralFeature(INPUT);
+
+        return feature instanceof EAttribute attribute ? Optional.of(attribute) : Optional.empty();
     }
 
     /**
@@ -90,16 +100,6 @@ public final class ExpressionTypes {
      */
     public static boolean isVariableSubtype(final EClass type) {
         return !isVariable(type) && isOfType(type, VARIABLE);
-    }
-
-    /**
-     * @return The attribute {@code 'input'} of the class {@code variable}, empty if the class
-     *   has none.
-     */
-    public static Optional<EAttribute> inputAttributeOf(final EClass variableType) {
-        final EStructuralFeature feature = variableType.getEStructuralFeature(INPUT);
-
-        return feature instanceof EAttribute attribute ? Optional.of(attribute) : Optional.empty();
     }
 
     /**

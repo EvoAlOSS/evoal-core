@@ -69,6 +69,49 @@ public class ExpressionEvaluatorTest {
     @DisplayName("given the functions of the library on the inputs x0 and x1")
     class GivenTheFunctions {
         @Test
+        public void aFunctionOfOnlyAnArrayGetsItsTwoOperandsInAnArray() {
+            // given: a plus that only implements the operation on the array of its operands
+            final ExpressionFunction tens = new ExpressionFunction() {
+                @Override
+                public double apply(final double[] operands) {
+                    return 10 * operands[0] + operands[1];
+                }
+
+                @Override
+                public int arity() {
+                    return 2;
+                }
+            };
+            final String plusType = ExpressionTypes.MODULE + ".plus";
+            final Map<String, ExpressionFunction> functions = Map.of(plusType, tens);
+            final ExpressionEvaluator arrays = new ExpressionEvaluator(functions, inputs);
+            final EObject sum = functionOfTheInputs("plus");
+            final double[] row = {2, 3};
+
+            // when
+            final double value = arrays.evaluate(sum, row);
+
+            // then
+            Assertions.assertEquals(23.0, value);
+        }
+
+        @Test
+        public void aFunctionWithoutAnOperandCannotBeCompiled() {
+            // given: a sum without its summands
+            final EClass plus = expressions.library("plus");
+            final EObject sum = expressions.node(plus);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> evaluator.compile(sum));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The operand 'left' of the function "
+                                    + "de.evoal.optimisation.gp.genetic-programming.plus is missing.", message);
+        }
+
+        @Test
         public void anOverflowOfOtherFunctionsIsKept() {
             // given
             final EObject product = functionOfTheInputs("multiply");
@@ -303,6 +346,56 @@ public class ExpressionEvaluatorTest {
          *   file.
          */
         private final EClass subtype = broken.declare("x0", ExpressionTypes.VARIABLE);
+
+        @Test
+        public void aConstantWithoutARealValueCannotBeCompiled() {
+            // given
+            final EObject constant = broken.node(integerConstant);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> brokenEvaluator.compile(constant));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The constant type de.evoal.optimisation.gp.test.declared.integer-constant needs "
+                                    + "exactly one real attribute 'value'.", message);
+        }
+
+        @Test
+        public void aFunctionTypeWithoutFunctionCannotBeCompiled() {
+            // given
+            final EClass sineType = broken.test("sine");
+            final EObject sine = broken.node(sineType);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> brokenEvaluator.compile(sine));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The type de.evoal.optimisation.gp.test.broken.sine of an expression is neither "
+                                    + "the variable, a constant nor a function.", message);
+        }
+
+        @Test
+        public void aFunctionWithAnotherNumberOfContainmentsCannotBeCompiled() {
+            // given: sine has one containment, its function here two operands
+            final String sineType = "de.evoal.optimisation.gp.test.broken.sine";
+            final ExpressionFunction binary = ExpressionFunction.binary(Double::sum);
+            final Map<String, ExpressionFunction> functions = Map.of(sineType, binary);
+            final ExpressionEvaluator binaryEvaluator = new ExpressionEvaluator(functions, brokenInputs);
+            final EClass sineClass = broken.test("sine");
+            final EObject sine = broken.node(sineClass);
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> binaryEvaluator.compile(sine));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertEquals("The function " + sineType + " has 2 operands, but 1 containments.", message);
+        }
 
         @Test
         public void aSubtypeOfVariableCannotBeCompiled() {

@@ -19,9 +19,9 @@ import de.evoal.languages.interpreter.numeric.NumericConversions;
  * Evaluates expressions, trees of DL objects of the module {@value ExpressionTypes#MODULE}, with
  *   the reflective EMF API. A variable node takes the value of the input that its
  *   {@code 'input'} names, a constant node the value of its attribute {@code 'value'}, a
- *   function node applies the function of its DL type to the values of its containments. A tree
- *   is compiled once and then evaluated for many rows of input values. The evaluator only reads
- *   the trees, so threads can share it.
+ *   function node applies the function of its DL type to the values of its containments, without
+ *   an array for one or two operands. A tree is compiled once and then evaluated for many rows of
+ *   input values. The evaluator only reads the trees, so threads can share it.
  */
 public final class ExpressionEvaluator {
     /**
@@ -45,6 +45,9 @@ public final class ExpressionEvaluator {
         this.inputs = Map.copyOf(inputs);
     }
 
+    /**
+     * Applies a function of neither one nor two operands to the values of its operands in a row.
+     */
     private static double applyTo(final ExpressionFunction function, final CompiledExpression[] operands,
                                   final double[] row) {
         final double[] values = new double[operands.length];
@@ -120,7 +123,18 @@ public final class ExpressionEvaluator {
             operands[i] = compile(operand);
         }
 
-        return row -> applyTo(function, operands, row);
+        return switch(operands.length) {
+            case 1 -> {
+                final CompiledExpression operand = operands[0];
+                yield row -> function.apply(operand.evaluate(row));
+            }
+            case 2 -> {
+                final CompiledExpression left = operands[0];
+                final CompiledExpression right = operands[1];
+                yield row -> function.apply(left.evaluate(row), right.evaluate(row));
+            }
+            default -> row -> applyTo(function, operands, row);
+        };
     }
 
     private CompiledExpression compileVariable(final EObject variable) {
