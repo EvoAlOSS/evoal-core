@@ -26,7 +26,7 @@ type `constant`:
 | DL type | Value |
 |---|---|
 | `plus`, `minus`, `multiply` | `left + right`, `left - right`, `left * right` |
-| `'protected-division'` | `left / right`, 1 if `right` is 0 (Poli et al. 2008, sec. 3.2.1, after Koza 1992) |
+| `'protected-division'` | `left / right`, 1 if `right` is 0 (Poli et al. 2008, sec. 3.2.1, p. 22) |
 | `'protected-square-root'` | the square root of `|operand|` (Koza 1990, sec. 4.8, p. 56, the function SRT, and sec. 5.2, p. 90) |
 | `'protected-power'` | `|left|^right`, 1 if the result is not finite (EvoAl's own) |
 | `variable` | the value of the input that its `'input'` names |
@@ -62,18 +62,30 @@ refers to data itself with `@OneOf`. The language reports a subtype of `variable
 (`type x extends variable {}`, the declaration of an input before #412) in the DL file that
 declares it, with the hint to declare the inputs as attributes.
 
+The `'subtype-weights'` of a `'tree-method'` replace the default weights. They restrict the
+function set without changing the DL module and set the share of the terminals: a weight of 0 for
+`"de.evoal.optimisation.gp.genetic-programming.protected-square-root"` keeps the square root out of
+the trees of that method, a weight of 2 for `"de.evoal.optimisation.gp.genetic-programming.constant"`
+makes every constant type twice as likely as a type of weight 1. A weight holds for the named type
+and its subtypes. Without a weight of its own, `variable` counts once per input. Name the weights in
+the `method` of `'random-population'` and in the one of `'subtree-mutation'`, since each method
+has its own (regression `gp-subtype-weights`). `full` prefers the classes that reach the depth
+limit, among them by the weights.
+
 A constant type has exactly one real attribute `'value'` with its scale and both boundaries,
 `@LowerBoundary` and `@UpperBoundary`. The language (`evoal-lang`, the editor and every run)
 reports in the DL file that declares it a constant type without exactly one real `'value'`,
 declared or inherited, and a `'value'` that lacks a boundary, since the builder would draw its
 values from the whole range of real. The boundaries belong to the problem, since a DL subtype
-cannot change the annotations of its super type. A constant is an ephemeral random constant: its
-value is drawn when the tree is built and then changed only by mutation (`'gaussian-mutation'`,
-`'random-reset-mutation'`). A fixed constant (e.g. pi) has equal boundaries. A tree may contain
-every concrete subtype of `'expression'` of the loaded modules.
-The builder takes them in the order of their qualified names
-(`DynamicEClassProvider.concreteSubclassesOf`) and draws by their place in that list, so the place
-of `variable` among the terminals follows the qualified names, e.g.
+cannot change the annotations of its super type. Its value is drawn when the tree or a new
+subtree is built, an ephemeral random constant (Poli, Langdon and McPhee 2008, sec. 3.1, p. 20).
+The Field Guide keeps it fixed for the rest of the run. EvoAl's value mutations
+(`'gaussian-mutation'`, `'random-reset-mutation'`) can change it, as the Gaussian mutation of
+constants of Schoenauer et al. (1996) does (Poli, Langdon and McPhee 2008, sec. 5.2.2, p. 43). A
+fixed constant (e.g. pi) has equal boundaries. A tree may contain every concrete subtype of
+`'expression'` of the loaded modules. The builder takes them in the order of their qualified
+names (`DynamicEClassProvider.concreteSubclassesOf`) and draws by their place in that list, so
+the place of `variable` among the terminals follows the qualified names, e.g.
 `de.evoal.optimisation.gp.genetic-programming.variable` before `gp-example.c`. The trees of a
 seed depend on this order: renaming a constant type or its module can change them.
 
@@ -217,3 +229,6 @@ individuals, e.g. `(32.44493290334067 * (49.17922195877084 * x0))`.
   Selection. MIT Press, 1992. ISBN 0-262-11170-5.
 - R. Poli, W. B. Langdon, N. F. McPhee: A Field Guide to Genetic Programming. lulu.com, 2008.
   ISBN 978-1-4092-0073-4. Freely available at http://www.gp-field-guide.org.uk.
+- M. Schoenauer, M. Sebag, F. Jouve, B. Lamy, H. Maitournam: Evolutionary Identification of
+  Macro-Mechanical Models. In P. J. Angeline, K. E. Kinnear (eds.): Advances in Genetic
+  Programming. MIT Press, 1996. DOI 10.7551/mitpress/1109.003.0030.

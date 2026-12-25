@@ -4,7 +4,7 @@ import "definitions" from 'de.evoal.optimisation.core';
 
 /**
  * Genetic programming as a model: an expression is a tree of DL objects, the structured search
- *   data of a problem ('data f of instance expression'). 'random-population' builds the trees
+ *   data of a problem (data 'f' of instance 'expression'). 'random-population' builds the trees
  *   (grow, full, ramped half-and-half), the operators of a 'model-chromosome' change them and
  *   'maximum-size', 'maximum-depth' and 'maximum-nesting' limit them. This module adds the
  *   primitives of symbolic regression, its problem data, its fitness and a check.
@@ -29,11 +29,12 @@ import "definitions" from 'de.evoal.optimisation.core';
  *   }
  *
  * A tree may contain every concrete subtype of 'expression' of the loaded modules. The builder
- *   draws them uniformly, and 'variable' once per input, so a terminal is a variable as often
- *   as in Koza (1990, sec. 3.3). The types are sorted by their qualified names, so the place of
- *   'variable' among the terminals follows that order, e.g.
- *   de.evoal.optimisation.gp.genetic-programming.variable before gp-example.c, and the trees of
- *   a seed depend on it.
+ *   draws them by the 'subtype-weights' of its method. Without them it draws them uniformly and
+ *   counts 'variable' once per input, so a terminal is a variable as often as in Koza (1990,
+ *   sec. 3.3). full prefers the classes that reach the depth limit. The types are sorted by
+ *   their qualified names, so the place of 'variable' among the terminals follows that order,
+ *   e.g. de.evoal.optimisation.gp.genetic-programming.variable before gp-example.c, and the
+ *   trees of a seed depend on it.
  */
 module de.evoal.optimisation.gp.'genetic-programming' {
     /**
@@ -87,8 +88,8 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     }
 
     /**
-     * The quotient of two expressions; 1 if the denominator is 0 (protected division, Poli,
-     *   Langdon and McPhee 2008, sec. 3.2.1, after Koza 1992).
+     * The quotient of two expressions, and 1 if the denominator is 0 (protected division, Poli,
+     *   Langdon and McPhee 2008, sec. 3.2.1, p. 22).
      */
     @Literature { keys := ["poli2008field"]; }
     type 'protected-division' extends 'expression' {
@@ -106,7 +107,7 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     /**
      * The square root of the absolute value of an expression, the protected square root of Koza
      *   (1990, sec. 4.8, p. 56, the function SRT, and sec. 5.2, p. 90). Poli, Langdon and McPhee
-     *   (2008, sec. 3.2.1) name protected square roots as well.
+     *   (2008, sec. 3.2.1, p. 22) name protected square roots as well.
      */
     @Literature { keys := ["koza1990genetic", "poli2008field"]; }
     type 'protected-square-root' extends 'expression' {
@@ -117,8 +118,8 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     }
 
     /**
-     * The absolute value of the base raised to the exponent, |left|^right; 1 if the result is
-     *   not finite (EvoAl's own, after protected division).
+     * The absolute value of the base raised to the exponent, |left|^right, and 1 if the result
+     *   is not finite (EvoAl's own, after protected division).
      */
     type 'protected-power' extends 'expression' {
         /**
@@ -155,12 +156,15 @@ module de.evoal.optimisation.gp.'genetic-programming' {
      *   the subtypes, each with exactly one real attribute 'value' with its scale and both
      *   boundaries, @LowerBoundary and @UpperBoundary. The language reports a subtype without
      *   exactly one real attribute 'value', declared or inherited, and a 'value' that lacks a
-     *   boundary, since its values would be drawn from the whole range of real. A constant is
-     *   an ephemeral random constant: its value is drawn when the tree is built and changed
-     *   only by mutation (Poli, Langdon and McPhee 2008, sec. 3.1). A fixed constant (e.g. pi)
-     *   has equal boundaries.
+     *   boundary, since its values would be drawn from the whole range of real. Its value is
+     *   drawn when the tree or a new subtree is built, an ephemeral random constant (Poli,
+     *   Langdon and McPhee 2008, sec. 3.1, p. 20). The Field Guide keeps it fixed for the rest
+     *   of the run. EvoAl's value mutations ('gaussian-mutation', 'random-reset-mutation') can
+     *   change it, as the Gaussian mutation of constants of Schoenauer et al. (1996) does (Poli,
+     *   Langdon and McPhee 2008, sec. 5.2.2, p. 43). A fixed constant (e.g. pi) has equal
+     *   boundaries.
      */
-    @Literature { keys := ["poli2008field"]; }
+    @Literature { keys := ["poli2008field", "schoenauer1996evolutionary"]; }
     abstract type constant extends 'expression' {}
 
     /**
@@ -233,7 +237,7 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     @RequiresRepresentation { representations := ['representation.real']; features := path "error"; }
     type 'symbolic-regression-fitness' extends 'fitness-function' {
         /**
-         * The structured search data with the expression ('data f of instance expression').
+         * The structured search data with the expression (data 'f' of instance 'expression').
          */
         function : data;
 

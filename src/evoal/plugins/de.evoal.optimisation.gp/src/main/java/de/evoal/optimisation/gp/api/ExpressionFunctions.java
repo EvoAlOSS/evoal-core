@@ -15,7 +15,7 @@ public final class ExpressionFunctions {
 
     /**
      * Protected division: the quotient, 1 if the denominator is 0 (Poli, Langdon and McPhee
-     *   2008, sec. 3.2.1, after Koza 1992).
+     *   2008, sec. 3.2.1, p. 22).
      */
     public static double protectedDivision(final double numerator, final double denominator) {
         if(denominator == 0.0) {
