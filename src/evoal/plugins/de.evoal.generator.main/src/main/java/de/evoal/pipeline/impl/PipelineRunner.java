@@ -34,10 +34,7 @@ import de.evoal.core.api.literature.ConfigurationLiterature;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.optimisation.main.constraints.ImportedDataModules;
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.pipeline.api.cdi.GeneratorModuleLoader;
-import de.evoal.pipeline.api.cdi.PipelineCollector;
-import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
 
 /**
  * Main class for EvoAl's data generator.
@@ -79,18 +76,6 @@ public class PipelineRunner implements MainClass {
 	@Inject
 	@BlackboardValue(PipelineBlackboardEntries.PIPELINE_CONFIGURATION_FILE)
 	private String configurationFilename;
-
-	/**
-	 * For collecting and converting  the pipelines.
-	 */
-	@Inject
-	private PipelineCollector converter;
-
-	/**
-	 * For loading definition files.
-	 */
-	@Inject
-	private DefinitionModuleLoader definitionLoader;
 
 	/**
 	 * For loading generator modules.

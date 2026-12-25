@@ -12,8 +12,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.eclipse.emf.ecore.EObject;
 
-import java.util.Iterator;
-
 @Dependent
 @Named("de.evoal.pipeline.misc.limit")
 public class Limit extends PipelineComponentImpl {

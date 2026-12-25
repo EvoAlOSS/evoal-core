@@ -1,7 +1,6 @@
 package de.evoal.pipeline.api.model;
 
 import de.evoal.core.api.interpreter.InterpreterState;
-import lombok.Getter;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,12 +20,6 @@ public final class PipelineComposite implements PipelineComponent {
      * List of children to execute.
      */
     private final List<PipelineComponent> children = new ArrayList<>();
-
-    /**
-     * Space of the entire pipeline.
-     */
-    @Getter
-    private Space pipelineSpace;
 
     public PipelineComposite(final @NonNull Collection<PipelineComponent> children) {
         this.children.addAll(children);
@@ -61,6 +54,17 @@ public final class PipelineComposite implements PipelineComponent {
         return Collections.unmodifiableList(children);
     }
 
+    /**
+     * A composite has no space of its own: its children read and write the space of their pipeline, and every
+     *   caller asks the space of a component, never of a composite.
+     *
+     * @throws UnsupportedOperationException always.
+     */
+    @Override
+    public @NonNull Space getPipelineSpace() {
+        throw new UnsupportedOperationException("A composite of pipeline components has no space of its own.");
+    }
+
     @Override
     public @NonNull Space getReads() {
         return SpaceHelper.fromFeatureStream(
@@ -86,11 +90,6 @@ public final class PipelineComposite implements PipelineComponent {
 
     public static PipelineComposite of(final @NonNull Collection<PipelineComponent> children) {
         return new PipelineComposite(children);
-    }
-
-    public void setFeatures(final Space pipeline, final Space reads, final Space writes) {
-        this.pipelineSpace = pipeline;
-
     }
 
     /**

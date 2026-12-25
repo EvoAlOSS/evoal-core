@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Optional;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import lombok.extern.slf4j.Slf4j;
@@ -14,12 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.utils.EvoAlEvaluationException;
-import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.Step;
 
-import de.evoal.pipeline.api.cdi.DefinitionModuleLoader;
 import de.evoal.pipeline.api.executor.PipelineExecutor;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.PipelineComposite;
@@ -33,14 +30,6 @@ import de.evoal.pipeline.impl.internal.PipelineInstantiator;
 @ApplicationScoped
 @Named("de.evoal.pipeline.base.execute")
 public class ExecuteFunction implements EvoalBuiltinFunction {
-    /**
-     * For generating expressions
-     */
-    private final static ExpressionsFactory exprFactory = ExpressionsFactory.eINSTANCE;
-
-    @Inject
-    private DefinitionModuleLoader loader;
-
     @Override
     public Optional<Object> call(final InterpreterState context, final Object[] arguments)
             throws EvoAlEvaluationException {

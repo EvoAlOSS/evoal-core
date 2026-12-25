@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.util.List;
-import java.util.stream.Stream;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -19,8 +18,6 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.EvoalIOException;
 import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.languages.v202704.base.definitions.Definition;
-import de.evoal.models.v202704.dynamic.DynamicPackage;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.StructuredData;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -37,13 +34,10 @@ public class Writer extends PipelineComponentImpl {
 
     private EStructuralFeature [] features;
 
-    int counter = 0;
     @Override
     @SneakyThrows(EvoalIOException.class)
     public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
         writer.add(object);
-        ++counter;
-        log.debug("Adding {}", counter);
 
         return object;
     }

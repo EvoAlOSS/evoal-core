@@ -15,7 +15,6 @@ import de.evoal.core.api.math.EvoalMath;
 public class Rosenbrock extends CalculatingComponent {
     @Override
     public @NonNull TypedEObject apply(final @NonNull TypedEObject obj) {
-        final double n = getReads().size();
         double value = 0.0;
 
         final Iterator<EStructuralFeature> iter = getReads().iterator();

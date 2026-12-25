@@ -1,6 +1,5 @@
 package de.evoal.pipeline.impl.components.io;
 
-import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineSource;
@@ -25,15 +24,3 @@ public class EmptyObjectGenerator extends PipelineComponentImpl implements Pipel
         return Stream.generate(getPipelineSpace()::newEObject);
     }
 }
-
-    /*
-            Stream<TypedEObject> stream = Stream.generate(space::newEObject);
-            if(limiter.isPresent()) {
-                stream = limiter.get().apply(stream);
-            }
-
-
-        private final int limit;
-        private int count = 0;
-
-     */
