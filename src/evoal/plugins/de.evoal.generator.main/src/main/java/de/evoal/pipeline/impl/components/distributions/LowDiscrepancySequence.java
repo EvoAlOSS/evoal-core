@@ -3,10 +3,12 @@ package de.evoal.pipeline.impl.components.distributions;
 import java.util.random.RandomGenerator;
 
 import lombok.NonNull;
+
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.utils.Requirements;
+
 import de.evoal.pipeline.api.distribution.Randomisation;
 
 /**
@@ -20,11 +22,6 @@ public abstract class LowDiscrepancySequence extends UniformPointSetBase {
      */
     private Randomisation randomisation;
 
-    @Override
-    protected void configurePoints(final EObject configuration, final RandomGenerator randomness) {
-        configureSequence(BeanFactory.createComponentForAttribute(Randomisation.class, configuration, "randomisation"), randomness);
-    }
-
     /**
      * Checks and sets the configuration and prepares the sequence and the randomisation, e.g.,
      *   for tests.
@@ -36,13 +33,23 @@ public abstract class LowDiscrepancySequence extends UniformPointSetBase {
      * @throws IllegalArgumentException if the bounds do not fit, the dimension is not supported or
      *   the sequence does not support the randomisation.
      */
-    protected void configure(final double @NonNull [] lower, final double @NonNull [] upper, final @NonNull Randomisation randomisation,
+    protected void configure(final double @NonNull [] lower,
+                             final double @NonNull [] upper,
+                             final @NonNull Randomisation randomisation,
                              final @NonNull RandomGenerator randomness) {
         configureBox(lower, upper);
         configureSequence(randomisation, randomness);
     }
 
-    private void configureSequence(final @NonNull Randomisation randomisation, final @NonNull RandomGenerator randomness) {
+    @Override
+    protected void configurePoints(final EObject configuration, final RandomGenerator randomness) {
+        final Randomisation randomisation = BeanFactory.createComponentForAttribute(Randomisation.class, configuration,
+                                                                                    "randomisation");
+        configureSequence(randomisation, randomness);
+    }
+
+    private void configureSequence(final @NonNull Randomisation randomisation,
+                                   final @NonNull RandomGenerator randomness) {
         Requirements.requireTrue(supports(randomisation),
                 () -> "The " + typeName() + " does not support the randomisation "
                 + randomisation.getClass().getSimpleName() + ".");
@@ -52,6 +59,11 @@ public abstract class LowDiscrepancySequence extends UniformPointSetBase {
         start(dimension());
         randomisation.prepare(dimension(), randomness);
     }
+
+    /**
+     * @return The next point of the sequence in [0, 1)^d, a new array.
+     */
+    protected abstract double [] next();
 
     @Override
     protected double [] nextUnitPoint() {
@@ -64,11 +76,6 @@ public abstract class LowDiscrepancySequence extends UniformPointSetBase {
      * @param dimension The dimension d, at most {@link #maximumDimension()}.
      */
     protected abstract void start(int dimension);
-
-    /**
-     * @return The next point of the sequence in [0, 1)^d, a new array.
-     */
-    protected abstract double [] next();
 
     /**
      * @param randomisation The randomisation of the configuration.

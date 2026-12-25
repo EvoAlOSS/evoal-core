@@ -1,11 +1,25 @@
 package de.evoal.pipeline.impl.components.functions;
 
-import de.evoal.models.core.ecore.Space;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
+
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.cdi.EvoalBuiltinFunction;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.ConcreteStep;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
+
 import de.evoal.pipeline.api.executor.PipelineExecutor;
 import de.evoal.pipeline.api.executor.StreamExecutor;
 import de.evoal.pipeline.api.model.FiniteComponent;
@@ -16,16 +30,6 @@ import de.evoal.pipeline.api.values.FileNameVariables;
 import de.evoal.pipeline.api.values.PipelineValues;
 import de.evoal.pipeline.impl.internal.GeneratorDSLConverter;
 import de.evoal.pipeline.impl.internal.PipelineInstantiator;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Named;
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Runs {@code write "f" with n samples from executing [...]} (DL function {@code generate}):
@@ -36,16 +40,6 @@ import java.util.Optional;
 @ApplicationScoped
 @Named("de.evoal.pipeline.base.generate")
 public class GenerateFunction implements EvoalBuiltinFunction {
-    /**
-     * The result of running the pipelines.
-     *
-     * @param written The number of rows written.
-     * @param exhausted The descriptions of the finite components that had no more rows at the
-     *   end, e.g. {@code the file 'data.csv' (12 rows)}.
-     */
-    protected record Result(long written, List<String> exhausted) {
-    }
-
     /**
      * Executes the pipelines. The last pipeline is the writer pipeline that is created during
      *   the transformation (see {@link GeneratorDSLConverter#WRITER_PIPELINE}). Its file name
@@ -77,100 +71,6 @@ public class GenerateFunction implements EvoalBuiltinFunction {
         }
 
         return Optional.empty();
-    }
-
-    /**
-     * @param statement The statement for the message, e.g. {@code 'write "data.csv"'}.
-     * @param value The value of the number of rows.
-     * @return The number of rows to write.
-     * @throws IllegalArgumentException if the value is no whole number, negative or too large.
-     */
-    static int countOf(final String statement, final Object value) {
-        final String message = "The number of samples of " + statement + " has to be a whole number "
-                               + "from 0 to " + Integer.MAX_VALUE + ", but it is '" + value + "'.";
-
-        final int count;
-        try {
-            count = NumericConversions.toInteger(value);
-        } catch(final IllegalArgumentException e) {
-            throw new IllegalArgumentException(message, e);
-        }
-
-        if(count < 0) {
-            throw new IllegalArgumentException(message);
-        }
-
-        return count;
-    }
-
-    /**
-     * Runs the pipelines, whose last one writes the rows, e.g. the writer pipeline.
-     *
-     * @param context The interpreter state.
-     * @param pipelines The pipelines, configured.
-     * @return The number of rows that left the pipelines and the finite components without more rows.
-     */
-    protected static Result execute(final InterpreterState context, final List<PipelineDefinition> pipelines) {
-        final Space space = context.getSpace();
-
-        log.info("There are {} pipelines.", pipelines.size());
-
-        final PipelineInstantiator converter = new PipelineInstantiator(space, context);
-        final PipelineComposite pipeline = converter.definitionsToComposite(pipelines);
-        pipeline.setContext(context);
-
-        PipelineValues.of(context).beginExecution();
-
-        final PipelineExecutor executor = new StreamExecutor();
-        executor.setSpace(space);
-        final long written = executor.execute(pipeline);
-        final List<String> exhausted = exhaustedComponents(pipeline);
-
-        pipeline.close();
-
-        log.info("Wrote {} data points.", written);
-
-        return new Result(written, exhausted);
-    }
-
-    /**
-     * Runs the pipelines and writes the rows to the file.
-     *
-     * @param context The interpreter state.
-     * @param configuredName The file name, possibly with variables. The step {@code writer} of the
-     *   writer pipeline replaces them, so they are replaced only once.
-     * @param pipelines The pipelines, the writer pipeline last.
-     * @return The number of rows written and the finite components without more rows.
-     * @throws IllegalArgumentException if the space has structured data, before the file is created.
-     */
-    protected Result run(final InterpreterState context, final String configuredName,
-                         final List<PipelineDefinition> pipelines) {
-        configureWriter(pipelines, configuredName);
-        final String filename = FileNameVariables.resolve(configuredName, context);
-        requireNoModels("'write \"" + filename + "\"'", context.getSpace());
-        createFolderOf(filename);
-
-        return execute(context, pipelines);
-    }
-
-    /**
-     * @param statement The statement with its number of samples, e.g. {@code 'write "data.csv" with 20 samples'}.
-     * @param allSamples The form of the statement that writes every row, e.g. {@code 'with all samples'}.
-     * @return The message for a write that ended before it had written its rows.
-     */
-    static String tooFewRows(final String statement, final Result result, final String allSamples) {
-        return statement + " wrote only " + result.written() + (result.written() == 1 ? " row" : " rows") + ": "
-               + String.join(" and ", result.exhausted()) + " has no more rows. The samples are counted after the "
-               + "filters, " + allSamples + " writes every row.";
-    }
-
-    /**
-     * @return The descriptions of the finite components of the pipeline that have no more rows.
-     */
-    private static List<String> exhaustedComponents(final PipelineComposite pipeline) {
-        final List<String> result = new ArrayList<>();
-        collectExhausted(pipeline, result);
-        return result;
     }
 
     private static void collectExhausted(final PipelineComposite composite, final List<String> result) {
@@ -216,12 +116,75 @@ public class GenerateFunction implements EvoalBuiltinFunction {
         configuration.eSet(configuration.eClass().getEStructuralFeature("filename"), configuredName);
     }
 
+    /**
+     * @param statement The statement for the message, e.g. {@code 'write "data.csv"'}.
+     * @param value The value of the number of rows.
+     * @return The number of rows to write.
+     * @throws IllegalArgumentException if the value is no whole number, negative or too large.
+     */
+    static int countOf(final String statement, final Object value) {
+        final String message = "The number of samples of " + statement + " has to be a whole number "
+                               + "from 0 to " + Integer.MAX_VALUE + ", but it is '" + value + "'.";
+
+        final int count;
+        try {
+            count = NumericConversions.toInteger(value);
+        } catch(final IllegalArgumentException e) {
+            throw new IllegalArgumentException(message, e);
+        }
+
+        if(count < 0) {
+            throw new IllegalArgumentException(message);
+        }
+
+        return count;
+    }
+
     private static void createFolderOf(final String filename) {
         log.info("Writing results to {}.", filename);
         new File(filename)
                 .getAbsoluteFile()
                 .getParentFile()
                 .mkdirs();
+    }
+
+    /**
+     * Runs the pipelines, whose last one writes the rows, e.g. the writer pipeline.
+     *
+     * @param context The interpreter state.
+     * @param pipelines The pipelines, configured.
+     * @return The number of rows that left the pipelines and the finite components without more rows.
+     */
+    protected static Result execute(final InterpreterState context, final List<PipelineDefinition> pipelines) {
+        final Space space = context.getSpace();
+
+        log.info("There are {} pipelines.", pipelines.size());
+
+        final PipelineInstantiator converter = new PipelineInstantiator(space, context);
+        final PipelineComposite pipeline = converter.definitionsToComposite(pipelines);
+        pipeline.setContext(context);
+
+        PipelineValues.of(context).beginExecution();
+
+        final PipelineExecutor executor = new StreamExecutor();
+        executor.setSpace(space);
+        final long written = executor.execute(pipeline);
+        final List<String> exhausted = exhaustedComponents(pipeline);
+
+        pipeline.close();
+
+        log.info("Wrote {} data points.", written);
+
+        return new Result(written, exhausted);
+    }
+
+    /**
+     * @return The descriptions of the finite components of the pipeline that have no more rows.
+     */
+    private static List<String> exhaustedComponents(final PipelineComposite pipeline) {
+        final List<String> result = new ArrayList<>();
+        collectExhausted(pipeline, result);
+        return result;
     }
 
     /**
@@ -241,5 +204,46 @@ public class GenerateFunction implements EvoalBuiltinFunction {
                                                          "Use 'execute' with a step 'writer' that reads only the other "
                                                          + "data.");
         throw new IllegalArgumentException(message);
+    }
+
+    /**
+     * Runs the pipelines and writes the rows to the file.
+     *
+     * @param context The interpreter state.
+     * @param configuredName The file name, possibly with variables. The step {@code writer} of the
+     *   writer pipeline replaces them, so they are replaced only once.
+     * @param pipelines The pipelines, the writer pipeline last.
+     * @return The number of rows written and the finite components without more rows.
+     * @throws IllegalArgumentException if the space has structured data, before the file is created.
+     */
+    protected Result run(final InterpreterState context, final String configuredName,
+                         final List<PipelineDefinition> pipelines) {
+        configureWriter(pipelines, configuredName);
+        final String filename = FileNameVariables.resolve(configuredName, context);
+        requireNoModels("'write \"" + filename + "\"'", context.getSpace());
+        createFolderOf(filename);
+
+        return execute(context, pipelines);
+    }
+
+    /**
+     * @param statement The statement with its number of samples, e.g. {@code 'write "data.csv" with 20 samples'}.
+     * @param allSamples The form of the statement that writes every row, e.g. {@code 'with all samples'}.
+     * @return The message for a write that ended before it had written its rows.
+     */
+    static String tooFewRows(final String statement, final Result result, final String allSamples) {
+        return statement + " wrote only " + result.written() + (result.written() == 1 ? " row" : " rows") + ": "
+               + String.join(" and ", result.exhausted()) + " has no more rows. The samples are counted after the "
+               + "filters, " + allSamples + " writes every row.";
+    }
+
+    /**
+     * The result of running the pipelines.
+     *
+     * @param written The number of rows written.
+     * @param exhausted The descriptions of the finite components that had no more rows at the
+     *   end, e.g. {@code the file 'data.csv' (12 rows)}.
+     */
+    protected record Result(long written, List<String> exhausted) {
     }
 }

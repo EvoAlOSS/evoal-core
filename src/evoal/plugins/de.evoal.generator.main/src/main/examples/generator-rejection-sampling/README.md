@@ -3,7 +3,7 @@
 ## What it shows
 
 The pipeline draws `x` uniformly from [0, 1) and keeps it with the probability p = x
-(`'rejection-sampling'`, von Neumann 1951; Devroye 1986). For every row, a uniform random number
+(`'rejection-sampling'`, von Neumann 1951, Devroye 1986). For every row, a uniform random number
 u is drawn, and the row is kept if u < p. The kept points therefore have the density 2x: few
 points near 0, many near 1. `write ... with 1000 samples` counts the kept rows.
 
@@ -31,4 +31,4 @@ Repeat a run with its seed, for example `EVOAL_SEED=42 ./01-run-generator.sh`.
 - `output/points.csv`: a histogram of `x` rises linearly from 0 to 1.
 - Change the acceptance probability, e.g. to `1.0 - data 'x'` (density 2(1 − x), more points
   near 0) or to `data 'x' * data 'x'` (density 3x²). The value has to be in [0, 1] for every
-  row; otherwise the run stops.
+  row, otherwise the run stops.

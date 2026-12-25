@@ -33,18 +33,17 @@ public final class FiniteSteps {
     private FiniteSteps() {
     }
 
-    /**
-     * @param pipelines Pipeline definitions, also those that other pipelines include.
-     * @return The names of the DL types with {@code @Finite} of the steps, in pipeline order.
-     */
-    public static List<String> of(final List<PipelineDefinition> pipelines) {
-        final List<String> result = new ArrayList<>();
-
-        for(final PipelineDefinition pipeline : pipelines) {
-            collect(pipeline, result);
+    private static void collect(final PipelineDefinition pipeline, final List<String> result) {
+        for(final Step step : pipeline.getSteps()) {
+            if(step instanceof PipelineStep included) {
+                collect(included.getDefinition(), result);
+            } else if(step instanceof ConcreteStep concrete) {
+                typeOf(concrete.getConfiguration())
+                        .filter(FiniteSteps::isFinite)
+                        .map(ClassDefinition::getName)
+                        .ifPresent(result::add);
+            }
         }
-
-        return result;
     }
 
     /**
@@ -63,23 +62,6 @@ public final class FiniteSteps {
         return false;
     }
 
-    private static void collect(final PipelineDefinition pipeline, final List<String> result) {
-        for(final Step step : pipeline.getSteps()) {
-            if(step instanceof PipelineStep included) {
-                collect(included.getDefinition(), result);
-            } else if(step instanceof ConcreteStep concrete) {
-                typeOf(concrete.getConfiguration())
-                        .filter(FiniteSteps::isFinite)
-                        .map(ClassDefinition::getName)
-                        .ifPresent(result::add);
-            }
-        }
-    }
-
-    private static Optional<ClassDefinition> typeOf(final EObject configuration) {
-        return configuration == null ? Optional.empty() : DynamicEClassProvider.toClassDefinition(configuration.eClass());
-    }
-
     private static boolean isFiniteAnnotation(final Instance annotation) {
         final ClassDefinition type = annotation.getDefinition();
 
@@ -87,5 +69,27 @@ public final class FiniteSteps {
                && TYPE.equals(type.getName())
                && type.eContainer() instanceof Module module
                && MODULE.equals(module.getName());
+    }
+
+    /**
+     * @param pipelines Pipeline definitions, also those that other pipelines include.
+     * @return The names of the DL types with {@code @Finite} of the steps, in pipeline order.
+     */
+    public static List<String> of(final List<PipelineDefinition> pipelines) {
+        final List<String> result = new ArrayList<>();
+
+        for(final PipelineDefinition pipeline : pipelines) {
+            collect(pipeline, result);
+        }
+
+        return result;
+    }
+
+    private static Optional<ClassDefinition> typeOf(final EObject configuration) {
+        if(configuration == null) {
+            return Optional.empty();
+        }
+
+        return DynamicEClassProvider.toClassDefinition(configuration.eClass());
     }
 }

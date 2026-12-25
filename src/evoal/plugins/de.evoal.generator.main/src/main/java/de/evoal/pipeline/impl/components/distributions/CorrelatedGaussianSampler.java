@@ -60,7 +60,9 @@ final class CorrelatedGaussianSampler {
      * @param matrixName The name of the matrix in error messages, e.g., "correlation matrix".
      * @throws IllegalArgumentException if the covariance matrix does not fulfil these requirements.
      */
-    CorrelatedGaussianSampler(final double @NonNull [] means, final double @NonNull [][] covariance, final @NonNull String matrixName) {
+    CorrelatedGaussianSampler(final double @NonNull [] means,
+                              final double @NonNull [][] covariance,
+                              final @NonNull String matrixName) {
         requireMatchingSizes(means, covariance, matrixName);
 
         this.means = means.clone();
@@ -80,7 +82,9 @@ final class CorrelatedGaussianSampler {
     /**
      * Ensures that the covariance matrix has one row and one column per mean.
      */
-    private static void requireMatchingSizes(final double [] means, final double [][] covariance, final String matrixName) {
+    private static void requireMatchingSizes(final double [] means,
+                                             final double [][] covariance,
+                                             final String matrixName) {
         final int size = means.length;
         Requirements.requireTrue(covariance.length == size,
                 () -> "The " + matrixName + " has " + covariance.length + " rows, but there are " + size + " means.");
@@ -104,20 +108,6 @@ final class CorrelatedGaussianSampler {
         }
 
         return transform(standardNormals);
-    }
-
-    /**
-     * Turns independent standard normal numbers into a sample: {@code means + A·z}.
-     *
-     * @param standardNormals The numbers z, one per mean.
-     */
-    double [] transform(final double @NonNull [] standardNormals) {
-        final double [] sample = samplingMatrix.operate(standardNormals);
-        for(int i = 0; i < sample.length; ++i) {
-            sample[i] += means[i];
-        }
-
-        return sample;
     }
 
     /**
@@ -150,5 +140,19 @@ final class CorrelatedGaussianSampler {
 
         return eigenvectors.multiply(rootsOfEigenvalues)
                            .multiply(transposedEigenvectors);
+    }
+
+    /**
+     * Turns independent standard normal numbers into a sample: {@code means + A·z}.
+     *
+     * @param standardNormals The numbers z, one per mean.
+     */
+    double [] transform(final double @NonNull [] standardNormals) {
+        final double [] sample = samplingMatrix.operate(standardNormals);
+        for(int i = 0; i < sample.length; ++i) {
+            sample[i] += means[i];
+        }
+
+        return sample;
     }
 }

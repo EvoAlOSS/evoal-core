@@ -53,7 +53,6 @@ import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.pipeline.PipelineModule;
-
 import de.evoal.optimisation.main.constraints.ImportedDataModules;
 
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
@@ -83,7 +82,7 @@ import de.evoal.pipeline.impl.components.split.RandomSplit;
 import de.evoal.pipeline.impl.components.split.RangeScaledEuclideanDistance;
 import de.evoal.pipeline.impl.components.split.StandardisedEuclideanDistance;
 import de.evoal.pipeline.impl.components.statistics.CorrelationEstimation;
-import de.evoal.pipeline.impl.internal.WriteConversionTest;
+import de.evoal.pipeline.impl.internal.GeneratorConversions;
 
 /**
  * Runs the text of a generator module without CDI: the steps and the functions {@code execute},
@@ -92,13 +91,6 @@ import de.evoal.pipeline.impl.internal.WriteConversionTest;
  *   one line per row with the values separated by commas, and {@code -} for a missing value, without a header.
  */
 public final class GeneratorProgram {
-    private static final String MISSING = "-";
-
-    /**
-     * The seed of the random numbers of a run.
-     */
-    public static final long SEED = 42;
-
     private static final Map<String, Supplier<PipelineComponentImpl>> COMPONENTS =
             Map.ofEntries(Map.entry("condition-filter", ConditionFilter::new),
                           Map.entry("correlation-estimation", CorrelationEstimation::new),
@@ -121,12 +113,19 @@ public final class GeneratorProgram {
                    "generate-all", GenerateAllFunction::new, "generate-all-split", GenerateAllSplitFunction::new,
                    "generate-split", GenerateSplitFunction::new);
 
+    private static final String MISSING = "-";
+
     /**
      * The split schemes by the names of their DL types.
      */
     private static final Map<String, Supplier<SplitScheme>> SCHEMES =
             Map.of("kennard-stone-split", KennardStoneSplit::new, "ordered-split", OrderedSplit::new,
                    "random-split", RandomSplit::new);
+
+    /**
+     * The seed of the random numbers of a run.
+     */
+    public static final long SEED = 42;
 
     private final Map<Class<?>, Object> beans = new HashMap<>();
 
@@ -229,7 +228,7 @@ public final class GeneratorProgram {
         final List<DataDescriptionModule> importedModules = ImportedDataModules.of(module);
         Mockito.when(board.getOrNull(PipelineBlackboardEntries.IMPORTED_DATA_MODULES))
                .thenReturn(importedModules);
-        final PipelineModule converted = WriteConversionTest.convert(module, space, provider);
+        final PipelineModule converted = GeneratorConversions.convert(module, space, provider);
 
         final InterpreterState state = new InterpreterState();
         state.setSpace(space);

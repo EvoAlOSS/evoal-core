@@ -1,5 +1,6 @@
 package de.evoal.pipeline.impl.components.io;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -8,12 +9,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.pipeline.EnumSpace;
+import de.evoal.pipeline.GeneratorProgram;
 
+/**
+ * The step {@code reader}: the rows of its file, data without a value, and a file that does not exist.
+ */
 public class ReaderTest {
     @Nested
     @DisplayName("given a file with a row without values of the enum 'c' and the real 'x'")
@@ -71,6 +77,43 @@ public class ReaderTest {
             // then
             final EStructuralFeature d = data.feature("d");
             Assertions.assertEquals(data.literal("d", "red"), row.eGet(d));
+        }
+    }
+
+    @Nested
+    @DisplayName("given a file that does not exist")
+    class GivenAMissingFile {
+        private static final String MODULE = """
+                import "definitions" from 'de.evoal.pipeline.base';
+                import "definitions" from 'de.evoal.pipeline.io';
+                import "data" from 'de.evoal.pipeline.test.data';
+
+                module test {
+                    pipeline 'read' [
+                        step { component 'reader' { filename := "FILE"; } writes [data 'x']; }
+                    ]
+
+                    begin
+                        execute('read');
+                    end
+                }
+                """;
+
+        @TempDir
+        private Path folder;
+
+        @Test
+        public void theRunStopsWithTheAbsolutePathOfTheFile() {
+            // given
+            final Path file = folder.resolve("missing.csv");
+            final String text = MODULE.replace("FILE", file.toString());
+
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> GeneratorProgram.run(text));
+
+            // then
+            Assertions.assertEquals("The data file '" + file.toAbsolutePath() + "' does not exist.", e.getMessage());
         }
     }
 }

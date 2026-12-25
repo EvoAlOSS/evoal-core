@@ -23,7 +23,7 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
 import de.evoal.pipeline.SplitRows;
-import de.evoal.pipeline.impl.internal.WriteConversionTest;
+import de.evoal.pipeline.impl.internal.GeneratorConversions;
 
 /**
  * The checks of the step {@code 'split-writer'} when it is created ({@link SplitWriter#init}), which cover its
@@ -46,45 +46,9 @@ public class SplitWriterTest {
      */
     private List<EObject> targets;
 
-    private static Object valueOf(final EObject object, final String attribute) {
-        final EStructuralFeature feature = object.eClass()
-                                                 .getEStructuralFeature(attribute);
-
-        return object.eGet(feature);
-    }
-
-    private static void set(final EObject object, final String attribute, final Object value) {
-        final EStructuralFeature feature = object.eClass()
-                                                 .getEStructuralFeature(attribute);
-        object.eSet(feature, value);
-    }
-
-    /**
-     * @return The message of the error of {@code init}.
-     */
-    private String initError() {
-        final SplitWriter writer = new SplitWriter();
-        final Space space = data.space;
-        writer.setFeatures(space, space, space.subSpace(List.of()));
-        final InitializationException e = Assertions.assertThrows(InitializationException.class,
-                                                                  () -> writer.init(configuration));
-
-        return e.getMessage();
-    }
-
-    /**
-     * Sets the files and the shares of the targets.
-     */
-    private void target(final int index, final String file, final double share) {
-        final EObject target = targets.get(index);
-        final Path path = folder.resolve(file);
-        set(target, "filename", path.toString());
-        set(target, "share", share);
-    }
-
     @BeforeEach
     public void convertWrite() {
-        final PipelineModule converted = WriteConversionTest.convert(data.module);
+        final PipelineModule converted = GeneratorConversions.convert(data.module);
         final CallStatement statement = (CallStatement) converted.getProgram()
                                                                  .getMain()
                                                                  .getBody()
@@ -103,6 +67,42 @@ public class SplitWriterTest {
         targets = configured.stream()
                             .map(EObject.class::cast)
                             .toList();
+    }
+
+    /**
+     * @return The message of the error of {@code init}.
+     */
+    private String initError() {
+        final SplitWriter writer = new SplitWriter();
+        final Space space = data.space;
+        writer.setFeatures(space, space, space.subSpace(List.of()));
+        final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                                                                  () -> writer.init(configuration));
+
+        return e.getMessage();
+    }
+
+    private static void set(final EObject object, final String attribute, final Object value) {
+        final EStructuralFeature feature = object.eClass()
+                                                 .getEStructuralFeature(attribute);
+        object.eSet(feature, value);
+    }
+
+    /**
+     * Sets the files and the shares of the targets.
+     */
+    private void target(final int index, final String file, final double share) {
+        final EObject target = targets.get(index);
+        final Path path = folder.resolve(file);
+        set(target, "filename", path.toString());
+        set(target, "share", share);
+    }
+
+    private static Object valueOf(final EObject object, final String attribute) {
+        final EStructuralFeature feature = object.eClass()
+                                                 .getEStructuralFeature(attribute);
+
+        return object.eGet(feature);
     }
 
     @Nested

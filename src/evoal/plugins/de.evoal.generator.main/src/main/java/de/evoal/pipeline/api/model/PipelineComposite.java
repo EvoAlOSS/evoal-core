@@ -1,14 +1,18 @@
 package de.evoal.pipeline.api.model;
 
-import de.evoal.core.api.interpreter.InterpreterState;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.*;
-
+import de.evoal.core.api.ecore.misc.SpaceHelper;
+import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.core.api.ecore.misc.SpaceHelper;
 
 /**
  * A composite component that contains an arbitrary number of children.
@@ -21,12 +25,15 @@ public final class PipelineComposite implements PipelineComponent {
      */
     private final List<PipelineComponent> children = new ArrayList<>();
 
+    /**
+     * @param children The children, in the order in which they are applied.
+     */
     public PipelineComposite(final @NonNull Collection<PipelineComponent> children) {
         this.children.addAll(children);
     }
 
     @Override
-    public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
+    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
         children.forEach(c -> c.apply(object));
 
         return object;
@@ -38,13 +45,14 @@ public final class PipelineComposite implements PipelineComponent {
     }
 
     /**
-     * {@inheritDoc}
-     * <p>
-     * A composite is thread-safe iff all its children are.
+     * @return The first component behind empty composites, or empty if there is none.
      */
     @Override
-    public boolean isThreadSafe() {
-        return children.stream().allMatch(PipelineComponent::isThreadSafe);
+    public Optional<PipelineComponent> first() {
+        return children.stream()
+                       .map(PipelineComponent::first)
+                       .flatMap(Optional::stream)
+                       .findFirst();
     }
 
     /**
@@ -81,25 +89,28 @@ public final class PipelineComposite implements PipelineComponent {
         );
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * A composite is thread-safe iff all its children are.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return children.stream().allMatch(PipelineComponent::isThreadSafe);
+    }
+
+    /**
+     * @param children The children, in the order in which they are applied.
+     * @return A composite of the children.
+     */
+    public static PipelineComposite of(final @NonNull Collection<PipelineComponent> children) {
+        return new PipelineComposite(children);
+    }
+
     @Override
     public PipelineComponent setContext(@NonNull InterpreterState context) {
         children.forEach(c -> c.setContext(context));
 
         return this;
-    }
-
-    public static PipelineComposite of(final @NonNull Collection<PipelineComponent> children) {
-        return new PipelineComposite(children);
-    }
-
-    /**
-     * @return The first component behind empty composites, or empty if there is none.
-     */
-    @Override
-    public Optional<PipelineComponent> first() {
-        return children.stream()
-                       .map(PipelineComponent::first)
-                       .flatMap(Optional::stream)
-                       .findFirst();
     }
 }

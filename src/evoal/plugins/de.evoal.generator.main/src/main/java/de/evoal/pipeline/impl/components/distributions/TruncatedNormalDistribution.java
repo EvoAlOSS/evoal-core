@@ -48,6 +48,11 @@ public class TruncatedNormalDistribution extends InversionDistribution {
     private boolean mirrored;
 
     /**
+     * The upper bound.
+     */
+    private double upper;
+
+    /**
      * The mean of the normal distribution before the truncation.
      */
     private double μ;
@@ -56,11 +61,6 @@ public class TruncatedNormalDistribution extends InversionDistribution {
      * The standard deviation of the normal distribution before the truncation.
      */
     private double σ;
-
-    /**
-     * The upper bound.
-     */
-    private double upper;
 
     /**
      * Creates a distribution that is configured by {@link #init(EObject)}.
@@ -74,7 +74,8 @@ public class TruncatedNormalDistribution extends InversionDistribution {
      * @throws IllegalArgumentException if the interval has the probability 0 in double
      *   precision.
      */
-    TruncatedNormalDistribution(final double μ, final double σ, final double lower, final double upper, final RandomGenerator randomness) {
+    TruncatedNormalDistribution(final double μ, final double σ, final double lower, final double upper,
+                                final RandomGenerator randomness) {
         super(randomness);
         configure(μ, σ, lower, upper);
     }

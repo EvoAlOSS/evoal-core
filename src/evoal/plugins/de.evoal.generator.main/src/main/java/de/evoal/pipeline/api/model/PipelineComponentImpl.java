@@ -51,6 +51,13 @@ public abstract class PipelineComponentImpl implements PipelineComponent, EvoalC
         return this;
     }
 
+    /**
+     * Sets the spaces of the component before {@code init}.
+     *
+     * @param pipeline The space of the entire pipeline.
+     * @param reads The subspace that the component reads.
+     * @param writes The subspace that the component writes.
+     */
     public void setFeatures(final Space pipeline, final Space reads, final Space writes) {
         this.pipelineSpace = pipeline;
         this.reads = reads;

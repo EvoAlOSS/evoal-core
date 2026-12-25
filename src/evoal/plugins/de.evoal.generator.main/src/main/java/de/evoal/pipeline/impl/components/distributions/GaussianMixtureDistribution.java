@@ -8,6 +8,7 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
 import org.apache.commons.math3.analysis.solvers.BrentSolver;
+
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.utils.Requirements;
@@ -18,12 +19,17 @@ import de.evoal.core.api.utils.Requirements;
  * <p>
  * The quantile has no closed form. Brent's method finds it in
  *   [min(μᵢ − 40σᵢ), max(μᵢ + 40σᵢ)], where F is 0 and 1 in double precision. Below the
- *   median, it solves F(x) = p; above, S(x) = 1 − p with the survival function
+ *   median, it solves F(x) = p, and above it S(x) = 1 − p with the survival function
  *   S(x) = Σ wᵢ·Φ((μᵢ − x)/σᵢ), so small tail probabilities keep their precision.
  */
 @Named(GaussianMixtureDistribution.NAME)
 @Dependent
 public class GaussianMixtureDistribution extends InversionDistribution {
+    /**
+     * The maximum number of evaluations of Brent's method.
+     */
+    private static final int MAX_EVALUATIONS = 1000;
+
     /**
      * The CDI name of the distribution.
      */
@@ -41,27 +47,12 @@ public class GaussianMixtureDistribution extends InversionDistribution {
     private static final double TAIL = 40.0;
 
     /**
-     * The maximum number of evaluations of Brent's method.
-     */
-    private static final int MAX_EVALUATIONS = 1000;
-
-    /**
      * The lower end of the search interval.
      */
     private double lower;
 
     /**
-     * The means of the components.
-     */
-    private double [] μ;
-
-    /**
-     * The standard deviations of the components.
-     */
-    private double [] σ;
-
-    /**
-     * Finds the quantile; its absolute accuracy is 1e-12 of the largest standard deviation.
+     * Finds the quantile. Its absolute accuracy is 1e-12 of the largest standard deviation.
      */
     private BrentSolver solver;
 
@@ -76,6 +67,16 @@ public class GaussianMixtureDistribution extends InversionDistribution {
     private double [] weights;
 
     /**
+     * The means of the components.
+     */
+    private double [] μ;
+
+    /**
+     * The standard deviations of the components.
+     */
+    private double [] σ;
+
+    /**
      * Creates a distribution that is configured by {@link #init(EObject)}.
      */
     public GaussianMixtureDistribution() {
@@ -87,9 +88,22 @@ public class GaussianMixtureDistribution extends InversionDistribution {
      * @throws IllegalArgumentException if the arrays are empty or differ in length, a weight is
      *   negative, the weights do not sum to 1, or a standard deviation is not positive.
      */
-    GaussianMixtureDistribution(final double [] weights, final double [] μ, final double [] σ, final RandomGenerator randomness) {
+    GaussianMixtureDistribution(final double [] weights, final double [] μ, final double [] σ,
+                                final RandomGenerator randomness) {
         super(randomness);
         configure(weights, μ, σ);
+    }
+
+    /**
+     * @return F(x).
+     */
+    double cdf(final double x) {
+        double result = 0.0;
+        for(int i = 0; i < weights.length; ++i) {
+            result += weights[i] * StandardNormal.cdf((x - μ[i]) / σ[i]);
+        }
+
+        return result;
     }
 
     @Override
@@ -98,15 +112,11 @@ public class GaussianMixtureDistribution extends InversionDistribution {
                   toArray(lookup(configuration, "σ")));
     }
 
-    private static double [] toArray(final List<Number> values) {
-        return values.stream().mapToDouble(Number::doubleValue).toArray();
-    }
-
     private void configure(final double [] weights, final double [] μ, final double [] σ) {
         Requirements.requireTrue(weights.length > 0, "The Gaussian mixture needs at least one component.");
         Requirements.requireTrue(weights.length == μ.length && weights.length == σ.length,
                 () -> "The Gaussian mixture has " + weights.length + " weights, " + μ.length + " means and "
-                + σ.length + " standard deviations; it needs one of each per component.");
+                + σ.length + " standard deviations, but it needs one of each per component.");
         Requirements.requireTrue(Arrays.stream(weights).allMatch(w -> w >= 0.0),
                 () -> "The weights of the Gaussian mixture have to be non-negative, but are "
                 + Arrays.toString(weights) + ".");
@@ -138,30 +148,6 @@ public class GaussianMixtureDistribution extends InversionDistribution {
         return NAME;
     }
 
-    /**
-     * @return F(x).
-     */
-    double cdf(final double x) {
-        double result = 0.0;
-        for(int i = 0; i < weights.length; ++i) {
-            result += weights[i] * StandardNormal.cdf((x - μ[i]) / σ[i]);
-        }
-
-        return result;
-    }
-
-    /**
-     * @return 1 − F(x), computed without the subtraction.
-     */
-    private double survival(final double x) {
-        double result = 0.0;
-        for(int i = 0; i < weights.length; ++i) {
-            result += weights[i] * StandardNormal.cdf((μ[i] - x) / σ[i]);
-        }
-
-        return result;
-    }
-
     @Override
     public double quantile(final double p) {
         if(p <= 0.0) {
@@ -177,5 +163,21 @@ public class GaussianMixtureDistribution extends InversionDistribution {
 
         final double q = 1.0 - p;
         return solver.solve(MAX_EVALUATIONS, x -> q - survival(x), lower, upper);
+    }
+
+    /**
+     * @return 1 − F(x), computed without the subtraction.
+     */
+    private double survival(final double x) {
+        double result = 0.0;
+        for(int i = 0; i < weights.length; ++i) {
+            result += weights[i] * StandardNormal.cdf((μ[i] - x) / σ[i]);
+        }
+
+        return result;
+    }
+
+    private static double [] toArray(final List<Number> values) {
+        return values.stream().mapToDouble(Number::doubleValue).toArray();
     }
 }

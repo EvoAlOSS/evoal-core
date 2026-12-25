@@ -57,7 +57,7 @@ public class DistributionBasedData extends PipelineComponentImpl {
     private boolean [] discrete;
 
     /**
-     * Creates the step; CDI injects its helpers.
+     * Creates the step. CDI injects its helpers.
      */
     public DistributionBasedData() {
     }
@@ -164,7 +164,7 @@ public class DistributionBasedData extends PipelineComponentImpl {
 
     /**
      * Returns the DDL scale of the data. Data without a scale in the DDL is nominal (the default
-     *   of the DDL); typed data has the scale of its type.
+     *   of the DDL), and typed data has the scale of its type.
      *
      * @return The scale, unknown if the data has no data description.
      */
@@ -176,7 +176,7 @@ public class DistributionBasedData extends PipelineComponentImpl {
     }
 
     @Override
-    public @NonNull TypedEObject apply(@NonNull TypedEObject object) {
+    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
         final Iterator<EStructuralFeature> iterator = getWrites().iterator();
         int distributionIndex = 0;
         int sampleIndex = 0;

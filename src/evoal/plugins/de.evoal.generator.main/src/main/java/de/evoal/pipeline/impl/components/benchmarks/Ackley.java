@@ -1,20 +1,27 @@
 package de.evoal.pipeline.impl.components.benchmarks;
 
-import de.evoal.core.api.languages.AttributeEvaluator;
-import de.evoal.core.api.math.EvoalMath;
-import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.pipeline.api.model.CalculatingComponent;
-import de.evoal.pipeline.api.model.PipelineComponentImpl;
-import de.evoal.models.core.ecore.TypedEObject;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.math.EvoalMath;
+import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
+
+import de.evoal.pipeline.api.model.CalculatingComponent;
+import de.evoal.pipeline.api.model.PipelineComponentImpl;
+
+/**
+ * The benchmark {@code ackley}: the Ackley function of the read values with the parameters a, b and c,
+ *   written into the one written data.
+ */
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.ackley")
 @Slf4j
@@ -39,8 +46,8 @@ public class Ackley extends CalculatingComponent {
         for(final EStructuralFeature ef : getReads()) {
             double read_i = obj.eGetAsDouble(ef);
 
-        	sum1 += EvoalMath.square(read_i);
-        	sum2 += EvoalMath.cos(c * read_i);
+            sum1 += EvoalMath.square(read_i);
+            sum2 += EvoalMath.cos(c * read_i);
         }
 
         double value = -a * EvoalMath.exp(-b * Math.sqrt((1 / n) * sum1)) - EvoalMath.exp((1 / n) * sum2) + a + Math.E;

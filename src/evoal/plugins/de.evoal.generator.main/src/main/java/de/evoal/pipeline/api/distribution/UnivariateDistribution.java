@@ -10,7 +10,7 @@ public interface UnivariateDistribution extends Distribution {
      *   distribution, it is the smallest value k with F(k) ≥ p.
      *
      * @param p A probability in [0, 1].
-     * @return The quantile; ±∞ at 0 or 1 for a distribution without a lower or upper bound.
+     * @return The quantile, ±∞ at 0 or 1 for a distribution without a lower or upper bound.
      */
     double quantile(double p);
 

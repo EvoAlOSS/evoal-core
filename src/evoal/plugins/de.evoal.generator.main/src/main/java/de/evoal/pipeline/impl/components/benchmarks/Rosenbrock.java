@@ -1,15 +1,23 @@
 package de.evoal.pipeline.impl.components.benchmarks;
 
-import de.evoal.pipeline.api.model.CalculatingComponent;
-import de.evoal.models.core.ecore.TypedEObject;
-import lombok.NonNull;
-import org.eclipse.emf.ecore.EStructuralFeature;
+import java.util.Iterator;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
-import java.util.Iterator;
-import de.evoal.core.api.math.EvoalMath;
 
+import lombok.NonNull;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import de.evoal.core.api.math.EvoalMath;
+import de.evoal.models.core.ecore.TypedEObject;
+
+import de.evoal.pipeline.api.model.CalculatingComponent;
+
+/**
+ * The benchmark {@code rosenbrock}: the chained Rosenbrock function of the read values, written into the one
+ *   written data.
+ */
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.rosenbrock")
 public class Rosenbrock extends CalculatingComponent {

@@ -17,7 +17,7 @@ With the seed 42:
 | most points in one cell | 2 | 5 |
 | occupied intervals of width 1/256 of `x` and of `y` | 256 and 256 | 160 and 156 |
 
-Without the shift, each cell of the grid would hold exactly one point; the shift moves the
+Without the shift, each cell of the grid would hold exactly one point. The shift moves the
 points against the grid, so a few cells hold two and their neighbours none. Every interval of
 width 1/256 of each variable holds exactly one point in both cases.
 

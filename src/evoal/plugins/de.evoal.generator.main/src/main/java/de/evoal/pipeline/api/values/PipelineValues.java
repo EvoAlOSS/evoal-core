@@ -21,7 +21,7 @@ import de.evoal.languages.v202704.execution.NamedVariable;
  *   later statements can read them.
  * <p>
  * Values are plain data: lists, maps (with camelCase keys), strings, numbers and booleans.
- *   A name may be set once per pipeline execution ({@link #beginExecution()}); a later
+ *   A name may be set once per pipeline execution ({@link #beginExecution()}). A later
  *   execution replaces the value.
  */
 @Slf4j
@@ -94,7 +94,7 @@ public final class PipelineValues {
      */
     public void put(final @NonNull String name, final Object value) {
         if(!setInExecution.add(name)) {
-            throw new IllegalStateException("The pipeline value '" + name + "' is set twice in one execution; give "
+            throw new IllegalStateException("The pipeline value '" + name + "' is set twice in one execution. Give "
                                             + "each component its own result name.");
         }
         if(values.containsKey(name)) {

@@ -453,7 +453,7 @@ public class ConstraintValidation extends PipelineFilterImpl {
         for(final Constraint constraint : constraints) {
             if(constraint.kind() == ConstraintKind.EQUALITY) {
                 throw new InitializationException("The constraint '" + constraint.text() + "' is an equality, "
-                                                  + "which generated data almost never satisfies exactly; compute "
+                                                  + "which generated data almost never satisfies exactly. Compute "
                                                   + "the dependent data in a step instead.");
             }
         }

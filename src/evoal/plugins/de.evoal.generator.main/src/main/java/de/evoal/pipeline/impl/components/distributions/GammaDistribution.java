@@ -9,7 +9,7 @@ import org.eclipse.emf.ecore.EObject;
 
 /**
  * Gamma distribution with shape {@code k} and scale {@code θ}: density
- *   x^(k−1)·exp(−x/θ) / (Γ(k)·θ^k) for x &gt; 0, mean kθ. The quantile has no closed form;
+ *   x^(k−1)·exp(−x/θ) / (Γ(k)·θ^k) for x &gt; 0, mean kθ. The quantile has no closed form, so
  *   Commons Math computes it numerically from the regularised incomplete gamma function.
  */
 @Named(GammaDistribution.NAME)
@@ -21,7 +21,7 @@ public class GammaDistribution extends InversionDistribution {
     static final String NAME = "de.evoal.pipeline.distributions.gamma-distribution";
 
     /**
-     * Commons Math's gamma distribution, used only for its quantile; it has no random
+     * Commons Math's gamma distribution, used only for its quantile. It has no random
      *   generator, so it must not sample.
      */
     private org.apache.commons.math3.distribution.GammaDistribution distribution;

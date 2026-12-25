@@ -1,28 +1,20 @@
 package de.evoal.pipeline.impl.internal;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import de.evoal.core.api.dynamic.EClassProvider;
-import de.evoal.core.api.dynamic.ModelTransformer;
 import de.evoal.core.api.interpreter.ExpressionInterpreter;
 import de.evoal.core.api.interpreter.InterpreterState;
 import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.execution.CallStatement;
 import de.evoal.languages.v202704.generator.GeneratorModule;
-import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
@@ -53,20 +45,8 @@ public class VariableTest {
 
     private static PipelineModule convert(final String text) {
         final GeneratorModule module = LanguageHelper.parse("test.generator", text);
-        final EClass type = new EClassProvider().eClassFor(module);
-        final Space space = new Space(type);
-        final ModelTransformer transformer = new ModelTransformer() {
-            @Override
-            protected Collection<EPackage> mappedPackages() {
-                return List.of();
-            }
-        };
 
-        final ResourceSet resourceSet = module.eResource().getResourceSet();
-        final GeneratorDSLConverter converter = new GeneratorDSLConverter(space, transformer,
-                                                                          LoadedDefinitions.in(resourceSet));
-
-        return converter.convert(module);
+        return GeneratorConversions.convert(module);
     }
 
     /**

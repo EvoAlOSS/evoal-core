@@ -25,7 +25,7 @@ import de.evoal.models.v202704.pipeline.PipelineDefinition;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
 import de.evoal.pipeline.api.values.FileNameVariables;
-import de.evoal.pipeline.impl.internal.WriteConversionTest;
+import de.evoal.pipeline.impl.internal.GeneratorConversions;
 
 /**
  * The number of samples of {@code write ... with n samples} is an expression (#399): it is
@@ -86,7 +86,7 @@ public class SampleCountTest {
     private void run(final String statements) {
         final String text = MODULE.formatted(statements);
         final GeneratorModule module = LanguageHelper.parse("test.generator", text);
-        final PipelineModule converted = WriteConversionTest.convert(module);
+        final PipelineModule converted = GeneratorConversions.convert(module);
         final GenerateFunction function = new RecordingFunction();
         final InterpreterState state = new InterpreterState();
         final ProgramExecutionSwitch interpreter = new ProgramExecutionSwitch(state) {

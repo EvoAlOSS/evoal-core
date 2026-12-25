@@ -15,7 +15,7 @@ import de.evoal.core.api.math.EvoalMath;
  */
 final class StandardNormal {
     /**
-     * Commons Math's standard normal distribution, used only for Φ; it has no random
+     * Commons Math's standard normal distribution, used only for Φ. It has no random
      *   generator, so it must not sample.
      */
     private static final org.apache.commons.math3.distribution.NormalDistribution DISTRIBUTION
@@ -33,7 +33,7 @@ final class StandardNormal {
 
     /**
      * @param p A probability in [0, 1].
-     * @return Φ⁻¹(p); −∞ for 0 and +∞ for 1.
+     * @return Φ⁻¹(p), −∞ for 0 and +∞ for 1.
      */
     static double quantile(final double p) {
         if(p <= 0.0) {

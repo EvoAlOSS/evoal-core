@@ -34,6 +34,7 @@ import de.evoal.optimisation.api.correlations.CorrelationEstimator;
 import de.evoal.optimisation.api.correlations.CorrelationKind;
 import de.evoal.optimisation.api.correlations.CorrelationRange;
 import de.evoal.optimisation.api.correlations.RankStandardError;
+
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineSink;
 import de.evoal.pipeline.api.values.PipelineValues;
@@ -45,7 +46,7 @@ import de.evoal.pipeline.api.values.PipelineValues;
  *   the one of {@code 'correlation-statistics'} ({@link CorrelationEstimator}).
  * <ul>
  *   <li>The kind of a pair follows from the DDL scales of its features
- *     ({@link CorrelationKind#of}); pairs with a nominal feature are skipped.</li>
+ *     ({@link CorrelationKind#of}). Pairs with a nominal feature are skipped.</li>
  *   <li>A row without a (finite) value of one of the two features is left out for that pair
  *     only.</li>
  *   <li>Every pair gets an estimate on all rows and, if both features have ranges, one per
@@ -62,13 +63,13 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
     @Inject
     private EAnnotationHelper annotations;
 
-    @Inject
-    private AttributeEvaluator evaluator;
-
     /**
      * The confidence level of the intervals.
      */
     private double confidenceLevel;
+
+    @Inject
+    private AttributeEvaluator evaluator;
 
     /**
      * The features, in the order of {@code reads}.
@@ -76,24 +77,19 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
     private final List<EStructuralFeature> features = new ArrayList<>();
 
     /**
-     * The scales of the features.
-     */
-    private final List<ScaleType> scales = new ArrayList<>();
-
-    /**
      * Estimates with a smaller absolute coefficient are left out.
      */
     private double minimumCorrelation;
 
     /**
-     * The variance of a Spearman correlation.
-     */
-    private RankStandardError rankError;
-
-    /**
      * The ranges per feature.
      */
     private final Map<EStructuralFeature, List<CorrelationRange>> ranges = new LinkedHashMap<>();
+
+    /**
+     * The variance of a Spearman correlation.
+     */
+    private RankStandardError rankError;
 
     /**
      * The name of the pipeline value that holds the estimates.
@@ -105,11 +101,16 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
      */
     private final List<double[]> rows = new ArrayList<>();
 
+    /**
+     * The scales of the features.
+     */
+    private final List<ScaleType> scales = new ArrayList<>();
+
     @Override
     public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
         final double[] row = new double[features.size()];
         for(int i = 0; i < row.length; ++i) {
-            // an unset feature has no value (eGet would give its default, e.g. 0.0); a set 0.0
+            // an unset feature has no value (eGet would give its default, e.g. 0.0), but a set 0.0
             //   is a value, since the data attributes are unsettable (#355)
             final EStructuralFeature feature = features.get(i);
             row[i] = object.eIsSet(feature) ? valueOf(object.eGet(feature)) : Double.NaN;
@@ -120,61 +121,22 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
     }
 
     /**
-     * @throws InitializationException if the step writes data, reads fewer than two data,
-     *   reads data that is neither numeric nor nominal nor an enum, or a range belongs to data the step
-     *   does not read.
-     */
-    @Override
-    public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
-        super.init(configuration);
-
-        if(!isEmpty(getWrites())) {
-            throw new InitializationException("'correlation-estimation' writes no data; remove its 'writes'.");
-        }
-
-        for(final EStructuralFeature feature : getReads()) {
-            features.add(feature);
-            scales.add(scaleOf(feature));
-        }
-        checkFeatures(features, scales);
-
-        result = evaluator.attributeToString(configuration, "result");
-        minimumCorrelation = evaluator.attributeToDouble(configuration, "minimum-correlation");
-        confidenceLevel = evaluator.attributeToDouble(configuration, "confidence-level");
-        if(!(0.0 < confidenceLevel && confidenceLevel < 1.0)) {
-            throw new InitializationException("The 'confidence-level' of 'correlation-estimation' must lie in (0, 1), "
-                                              + "but is " + confidenceLevel + ".");
-        }
-
-        try {
-            rankError = RankStandardError.ofTypeName(evaluator.attributeToEObject(configuration, "confidence-interval")
-                                                              .eClass()
-                                                              .getName());
-            readRanges(configuration);
-        } catch(final IllegalArgumentException e) {
-            throw new InitializationException(e.getMessage(), e);
-        }
-
-        return this;
-    }
-
-    /**
      * @throws InitializationException if there are fewer than two features or a feature is
      *   neither numeric nor nominal nor an enum.
      */
     static void checkFeatures(final List<EStructuralFeature> features, final List<ScaleType> scales)
             throws InitializationException {
         if(features.size() < 2) {
-            throw new InitializationException("'correlation-estimation' needs at least two data in its 'reads', but has "
-                                              + features.size() + ".");
+            throw new InitializationException("'correlation-estimation' needs at least two data in its 'reads', but "
+                                              + "has " + features.size() + ".");
         }
         for(int i = 0; i < features.size(); ++i) {
             final EClassifier type = features.get(i).getEType();
             if(scales.get(i) != ScaleType.NOMINAL && !isNumeric(type) && !(type instanceof EEnum)) {
                 throw new InitializationException("'correlation-estimation' cannot estimate correlations of '"
                                                   + features.get(i).getName() + "': its values are neither numbers "
-                                                  + "nor the literals of an enum. Only nominal data may be non-numeric; "
-                                                  + "its pairs are skipped.");
+                                                  + "nor the literals of an enum. Only nominal data may be "
+                                                  + "non-numeric, and its pairs are skipped.");
             }
         }
     }
@@ -207,32 +169,6 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
         this.ranges.putAll(featureRanges);
 
         return this;
-    }
-
-    @Override
-    public void streamEnded() {
-        final List<Map<String, Object>> estimates = new ArrayList<>();
-
-        for(int i = 0; i < features.size(); ++i) {
-            for(int j = i + 1; j < features.size(); ++j) {
-                final CorrelationKind kind = CorrelationKind.of(scales.get(i), scales.get(j));
-                if(kind == CorrelationKind.NOMINAL) {
-                    log.info("Skipping '{}' and '{}': nominal data have no order.", features.get(i).getName(),
-                             features.get(j).getName());
-                    continue;
-                }
-
-                estimate(i, j, kind, null, null).ifPresent(estimates::add);
-                for(final CorrelationRange first : ranges.getOrDefault(features.get(i), List.of())) {
-                    for(final CorrelationRange second : ranges.getOrDefault(features.get(j), List.of())) {
-                        estimate(i, j, kind, first, second).ifPresent(estimates::add);
-                    }
-                }
-            }
-        }
-
-        log.info("Estimated {} correlations from {} rows.", estimates.size(), rows.size());
-        PipelineValues.of(getContext()).put(result, estimates);
     }
 
     /**
@@ -293,6 +229,45 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
         return Optional.of(entry);
     }
 
+    /**
+     * @throws InitializationException if the step writes data, reads fewer than two data,
+     *   reads data that is neither numeric nor nominal nor an enum, or a range belongs to data the step
+     *   does not read.
+     */
+    @Override
+    public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
+        super.init(configuration);
+
+        if(!isEmpty(getWrites())) {
+            throw new InitializationException("'correlation-estimation' writes no data. Remove its 'writes'.");
+        }
+
+        for(final EStructuralFeature feature : getReads()) {
+            features.add(feature);
+            scales.add(scaleOf(feature));
+        }
+        checkFeatures(features, scales);
+
+        result = evaluator.attributeToString(configuration, "result");
+        minimumCorrelation = evaluator.attributeToDouble(configuration, "minimum-correlation");
+        confidenceLevel = evaluator.attributeToDouble(configuration, "confidence-level");
+        if(!(0.0 < confidenceLevel && confidenceLevel < 1.0)) {
+            throw new InitializationException("The 'confidence-level' of 'correlation-estimation' must lie in (0, 1), "
+                                              + "but is " + confidenceLevel + ".");
+        }
+
+        try {
+            rankError = RankStandardError.ofTypeName(evaluator.attributeToEObject(configuration, "confidence-interval")
+                                                              .eClass()
+                                                              .getName());
+            readRanges(configuration);
+        } catch(final IllegalArgumentException e) {
+            throw new InitializationException(e.getMessage(), e);
+        }
+
+        return this;
+    }
+
     private static boolean isEmpty(final Space space) {
         return space == null || space.isEmpty();
     }
@@ -306,7 +281,8 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
                || type == ecore.getELong() || type == ecore.getELongObject()
                || type == ecore.getEShort() || type == ecore.getEShortObject()
                || type == ecore.getEByte() || type == ecore.getEByteObject()
-               || type != null && type.getInstanceClass() != null && Number.class.isAssignableFrom(type.getInstanceClass());
+               || type != null && type.getInstanceClass() != null
+                  && Number.class.isAssignableFrom(type.getInstanceClass());
     }
 
     /**
@@ -326,7 +302,8 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
         return features.stream()
                        .filter(feature -> feature.getName().equals(name))
                        .findFirst()
-                       .orElseThrow(() -> new IllegalArgumentException("The range of '" + name + "' belongs to data that "
+                       .orElseThrow(() -> new IllegalArgumentException("The range of '" + name
+                                                                       + "' belongs to data that "
                                                                        + "'correlation-estimation' does not read."));
     }
 
@@ -338,7 +315,8 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
         }
 
         for(final EObject range : evaluator.attributeToEObjectArray(configuration, "ranges")) {
-            final EStructuralFeature feature = readFeatureOf(range.eGet(range.eClass().getEStructuralFeature("feature")));
+            final EStructuralFeature featureAttribute = range.eClass().getEStructuralFeature("feature");
+            final EStructuralFeature feature = readFeatureOf(range.eGet(featureAttribute));
             final CorrelationRange bounds = new CorrelationRange(evaluator.attributeToDouble(range, "lower"),
                                                                  evaluator.attributeToDouble(range, "upper"));
             ranges.computeIfAbsent(feature, f -> new ArrayList<>()).add(bounds);
@@ -351,6 +329,32 @@ public class CorrelationEstimation extends PipelineComponentImpl implements Pipe
                           .map(BaseDataDescription.class::cast)
                           .map(BaseDataDescription::getScale)
                           .orElse(ScaleType.UNKNOWN);
+    }
+
+    @Override
+    public void streamEnded() {
+        final List<Map<String, Object>> estimates = new ArrayList<>();
+
+        for(int i = 0; i < features.size(); ++i) {
+            for(int j = i + 1; j < features.size(); ++j) {
+                final CorrelationKind kind = CorrelationKind.of(scales.get(i), scales.get(j));
+                if(kind == CorrelationKind.NOMINAL) {
+                    log.info("Skipping '{}' and '{}': nominal data have no order.", features.get(i).getName(),
+                             features.get(j).getName());
+                    continue;
+                }
+
+                estimate(i, j, kind, null, null).ifPresent(estimates::add);
+                for(final CorrelationRange first : ranges.getOrDefault(features.get(i), List.of())) {
+                    for(final CorrelationRange second : ranges.getOrDefault(features.get(j), List.of())) {
+                        estimate(i, j, kind, first, second).ifPresent(estimates::add);
+                    }
+                }
+            }
+        }
+
+        log.info("Estimated {} correlations from {} rows.", estimates.size(), rows.size());
+        PipelineValues.of(getContext()).put(result, estimates);
     }
 
     /**

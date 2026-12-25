@@ -25,25 +25,25 @@ module 'de.evoal.pipeline.sequences' {
    /**
      * Base type for all sequence providers‚.
      */
-	abstract type 'sequence-provider' extends configuration {}
+    abstract type 'sequence-provider' extends configuration {}
 
-	 /**
+     /**
       * Sequence provider that generates data
       */
-	type 'expression-based-sequence' extends 'sequence-provider' {
-	    /**
-	     * The data to generate from this sequence.
-	     */
-	    variable: data;
+    type 'expression-based-sequence' extends 'sequence-provider' {
+        /**
+         * The data to generate from this sequence.
+         */
+        variable: data;
 
-	    /**
-	     * The initial value to use.
-	     */
-		initial: real :=0.0;
+        /**
+         * The initial value to use.
+         */
+        initial: real :=0.0;
 
         /**
          * The expression to evaluate.
          */
-		'expression': expression;
-	}
+        'expression': expression;
+    }
 }

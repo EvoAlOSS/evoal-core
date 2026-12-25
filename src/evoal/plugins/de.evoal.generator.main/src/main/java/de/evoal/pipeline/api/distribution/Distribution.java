@@ -35,7 +35,7 @@ public interface Distribution extends EvoalComponent<Distribution> {
      *   any other value to real data.
      *
      * @param index The index of the value in a sample, less than {@link #dimension()}.
-     * @return If the value is a whole number; false by default.
+     * @return If the value is a whole number, false by default.
      */
     default boolean isDiscrete(final int index) {
         return false;
@@ -47,7 +47,7 @@ public interface Distribution extends EvoalComponent<Distribution> {
      *   an enum ({@link #enumOf(int)}).
      *
      * @param index The index of the value in a sample, less than {@link #dimension()}.
-     * @return If the value is a category; false by default.
+     * @return If the value is a category, false by default.
      */
     default boolean isCategorical(final int index) {
         return false;

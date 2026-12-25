@@ -9,11 +9,13 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import lombok.NonNull;
+
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.utils.Requirements;
 import de.evoal.languages.v202704.base.definitions.EnumDefinition;
+
 import de.evoal.pipeline.api.distribution.Copula;
 import de.evoal.pipeline.api.distribution.Distribution;
 import de.evoal.pipeline.api.distribution.DistributionFactory;
@@ -63,25 +65,9 @@ public class CopulaDistribution implements Distribution {
      * @throws IllegalArgumentException if the parts do not fit together (see
      *   {@link #configure(Copula, List, UniformPointSet)}).
      */
-    CopulaDistribution(final Copula copula, final List<UnivariateDistribution> marginals, final UniformPointSet points) {
+    CopulaDistribution(final Copula copula, final List<UnivariateDistribution> marginals,
+                       final UniformPointSet points) {
         configure(copula, marginals, points);
-    }
-
-    @Override
-    public CopulaDistribution init(final EObject configuration) {
-        final Copula copula = BeanFactory.createComponentForAttribute(Copula.class, configuration, "copula");
-        final List<UnivariateDistribution> marginals = factory.readDistributions(configuration, "marginals")
-                                                              .stream()
-                                                              .map(CopulaDistribution::asUnivariate)
-                                                              .toList();
-        final Distribution points = BeanFactory.createComponentForAttribute(Distribution.class, configuration, "points");
-        Requirements.requireTrue(points instanceof UniformPointSet,
-                () -> "The points of the copula distribution have to be a uniform point set, but are "
-                + points.getClass().getSimpleName() + ".");
-
-        configure(copula, marginals, (UniformPointSet)points);
-
-        return this;
     }
 
     private static UnivariateDistribution asUnivariate(final Distribution distribution) {
@@ -99,7 +85,9 @@ public class CopulaDistribution implements Distribution {
      *   number of marginals, or the point set does not lie on the unit cube of the copula's
      *   dimension.
      */
-    private void configure(final @NonNull Copula copula, final @NonNull List<UnivariateDistribution> marginals, final @NonNull UniformPointSet points) {
+    private void configure(final @NonNull Copula copula,
+                           final @NonNull List<UnivariateDistribution> marginals,
+                           final @NonNull UniformPointSet points) {
         Requirements.requireTrue(!marginals.isEmpty(), "The copula distribution needs at least one marginal.");
         copula.prepare(marginals.size());
 
@@ -108,7 +96,9 @@ public class CopulaDistribution implements Distribution {
         Requirements.requireTrue(lower.length == copula.pointDimension(),
                 () -> "The points of the copula distribution have " + lower.length
                 + " dimensions, but its copula needs " + copula.pointDimension() + ".");
-        Requirements.requireTrue(Arrays.stream(lower).allMatch(b -> b == 0.0) && Arrays.stream(upper).allMatch(b -> b == 1.0),
+        final boolean onUnitCube = Arrays.stream(lower).allMatch(b -> b == 0.0)
+                                   && Arrays.stream(upper).allMatch(b -> b == 1.0);
+        Requirements.requireTrue(onUnitCube,
                 () -> "The points of the copula distribution have to lie on the unit cube (every lower bound 0, "
                 + "every upper bound 1), but their box is " + Arrays.toString(lower) + " to " + Arrays.toString(upper)
                 + ".");
@@ -134,12 +124,22 @@ public class CopulaDistribution implements Distribution {
         return marginals.get(index).enumOf(0);
     }
 
-    /**
-     * @return If the marginal of the value is discrete.
-     */
     @Override
-    public boolean isDiscrete(final int index) {
-        return marginals.get(index).isDiscrete(0);
+    public CopulaDistribution init(final EObject configuration) {
+        final Copula copula = BeanFactory.createComponentForAttribute(Copula.class, configuration, "copula");
+        final List<UnivariateDistribution> marginals = factory.readDistributions(configuration, "marginals")
+                                                              .stream()
+                                                              .map(CopulaDistribution::asUnivariate)
+                                                              .toList();
+        final Distribution points = BeanFactory.createComponentForAttribute(Distribution.class, configuration,
+                                                                            "points");
+        Requirements.requireTrue(points instanceof UniformPointSet,
+                () -> "The points of the copula distribution have to be a uniform point set, but are "
+                + points.getClass().getSimpleName() + ".");
+
+        configure(copula, marginals, (UniformPointSet)points);
+
+        return this;
     }
 
     /**
@@ -148,6 +148,14 @@ public class CopulaDistribution implements Distribution {
     @Override
     public boolean isCategorical(final int index) {
         return marginals.get(index).isCategorical(0);
+    }
+
+    /**
+     * @return If the marginal of the value is discrete.
+     */
+    @Override
+    public boolean isDiscrete(final int index) {
+        return marginals.get(index).isDiscrete(0);
     }
 
     /**
@@ -164,9 +172,9 @@ public class CopulaDistribution implements Distribution {
 
             if(!Double.isFinite(sample[j])) {
                 throw new IllegalStateException("Marginal " + j + " of the copula distribution gives " + sample[j]
-                        + " for the copula value " + uniforms[j] + ". A coordinate 0 of the points (e.g. the first point of a "
-                        + "sequence with 'no-randomisation') maps to an infinite value for a marginal without lower bound; "
-                        + "use 'random-shift'.");
+                        + " for the copula value " + uniforms[j] + ". A coordinate 0 of the points (e.g. the first "
+                        + "point of a sequence with 'no-randomisation') maps to an infinite value for a marginal "
+                        + "without lower bound. Use 'random-shift'.");
             }
         }
 

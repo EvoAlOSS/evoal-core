@@ -11,7 +11,7 @@ The pipeline draws `x` and `y` from normal distributions with mean 0.5 and stand
 The step `'constraint-validation'` is a filter: it passes on the rows that satisfy these
 constraints and drops the others. `write ... with 200 samples` counts the rows after the
 filter, so `output/triangle.csv` holds 200 points of the triangle x >= 0, y >= 0, x + y <= 1.
-About one sample in four passes; the log line of `'constraint-validation'` says how many rows it
+About one sample in four passes, and the log line of `'constraint-validation'` says how many rows it
 kept.
 
 ## Files

@@ -5,10 +5,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import lombok.NonNull;
+
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.utils.Requirements;
+
 import de.evoal.pipeline.api.distribution.Copula;
 
 /**
@@ -21,14 +23,14 @@ import de.evoal.pipeline.api.distribution.Copula;
 @Dependent
 public class GaussianCopula implements Copula {
     /**
-     * The CDI name of the copula.
-     */
-    static final String NAME = "de.evoal.pipeline.distributions.gaussian-copula";
-
-    /**
      * The largest allowed deviation of a diagonal entry of R from 1.
      */
     private static final double DIAGONAL_TOLERANCE = 1e-12;
+
+    /**
+     * The CDI name of the copula.
+     */
+    static final String NAME = "de.evoal.pipeline.distributions.gaussian-copula";
 
     /**
      * The correlation matrix R.
@@ -58,10 +60,32 @@ public class GaussianCopula implements Copula {
     }
 
     @Override
+    public double [] apply(final double [] point) {
+        final double [] scores = new double[point.length];
+
+        for(int j = 0; j < point.length; ++j) {
+            scores[j] = StandardNormal.quantile(point[j]);
+        }
+
+        final double [] correlated = sampler.transform(scores);
+
+        for(int j = 0; j < correlated.length; ++j) {
+            correlated[j] = StandardNormal.cdf(correlated[j]);
+        }
+
+        return correlated;
+    }
+
+    @Override
     public GaussianCopula init(final EObject configuration) {
         correlation = evaluator.attributeToDoubleArrayArray(configuration, "correlation");
 
         return this;
+    }
+
+    @Override
+    public int pointDimension() {
+        return correlation.length;
     }
 
     /**
@@ -84,28 +108,7 @@ public class GaussianCopula implements Copula {
                     + " is " + correlation[row][row] + ".");
         }
 
-        sampler = new CorrelatedGaussianSampler(new double[dimension], correlation, "correlation matrix of the Gaussian copula");
-    }
-
-    @Override
-    public int pointDimension() {
-        return correlation.length;
-    }
-
-    @Override
-    public double [] apply(final double [] point) {
-        final double [] scores = new double[point.length];
-
-        for(int j = 0; j < point.length; ++j) {
-            scores[j] = StandardNormal.quantile(point[j]);
-        }
-
-        final double [] correlated = sampler.transform(scores);
-
-        for(int j = 0; j < correlated.length; ++j) {
-            correlated[j] = StandardNormal.cdf(correlated[j]);
-        }
-
-        return correlated;
+        final double [] means = new double[dimension];
+        sampler = new CorrelatedGaussianSampler(means, correlation, "correlation matrix of the Gaussian copula");
     }
 }

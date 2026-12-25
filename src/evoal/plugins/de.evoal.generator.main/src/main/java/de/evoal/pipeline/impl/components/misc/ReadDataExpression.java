@@ -7,6 +7,12 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import lombok.NonNull;
+
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.languages.ExpressionText;
 import de.evoal.core.api.languages.base.DynamicSwitch;
 import de.evoal.languages.interpreter.Constants;
@@ -15,10 +21,6 @@ import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
-import lombok.NonNull;
-import org.eclipse.emf.ecore.EEnum;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * An expression attribute of a filter that is evaluated on the read data of every row, e.g. the
@@ -31,12 +33,12 @@ final class ReadDataExpression {
      */
     private final String attribute;
 
-    private final Expression expression;
-
     /**
-     * The values of the read data of the current row.
+     * Evaluates the expression on {@link #symbolTable}.
      */
-    private final Map<EStructuralFeature, Object> symbolTable = new HashMap<>();
+    private final DynamicSwitch evaluator;
+
+    private final Expression expression;
 
     /**
      * The read data, by their data description.
@@ -44,9 +46,9 @@ final class ReadDataExpression {
     private final Map<DataDescription, EStructuralFeature> readData;
 
     /**
-     * Evaluates the expression on {@link #symbolTable}.
+     * The values of the read data of the current row.
      */
-    private final DynamicSwitch evaluator;
+    private final Map<EStructuralFeature, Object> symbolTable = new HashMap<>();
 
     /**
      * @param attribute The name of the attribute, e.g. {@code condition}.
@@ -54,46 +56,16 @@ final class ReadDataExpression {
      * @param readData The data the step reads, by their data description.
      * @throws InitializationException if the expression uses data that the step does not read.
      */
-    ReadDataExpression(final @NonNull String attribute, final @NonNull Expression expression, final @NonNull Map<DataDescription, EStructuralFeature> readData) throws InitializationException {
+    ReadDataExpression(final @NonNull String attribute,
+                       final @NonNull Expression expression,
+                       final @NonNull Map<DataDescription, EStructuralFeature> readData)
+            throws InitializationException {
         this.attribute = attribute;
         this.expression = expression;
         this.readData = readData;
         requireRead();
 
         evaluator = new DynamicSwitch(symbolTable, readData);
-    }
-
-    /**
-     * @param configuration The configuration of the filter.
-     * @param attribute The name of the expression attribute.
-     * @return The expression of the attribute.
-     * @throws InitializationException if the configuration has no such expression.
-     */
-    static Expression of(final @NonNull EObject configuration, final @NonNull String attribute) throws InitializationException {
-        final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(attribute);
-        if(feature == null || !(configuration.eGet(feature) instanceof Expression expression)) {
-            throw new InitializationException("A '" + configuration.eClass().getName() + "' needs an expression '" + attribute + "'.");
-        }
-
-        return expression;
-    }
-
-    private void requireRead() throws InitializationException {
-        final List<Expression> expressions = List.of(expression);
-        final Set<String> unread =
-                Constants.contentsOf(expressions, element -> false)
-                         .stream()
-                         .flatMap(element -> element.eCrossReferences().stream())
-                         .filter(DataDescription.class::isInstance)
-                         .map(DataDescription.class::cast)
-                         .filter(description -> !readData.containsKey(description))
-                         .map(description -> "'" + description.getName() + "'")
-                         .collect(Collectors.toCollection(TreeSet::new));
-
-        if(!unread.isEmpty()) {
-            throw new InitializationException("The " + attribute + " '" + text() + "' uses the data " + unread
-                                              + ", which the step does not read.");
-        }
     }
 
     /**
@@ -114,6 +86,41 @@ final class ReadDataExpression {
         } catch(final InvalidComparisonException e) {
             throw new IllegalStateException("The " + attribute + " '" + text() + "' cannot be evaluated: "
                                             + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * @param configuration The configuration of the filter.
+     * @param attribute The name of the expression attribute.
+     * @return The expression of the attribute.
+     * @throws InitializationException if the configuration has no such expression.
+     */
+    static Expression of(final @NonNull EObject configuration, final @NonNull String attribute)
+            throws InitializationException {
+        final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(attribute);
+        if(feature == null || !(configuration.eGet(feature) instanceof Expression expression)) {
+            final String type = configuration.eClass().getName();
+            throw new InitializationException("A '" + type + "' needs an expression '" + attribute + "'.");
+        }
+
+        return expression;
+    }
+
+    private void requireRead() throws InitializationException {
+        final List<Expression> expressions = List.of(expression);
+        final Set<String> unread =
+                Constants.contentsOf(expressions, element -> false)
+                         .stream()
+                         .flatMap(element -> element.eCrossReferences().stream())
+                         .filter(DataDescription.class::isInstance)
+                         .map(DataDescription.class::cast)
+                         .filter(description -> !readData.containsKey(description))
+                         .map(description -> "'" + description.getName() + "'")
+                         .collect(Collectors.toCollection(TreeSet::new));
+
+        if(!unread.isEmpty()) {
+            throw new InitializationException("The " + attribute + " '" + text() + "' uses the data " + unread
+                                              + ", which the step does not read.");
         }
     }
 

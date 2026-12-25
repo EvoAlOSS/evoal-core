@@ -51,7 +51,7 @@ imports, and the generated module can be inspected or edited before the search.
 ./03-run-search.sh
 ```
 
-The data are random; set `EVOAL_SEED` (the references use `EVOAL_SEED=42`) to get the
+The data are random. Set `EVOAL_SEED` (the references use `EVOAL_SEED=42`) to get the
 same data in every run. The generated module is written next to the configuration files,
 because imports of a DDL module resolve relative to the working folder.
 

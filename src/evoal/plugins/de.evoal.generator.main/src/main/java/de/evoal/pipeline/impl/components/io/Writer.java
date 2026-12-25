@@ -1,38 +1,43 @@
 package de.evoal.pipeline.impl.components.io;
 
-import de.evoal.core.api.ecore.io.EObjectIOFactory;
-import de.evoal.core.api.ecore.io.EObjectWriter;
-import lombok.NonNull;
-import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.File;
 import java.util.List;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import lombok.NonNull;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.ecore.io.EObjectIOFactory;
+import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.EvoalIOException;
+import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
+
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.StructuredData;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.models.core.ecore.Space;
 
+/**
+ * The step {@code writer}: writes the read data of every row to a file, whose extension selects the format.
+ */
 @Dependent
 @Slf4j
 @Named("de.evoal.pipeline.io.writer")
 public class Writer extends PipelineComponentImpl {
+    private EStructuralFeature [] features;
+
     @Inject
     private AttributeHelper helper;
 
     private EObjectWriter writer;
-
-    private EStructuralFeature [] features;
 
     @Override
     @SneakyThrows(EvoalIOException.class)
@@ -40,6 +45,15 @@ public class Writer extends PipelineComponentImpl {
         writer.add(object);
 
         return object;
+    }
+
+    @Override
+    public void close() {
+        try {
+            writer.close();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -54,7 +68,8 @@ public class Writer extends PipelineComponentImpl {
 
         final Space reads = getReads();
         if(reads == null || reads.isEmpty()) {
-            throw new InitializationException("'writer' writes the features of its 'reads'; add reads [...] to the step.");
+            throw new InitializationException("'writer' writes the features of its 'reads'. Add reads [...] to the "
+                                              + "step.");
         }
 
         final List<String> models = StructuredData.namesIn(reads);
@@ -78,14 +93,5 @@ public class Writer extends PipelineComponentImpl {
         }
 
         return this;
-    }
-
-    @Override
-    public void close() {
-        try {
-            writer.close();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
     }
 }

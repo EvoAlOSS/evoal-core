@@ -76,7 +76,8 @@ public class CopulaTest {
 
         @Test
         public void aNonPositiveSigmaIsRejected() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new LogNormalDistribution(0.0, 0.0, seeded(1)));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new LogNormalDistribution(0.0, 0.0, seeded(1)));
             Assertions.assertThrows(IllegalArgumentException.class, () -> new NormalDistribution(0.0, -1.0, seeded(1)));
         }
     }
@@ -86,7 +87,8 @@ public class CopulaTest {
     class Points {
         @Test
         public void thePointsLieInTheBox() {
-            final RandomPoints points = new RandomPoints(new double[] {-1.0, 10.0}, new double[] {1.0, 11.0}, seeded(42));
+            final RandomPoints points = new RandomPoints(new double[] {-1.0, 10.0}, new double[] {1.0, 11.0},
+                    seeded(42));
 
             for(int i = 0; i < 1000; ++i) {
                 final double [] point = points.sample();
@@ -107,9 +109,12 @@ public class CopulaTest {
 
         @Test
         public void invalidBoundsAreRejected() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new RandomPoints(new double[] {0.0}, UNIT_UPPER, seeded(1)));
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new RandomPoints(new double[] {1.0, 0.0}, UNIT_UPPER, seeded(1)));
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new RandomPoints(new double[0], new double[0], seeded(1)));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new RandomPoints(new double[] {0.0}, UNIT_UPPER, seeded(1)));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new RandomPoints(new double[] {1.0, 0.0}, UNIT_UPPER, seeded(1)));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new RandomPoints(new double[0], new double[0], seeded(1)));
         }
     }
 
@@ -156,7 +161,8 @@ public class CopulaTest {
         @Test
         public void theSpearmanCorrelationFollowsFromR() {
             final double ρ = 0.8;
-            final CopulaDistribution distribution = new CopulaDistribution(prepared(new double[][] {{1.0, ρ}, {ρ, 1.0}}),
+            final double [][] r = {{1.0, ρ}, {ρ, 1.0}};
+            final CopulaDistribution distribution = new CopulaDistribution(prepared(r),
                     List.of(standardNormal(), new LogNormalDistribution(0.0, 0.5, seeded(1))), shiftedSobol(42));
             final double [] x = new double[4096];
             final double [] y = new double[4096];
@@ -177,8 +183,10 @@ public class CopulaTest {
     class Distribution {
         @Test
         public void independenceWithNormalMarginalsGivesTheNormalQuantilesOfThePoints() {
-            final List<UnivariateDistribution> marginals = List.of(standardNormal(), new NormalDistribution(5.0, 2.0, seeded(1)));
-            final CopulaDistribution distribution = new CopulaDistribution(new IndependenceCopula(), marginals, shiftedSobol(42));
+            final List<UnivariateDistribution> marginals =
+                    List.of(standardNormal(), new NormalDistribution(5.0, 2.0, seeded(1)));
+            final CopulaDistribution distribution =
+                    new CopulaDistribution(new IndependenceCopula(), marginals, shiftedSobol(42));
             final SobolSequence reference = shiftedSobol(42);
 
             for(int i = 0; i < 16; ++i) {
@@ -192,10 +200,12 @@ public class CopulaTest {
 
         @Test
         public void pointsOfAnotherDimensionAreRejected() {
-            final RandomPoints points = new RandomPoints(new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0}, seeded(1));
+            final RandomPoints points = new RandomPoints(new double[] {0.0, 0.0, 0.0}, new double[] {1.0, 1.0, 1.0},
+                    seeded(1));
 
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new CopulaDistribution(new IndependenceCopula(), List.of(standardNormal(), standardNormal()), points));
+                    () -> new CopulaDistribution(new IndependenceCopula(), List.of(standardNormal(), standardNormal()),
+                            points));
         }
 
         @Test
@@ -203,7 +213,8 @@ public class CopulaTest {
             final RandomPoints points = new RandomPoints(new double[] {0.0, 0.0}, new double[] {1.0, 2.0}, seeded(1));
 
             Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new CopulaDistribution(new IndependenceCopula(), List.of(standardNormal(), standardNormal()), points));
+                    () -> new CopulaDistribution(new IndependenceCopula(), List.of(standardNormal(), standardNormal()),
+                            points));
         }
 
         @Test
@@ -221,11 +232,13 @@ public class CopulaTest {
 
         @Test
         public void anInfiniteValueStopsTheRunWithAHint() {
-            final SobolSequence unrandomised = new SobolSequence(UNIT_LOWER, UNIT_UPPER, new NoRandomisation(), seeded(1));
+            final SobolSequence unrandomised =
+                    new SobolSequence(UNIT_LOWER, UNIT_UPPER, new NoRandomisation(), seeded(1));
             final CopulaDistribution distribution = new CopulaDistribution(new IndependenceCopula(),
                     List.of(standardNormal(), standardNormal()), unrandomised);
 
-            final IllegalStateException error = Assertions.assertThrows(IllegalStateException.class, distribution::sample);
+            final IllegalStateException error =
+                    Assertions.assertThrows(IllegalStateException.class, distribution::sample);
             Assertions.assertTrue(error.getMessage().contains("'random-shift'"));
         }
     }

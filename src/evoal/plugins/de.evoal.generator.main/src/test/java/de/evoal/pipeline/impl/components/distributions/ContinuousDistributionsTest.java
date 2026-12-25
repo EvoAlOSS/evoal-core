@@ -26,7 +26,8 @@ public class ContinuousDistributionsTest {
     class TruncatedNormal {
         @Test
         public void theQuantileStaysInTheInterval() {
-            final TruncatedNormalDistribution distribution = new TruncatedNormalDistribution(1.0, 2.0, -1.0, 5.0, seeded(1));
+            final TruncatedNormalDistribution distribution =
+                    new TruncatedNormalDistribution(1.0, 2.0, -1.0, 5.0, seeded(1));
 
             Assertions.assertEquals(-1.0, distribution.quantile(0.0), 1e-12);
             Assertions.assertEquals(0.5151923642215466, distribution.quantile(0.3), 1e-12);
@@ -35,7 +36,8 @@ public class ContinuousDistributionsTest {
 
         @Test
         public void boundsFarInTheUpperTailKeepTheirPrecision() {
-            final TruncatedNormalDistribution distribution = new TruncatedNormalDistribution(0.0, 1.0, 8.0, 9.0, seeded(1));
+            final TruncatedNormalDistribution distribution =
+                    new TruncatedNormalDistribution(0.0, 1.0, 8.0, 9.0, seeded(1));
 
             Assertions.assertEquals(8.084888899018164, distribution.quantile(0.5), 1e-12);
         }
@@ -52,7 +54,8 @@ public class ContinuousDistributionsTest {
 
         @Test
         public void anIntervalWithoutProbabilityIsRejected() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> new TruncatedNormalDistribution(0.0, 1.0, 50.0, 60.0, seeded(1)));
+            Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new TruncatedNormalDistribution(0.0, 1.0, 50.0, 60.0, seeded(1)));
         }
 
         @Test
@@ -202,7 +205,8 @@ public class ContinuousDistributionsTest {
         return result;
     }
 
-    private static void assertSamplesWithin(final UnivariateDistribution distribution, final double lower, final double upper) {
+    private static void assertSamplesWithin(final UnivariateDistribution distribution, final double lower,
+                                            final double upper) {
         Assertions.assertTrue(Arrays.stream(samples(distribution)).allMatch(x -> lower <= x && x <= upper));
     }
 }

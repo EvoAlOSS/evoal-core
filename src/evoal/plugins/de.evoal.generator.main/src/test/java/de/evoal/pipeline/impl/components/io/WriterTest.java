@@ -6,7 +6,10 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.models.core.ecore.Space;
@@ -16,24 +19,37 @@ import de.evoal.models.core.exceptions.InitializationException;
  * The step {@code writer} writes the features of its {@code reads} (#357).
  */
 class WriterTest {
-    @Test
-    void aStepWithoutReadsIsAnError() {
-        // given
+    /**
+     * @return A space with the real data {@code x:0}.
+     */
+    private static Space space() {
         final EAttribute x = EcoreFactory.eINSTANCE.createEAttribute();
         x.setName("x:0");
         x.setEType(EcorePackage.Literals.EDOUBLE);
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         eClass.getEStructuralFeatures().add(x);
         EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
-        final Space space = new Space(eClass);
 
-        final Writer writer = new Writer();
-        writer.setFeatures(space, space.subSpace(List.of()), space.subSpace(List.of()));
+        return new Space(eClass);
+    }
 
-        // when
-        final InitializationException e = Assertions.assertThrows(InitializationException.class, () -> writer.init(null));
+    @Nested
+    @DisplayName("given a step without reads")
+    class StepWithoutReads {
+        private final Writer writer = new Writer();
 
-        // then
-        Assertions.assertTrue(e.getMessage().contains("add reads"), e.getMessage());
+        @Test
+        void itIsAnError() {
+            // given
+            final Space space = space();
+            writer.setFeatures(space, space.subSpace(List.of()), space.subSpace(List.of()));
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                                                                      () -> writer.init(null));
+
+            // then
+            Assertions.assertTrue(e.getMessage().contains("Add reads"), e.getMessage());
+        }
     }
 }

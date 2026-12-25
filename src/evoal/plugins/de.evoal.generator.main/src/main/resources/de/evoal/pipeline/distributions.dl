@@ -9,490 +9,490 @@ module 'de.evoal.pipeline.distributions' {
      *   numbers, so two executions with the same seed ('core:seed', or the environment
      *   variable EVOAL_SEED) generate the same data.
      */
-	abstract type distribution extends configuration {}
+    abstract type distribution extends configuration {}
 
     /**
      * Multivariate normal distribution.
      *
      * A 'copula-distribution' with a 'gaussian-copula' and normal marginals gives the same
-     *   data; it takes the correlation matrix and the standard deviations instead of the
+     *   data. It takes the correlation matrix and the standard deviations instead of the
      *   covariance matrix. Use the copula for correlated data with other marginals.
      */
-	type 'multivariate-normal-distribution' extends distribution {
-	    /**
-	     * Mean value for each dimension.
-	     */
-		means : array real;
+    type 'multivariate-normal-distribution' extends distribution {
+        /**
+         * Mean value for each dimension.
+         */
+        means : array real;
 
-		/**
-		 * Covariance values between all dimension.
-		 */
-		covariance : array array real;
-	}
+        /**
+         * Covariance values between all dimension.
+         */
+        covariance : array array real;
+    }
 
-	/**
-	 * Base type for distributions of one value that have a quantile function (inverse
-	 *   distribution function) F⁻¹. A 'copula-distribution' uses them as marginals.
-	 */
-	abstract type 'univariate-distribution' extends distribution {}
+    /**
+     * Base type for distributions of one value that have a quantile function (inverse
+     *   distribution function) F⁻¹. A 'copula-distribution' uses them as marginals.
+     */
+    abstract type 'univariate-distribution' extends distribution {}
 
-	/**
-	 * A distribution specification.
-	 */
-	type 'normal-distribution' extends 'univariate-distribution' {
-		/**
-		 * The distribution's expected value.
-		 */
-		'μ' : real;
+    /**
+     * A distribution specification.
+     */
+    type 'normal-distribution' extends 'univariate-distribution' {
+        /**
+         * The distribution's expected value.
+         */
+        'μ' : real;
 
-		/**
-		 * The distribution's standard deviation.
-		 */
-		'σ' : real;
-	}
+        /**
+         * The distribution's standard deviation.
+         */
+        'σ' : real;
+    }
 
-	/**
-	 * Specification for uniform distribution.
-	 */
-	type 'uniform-distribution' extends 'univariate-distribution' {
-	    /**
-	    * parameter for lower bound
-	    */
-	    'lower' :real;
-	    /**
-	    * parameter for upper bound
-	    */
-	    'upper' : real;
-	}
+    /**
+     * Specification for uniform distribution.
+     */
+    type 'uniform-distribution' extends 'univariate-distribution' {
+        /**
+        * parameter for lower bound
+        */
+        'lower' :real;
+        /**
+        * parameter for upper bound
+        */
+        'upper' : real;
+    }
 
-	/**
-	 * Log-normal distribution: ln X is normally distributed with mean μ and standard deviation
-	 *   σ, so X is positive and skewed to the right, with median exp(μ).
-	 */
-	type 'log-normal-distribution' extends 'univariate-distribution' {
-		/**
-		 * The mean of ln X.
-		 */
-		'μ' : real;
+    /**
+     * Log-normal distribution: ln X is normally distributed with mean μ and standard deviation
+     *   σ, so X is positive and skewed to the right, with median exp(μ).
+     */
+    type 'log-normal-distribution' extends 'univariate-distribution' {
+        /**
+         * The mean of ln X.
+         */
+        'μ' : real;
 
-		/**
-		 * The standard deviation of ln X, positive.
-		 */
-		'σ' : real;
-	}
+        /**
+         * The standard deviation of ln X, positive.
+         */
+        'σ' : real;
+    }
 
-	/**
-	 * Normal distribution N(μ, σ²) truncated to [lower, upper], e.g. for a measured quantity
-	 *   with physical limits. μ and σ are the parameters before the truncation, not the
-	 *   mean and standard deviation of the truncated distribution.
-	 *
-	 * A sample is F⁻¹(u) of a uniform u with
-	 *   F⁻¹(p) = μ + σ·Φ⁻¹(Φ(α) + p·(Φ(β) − Φ(α))), α = (lower − μ)/σ and β = (upper − μ)/σ.
-	 *   For a bound on one side only, place the other one far in the tail, e.g. μ + 10σ.
-	 */
-	@MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }
-	@Literature { keys := ["devroye1986nonuniform"]; }
-	type 'truncated-normal-distribution' extends 'univariate-distribution' {
-		/**
-		 * The mean of the normal distribution before the truncation.
-		 */
-		'μ' : real;
+    /**
+     * Normal distribution N(μ, σ²) truncated to [lower, upper], e.g. for a measured quantity
+     *   with physical limits. μ and σ are the parameters before the truncation, not the
+     *   mean and standard deviation of the truncated distribution.
+     *
+     * A sample is F⁻¹(u) of a uniform u with
+     *   F⁻¹(p) = μ + σ·Φ⁻¹(Φ(α) + p·(Φ(β) − Φ(α))), α = (lower − μ)/σ and β = (upper − μ)/σ.
+     *   For a bound on one side only, place the other one far in the tail, e.g. μ + 10σ.
+     */
+    @MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }
+    @Literature { keys := ["devroye1986nonuniform"]; }
+    type 'truncated-normal-distribution' extends 'univariate-distribution' {
+        /**
+         * The mean of the normal distribution before the truncation.
+         */
+        'μ' : real;
 
-		/**
-		 * The standard deviation of the normal distribution before the truncation.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'σ' : real;
+        /**
+         * The standard deviation of the normal distribution before the truncation.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'σ' : real;
 
-		/**
-		 * The lower bound of the values.
-		 */
-		'lower' : real;
+        /**
+         * The lower bound of the values.
+         */
+        'lower' : real;
 
-		/**
-		 * The upper bound of the values, greater than the lower bound.
-		 */
-		'upper' : real;
-	}
+        /**
+         * The upper bound of the values, greater than the lower bound.
+         */
+        'upper' : real;
+    }
 
-	/**
-	 * Triangular distribution with minimum a, mode c and maximum b: the density rises
-	 *   linearly from a to c and falls linearly from c to b. It suits an expert estimate given
-	 *   as "at least a, most likely c, at most b".
-	 */
-	@MultiVariateConstraint { 'expression' := self.'a' <= self.'c' AND self.'c' <= self.'b' AND self.'a' < self.'b'; }
-	@Literature { keys := ["kotz2004beyond"]; }
-	type 'triangular-distribution' extends 'univariate-distribution' {
-		/**
-		 * The minimum.
-		 */
-		'a' : real;
+    /**
+     * Triangular distribution with minimum a, mode c and maximum b: the density rises
+     *   linearly from a to c and falls linearly from c to b. It suits an expert estimate given
+     *   as "at least a, most likely c, at most b".
+     */
+    @MultiVariateConstraint { 'expression' := self.'a' <= self.'c' AND self.'c' <= self.'b' AND self.'a' < self.'b'; }
+    @Literature { keys := ["kotz2004beyond"]; }
+    type 'triangular-distribution' extends 'univariate-distribution' {
+        /**
+         * The minimum.
+         */
+        'a' : real;
 
-		/**
-		 * The mode, between the minimum and the maximum.
-		 */
-		'c' : real;
+        /**
+         * The mode, between the minimum and the maximum.
+         */
+        'c' : real;
 
-		/**
-		 * The maximum, greater than the minimum.
-		 */
-		'b' : real;
-	}
+        /**
+         * The maximum, greater than the minimum.
+         */
+        'b' : real;
+    }
 
-	/**
-	 * Beta distribution with shapes α and β on [lower, upper]: X = lower + (upper − lower)·Y,
-	 *   where Y on [0, 1] has the density y^(α−1)·(1 − y)^(β−1) / B(α, β). α = β = 1 gives the
-	 *   uniform distribution; α, β > 1 give a single mode at
-	 *   lower + (upper − lower)·(α − 1)/(α + β − 2).
-	 */
-	@MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }
-	@Literature { keys := ["devroye1986nonuniform"]; }
-	type 'beta-distribution' extends 'univariate-distribution' {
-		/**
-		 * The first shape parameter, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'α' : real;
+    /**
+     * Beta distribution with shapes α and β on [lower, upper]: X = lower + (upper − lower)·Y,
+     *   where Y on [0, 1] has the density y^(α−1)·(1 − y)^(β−1) / B(α, β). α = β = 1 gives the
+     *   uniform distribution, and α, β > 1 give a single mode at
+     *   lower + (upper − lower)·(α − 1)/(α + β − 2).
+     */
+    @MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }
+    @Literature { keys := ["devroye1986nonuniform"]; }
+    type 'beta-distribution' extends 'univariate-distribution' {
+        /**
+         * The first shape parameter, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'α' : real;
 
-		/**
-		 * The second shape parameter, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'β' : real;
+        /**
+         * The second shape parameter, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'β' : real;
 
-		/**
-		 * The lower bound of the values.
-		 */
-		'lower' : real := 0.0;
+        /**
+         * The lower bound of the values.
+         */
+        'lower' : real := 0.0;
 
-		/**
-		 * The upper bound of the values, greater than the lower bound.
-		 */
-		'upper' : real := 1.0;
-	}
+        /**
+         * The upper bound of the values, greater than the lower bound.
+         */
+        'upper' : real := 1.0;
+    }
 
-	/**
-	 * Exponential distribution with rate λ: F(x) = 1 − exp(−λx) for x ≥ 0, mean 1/λ. It
-	 *   describes waiting times between independent events.
-	 */
-	@Literature { keys := ["devroye1986nonuniform"]; }
-	type 'exponential-distribution' extends 'univariate-distribution' {
-		/**
-		 * The rate, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'λ' : real;
-	}
+    /**
+     * Exponential distribution with rate λ: F(x) = 1 − exp(−λx) for x ≥ 0, mean 1/λ. It
+     *   describes waiting times between independent events.
+     */
+    @Literature { keys := ["devroye1986nonuniform"]; }
+    type 'exponential-distribution' extends 'univariate-distribution' {
+        /**
+         * The rate, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'λ' : real;
+    }
 
-	/**
-	 * Gamma distribution with shape k and scale θ: density x^(k−1)·exp(−x/θ) / (Γ(k)·θ^k) for
-	 *   x > 0, mean kθ and variance kθ². It describes skewed positive values; k = 1 gives
-	 *   the exponential distribution with rate 1/θ.
-	 */
-	@Literature { keys := ["devroye1986nonuniform"]; }
-	type 'gamma-distribution' extends 'univariate-distribution' {
-		/**
-		 * The shape, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'k' : real;
+    /**
+     * Gamma distribution with shape k and scale θ: density x^(k−1)·exp(−x/θ) / (Γ(k)·θ^k) for
+     *   x > 0, mean kθ and variance kθ². It describes skewed positive values, and k = 1 gives
+     *   the exponential distribution with rate 1/θ.
+     */
+    @Literature { keys := ["devroye1986nonuniform"]; }
+    type 'gamma-distribution' extends 'univariate-distribution' {
+        /**
+         * The shape, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'k' : real;
 
-		/**
-		 * The scale, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'θ' : real;
-	}
+        /**
+         * The scale, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'θ' : real;
+    }
 
-	/**
-	 * Weibull distribution with shape k and scale λ: F(x) = 1 − exp(−(x/λ)^k) for x ≥ 0. It
-	 *   describes lifetimes and strengths; k = 1 gives the exponential distribution with
-	 *   rate 1/λ.
-	 */
-	@Literature { keys := ["devroye1986nonuniform"]; }
-	type 'weibull-distribution' extends 'univariate-distribution' {
-		/**
-		 * The shape, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'k' : real;
+    /**
+     * Weibull distribution with shape k and scale λ: F(x) = 1 − exp(−(x/λ)^k) for x ≥ 0. It
+     *   describes lifetimes and strengths, and k = 1 gives the exponential distribution with
+     *   rate 1/λ.
+     */
+    @Literature { keys := ["devroye1986nonuniform"]; }
+    type 'weibull-distribution' extends 'univariate-distribution' {
+        /**
+         * The shape, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'k' : real;
 
-		/**
-		 * The scale, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'λ' : real;
-	}
+        /**
+         * The scale, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'λ' : real;
+    }
 
-	/**
-	 * Univariate Gaussian mixture: with probability wᵢ, the value comes from N(μᵢ, σᵢ²), e.g. for
-	 *   a quantity with two operating points. The distribution function is
-	 *   F(x) = Σ wᵢ·Φ((x − μᵢ)/σᵢ); its quantile has no closed form and is found numerically
-	 *   (Brent's method).
-	 *
-	 * The three arrays have one entry per component. EvoAl checks at start-up that they have
-	 *   the same length, that the weights are not negative and sum to 1, and that every σᵢ is
-	 *   positive.
-	 */
-	@Literature { keys := ["mclachlan2000finite"]; }
-	type 'gaussian-mixture-distribution' extends 'univariate-distribution' {
-		/**
-		 * The weights wᵢ of the components.
-		 */
-		@MinimumNumberOfElements { bound := 1; }
-		'weights' : array real;
+    /**
+     * Univariate Gaussian mixture: with probability wᵢ, the value comes from N(μᵢ, σᵢ²), e.g. for
+     *   a quantity with two operating points. The distribution function is
+     *   F(x) = Σ wᵢ·Φ((x − μᵢ)/σᵢ). Its quantile has no closed form and is found numerically
+     *   (Brent's method).
+     *
+     * The three arrays have one entry per component. EvoAl checks at start-up that they have
+     *   the same length, that the weights are not negative and sum to 1, and that every σᵢ is
+     *   positive.
+     */
+    @Literature { keys := ["mclachlan2000finite"]; }
+    type 'gaussian-mixture-distribution' extends 'univariate-distribution' {
+        /**
+         * The weights wᵢ of the components.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'weights' : array real;
 
-		/**
-		 * The means μᵢ of the components.
-		 */
-		@MinimumNumberOfElements { bound := 1; }
-		'μ' : array real;
+        /**
+         * The means μᵢ of the components.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'μ' : array real;
 
-		/**
-		 * The standard deviations σᵢ of the components.
-		 */
-		@MinimumNumberOfElements { bound := 1; }
-		'σ' : array real;
-	}
+        /**
+         * The standard deviations σᵢ of the components.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'σ' : array real;
+    }
 
-	/**
-	 * Base type for distributions of whole numbers. 'distribution-based-data' writes their
-	 *   values to integer data, or literals of an enum to data of this enum. The quantile is the
-	 *   smallest value k with F(k) ≥ p.
-	 */
-	@Literature { keys := ["johnson2005univariate"]; }
-	abstract type 'discrete-distribution' extends 'univariate-distribution' {}
+    /**
+     * Base type for distributions of whole numbers. 'distribution-based-data' writes their
+     *   values to integer data, or literals of an enum to data of this enum. The quantile is the
+     *   smallest value k with F(k) ≥ p.
+     */
+    @Literature { keys := ["johnson2005univariate"]; }
+    abstract type 'discrete-distribution' extends 'univariate-distribution' {}
 
-	/**
-	 * Bernoulli distribution: 1 with probability p, 0 otherwise, e.g. for a switch that is on or
-	 *   off.
-	 */
-	type 'bernoulli-distribution' extends 'discrete-distribution' {
-		/**
-		 * The probability of a 1, in [0, 1].
-		 */
-		@LowerBoundary { boundary := 0.0; }
-		@UpperBoundary { boundary := 1.0; }
-		'p' : real;
-	}
+    /**
+     * Bernoulli distribution: 1 with probability p, 0 otherwise, e.g. for a switch that is on or
+     *   off.
+     */
+    type 'bernoulli-distribution' extends 'discrete-distribution' {
+        /**
+         * The probability of a 1, in [0, 1].
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 1.0; }
+        'p' : real;
+    }
 
-	/**
-	 * Binomial distribution: the number of successes in n independent trials, each with the
-	 *   success probability p. Its values are 0 to n, with mean np.
-	 */
-	type 'binomial-distribution' extends 'discrete-distribution' {
-		/**
-		 * The number of trials, not negative.
-		 */
-		@LowerBoundary { boundary := 0; }
-		'n' : integer;
+    /**
+     * Binomial distribution: the number of successes in n independent trials, each with the
+     *   success probability p. Its values are 0 to n, with mean np.
+     */
+    type 'binomial-distribution' extends 'discrete-distribution' {
+        /**
+         * The number of trials, not negative.
+         */
+        @LowerBoundary { boundary := 0; }
+        'n' : integer;
 
-		/**
-		 * The success probability of a trial, in [0, 1].
-		 */
-		@LowerBoundary { boundary := 0.0; }
-		@UpperBoundary { boundary := 1.0; }
-		'p' : real;
-	}
+        /**
+         * The success probability of a trial, in [0, 1].
+         */
+        @LowerBoundary { boundary := 0.0; }
+        @UpperBoundary { boundary := 1.0; }
+        'p' : real;
+    }
 
-	/**
-	 * Poisson distribution with mean λ: the number of events in an interval in which they occur
-	 *   independently at the rate λ, e.g. defects per part or arrivals per hour.
-	 */
-	type 'poisson-distribution' extends 'discrete-distribution' {
-		/**
-		 * The mean number of events, positive.
-		 */
-		@LowerBoundary { boundary := 0.0; inclusive := false; }
-		'λ' : real;
-	}
+    /**
+     * Poisson distribution with mean λ: the number of events in an interval in which they occur
+     *   independently at the rate λ, e.g. defects per part or arrivals per hour.
+     */
+    type 'poisson-distribution' extends 'discrete-distribution' {
+        /**
+         * The mean number of events, positive.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        'λ' : real;
+    }
 
-	/**
-	 * Categorical distribution: the i-th of the values with the i-th of the probabilities, e.g.
-	 *   for variants of a design numbered 1, 2 and 3 or for the literals of an enum. The values
-	 *   name categories, so 'distribution-based-data' writes numbers to nominal or ordinal
-	 *   integer data only, and literals to data of their enum.
-	 *
-	 * The quantile follows the order of the list, not the order of the values: a copula point
-	 *   close to 0 gives the first value of the list. In a 'gaussian-copula', list the values
-	 *   in the order in which they should correlate with the other marginals.
-	 */
-	type 'categorical-distribution' extends 'discrete-distribution' {
-		/**
-		 * The values, whole numbers or literals of one enum, e.g. ['colour.red', 'colour.green'].
-		 */
-		@MinimumNumberOfElements { bound := 1; }
-		'values' : array literal;
+    /**
+     * Categorical distribution: the i-th of the values with the i-th of the probabilities, e.g.
+     *   for variants of a design numbered 1, 2 and 3 or for the literals of an enum. The values
+     *   name categories, so 'distribution-based-data' writes numbers to nominal or ordinal
+     *   integer data only, and literals to data of their enum.
+     *
+     * The quantile follows the order of the list, not the order of the values: a copula point
+     *   close to 0 gives the first value of the list. In a 'gaussian-copula', list the values
+     *   in the order in which they should correlate with the other marginals.
+     */
+    type 'categorical-distribution' extends 'discrete-distribution' {
+        /**
+         * The values, whole numbers or literals of one enum, e.g. ['colour.red', 'colour.green'].
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'values' : array literal;
 
-		/**
-		 * The probability of each value: one per value, not negative, with the sum 1.
-		 */
-		@MinimumNumberOfElements { bound := 1; }
-		'probabilities' : array real;
-	}
+        /**
+         * The probability of each value: one per value, not negative, with the sum 1.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        'probabilities' : array real;
+    }
 
-	/**
-	 * Base type for sets of points in the box [lower, upper) whose coordinates are uniformly
-	 *   distributed. Each sample is the next point.
-	 */
-	abstract type 'uniform-point-set' extends distribution {
-		/**
-		 * The lower bound (inclusive) of every dimension. Its length is the dimension of the
-		 *   points.
-		 */
-		'lower' : array real;
+    /**
+     * Base type for sets of points in the box [lower, upper) whose coordinates are uniformly
+     *   distributed. Each sample is the next point.
+     */
+    abstract type 'uniform-point-set' extends distribution {
+        /**
+         * The lower bound (inclusive) of every dimension. Its length is the dimension of the
+         *   points.
+         */
+        'lower' : array real;
 
-		/**
-		 * The upper bound (exclusive) of every dimension, one entry per lower bound.
-		 */
-		'upper' : array real;
-	}
+        /**
+         * The upper bound (exclusive) of every dimension, one entry per lower bound.
+         */
+        'upper' : array real;
+    }
 
-	/**
-	 * Independent uniform random points in the box.
-	 */
-	type 'random-points' extends 'uniform-point-set' {}
+    /**
+     * Independent uniform random points in the box.
+     */
+    type 'random-points' extends 'uniform-point-set' {}
 
-	/**
-	 * Base type for low-discrepancy sequences: point sets that cover the box [lower, upper)
-	 *   more evenly than independent uniform samples. Each sample is the next point of the
-	 *   sequence, so the i-th row gets the i-th point.
-	 *
-	 * Use one sequence for all data that should cover the box together: separate sequences
-	 *   for several data return the same points (up to their randomisation), so the data
-	 *   would be strongly correlated.
-	 */
-	abstract type 'low-discrepancy-sequence' extends 'uniform-point-set' {
-		/**
-		 * How the points are randomised. A sequence rejects randomisations that it does not
-		 *   support.
-		 */
-		'randomisation' : instance randomisation;
-	}
+    /**
+     * Base type for low-discrepancy sequences: point sets that cover the box [lower, upper)
+     *   more evenly than independent uniform samples. Each sample is the next point of the
+     *   sequence, so the i-th row gets the i-th point.
+     *
+     * Use one sequence for all data that should cover the box together: separate sequences
+     *   for several data return the same points (up to their randomisation), so the data
+     *   would be strongly correlated.
+     */
+    abstract type 'low-discrepancy-sequence' extends 'uniform-point-set' {
+        /**
+         * How the points are randomised. A sequence rejects randomisations that it does not
+         *   support.
+         */
+        'randomisation' : instance randomisation;
+    }
 
-	/**
-	 * Sobol' sequence with the direction numbers of Joe and Kuo (up to 1000 dimensions). It
-	 *   supports 'no-randomisation' and 'random-shift'.
-	 *
-	 * The first point is the lower corner of the box (before randomisation) and is kept. The
-	 *   points are evenly balanced for sample counts that are powers of two (e.g. 256 or
-	 *   1024); a filter after the sequence breaks this balance.
-	 */
-	@Literature { keys := ["sobol1967distribution", "joe2008constructing"]; }
-	type 'sobol-sequence' extends 'low-discrepancy-sequence' {}
+    /**
+     * Sobol' sequence with the direction numbers of Joe and Kuo (up to 1000 dimensions). It
+     *   supports 'no-randomisation' and 'random-shift'.
+     *
+     * The first point is the lower corner of the box (before randomisation) and is kept. The
+     *   points are evenly balanced for sample counts that are powers of two (e.g. 256 or
+     *   1024). A filter after the sequence breaks this balance.
+     */
+    @Literature { keys := ["sobol1967distribution", "joe2008constructing"]; }
+    type 'sobol-sequence' extends 'low-discrepancy-sequence' {}
 
-	/**
-	 * Base type for the randomisations of a low-discrepancy sequence. A randomisation maps
-	 *   the points of the unit cube [0, 1)^d to other points of the unit cube before they are
-	 *   scaled to the box.
-	 */
-	abstract type randomisation extends configuration {}
+    /**
+     * Base type for the randomisations of a low-discrepancy sequence. A randomisation maps
+     *   the points of the unit cube [0, 1)^d to other points of the unit cube before they are
+     *   scaled to the box.
+     */
+    abstract type randomisation extends configuration {}
 
-	/**
-	 * Keeps the points of the sequence, so every execution gives the same points and the seed
-	 *   is ignored.
-	 */
-	type 'no-randomisation' extends randomisation {}
+    /**
+     * Keeps the points of the sequence, so every execution gives the same points and the seed
+     *   is ignored.
+     */
+    type 'no-randomisation' extends randomisation {}
 
-	/**
-	 * Shifts every point by the same uniform random vector Δ and wraps it around: a point x
-	 *   becomes frac(x + Δ). Δ is drawn once per sequence from EvoAl's random numbers, so the
-	 *   same seed gives the same points and different seeds give different, equally even
-	 *   points.
-	 */
-	@Literature { keys := ["cranley1976randomization"]; }
-	type 'random-shift' extends randomisation {}
+    /**
+     * Shifts every point by the same uniform random vector Δ and wraps it around: a point x
+     *   becomes frac(x + Δ). Δ is drawn once per sequence from EvoAl's random numbers, so the
+     *   same seed gives the same points and different seeds give different, equally even
+     *   points.
+     */
+    @Literature { keys := ["cranley1976randomization"]; }
+    type 'random-shift' extends randomisation {}
 
-	/**
-	 * Base type for copulas: joint distributions on the unit cube whose marginals are uniform.
-	 *   A copula maps a point of [0, 1)^k to d dependent uniform values, one per marginal of
-	 *   its 'copula-distribution'.
-	 */
-	abstract type copula extends configuration {}
+    /**
+     * Base type for copulas: joint distributions on the unit cube whose marginals are uniform.
+     *   A copula maps a point of [0, 1)^k to d dependent uniform values, one per marginal of
+     *   its 'copula-distribution'.
+     */
+    abstract type copula extends configuration {}
 
-	/**
-	 * Keeps the point (k = d), so the values are independent. With a low-discrepancy sequence
-	 *   as points, this gives evenly covering data with any marginals.
-	 */
-	type 'independence-copula' extends copula {}
+    /**
+     * Keeps the point (k = d), so the values are independent. With a low-discrepancy sequence
+     *   as points, this gives evenly covering data with any marginals.
+     */
+    type 'independence-copula' extends copula {}
 
-	/**
-	 * Gaussian copula (k = d): a point u becomes Φ(A·z) with z = Φ⁻¹(u) and A·Aᵀ = R.
-	 *
-	 * R is the correlation of the normal scores Φ⁻¹(U), not of the data: with normal
-	 *   marginals, the data has the Pearson correlation R; with other marginals, Pearson's
-	 *   coefficient differs. The rank correlations follow from R for any continuous marginals:
-	 *   Spearman ρ_S = (6/π)·arcsin(ρ/2) and Kendall τ = (2/π)·arcsin(ρ).
-	 *
-	 * A discrete marginal maps a range of normal scores to the same value. These ties lower
-	 *   every measured correlation with it below the values above; the copula does not correct
-	 *   for this.
-	 */
-	@Literature { keys := ["kruskal1958ordinal"]; }
-	type 'gaussian-copula' extends copula {
-		/**
-		 * The correlation matrix R, one row and column per marginal: symmetric, with ones on
-		 *   the diagonal, and positive semi-definite. It is rejected otherwise, not repaired.
-		 */
-		correlation : array array real;
-	}
+    /**
+     * Gaussian copula (k = d): a point u becomes Φ(A·z) with z = Φ⁻¹(u) and A·Aᵀ = R.
+     *
+     * R is the correlation of the normal scores Φ⁻¹(U), not of the data: with normal
+     *   marginals, the data has the Pearson correlation R. With other marginals, Pearson's
+     *   coefficient differs. The rank correlations follow from R for any continuous marginals:
+     *   Spearman ρ_S = (6/π)·arcsin(ρ/2) and Kendall τ = (2/π)·arcsin(ρ).
+     *
+     * A discrete marginal maps a range of normal scores to the same value. These ties lower
+     *   every measured correlation with it below the values above, and the copula does not correct
+     *   for this.
+     */
+    @Literature { keys := ["kruskal1958ordinal"]; }
+    type 'gaussian-copula' extends copula {
+        /**
+         * The correlation matrix R, one row and column per marginal: symmetric, with ones on
+         *   the diagonal, and positive semi-definite. It is rejected otherwise, not repaired.
+         */
+        correlation : array array real;
+    }
 
-	/**
-	 * Couples univariate marginals by a copula (Sklar's theorem). Each sample takes the next
-	 *   point of 'points', applies the copula, and maps the j-th value u_j to F_j⁻¹(u_j) of the
-	 *   j-th marginal.
-	 *
-	 * A coordinate 0 maps to −∞ for a marginal without a lower bound, e.g. for the first point
-	 *   of a Sobol' sequence with 'no-randomisation'; the run then stops with an error. Use
-	 *   'random-shift' in this case.
-	 *
-	 * Every marginal draws from its own random stream, so a later distribution of the same type
-	 *   in the configuration gets the next stream.
-	 */
-	@Literature { keys := ["sklar1959fonctions", "nelsen2006introduction", "joe2014dependence"]; }
-	type 'copula-distribution' extends distribution {
-		/**
-		 * The copula that couples the marginals.
-		 */
-		copula : instance copula;
+    /**
+     * Couples univariate marginals by a copula (Sklar's theorem). Each sample takes the next
+     *   point of 'points', applies the copula, and maps the j-th value u_j to F_j⁻¹(u_j) of the
+     *   j-th marginal.
+     *
+     * A coordinate 0 maps to −∞ for a marginal without a lower bound, e.g. for the first point
+     *   of a Sobol' sequence with 'no-randomisation', and the run then stops with an error. Use
+     *   'random-shift' in this case.
+     *
+     * Every marginal draws from its own random stream, so a later distribution of the same type
+     *   in the configuration gets the next stream.
+     */
+    @Literature { keys := ["sklar1959fonctions", "nelsen2006introduction", "joe2014dependence"]; }
+    type 'copula-distribution' extends distribution {
+        /**
+         * The copula that couples the marginals.
+         */
+        copula : instance copula;
 
-		/**
-		 * The marginals, one per value of a sample.
-		 */
-		marginals : array instance 'univariate-distribution';
+        /**
+         * The marginals, one per value of a sample.
+         */
+        marginals : array instance 'univariate-distribution';
 
-		/**
-		 * The points the copula transforms: on the unit cube (every lower bound 0, every upper
-		 *   bound 1), with as many dimensions as the copula needs.
-		 */
-		points : instance 'uniform-point-set';
-	}
+        /**
+         * The points the copula transforms: on the unit cube (every lower bound 0, every upper
+         *   bound 1), with as many dimensions as the copula needs.
+         */
+        points : instance 'uniform-point-set';
+    }
 
-	/**
-	 * Fills the written data of a row with samples of the distributions, in the order of the
-	 *   distributions and their values. The values of a discrete distribution go to integer
-	 *   data, the literals of a 'categorical-distribution' to data of their enum, all other
-	 *   values to real data.
-	 */
-	type 'distribution-based-data' extends Processor {
-		/**
-		 * The distributions. Together, they give one value per written data; otherwise the
-		 *   run stops at start-up, as it does for a value whose data has the wrong type.
-		 */
-		distributions : array instance distribution;
-	}
+    /**
+     * Fills the written data of a row with samples of the distributions, in the order of the
+     *   distributions and their values. The values of a discrete distribution go to integer
+     *   data, the literals of a 'categorical-distribution' to data of their enum, all other
+     *   values to real data.
+     */
+    type 'distribution-based-data' extends Processor {
+        /**
+         * The distributions. Together, they give one value per written data. Otherwise the
+         *   run stops at start-up, as it does for a value whose data has the wrong type.
+         */
+        distributions : array instance distribution;
+    }
 
 
-	/**
-	 * Adds noise to data. For each data to noise, you can specify a
-	 *   separate distribution. A distribution of the literals of an enum stops
-	 *   the run at start-up, as does noise for the data of an enum.
-	 */
-	type 'noise-data' extends configuration {
-		/**
-		 * The different distributions to use. Make sure it matches the size of
-		 *   the data the function writes.
-		 */
-		distributions : array instance distribution;
-	}
+    /**
+     * Adds noise to data. For each data to noise, you can specify a
+     *   separate distribution. A distribution of the literals of an enum stops
+     *   the run at start-up, as does noise for the data of an enum.
+     */
+    type 'noise-data' extends configuration {
+        /**
+         * The different distributions to use. Make sure it matches the size of
+         *   the data the function writes.
+         */
+        distributions : array instance distribution;
+    }
 }

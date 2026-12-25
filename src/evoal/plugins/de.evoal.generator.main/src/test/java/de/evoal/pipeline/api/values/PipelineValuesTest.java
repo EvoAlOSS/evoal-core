@@ -1,6 +1,8 @@
 package de.evoal.pipeline.api.values;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.interpreter.InterpreterState;
@@ -9,35 +11,52 @@ import de.evoal.core.api.interpreter.InterpreterState;
  * The named values of {@link PipelineValues}.
  */
 public class PipelineValuesTest {
-    @Test
-    public void valuesLiveInTheOutermostState() {
-        final InterpreterState program = new InterpreterState();
-        final InterpreterState loopBody = new InterpreterState(program);
+    @Nested
+    @DisplayName("given a program with a loop body")
+    class ProgramWithALoopBody {
+        private final InterpreterState program = new InterpreterState();
 
-        PipelineValues.of(loopBody).put("a", 1);
+        private final InterpreterState loopBody = new InterpreterState(program);
 
-        Assertions.assertSame(PipelineValues.of(program), PipelineValues.of(loopBody));
-        Assertions.assertEquals(1, PipelineValues.of(program).get("a"));
+        @Test
+        public void valuesLiveInTheOutermostState() {
+            // when
+            PipelineValues.of(loopBody).put("a", 1);
+
+            // then
+            Assertions.assertSame(PipelineValues.of(program), PipelineValues.of(loopBody));
+            Assertions.assertEquals(1, PipelineValues.of(program).get("a"));
+        }
     }
 
-    @Test
-    public void aNameMayBeSetOncePerExecution() {
-        final PipelineValues values = PipelineValues.of(new InterpreterState());
-        values.beginExecution();
-        values.put("a", 1);
+    @Nested
+    @DisplayName("given the values of a program")
+    class ValuesOfAProgram {
+        private final PipelineValues values = PipelineValues.of(new InterpreterState());
 
-        Assertions.assertThrows(IllegalStateException.class, () -> values.put("a", 2));
+        @Test
+        public void aNameMayBeSetOncePerExecution() {
+            // given
+            values.beginExecution();
+            values.put("a", 1);
 
-        values.beginExecution();
-        values.put("a", 3);
-        Assertions.assertEquals(3, values.get("a"));
-    }
+            // when
+            Assertions.assertThrows(IllegalStateException.class, () -> values.put("a", 2));
+            values.beginExecution();
+            values.put("a", 3);
 
-    @Test
-    public void anUnknownNameIsRejected() {
-        final PipelineValues values = PipelineValues.of(new InterpreterState());
+            // then
+            Assertions.assertEquals(3, values.get("a"));
+        }
 
-        final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, () -> values.get("b"));
-        Assertions.assertTrue(e.getMessage().contains("'b'"), e.getMessage());
+        @Test
+        public void anUnknownNameIsRejected() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> values.get("b"));
+
+            // then
+            Assertions.assertTrue(e.getMessage().contains("'b'"), e.getMessage());
+        }
     }
 }

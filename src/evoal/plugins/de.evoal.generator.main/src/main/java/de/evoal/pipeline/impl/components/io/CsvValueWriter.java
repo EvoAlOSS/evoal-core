@@ -112,7 +112,7 @@ public class CsvValueWriter extends PipelineComponentImpl implements PipelineSin
             RunRecord.current().output(output.toPath());
             try(Writer writer = Files.newBufferedWriter(output.toPath(), StandardCharsets.UTF_8)) {
                 if(rows.isEmpty()) {
-                    log.warn("The pipeline value '{}' is empty; '{}' stays empty.", name, output);
+                    log.warn("The pipeline value '{}' is empty, so '{}' stays empty.", name, output);
                     return;
                 }
 

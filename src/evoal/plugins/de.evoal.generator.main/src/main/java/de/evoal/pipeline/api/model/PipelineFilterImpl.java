@@ -4,16 +4,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import jakarta.inject.Inject;
+
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.languages.v202704.base.definitions.DataDescription;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
-import jakarta.inject.Inject;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * Base class of the filters (DL type {@code Filter}). It counts the kept and dropped rows and
@@ -22,13 +25,17 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  */
 @Slf4j
 public abstract class PipelineFilterImpl extends PipelineComponentImpl implements PipelineFilter {
+    /**
+     * The number of rows dropped since the last kept row.
+     */
+    private int consecutiveRejections;
+
+    private long dropped;
+
     @Inject
     private AttributeEvaluator evaluator;
 
-    /**
-     * The name of the filter's DL type, e.g. {@code condition-filter}.
-     */
-    private String name;
+    private long kept;
 
     /**
      * The number of rows in a row that the filter may drop.
@@ -36,13 +43,9 @@ public abstract class PipelineFilterImpl extends PipelineComponentImpl implement
     private int maximumConsecutiveRejections;
 
     /**
-     * The number of rows dropped since the last kept row.
+     * The name of the filter's DL type, e.g. {@code condition-filter}.
      */
-    private int consecutiveRejections;
-
-    private long kept;
-
-    private long dropped;
+    private String name;
 
     /**
      * Creates a filter that is configured by {@link #init(EObject)}.
@@ -62,14 +65,19 @@ public abstract class PipelineFilterImpl extends PipelineComponentImpl implement
     }
 
     @Override
+    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
+        return object;
+    }
+
+    @Override
     public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
         super.init(configuration);
 
         name = configuration.eClass().getName();
         maximumConsecutiveRejections = evaluator.attributeToInteger(configuration, "maximum-consecutive-rejections");
         if(maximumConsecutiveRejections < 1) {
-            throw new InitializationException("'maximum-consecutive-rejections' of '" + name + "' must be at least 1, but is "
-                                              + maximumConsecutiveRejections + ".");
+            throw new InitializationException("'maximum-consecutive-rejections' of '" + name
+                                              + "' must be at least 1, but is " + maximumConsecutiveRejections + ".");
         }
 
         return this;
@@ -83,20 +91,20 @@ public abstract class PipelineFilterImpl extends PipelineComponentImpl implement
         final Map<DataDescription, EStructuralFeature> result = new LinkedHashMap<>();
 
         for(final EStructuralFeature feature : getReads()) {
-            final DataDescription description = helper.dataDescriptionOf(feature)
-                                                      .orElseThrow(() -> new IllegalStateException("The read data '" + feature.getName()
-                                                                                                   + "' has no data description."));
+            final DataDescription description =
+                    helper.dataDescriptionOf(feature)
+                          .orElseThrow(() -> new IllegalStateException("The read data '" + feature.getName()
+                                                                       + "' has no data description."));
             result.put(description, feature);
         }
 
         return result;
     }
 
-    /**
-     * @param row The row.
-     * @return Why the row is dropped, or empty if it is passed on.
-     */
-    protected abstract Optional<String> violation(final @NonNull TypedEObject row);
+    @Override
+    public void streamEnded() {
+        log.info("'{}' kept {} of {} rows.", name, kept, kept + dropped);
+    }
 
     @Override
     public final boolean test(final @NonNull TypedEObject row) {
@@ -114,19 +122,16 @@ public abstract class PipelineFilterImpl extends PipelineComponentImpl implement
 
         if(consecutiveRejections >= maximumConsecutiveRejections) {
             throw new IllegalStateException("'" + name + "' dropped " + consecutiveRejections + " rows in a row, its "
-                                            + "'maximum-consecutive-rejections'; the last row " + violation.get() + ".");
+                                            + "'maximum-consecutive-rejections'. The last row " + violation.get()
+                                            + ".");
         }
 
         return false;
     }
 
-    @Override
-    public @NonNull TypedEObject apply(final @NonNull TypedEObject object) {
-        return object;
-    }
-
-    @Override
-    public void streamEnded() {
-        log.info("'{}' kept {} of {} rows.", name, kept, kept + dropped);
-    }
+    /**
+     * @param row The row.
+     * @return Why the row is dropped, or empty if it is passed on.
+     */
+    protected abstract Optional<String> violation(final @NonNull TypedEObject row);
 }

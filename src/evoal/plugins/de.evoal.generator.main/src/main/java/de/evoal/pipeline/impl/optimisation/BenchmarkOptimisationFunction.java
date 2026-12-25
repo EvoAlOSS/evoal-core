@@ -1,34 +1,37 @@
 package de.evoal.pipeline.impl.optimisation;
 
-import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
-
-import de.evoal.pipeline.api.model.PipelineComposite;
-import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
-import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.cdi.BeanFactory;
+import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
+import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
+import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionImpl;
+
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.model.PipelineComposite;
 
+/**
+ * The optimisation function {@code 'benchmark-function'}: evaluates a candidate with the benchmarks of the
+ *   configuration on the merged space of search and optimisation data.
+ */
 @Slf4j
 @Dependent
 @Named("de.evoal.pipeline.optimisation.benchmark-function")
 public class BenchmarkOptimisationFunction extends OptimisationFunctionImpl {
-
     /**
      * Lookup configuration attributes.
      */
@@ -75,16 +78,6 @@ public class BenchmarkOptimisationFunction extends OptimisationFunctionImpl {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     * <p>
-     * The fields are set in {@link #init} and only read by {@link #evaluate}, which creates new objects per call.
-     */
-    @Override
-    public boolean isThreadSafe() {
-        return true;
-    }
-
     @SneakyThrows
     @Override
     public OptimisationFunction init(final EObject config) {
@@ -117,6 +110,16 @@ public class BenchmarkOptimisationFunction extends OptimisationFunctionImpl {
         benchmarkPipeline = new PipelineComposite(components);
 
         return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The fields are set in {@link #init} and only read by {@link #evaluate}, which creates new objects per call.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
     }
 
     /**

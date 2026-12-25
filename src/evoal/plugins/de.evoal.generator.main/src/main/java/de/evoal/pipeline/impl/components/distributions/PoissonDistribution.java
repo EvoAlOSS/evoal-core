@@ -10,7 +10,7 @@ import org.eclipse.emf.ecore.EObject;
 /**
  * Poisson distribution with mean {@code λ}: the number of events in an interval in which they
  *   occur independently at the rate λ. The quantile comes from Commons Math, which searches the
- *   smallest k with F(k) ≥ p; it is +∞ at p = 1, as the distribution has no upper bound.
+ *   smallest k with F(k) ≥ p. It is +∞ at p = 1, as the distribution has no upper bound.
  */
 @Named(PoissonDistribution.NAME)
 @Dependent
@@ -21,7 +21,7 @@ public class PoissonDistribution extends DiscreteDistribution {
     static final String NAME = "de.evoal.pipeline.distributions.poisson-distribution";
 
     /**
-     * Commons Math's Poisson distribution, used only for its quantile; it has no random
+     * Commons Math's Poisson distribution, used only for its quantile. It has no random
      *   generator, so it must not sample.
      */
     private org.apache.commons.math3.distribution.PoissonDistribution distribution;

@@ -4,19 +4,23 @@ import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import lombok.NonNull;
+
+import org.eclipse.emf.ecore.EObject;
+
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
+
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineFilterImpl;
 import de.evoal.pipeline.impl.components.distributions.RandomStreams;
-import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import lombok.NonNull;
-import org.eclipse.emf.ecore.EObject;
 
 /**
  * Rejection sampling (DL type {@code 'rejection-sampling'}): keeps a row with the probability
@@ -36,9 +40,6 @@ public class RejectionSampling extends PipelineFilterImpl {
     @Inject
     private EAnnotationHelper helper;
 
-    @Inject
-    private RandomStreams randomStreams;
-
     /**
      * The acceptance probability.
      */
@@ -48,6 +49,9 @@ public class RejectionSampling extends PipelineFilterImpl {
      * The random stream of this filter.
      */
     private RandomGenerator randomness;
+
+    @Inject
+    private RandomStreams randomStreams;
 
     /**
      * Creates a filter that is configured by {@link #init(EObject)}.
@@ -65,13 +69,20 @@ public class RejectionSampling extends PipelineFilterImpl {
      * @param randomness The random numbers of the filter.
      * @throws InitializationException if the probability uses data that the step does not read.
      */
-    RejectionSampling(final int maximumConsecutiveRejections, final Expression probability, final Space pipeline, final Space reads,
+    RejectionSampling(final int maximumConsecutiveRejections,
+                      final Expression probability,
+                      final Space pipeline,
+                      final Space reads,
                       final RandomGenerator randomness) throws InitializationException {
         super("rejection-sampling", maximumConsecutiveRejections);
         this.helper = new EAnnotationHelper();
         this.randomness = randomness;
         setFeatures(pipeline, reads, pipeline.subSpace(List.of()));
         configure(probability);
+    }
+
+    private void configure(final Expression expression) throws InitializationException {
+        probability = new ReadDataExpression("acceptance probability", expression, readData(helper));
     }
 
     @Override
@@ -81,10 +92,6 @@ public class RejectionSampling extends PipelineFilterImpl {
         randomness = randomStreams.forNewInstance(NAME);
 
         return this;
-    }
-
-    private void configure(final Expression expression) throws InitializationException {
-        probability = new ReadDataExpression("acceptance probability", expression, readData(helper));
     }
 
     @Override

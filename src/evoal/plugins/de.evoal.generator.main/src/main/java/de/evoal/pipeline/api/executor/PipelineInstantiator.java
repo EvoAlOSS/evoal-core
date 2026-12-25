@@ -1,26 +1,25 @@
 package de.evoal.pipeline.impl.internal;
 
-import de.evoal.core.api.utils.Requirements;
-import de.evoal.models.v202704.pipeline.PipelineDefinition;
-import de.evoal.pipeline.api.model.PipelineSource;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import de.evoal.models.v202704.pipeline.ConcreteStep;
-import de.evoal.models.v202704.pipeline.PipelineStep;
-import de.evoal.models.v202704.pipeline.Step;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.interpreter.InterpreterState;
+import de.evoal.core.api.utils.Requirements;
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.v202704.pipeline.ConcreteStep;
+import de.evoal.models.v202704.pipeline.PipelineDefinition;
+import de.evoal.models.v202704.pipeline.PipelineStep;
+import de.evoal.models.v202704.pipeline.Step;
 
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
 import de.evoal.pipeline.api.model.PipelineComposite;
+import de.evoal.pipeline.api.model.PipelineSource;
 
 /**
  * Helper for converting pipelines into an executable composite.
@@ -84,7 +83,6 @@ public class PipelineInstantiator {
 
         return stepsToComposite(definition.getSteps());
     }
-
 
     /**
      * Converts the list into a composite that contains each converted pipeline

@@ -12,11 +12,14 @@ import java.util.stream.Stream;
 import jakarta.inject.Named;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
+
 import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.impl.components.io.Reader;
 import de.evoal.pipeline.impl.components.optimisation.MemoryModelSource;
@@ -34,12 +37,14 @@ public class FiniteTypesTest {
                                                                  "reader", Reader.class);
 
     private static Set<String> finiteTypesOfTheDl() throws IOException, URISyntaxException {
-        final Path folder = Path.of(FiniteTypesTest.class.getResource("/de/evoal/pipeline/io.dl").toURI()).getParent();
+        final Path folder = Path.of(FiniteTypesTest.class.getResource("/de/evoal/pipeline/io.dl").toURI())
+                                .getParent();
         final Set<String> result = new TreeSet<>();
 
         try(Stream<Path> files = Files.list(folder)) {
             for(final Path file : files.filter(path -> path.toString().endsWith(".dl")).toList()) {
-                final DefinitionModule module = LanguageHelper.loadFromClasspath("de/evoal/pipeline/" + file.getFileName());
+                final String path = "de/evoal/pipeline/" + file.getFileName();
+                final DefinitionModule module = LanguageHelper.loadFromClasspath(path);
 
                 module.getTypes()
                       .stream()
@@ -54,18 +59,33 @@ public class FiniteTypesTest {
         return result;
     }
 
-    @Test
-    public void everyFiniteTypeOfTheDlHasAFiniteBean() throws IOException, URISyntaxException {
-        Assertions.assertEquals(new TreeSet<>(FINITE.keySet()), finiteTypesOfTheDl());
+    @Nested
+    @DisplayName("given the DL files of the generator")
+    class DlFilesOfTheGenerator {
+        @Test
+        public void everyFiniteTypeOfTheDlHasAFiniteBean() throws IOException, URISyntaxException {
+            // when
+            final Set<String> types = finiteTypesOfTheDl();
+
+            // then
+            Assertions.assertEquals(new TreeSet<>(FINITE.keySet()), types);
+        }
     }
 
-    @Test
-    public void theBeansAreFiniteComponentsWithTheNameOfTheirType() {
-        for(final Map.Entry<String, Class<?>> entry : FINITE.entrySet()) {
-            final Class<?> bean = entry.getValue();
+    @Nested
+    @DisplayName("given the beans of the finite types")
+    class BeansOfTheFiniteTypes {
+        @Test
+        public void theBeansAreFiniteComponentsWithTheNameOfTheirType() {
+            for(final Map.Entry<String, Class<?>> entry : FINITE.entrySet()) {
+                // when
+                final Class<?> bean = entry.getValue();
+                final String name = bean.getAnnotation(Named.class).value();
 
-            Assertions.assertTrue(FiniteComponent.class.isAssignableFrom(bean), bean.getName());
-            Assertions.assertTrue(bean.getAnnotation(Named.class).value().endsWith("." + entry.getKey()), bean.getName());
+                // then
+                Assertions.assertTrue(FiniteComponent.class.isAssignableFrom(bean), bean.getName());
+                Assertions.assertTrue(name.endsWith("." + entry.getKey()), bean.getName());
+            }
         }
     }
 }

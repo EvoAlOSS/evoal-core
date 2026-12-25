@@ -26,7 +26,7 @@ module 'de.evoal.pipeline.io' {
     }
 
     /**
-     * Writes the features of the step's reads to a file, in the order of reads; the file
+     * Writes the features of the step's reads to a file, in the order of reads. The file
      *   extension selects the format (json, csv, arff). A step without reads is an error.
      *   Structured data (models) cannot be written.
      */

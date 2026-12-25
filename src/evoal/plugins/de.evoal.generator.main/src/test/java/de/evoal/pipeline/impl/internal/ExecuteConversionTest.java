@@ -61,23 +61,6 @@ public class ExecuteConversionTest {
                    .getFirst();
     }
 
-    private static PipelineModule convert(final String file) {
-        final GeneratorModule module = LanguageHelper.loadFromClasspath("de/evoal/pipeline/test/" + file);
-
-        return WriteConversionTest.convert(module);
-    }
-
-    private static PipelineModule convertStatements(final String statements) {
-        final String text = MODULE.formatted(statements);
-        final GeneratorModule module = LanguageHelper.parse("test.generator", text);
-
-        return WriteConversionTest.convert(module);
-    }
-
-    private static IllegalArgumentException assertRejected(final String statements) {
-        return Assertions.assertThrows(IllegalArgumentException.class, () -> convertStatements(statements));
-    }
-
     /**
      * Asserts that the expression is a reference to the converted pipeline.
      */
@@ -89,6 +72,17 @@ public class ExecuteConversionTest {
         Assertions.assertEquals(name, pipeline.getName());
     }
 
+    private static IllegalArgumentException assertRejected(final String statements) {
+        return Assertions.assertThrows(IllegalArgumentException.class, () -> convertStatements(statements));
+    }
+
+    private static PipelineModule convertStatements(final String statements) {
+        final String text = MODULE.formatted(statements);
+        final GeneratorModule module = LanguageHelper.parse("test.generator", text);
+
+        return GeneratorConversions.convert(module);
+    }
+
     @Nested
     @DisplayName("given the name of a pipeline as a string")
     public class GivenAName {
@@ -96,7 +90,7 @@ public class ExecuteConversionTest {
         public void anUnknownNameIsRejected() {
             // when
             final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                       () -> convert("unknown-pipeline.generator"));
+                    () -> GeneratorConversions.convert("unknown-pipeline.generator"));
 
             // then
             Assertions.assertTrue(e.getMessage().contains("'missing'"), e.getMessage());
@@ -106,7 +100,7 @@ public class ExecuteConversionTest {
         @Test
         public void itBecomesAReferenceToTheConvertedPipeline() {
             // when
-            final PipelineModule module = convert("execute.generator");
+            final PipelineModule module = GeneratorConversions.convert("execute.generator");
 
             // then
             final Expression argument = argumentOf(module);
@@ -116,7 +110,7 @@ public class ExecuteConversionTest {
         @Test
         public void itMayBeComputed() {
             // when
-            final PipelineModule module = convert("execute-computed.generator");
+            final PipelineModule module = GeneratorConversions.convert("execute-computed.generator");
 
             // then
             final Expression argument = argumentOf(module);
@@ -194,7 +188,7 @@ public class ExecuteConversionTest {
             final GeneratorModule module = LanguageHelper.parse("test.generator", text);
 
             // when
-            final PipelineModule converted = WriteConversionTest.convert(module);
+            final PipelineModule converted = GeneratorConversions.convert(module);
 
             // then
             final ValueDefinitionReference reference = (ValueDefinitionReference) argumentOf(converted);
@@ -234,7 +228,7 @@ public class ExecuteConversionTest {
         public void aNumberIsRejected() {
             // when
             final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
-                                                                       () -> convert("execute-number.generator"));
+                    () -> GeneratorConversions.convert("execute-number.generator"));
 
             // then
             Assertions.assertTrue(e.getMessage().startsWith("'1' is no pipeline, name of a pipeline"), e.getMessage());

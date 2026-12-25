@@ -1,5 +1,10 @@
 package de.evoal.pipeline.impl.internal;
 
+import java.util.Map;
+
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+
 import de.evoal.core.api.languages.ParameterEvaluator;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
 import de.evoal.languages.v202704.base.expressions.ArrayExpression;
@@ -8,15 +13,18 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
 import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
-import de.evoal.languages.v202704.execution.*;
+import de.evoal.languages.v202704.execution.Block;
+import de.evoal.languages.v202704.execution.CallStatement;
+import de.evoal.languages.v202704.execution.CounterRange;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.ForStatement;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Statement;
+import de.evoal.languages.v202704.execution.ValueRange;
 import de.evoal.languages.v202704.execution.util.ExecutionSwitch;
 import de.evoal.languages.v202704.generator.PipelineDefinition;
 import de.evoal.languages.v202704.generator.Step;
 import de.evoal.languages.v202704.generator.WriteStatement;
-import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-
-import java.util.Map;
 
 /**
  * Copies the statements of a generator module into those of the program. The copied expressions
@@ -31,19 +39,21 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
     private static final String BASE_MODULE = "de.evoal.pipeline.base";
 
     /**
-     * The name of the built-in function that executes a pipeline.
-     */
-    private static final String EXECUTE = "execute";
-
-    /**
      * What {@value #EXECUTE} executes, for messages.
      */
     private static final String EXECUTABLE = "pipeline, name of a pipeline or array of steps, e.g. 'main', \"main\" "
                                              + "or [pipeline 'main']";
 
-    private final ExecutionFactory execFactory = ExecutionFactory.eINSTANCE;
-    private final ExpressionsFactory exprFactory = ExpressionsFactory.eINSTANCE;
+    /**
+     * The name of the built-in function that executes a pipeline.
+     */
+    private static final String EXECUTE = "execute";
+
     private final GeneratorDSLConverter converter;
+
+    private final ExecutionFactory execFactory = ExecutionFactory.eINSTANCE;
+
+    private final ExpressionsFactory exprFactory = ExpressionsFactory.eINSTANCE;
 
     /**
      * The variables of the program by those of the module: pipelines and, as soon as their loop
@@ -51,6 +61,10 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
      */
     private final Map<NamedVariable, NamedVariable> variables;
 
+    /**
+     * @param converter The converter of the generator module, which converts the pipelines and the write statements.
+     * @param variables The variables of the program by those of the module, shared with the converter.
+     */
     public ExecutionDSLConverter(final GeneratorDSLConverter converter,
                                  final Map<NamedVariable, NamedVariable> variables) {
         this.converter = converter;
@@ -66,49 +80,6 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
                 .map(this::doSwitch)
                 .map(Statement.class::cast)
                 .forEach(result.getStatements()::add);
-
-        return result;
-    }
-
-    @Override
-    public ForStatement caseForStatement(final ForStatement obj) {
-        final ForStatement result = execFactory.createForStatement();
-        // first, since the body refers to the copy of the variable
-        result.setVar(caseNamedVariable(obj.getVar()));
-        result.setBody(caseBlock(obj.getBody()));
-        result.setRange((de.evoal.languages.v202704.execution.Range)doSwitch(obj.getRange()));
-
-        return result;
-    }
-
-    @Override
-    public NamedVariable caseNamedVariable(final NamedVariable obj) {
-        final NamedVariable result = execFactory.createNamedVariable();
-        result.setName(obj.getName());
-        variables.put(obj, result);
-
-        return result;
-    }
-
-    @Override
-    public CounterRange caseCounterRange(final CounterRange obj) {
-        final CounterRange result = execFactory.createCounterRange();
-
-        result.setStart(copy(obj.getStart()));
-        result.setEnd(copy(obj.getEnd()));
-        result.setIncrement(copy(obj.getIncrement()));
-
-        return result;
-    }
-
-    @Override
-    public ValueRange caseValueRange(final ValueRange obj) {
-        final ValueRange result = execFactory.createValueRange();
-
-        obj.getElements()
-                .stream()
-                .map(this::copy)
-                .forEach(result.getElements()::add);
 
         return result;
     }
@@ -148,41 +119,35 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
         return result;
     }
 
-    /**
-     * Converts the parameter of {@code execute}: a reference to a pipeline or an array of steps is
-     *   copied. Any other expression has to be the name of a pipeline of the module as a string. It
-     *   becomes a reference to the converted pipeline, so an unknown name is rejected before the
-     *   program runs.
-     *
-     * @throws IllegalArgumentException if the parameter is none of them.
-     */
-    private Expression toExecutable(final Expression parameter) {
-        final boolean isPipeline = parameter instanceof ValueDefinitionReference reference
-                                   && reference.getDefinition() instanceof PipelineDefinition;
-        // the grammar does not mix steps with other elements
-        final boolean isArrayOfSteps = parameter instanceof ArrayExpression array
-                                       && array.getValues()
-                                               .stream()
-                                               .anyMatch(Step.class::isInstance);
-        if(isPipeline || isArrayOfSteps) {
-            return copy(parameter);
-        }
+    @Override
+    public CounterRange caseCounterRange(final CounterRange obj) {
+        final CounterRange result = execFactory.createCounterRange();
 
-        final String name = ParameterEvaluator.evaluate(parameter, String.class, EXECUTABLE);
+        result.setStart(copy(obj.getStart()));
+        result.setEnd(copy(obj.getEnd()));
+        result.setIncrement(copy(obj.getIncrement()));
 
-        return converter.referenceToPipeline(name);
+        return result;
     }
 
-    /**
-     * @return Whether the call is the built-in function {@code execute} of the pipeline module.
-     */
-    private static boolean isExecute(final Call call) {
-        final FunctionDefinition definition = call.getFunction();
-        if(definition == null || !EXECUTE.equals(definition.getName())) {
-            return false;
-        }
+    @Override
+    public ForStatement caseForStatement(final ForStatement obj) {
+        final ForStatement result = execFactory.createForStatement();
+        // first, since the body refers to the copy of the variable
+        result.setVar(caseNamedVariable(obj.getVar()));
+        result.setBody(caseBlock(obj.getBody()));
+        result.setRange((de.evoal.languages.v202704.execution.Range)doSwitch(obj.getRange()));
 
-        return definition.eContainer() instanceof DefinitionModule module && BASE_MODULE.equals(module.getName());
+        return result;
+    }
+
+    @Override
+    public NamedVariable caseNamedVariable(final NamedVariable obj) {
+        final NamedVariable result = execFactory.createNamedVariable();
+        result.setName(obj.getName());
+        variables.put(obj, result);
+
+        return result;
     }
 
     /**
@@ -195,6 +160,18 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
         }
 
         return super.caseStatement(obj);
+    }
+
+    @Override
+    public ValueRange caseValueRange(final ValueRange obj) {
+        final ValueRange result = execFactory.createValueRange();
+
+        obj.getElements()
+                .stream()
+                .map(this::copy)
+                .forEach(result.getElements()::add);
+
+        return result;
     }
 
     /**
@@ -227,5 +204,42 @@ public class ExecutionDSLConverter extends ExecutionSwitch<Object> {
         copier.copyReferences();
 
         return copy;
+    }
+
+    /**
+     * @return Whether the call is the built-in function {@code execute} of the pipeline module.
+     */
+    private static boolean isExecute(final Call call) {
+        final FunctionDefinition definition = call.getFunction();
+        if(definition == null || !EXECUTE.equals(definition.getName())) {
+            return false;
+        }
+
+        return definition.eContainer() instanceof DefinitionModule module && BASE_MODULE.equals(module.getName());
+    }
+
+    /**
+     * Converts the parameter of {@code execute}: a reference to a pipeline or an array of steps is
+     *   copied. Any other expression has to be the name of a pipeline of the module as a string. It
+     *   becomes a reference to the converted pipeline, so an unknown name is rejected before the
+     *   program runs.
+     *
+     * @throws IllegalArgumentException if the parameter is none of them.
+     */
+    private Expression toExecutable(final Expression parameter) {
+        final boolean isPipeline = parameter instanceof ValueDefinitionReference reference
+                                   && reference.getDefinition() instanceof PipelineDefinition;
+        // the grammar does not mix steps with other elements
+        final boolean isArrayOfSteps = parameter instanceof ArrayExpression array
+                                       && array.getValues()
+                                               .stream()
+                                               .anyMatch(Step.class::isInstance);
+        if(isPipeline || isArrayOfSteps) {
+            return copy(parameter);
+        }
+
+        final String name = ParameterEvaluator.evaluate(parameter, String.class, EXECUTABLE);
+
+        return converter.referenceToPipeline(name);
     }
 }

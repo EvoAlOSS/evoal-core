@@ -4,7 +4,7 @@
 
 The pipeline `'copula-pipeline'` generates a standard normal `x` and a log-normal `y` (ln y has
 μ = 0 and σ = 0.5) whose dependence is a Gaussian copula with the correlation R = 0.8 of the
-normal scores (`'copula-distribution'`, Sklar 1959; Nelsen 2006). The copula transforms the
+normal scores (`'copula-distribution'`, Sklar 1959, Nelsen 2006). The copula transforms the
 points of a randomly shifted two-dimensional Sobol' sequence on the unit square, so the data also
 covers its distribution evenly. A multivariate normal distribution cannot generate such data,
 because its marginals are always normal.

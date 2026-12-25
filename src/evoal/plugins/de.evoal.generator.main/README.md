@@ -2,7 +2,7 @@
 
 This plugin runs the pipelines of a generator file (`.generator`, application
 `de.evoal.pipeline.pipeline-runner`, script `bin/evoal-pipeline.sh`) and provides their
-components. A pipeline is a sequence of steps; every step is a component with a configuration and
+components. A pipeline is a sequence of steps, and every step is a component with a configuration and
 the data it `reads` and `writes`. The page
 [Generator Language](https://evoal.de/docs/user/dsl/generator-language/) of the documentation
 describes the language.
@@ -13,7 +13,7 @@ The `begin`/`end` block of a generator file runs pipelines with `write` and `exe
 
 | Statement | What happens |
 |---|---|
-| `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension); the limit counts the rows that passed the filters (built-in `generate`). n is an expression. If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
+| `write "file" with n samples from executing ['p', …];` | an endless source of empty rows, the pipelines, a limit of n rows and a writer of all data to the file (format by its extension). The limit counts the rows that passed the filters (built-in `generate`). n is an expression. If a finite component (e.g. `'reader'`) has no more rows before, the run stops with a message that names it and both counts |
 | `write "file" with all samples from executing ['p', …];` | the same without the limit (built-in `'generate-all'`): it writes until a finite component has no more rows. A pipeline without one is rejected before the file is created, so the write cannot run forever |
 | `write n samples from executing ['p', …] split with <scheme> into "a.csv" with 0.8, "b.csv" with 0.2;` | the same, but the rows are divided among the files by the split scheme (built-in `'generate-split'`, see "Splitting the rows") |
 | `write all samples from executing ['p', …] split with <scheme> into "a.csv" with 0.8, "b.csv" with 0.2;` | the same without the limit (built-in `'generate-all-split'`) |
@@ -146,7 +146,7 @@ there. The `writer` of `write` gets the file name with its variables and replace
 type `Source`, e.g. `reader`) starts the stream of `execute`. A **processor** (DL type `Processor`,
 e.g. `'distribution-based-data'`, `'sequence-generator'` or a benchmark) fills or computes data of
 the row. A **filter** (`PipelineFilter`, DL type `Filter`) passes on the rows that satisfy its
-condition and drops the others; the executor applies it with `stream.filter`. A **sink**
+condition and drops the others. The executor applies it with `stream.filter`. A **sink**
 (`PipelineSink`, DL type `Sink`) passes the rows on unchanged and acts when the stream has ended:
 the executor calls `streamEnded()` on every filter and sink in pipeline order after the last row
 and before `close()`. A **stream processor** (`PipelineStreamProcessor`) processes the whole
@@ -197,7 +197,7 @@ of the stream, every filter logs how many rows it kept (`PipelineFilterImpl`).
   constraint compares data the step does not read or if a constraint is an equality. Generated
   data almost never satisfies g = 0 exactly, so compute the dependent data in a step instead.
 - `'rejection-sampling'` keeps a row with the probability p that its `'acceptance-probability'`
-  computes from the read data (acceptance-rejection method, von Neumann 1951; Devroye 1986). It
+  computes from the read data (acceptance-rejection method, von Neumann 1951, Devroye 1986). It
   draws a uniform u in [0, 1) for every row from its own random stream (`RandomStreams`) and keeps
   the row if u < p, so the same seed keeps the same rows. The DL bounds the attribute to [0, 1]:
   a constant outside is rejected when the configuration is loaded, an expression of data is
@@ -210,18 +210,18 @@ and it is a finite component. It leaves data without a value unset, also if an e
 `'condition-filter'` and `'rejection-sampling'` evaluate their expression with
 `ReadDataExpression`, which also rejects expressions on data the step does not read.
 
-The generator never checks the DDL on its own; only a `'constraint-validation'` step does.
+The generator never checks the DDL on its own. Only a `'constraint-validation'` step does.
 
 Sinks share results as **pipeline values** (`PipelineValues`): one map per program, bound to the
 variable `pipeline-values` of the outermost interpreter state, so values outlive loop bodies. A
 value is plain data (lists, maps with camelCase keys, strings, numbers, booleans). A name may be
-set once per execution (`write` or `execute`); a later execution replaces it.
+set once per execution (`write` or `execute`), and a later execution replaces it.
 
 ## Components
 
 | DL module | Components |
 |---|---|
-| `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'`; distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`; point sets `'random-points'`, `'sobol-sequence'`; randomisations `'no-randomisation'`, `'random-shift'`; copulas `'independence-copula'`, `'gaussian-copula'` |
+| `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'`, distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`, point sets `'random-points'`, `'sobol-sequence'`, randomisations `'no-randomisation'`, `'random-shift'`, copulas `'independence-copula'`, `'gaussian-copula'` |
 | `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1`, `zdt2` |
 | `de.evoal.pipeline.sequences` | `'sequence-generator'` (processor) with `'expression-based-sequence'` |
 | `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `'split-writer'`, `template` and `'csv-writer'` |
@@ -242,22 +242,22 @@ quantile function F⁻¹ (`quantile`), which copulas use for their marginals.
   quantile gives the same distribution. `init` reads the parameters (`configure`) and takes the
   stream of the CDI name (`name`).
   - `'truncated-normal-distribution'` (`TruncatedNormalDistribution`): μ + σ·Φ⁻¹(Φ(α) +
-    p·(Φ(β) − Φ(α))) with the standardised bounds α and β; if both lie above μ, it computes on the
+    p·(Φ(β) − Φ(α))) with the standardised bounds α and β. If both lie above μ, it computes on the
     mirrored side, where Φ is small and keeps its precision. An interval whose probability is 0 in
     double precision (bounds beyond about 37σ on one side) is rejected at start-up.
   - `'triangular-distribution'` (Kotz and van Dorp 2004), `'exponential-distribution'` and
     `'weibull-distribution'` have closed-form quantiles (`EvoalMath.log1p` for −ln(1 − p)).
   - `'gamma-distribution'` and `'beta-distribution'` use the numerical quantiles of Commons Math
-    (absolute accuracy 1e-9); the beta distribution is scaled from [0, 1] to [`lower`, `upper`].
+    (absolute accuracy 1e-9), and the beta distribution is scaled from [0, 1] to [`lower`, `upper`].
 - `'gaussian-mixture-distribution'` (`GaussianMixtureDistribution`, McLachlan and Peel 2000):
   F(x) = Σ wᵢ·Φ((x − μᵢ)/σᵢ). Brent's method (Commons Math, absolute accuracy 1e-12 of the
   largest σᵢ) solves F(x) = p below the median and S(x) = 1 − p with S(x) = Σ wᵢ·Φ((μᵢ − x)/σᵢ)
-  above it, in [min(μᵢ − 40σᵢ), max(μᵢ + 40σᵢ)]; both tails keep their precision. It checks at
+  above it, in [min(μᵢ − 40σᵢ), max(μᵢ + 40σᵢ)], and both tails keep their precision. It checks at
   start-up what the DL cannot: equal lengths, non-negative weights with the sum 1 (± 1e-9), and
   positive σᵢ.
 - `DiscreteDistribution` (`'discrete-distribution'`, Johnson, Kemp and Kotz 2005) marks its
-  value as discrete (`isDiscrete`); its quantile is the smallest k with F(k) ≥ p.
-  - `'bernoulli-distribution'` compares p with 1 − `p`; `'binomial-distribution'` and
+  value as discrete (`isDiscrete`), and its quantile is the smallest k with F(k) ≥ p.
+  - `'bernoulli-distribution'` compares p with 1 − `p`, and `'binomial-distribution'` and
     `'poisson-distribution'` use the quantiles of Commons Math (Poisson: +∞ at p = 1).
   - `'categorical-distribution'` (`isCategorical`) searches the cumulative probabilities in the order
     of the list. It checks at start-up what the DL cannot: values that are whole numbers or literals
@@ -330,17 +330,17 @@ box. `'random-points'` (`RandomPoints`) draws independent uniform coordinates fr
 stream.
 
 A `'low-discrepancy-sequence'` is a uniform point set whose points cover the box more evenly than
-independent uniform samples; the i-th row gets the i-th point. `LowDiscrepancySequence` takes the
+independent uniform samples, and the i-th row gets the i-th point. `LowDiscrepancySequence` takes the
 next point of the sequence from the subclass and randomises it.
 
 - `'sobol-sequence'` (`SobolSequence`): Sobol' (1967) with the direction numbers of Joe and Kuo
   (2008) from Commons Math (`SobolSequenceGenerator`), up to 1000 dimensions. The first point,
   the corner `lower`, is kept (Owen 2022, doi:10.1007/978-3-030-98319-2_4). The points are evenly
-  balanced for sample counts that are powers of two; a filter after the sequence breaks this.
+  balanced for sample counts that are powers of two. A filter after the sequence breaks this.
 - `'randomisation'` (no default) maps the points of [0, 1)^d before scaling (`Randomisation`):
-  `'no-randomisation'` keeps them, so the seed is ignored; `'random-shift'` (Cranley and
+  `'no-randomisation'` keeps them, so the seed is ignored, and `'random-shift'` (Cranley and
   Patterson 1976) adds one uniform vector Δ per sequence modulo 1. A sequence rejects
-  randomisations it does not support (`supports`); a randomisation that needs the structure of a
+  randomisations it does not support (`supports`). A randomisation that needs the structure of a
   sequence, such as Owen's scrambling of digital sequences, would only be supported there.
 - Every sequence takes its own random stream (`RandomStreams`), also without randomisation.
 - One sequence has to fill all data that should cover the box together: separate sequences
@@ -349,13 +349,13 @@ next point of the sequence from the subclass and randomises it.
 ### Copulas
 
 A `'copula-distribution'` (`CopulaDistribution`) couples univariate marginals by a copula
-(Sklar 1959; Nelsen 2006; Joe 2014): a sample takes the next point of `points`, applies the
+(Sklar 1959, Nelsen 2006, Joe 2014): a sample takes the next point of `points`, applies the
 `copula` and maps the j-th value uⱼ to the quantile Fⱼ⁻¹(uⱼ) of the j-th marginal. None of the
 three attributes has a default.
 
 - Marginals are `'univariate-distribution'`s (see above).
 - `points` is a uniform point set on the unit cube (every lower bound 0, every upper bound 1)
-  with as many dimensions as the copula needs (`Copula.pointDimension`); otherwise the
+  with as many dimensions as the copula needs (`Copula.pointDimension`), otherwise the
   configuration is rejected. With `'random-points'` the data is random, with a low-discrepancy
   sequence it covers the distribution evenly.
 - `'independence-copula'` keeps the point. With a Sobol' sequence, this gives evenly covering
@@ -363,16 +363,16 @@ three attributes has a default.
 - `'gaussian-copula'` (`GaussianCopula`) takes the correlation matrix R of the normal scores and
   maps u to Φ(A·Φ⁻¹(u)) with the symmetric square root A of R (`CorrelatedGaussianSampler`,
   which also accepts a singular R). R has to be symmetric, with ones on the diagonal and positive
-  semi-definite; it is rejected otherwise, not repaired. With normal marginals, the data has the
-  Pearson correlation R; for any continuous marginals, Spearman ρ_S = (6/π)·arcsin(ρ/2) and
+  semi-definite, and it is rejected otherwise, not repaired. With normal marginals, the data has the
+  Pearson correlation R. For any continuous marginals, Spearman ρ_S = (6/π)·arcsin(ρ/2) and
   Kendall τ = (2/π)·arcsin ρ (Kruskal 1958). A discrete marginal maps a range of normal scores
-  to one value; these ties lower the measured correlations, which the copula does not correct.
+  to one value, and these ties lower the measured correlations, which the copula does not correct.
 - A non-finite value stops the run with an error: a coordinate 0 maps to −∞ for a marginal
   without lower bound, e.g. for the first point of a Sobol' sequence with `'no-randomisation'`.
 - Every marginal takes a stream of its type, so a later distribution of the same type in the
   configuration gets the next stream.
 - `'multivariate-normal-distribution'` gives the same data as a Gaussian copula with normal
-  marginals; it takes the covariance matrix instead of the correlation matrix and the marginals.
+  marginals. It takes the covariance matrix instead of the correlation matrix and the marginals.
 
 ### `'correlation-estimation'`
 
@@ -386,9 +386,9 @@ the same values for the same data.
   value of an ordinal enum is the position of its literal. Other non-numeric data is rejected.
 - A row without a finite value of one feature is left out for that pair only.
 - Confidence interval by Fisher's z-transformation (R. A. Fisher, Metron 1, 1921, pp. 3-32):
-  variance 1/(n−3) for Pearson; for Spearman `'confidence-interval'` selects
+  variance 1/(n−3) for Pearson. For Spearman `'confidence-interval'` selects
   `'bonett-wright'` (1 + r²/2)/(n−3) (D. G. Bonett, T. A. Wright, Psychometrika 65(1), 2000,
-  pp. 23-28; the default) or `'fieller-hartley-pearson'` 1.06/(n−3) (E. C. Fieller,
+  pp. 23-28, the default) or `'fieller-hartley-pearson'` 1.06/(n−3) (E. C. Fieller,
   H. O. Hartley, E. S. Pearson, Biometrika 44(3/4), 1957, pp. 470-481).
 - One estimate on all rows per pair and, with `ranges` for both features, one per combination of
   their ranges. The range of an ordinal enum consists of positions, starting at 0. The estimate
@@ -413,7 +413,7 @@ ship it again.
 
 Writes the pipeline value `name`, a list of maps, to `filename`: one row per map, one column per
 key in the key order of the first map, the keys as column names. Rows with different keys and
-nested values are rejected; an empty list writes an empty file.
+nested values are rejected, and an empty list writes an empty file.
 
 ## Examples
 
@@ -429,8 +429,8 @@ nested values are rejected; an empty list writes an empty file.
 | `generator-kennard-stone` | measurements split by Kennard-Stone into training data that covers the space of the inputs evenly and test data inside it |
 | `generator-rejection-sampling` | data with the density 2x by rejection sampling (`'rejection-sampling'`) |
 | `generator-sobol-sequence` | evenly covering data from a randomly shifted Sobol' sequence, compared with uniform data |
-| `generator-gaussian-copula` | a normal and a log-normal variable coupled by a Gaussian copula on Sobol' points; Pearson vs. Spearman |
-| `generator-distributions` | parts with properties from truncated normal, triangular, beta, Weibull, Poisson, categorical and Gaussian mixture distributions; integer and nominal data; a copula with a discrete marginal |
+| `generator-gaussian-copula` | a normal and a log-normal variable coupled by a Gaussian copula on Sobol' points, Pearson vs. Spearman |
+| `generator-distributions` | parts with properties from truncated normal, triangular, beta, Weibull, Poisson, categorical and Gaussian mixture distributions, integer and nominal data, a copula with a discrete marginal |
 | `generator-enums` | drawing the literals of enums, also in a copula, filtering by them and reading them from a file |
 | `correlation-estimation` | estimating correlations from data, rendering them into a DDL module and using them in a search |
 | `memory-model-reader` | a search for models, then a pipeline that reads the best models of every iteration from the memory model and calculates their size and depth |

@@ -6,11 +6,21 @@ import java.util.Optional;
 import java.util.function.DoublePredicate;
 import java.util.stream.Stream;
 
+import lombok.NonNull;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
@@ -19,10 +29,6 @@ import de.evoal.pipeline.api.model.PipelineFilterImpl;
 import de.evoal.pipeline.api.model.PipelineSource;
 import de.evoal.pipeline.api.model.PipelineStreamProcessor;
 import de.evoal.pipeline.impl.components.misc.Limit;
-import lombok.NonNull;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
 
 /**
  * Filters, stream processors and finite components in the {@link StreamExecutor}: a filter
@@ -34,6 +40,10 @@ public class StreamExecutorTest {
             LanguageHelper.<DataDescriptionModule>loadFromClasspath("de/evoal/pipeline/test/data.ddl")));
 
     private final EStructuralFeature x = space.find("x").orElseThrow();
+
+    private static PipelineComposite pipeline(final PipelineComponent... components) {
+        return new PipelineComposite(List.of(components));
+    }
 
     /**
      * An endless source of the rows x = 0, 1, 2, ...
@@ -103,7 +113,10 @@ public class StreamExecutorTest {
             return Stream.of(rows)
                          .flatMap(stream -> {
                              final List<TypedEObject> collected = stream.toList();
-                             final double mean = collected.stream().mapToDouble(r -> (Double) r.eGet(x)).average().orElse(0.0);
+                             final double mean = collected.stream()
+                                                          .mapToDouble(r -> (Double) r.eGet(x))
+                                                          .average()
+                                                          .orElse(0.0);
                              collected.forEach(r -> r.eSet(x, (Double) r.eGet(x) - mean));
                              return collected.stream();
                          });
@@ -149,94 +162,136 @@ public class StreamExecutorTest {
         }
     }
 
-    private static PipelineComposite pipeline(final PipelineComponent... components) {
-        return new PipelineComposite(List.of(components));
+    @Nested
+    @DisplayName("given a filter and a limit")
+    class FilterAndLimit {
+        @Test
+        public void aFilterThatDropsTooManyRowsInARowStopsTheRun() {
+            // given
+            final PipelineComposite pipeline = pipeline(new Counter(), new Condition(3, value -> value >= 100.0),
+                                                        new Limit(4));
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                                                                    () -> new StreamExecutor().execute(pipeline));
+
+            // then
+            Assertions.assertTrue(e.getMessage().contains("'condition' dropped 3 rows in a row"), e.getMessage());
+            Assertions.assertTrue(e.getMessage().contains("x = 2.0"), e.getMessage());
+        }
+
+        @Test
+        public void theLimitCountsTheRowsThatPassedTheFilter() {
+            // given
+            final Recorder recorder = new Recorder(x);
+            final PipelineComposite pipeline = pipeline(new Counter(), new Condition(10, value -> value % 2.0 == 0.0),
+                                                        new Limit(4), recorder);
+
+            // when
+            new StreamExecutor().execute(pipeline);
+
+            // then
+            Assertions.assertEquals(List.of(0.0, 2.0, 4.0, 6.0), recorder.values);
+        }
     }
 
-    @Test
-    public void theLimitCountsTheRowsThatPassedTheFilter() {
-        final Recorder recorder = new Recorder(x);
+    @Nested
+    @DisplayName("given empty pipelines before the source")
+    class EmptyPipelines {
+        @Test
+        public void aPipelineStartsWithTheFirstComponentBehindEmptyPipelines() {
+            // given
+            final PipelineComposite empty = pipeline();
+            final PipelineComposite nested = pipeline(empty);
+            final Recorder recorder = new Recorder(x);
+            final PipelineComposite pipeline = pipeline(nested, empty, new Counter(), new Limit(2), recorder);
 
-        new StreamExecutor().execute(pipeline(new Counter(), new Condition(10, value -> value % 2.0 == 0.0), new Limit(4), recorder));
+            // when
+            new StreamExecutor().execute(pipeline);
 
-        Assertions.assertEquals(List.of(0.0, 2.0, 4.0, 6.0), recorder.values);
+            // then
+            Assertions.assertEquals(List.of(0.0, 1.0), recorder.values);
+        }
     }
 
-    @Test
-    public void aPipelineStartsWithTheFirstComponentBehindEmptyPipelines() {
-        // given
-        final PipelineComposite empty = pipeline();
-        final PipelineComposite nested = pipeline(empty);
-        final Recorder recorder = new Recorder(x);
-        final PipelineComposite pipeline = pipeline(nested, empty, new Counter(), new Limit(2), recorder);
+    @Nested
+    @DisplayName("given a stream processor")
+    class StreamProcessor {
+        @Test
+        public void aPipelineRunsOnGivenRows() {
+            // given
+            final TypedEObject row = space.newEObject();
+            row.eSet(x, 3.0);
 
-        // when
-        new StreamExecutor().execute(pipeline);
+            // when
+            final List<TypedEObject> result = new StreamExecutor().execute(pipeline(new Centering()), List.of(row));
 
-        // then
-        Assertions.assertEquals(List.of(0.0, 1.0), recorder.values);
+            // then
+            Assertions.assertEquals(List.of(0.0), result.stream().map(r -> (Double) r.eGet(x)).toList());
+        }
+
+        @Test
+        public void aStreamProcessorSeesAllRowsBeforeTheNextStep() {
+            // given
+            final Recorder recorder = new Recorder(x);
+
+            // when
+            new StreamExecutor().execute(pipeline(new Counter(), new Limit(5), new Centering(), recorder));
+
+            // then
+            Assertions.assertEquals(List.of(-2.0, -1.0, 0.0, 1.0, 2.0), recorder.values);
+        }
     }
 
-    @Test
-    public void aFilterThatDropsTooManyRowsInARowStopsTheRun() {
-        final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
-                () -> new StreamExecutor().execute(pipeline(new Counter(), new Condition(3, value -> value >= 100.0), new Limit(4))));
+    @Nested
+    @DisplayName("given a finite component")
+    class FiniteComponents {
+        @Test
+        public void aFiniteComponentAfterAFilterDeliversOnlyThePassedRows() {
+            // given
+            final PipelineComposite pipeline = pipeline(new Counter(), new Condition(10, value -> value % 2.0 == 0.0),
+                                                        new Rows(4));
 
-        Assertions.assertTrue(e.getMessage().contains("'condition' dropped 3 rows in a row"), e.getMessage());
-        Assertions.assertTrue(e.getMessage().contains("x = 2.0"), e.getMessage());
-    }
+            // when
+            final long written = new StreamExecutor().execute(pipeline);
 
-    @Test
-    public void aStreamProcessorSeesAllRowsBeforeTheNextStep() {
-        final Recorder recorder = new Recorder(x);
+            // then
+            Assertions.assertEquals(4, written);
+        }
 
-        new StreamExecutor().execute(pipeline(new Counter(), new Limit(5), new Centering(), recorder));
+        @Test
+        public void aFiniteComponentInTheMiddleEndsTheStream() {
+            // given
+            final Recorder recorder = new Recorder(x);
 
-        Assertions.assertEquals(List.of(-2.0, -1.0, 0.0, 1.0, 2.0), recorder.values);
-    }
+            // when
+            final long written = new StreamExecutor().execute(pipeline(new Counter(), new Rows(3), recorder));
 
-    @Test
-    public void aFiniteComponentInTheMiddleEndsTheStream() {
-        final Recorder recorder = new Recorder(x);
+            // then
+            Assertions.assertEquals(3, written);
+            Assertions.assertEquals(List.of(1000.0, 2001.0, 3002.0), recorder.values);
+        }
 
-        final long written = new StreamExecutor().execute(pipeline(new Counter(), new Rows(3), recorder));
+        @Test
+        public void aLimitBeforeTheEndOfAFiniteComponentEndsTheStream() {
+            // given
+            final Rows rows = new Rows(5);
 
-        Assertions.assertEquals(3, written);
-        Assertions.assertEquals(List.of(1000.0, 2001.0, 3002.0), recorder.values);
-    }
+            // when
+            final long written = new StreamExecutor().execute(pipeline(new Counter(), rows, new Limit(3)));
 
-    @Test
-    public void theShortestOfTwoFiniteComponentsEndsTheStream() {
-        final long written = new StreamExecutor().execute(pipeline(new Counter(), new Rows(5), new Rows(2)));
+            // then
+            Assertions.assertEquals(3, written);
+            Assertions.assertTrue(rows.hasMoreRows());
+        }
 
-        Assertions.assertEquals(2, written);
-    }
+        @Test
+        public void theShortestOfTwoFiniteComponentsEndsTheStream() {
+            // when
+            final long written = new StreamExecutor().execute(pipeline(new Counter(), new Rows(5), new Rows(2)));
 
-    @Test
-    public void aLimitBeforeTheEndOfAFiniteComponentEndsTheStream() {
-        final Rows rows = new Rows(5);
-
-        final long written = new StreamExecutor().execute(pipeline(new Counter(), rows, new Limit(3)));
-
-        Assertions.assertEquals(3, written);
-        Assertions.assertTrue(rows.hasMoreRows());
-    }
-
-    @Test
-    public void aFiniteComponentAfterAFilterDeliversOnlyThePassedRows() {
-        final long written = new StreamExecutor().execute(pipeline(new Counter(), new Condition(10, value -> value % 2.0 == 0.0),
-                                                                    new Rows(4)));
-
-        Assertions.assertEquals(4, written);
-    }
-
-    @Test
-    public void aPipelineRunsOnGivenRows() {
-        final TypedEObject row = space.newEObject();
-        row.eSet(x, 3.0);
-
-        final List<TypedEObject> result = new StreamExecutor().execute(pipeline(new Centering()), List.of(row));
-
-        Assertions.assertEquals(List.of(0.0), result.stream().map(r -> (Double) r.eGet(x)).toList());
+            // then
+            Assertions.assertEquals(2, written);
+        }
     }
 }

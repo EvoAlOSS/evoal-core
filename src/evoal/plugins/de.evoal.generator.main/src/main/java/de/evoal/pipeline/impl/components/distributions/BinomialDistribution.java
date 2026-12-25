@@ -21,7 +21,7 @@ public class BinomialDistribution extends DiscreteDistribution {
     static final String NAME = "de.evoal.pipeline.distributions.binomial-distribution";
 
     /**
-     * Commons Math's binomial distribution, used only for its quantile; it has no random
+     * Commons Math's binomial distribution, used only for its quantile. It has no random
      *   generator, so it must not sample.
      */
     private org.apache.commons.math3.distribution.BinomialDistribution distribution;

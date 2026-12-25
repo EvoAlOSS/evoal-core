@@ -17,15 +17,37 @@ import de.evoal.languages.v202704.base.Import;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.definitions.Definition;
 import de.evoal.languages.v202704.base.definitions.FunctionDefinition;
-import de.evoal.languages.v202704.base.expressions.*;
+import de.evoal.languages.v202704.base.expressions.ArrayExpression;
+import de.evoal.languages.v202704.base.expressions.Call;
+import de.evoal.languages.v202704.base.expressions.Expression;
+import de.evoal.languages.v202704.base.expressions.ExpressionsFactory;
+import de.evoal.languages.v202704.base.expressions.StringLiteral;
+import de.evoal.languages.v202704.base.expressions.TypeDefinitionReference;
+import de.evoal.languages.v202704.base.expressions.ValueDefinitionReference;
 import de.evoal.languages.v202704.dl.DefinitionModule;
-import de.evoal.languages.v202704.execution.*;
-import de.evoal.languages.v202704.generator.*;
+import de.evoal.languages.v202704.execution.CallStatement;
+import de.evoal.languages.v202704.execution.ExecutionFactory;
+import de.evoal.languages.v202704.execution.ModelFunction;
+import de.evoal.languages.v202704.execution.NamedVariable;
+import de.evoal.languages.v202704.execution.Program;
+import de.evoal.languages.v202704.generator.ApplyStatement;
+import de.evoal.languages.v202704.generator.ConcreteStep;
+import de.evoal.languages.v202704.generator.GeneratorModule;
+import de.evoal.languages.v202704.generator.PipelineDefinition;
+import de.evoal.languages.v202704.generator.PipelineStep;
+import de.evoal.languages.v202704.generator.SplitTarget;
+import de.evoal.languages.v202704.generator.SplitWriteStatement;
+import de.evoal.languages.v202704.generator.Step;
+import de.evoal.languages.v202704.generator.WriteStatement;
 import de.evoal.languages.v202704.generator.util.GeneratorSwitch;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.pipeline.PipelineFactory;
 import de.evoal.models.v202704.pipeline.PipelineModule;
 
+/**
+ * Converts a generator module of the parsed model into a pipeline module of the runtime model: the pipelines,
+ *   the main program and the pipelines that the write statements create.
+ */
 @Slf4j
 public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     /**
@@ -227,6 +249,9 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
         return module;
     }
 
+    /**
+     * @return A copy of the import.
+     */
     public Import caseImport(final Import imp) {
         return EcoreUtil.copy(imp);
     }
@@ -235,7 +260,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
     public de.evoal.models.v202704.pipeline.PipelineDefinition casePipelineDefinition(final PipelineDefinition obj) {
         log.info("Converting 'PipelineDefinition {}'.", obj.getName());
 
-        final de.evoal.models.v202704.pipeline.PipelineDefinition result = pipeFactory.createPipelineDefinition();;
+        final de.evoal.models.v202704.pipeline.PipelineDefinition result = pipeFactory.createPipelineDefinition();
         result.setName(obj.getName());
 
         for(final Step step : obj.getSteps()) {
@@ -413,7 +438,7 @@ public class GeneratorDSLConverter extends GeneratorSwitch<Object> {
                         .findFirst()
                         .map(this::referenceTo)
                         .orElseThrow(() -> new IllegalArgumentException(
-                                "The module defines no pipeline '" + name + "'; its pipelines are "
+                                "The module defines no pipeline '" + name + "'. Its pipelines are "
                                 + variables.keySet()
                                            .stream()
                                            .filter(PipelineDefinition.class::isInstance)

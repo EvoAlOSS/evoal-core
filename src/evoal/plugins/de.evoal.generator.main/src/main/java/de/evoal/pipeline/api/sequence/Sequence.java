@@ -34,5 +34,6 @@ public interface Sequence extends EvoalComponent<Sequence> {
      * @param symbolTable The symbol table.
      * @param features Translation of the data descriptions used in expressions into features.
      */
-    public void setSymbolTable(final Map<EStructuralFeature, Object> symbolTable, final Map<DataDescription, EStructuralFeature> features);
+    public void setSymbolTable(final Map<EStructuralFeature, Object> symbolTable,
+                               final Map<DataDescription, EStructuralFeature> features);
 }

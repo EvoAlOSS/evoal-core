@@ -1,21 +1,27 @@
 package de.evoal.pipeline.api.executor;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import lombok.extern.slf4j.Slf4j;
+
 import de.evoal.models.core.ecore.Space;
+import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.pipeline.api.model.FiniteComponent;
 import de.evoal.pipeline.api.model.PipelineComponent;
 import de.evoal.pipeline.api.model.PipelineComposite;
 import de.evoal.pipeline.api.model.PipelineFilter;
-import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.pipeline.api.model.PipelineSink;
 import de.evoal.pipeline.api.model.PipelineSource;
 import de.evoal.pipeline.api.model.PipelineStreamProcessor;
 import de.evoal.pipeline.impl.components.misc.Limit;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * Runs a pipeline as a stream of rows: a stream processor ({@link PipelineStreamProcessor})
@@ -28,9 +34,14 @@ import lombok.extern.slf4j.Slf4j;
 public class StreamExecutor implements PipelineExecutor {
     private Space space;
 
-    @Override
-    public void setSpace(final Space space) {
-        this.space = space;
+    private void addToCollection(final PipelineComposite composite, final ArrayList<PipelineComponent> components) {
+        for(final PipelineComponent component : composite.getChildren()) {
+            if(component instanceof PipelineComposite childComposite) {
+                addToCollection(childComposite, components);
+            } else {
+                components.add(component);
+            }
+        }
     }
 
     @Override
@@ -62,7 +73,10 @@ public class StreamExecutor implements PipelineExecutor {
         return execute(pipeline, Collections.emptySet(), rows.stream(), Stream::toList);
     }
 
-    private <T> T execute(final PipelineComposite pipeline, final Set<PipelineComponent> filter, final Stream<TypedEObject> input, final Function<Stream<TypedEObject>, T> collector) {
+    private <T> T execute(final PipelineComposite pipeline,
+                          final Set<PipelineComponent> filter,
+                          final Stream<TypedEObject> input,
+                          final Function<Stream<TypedEObject>, T> collector) {
         Stream<TypedEObject> stream = input;
 
         final Collection<PipelineComponent> components = toCollection(pipeline);
@@ -107,21 +121,16 @@ public class StreamExecutor implements PipelineExecutor {
         return result;
     }
 
+    @Override
+    public void setSpace(final Space space) {
+        this.space = space;
+    }
+
     private Collection<PipelineComponent> toCollection(final PipelineComposite pipeline) {
         final ArrayList<PipelineComponent> components = new ArrayList<>();
 
         addToCollection(pipeline, components);
 
         return components;
-    }
-
-    private void addToCollection(final PipelineComposite composite, final ArrayList<PipelineComponent> components) {
-        for(final PipelineComponent component : composite.getChildren()) {
-            if(component instanceof PipelineComposite childComposite) {
-                addToCollection(childComposite, components);
-            } else {
-                components.add(component);
-            }
-        }
     }
 }

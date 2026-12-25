@@ -36,7 +36,7 @@ the first target, a point near `x:0 = 4.82` instead of the excluded -4.82.
 
 The script runs `evoal-evaluate-search.sh` with 3 repetitions and the target
 points (`-Boptimisation:target-points-file=data.json`). The output is written
-to `output/search/`; the files start with the columns `repetition` and
+to `output/search/`, and the files start with the columns `repetition` and
 `target`.
 
 ## What to look at

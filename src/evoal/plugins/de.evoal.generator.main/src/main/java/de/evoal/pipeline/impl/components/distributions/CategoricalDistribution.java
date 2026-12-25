@@ -41,7 +41,7 @@ public class CategoricalDistribution extends DiscreteDistribution {
     static final double SUM_TOLERANCE = 1e-9;
 
     /**
-     * The cumulative probabilities in the order of the list; the last one is 1.
+     * The cumulative probabilities in the order of the list. The last one is 1.
      */
     private double [] cumulative;
 
@@ -84,8 +84,8 @@ public class CategoricalDistribution extends DiscreteDistribution {
 
     private void configure(final List<?> values, final double [] probabilities) {
         Requirements.requireTrue(values.size() == probabilities.length,
-                () -> "The categorical distribution has " + values.size() + " values but " + probabilities.length
-                + " probabilities; it needs one probability per value.");
+                () -> "The categorical distribution has " + values.size() + " values and " + probabilities.length
+                + " probabilities, but it needs one probability per value.");
         Requirements.requireTrue(!values.isEmpty(), "The categorical distribution needs at least one value.");
         Requirements.requireTrue(Arrays.stream(probabilities).allMatch(p -> p >= 0.0),
                 () -> "The probabilities of the categorical distribution have to be non-negative, but are "
