@@ -247,9 +247,10 @@ name can be the misspelled one of the attribute.
   data of `size` and `depth`. The attributes of a step with written data name different data. The
   steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'` and `'test-data-loader'` use no
   structured data, and `'csv-writer'` and `template` have no `reads` and `writes`. The targets of a
-  `'split-writer'` are different files whose known shares add up to 1, and `groups` and `strata` of a
-  split scheme name different data that the rows have: the data of the steps of the module for a
-  `write`, the `reads` of the step for a `'split-writer'` (`src/checks/types/split.ts`). Each `constraint` of the DDL
+  `'split-writer'` are different files whose known shares add up to 1, and `groups`, `strata` and the
+  elements of `features` of a split scheme name different data that the rows have, `features` each
+  data once: the data of the steps of the module for a `write`, the `reads` of the step for a
+  `'split-writer'` (`src/checks/types/split.ts`). Each `constraint` of the DDL
   modules of the data that a step with `'constraint-validation'` reads compares only read data and is
   no equality, since generated data almost never satisfies one exactly.
 - The name of a model file has an extension, since it names the format: in `serialise to` of an MLL
@@ -290,7 +291,9 @@ name can be the misspelled one of the attribute.
   class of a row (`src/checks/types/learning-task-features.ts`).
 - A `write` that splits its rows has at least two different files, shares in (0, 1] that add up to 1
   within 1e-9 where they are known before the run, a scheme that extends `'split-scheme'`, and no
-  `groups` with `n samples`, since a limit can end in the middle of a group. An MLL file has no `write`,
+  `groups` with `n samples`, since a limit can end in the middle of a group. A scheme can have any
+  number of files. The `features` of `'kennard-stone-split'` are cardinal real or integer data, which
+  its annotations `@RequiresScale` and `@RequiresRepresentation` check. An MLL file has no `write`,
   since the training does not run it (`src/checks/write-checks.ts`).
 - The data of a module with a `write` is not structured, since a data file cannot hold models, and
   neither are the features of a learning task whose use case for learning or testing is derived

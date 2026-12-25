@@ -293,7 +293,7 @@ public class WriteConversionTest {
             Assertions.assertEquals("split-writer", configuration.eClass().getName());
             Assertions.assertEquals(List.of("training.csv", "test.csv"), files);
             Assertions.assertEquals("random-split", scheme.eClass().getName());
-            Assertions.assertEquals(3, step.getReads().size());
+            Assertions.assertEquals(4, step.getReads().size());
         }
     }
 }

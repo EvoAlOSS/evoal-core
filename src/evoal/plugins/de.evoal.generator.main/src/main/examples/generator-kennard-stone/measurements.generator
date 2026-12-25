@@ -1,0 +1,30 @@
+import "definitions" from 'de.evoal.pipeline.base';
+import "definitions" from 'de.evoal.pipeline.io';
+import "definitions" from 'de.evoal.pipeline.split';
+
+import "data" from 'measurements';
+
+module measurements {
+    /**
+     * Reads the 40 measurements.
+     */
+    pipeline 'measurements' [
+        step {
+            component 'reader' {
+                filename := "measurements.csv";
+            }
+
+            writes [data 'temperature', data 'pressure', data 'yield'];
+        }
+    ]
+
+    begin
+        // the training data covers the space of temperature and pressure evenly, the test data lies between its rows
+        write all samples from executing ['measurements']
+            split with 'kennard-stone-split' {
+                features := [data 'temperature', data 'pressure'];
+                distance := 'standardised-euclidean-distance' {};
+            }
+            into "output/training.csv" with 0.7, "output/test.csv" with 0.3;
+    end
+}

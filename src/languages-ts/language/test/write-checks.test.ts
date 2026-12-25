@@ -16,18 +16,29 @@ const MODULES = {
     'de/evoal/pipeline/split.dl': coreDefinitions(GENERATOR, 'de/evoal/pipeline/split.dl'),
     'types.dl': `
         import "definitions" from 'de.evoal.pipeline.base';
+        import "definitions" from 'de.evoal.pipeline.split';
         module 'types' {
             type 'traces' extends Source {}
+            type 'feature-scheme' extends 'split-scheme' { features : array data; }
             type 'no-scheme' extends configuration { groups : optional data; }
+            type 'plain' extends configuration {}
             const real 'half' := 0.5;
         }`,
     'data.ddl': `
+        import "definitions" from 'types';
         module 'data' {
             data:
                 real data 'x';
                 string data 'trace';
                 string data 'label';
                 string data 'other';
+                cardinal real data 'a';
+                cardinal real data 'b';
+                cardinal real data 'd';
+                quotient integer data 'c';
+                nominal integer data 'n';
+                cardinal string data 's';
+                data 'tree' of instance 'plain';
         }`
 };
 
@@ -47,10 +58,10 @@ beforeAll(() => {
 });
 
 /**
- * @returns The diagnostics of a generator with the pipeline `'p'` and the statements.
+ * @returns The text of a generator with the pipeline `'p'` and the statements.
  */
-async function generatorDiagnostics(statements: string, pipelines = PIPELINE): Promise<string[]> {
-    const text = `
+function generatorText(statements: string, pipelines = PIPELINE): string {
+    return `
         import "definitions" from 'de.evoal.pipeline.base';
         import "definitions" from 'de.evoal.pipeline.io';
         import "definitions" from 'de.evoal.pipeline.split';
@@ -62,6 +73,13 @@ async function generatorDiagnostics(statements: string, pipelines = PIPELINE): P
                 ${statements}
             end
         }`;
+}
+
+/**
+ * @returns The diagnostics of a generator with the pipeline `'p'` and the statements.
+ */
+async function generatorDiagnostics(statements: string, pipelines = PIPELINE): Promise<string[]> {
+    const text = generatorText(statements, pipelines);
     const diagnostics = await workspace.write({ 'test.generator': text }).validate('test.generator');
 
     return diagnostics.map(describeDiagnostic);
@@ -369,6 +387,277 @@ describe('given a step that writes its rows into several files', () => {
         // then
         expect(diagnostics).toEqual([
             "error: The data 'label' of 'groups' is not read by the step 'split-writer'. Add it to its reads."
+        ]);
+    });
+});
+
+describe('given a Kennard-Stone split', () => {
+    /** The pipeline of the generators, which writes the data of the features. */
+    const POINTS = `
+        pipeline 'p' [
+            step {
+                component 'traces' {}
+                writes [data 'a', data 'b', data 'c', data 'n', data 's', data 'x'];
+            }
+        ]`;
+
+    /**
+     * @returns A Kennard-Stone scheme with the features and the distance.
+     */
+    function kennardStone(features: string, distance = "'standardised-euclidean-distance' {}"): string {
+        return `'kennard-stone-split' { features := [${features}]; distance := ${distance}; }`;
+    }
+
+    /**
+     * @returns The diagnostics of a split of all samples of the pipeline into two files with the scheme.
+     */
+    async function splitDiagnostics(scheme: string, pipelines = POINTS): Promise<string[]> {
+        return generatorDiagnostics(split('"a.csv" with 0.7, "b.csv" with 0.3', scheme), pipelines);
+    }
+
+    /**
+     * @returns A pipeline whose step 'split-writer' reads the data and divides the rows with the scheme.
+     */
+    function writer(reads: string, scheme: string, targets = 2): string {
+        const share = 1 / targets;
+        const list = Array.from({ length: targets },
+                                (_, index) => `'split-target' { filename := "${index}.csv"; share := ${share}; }`);
+
+        return `
+            pipeline 'p' [
+                step {
+                    component 'traces' {}
+                    writes [data 'a', data 'b', data 'c'];
+                }
+                step {
+                    component 'split-writer' {
+                        targets := [${list.join(', ')}];
+                        scheme := ${scheme};
+                    }
+                    reads [${reads}];
+                }
+            ]`;
+    }
+
+    test.each([
+        "'euclidean-distance'", "'standardised-euclidean-distance'", "'range-scaled-euclidean-distance'",
+        "'mahalanobis-distance'"
+    ])('cardinal real and integer features with %s have no diagnostic', async distance => {
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone("data 'a', data 'b', data 'c'", `${distance} {}`));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('write n samples has no diagnostic', async () => {
+        // when
+        const diagnostics = await generatorDiagnostics(
+            `write 10 samples from executing ['p'] split with ${kennardStone("data 'a', data 'b'")} `
+            + 'into "a.csv" with 0.5, "b.csv" with 0.5;', POINTS);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('three files have no diagnostic', async () => {
+        // when
+        const diagnostics = await generatorDiagnostics(
+            split('"a.csv" with 0.6, "b.csv" with 0.2, "c.csv" with 0.2', kennardStone("data 'a', data 'b'")),
+            POINTS);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('three targets of a step have no diagnostic', async () => {
+        // when
+        const diagnostics = await generatorDiagnostics("execute('p');",
+                                                       writer("data 'a', data 'b'",
+                                                              kennardStone("data 'a', data 'b'"), 3));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('data that no step reads or writes is an error at its element', async () => {
+        // given
+        const text = generatorText(split('"a.csv" with 0.7, "b.csv" with 0.3', kennardStone("data 'a', data 'd'")),
+                                   POINTS);
+
+        // when
+        const diagnostics = await workspace.write({ 'test.generator': text }).validate('test.generator');
+
+        // then
+        const lines = text.split('\n');
+        const line = lines.findIndex(content => content.includes("data 'd'"));
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: The data 'd' of 'features' is read or written by no step of the pipelines of 'write', so "
+            + 'its rows have no value of it.'
+        ]);
+        expect(diagnostics[0].range.start).toEqual({ line, character: lines[line].indexOf("data 'd'") });
+    });
+
+    test('data that the step does not read is an error', async () => {
+        // when
+        const diagnostics = await generatorDiagnostics("execute('p');",
+                                                       writer("data 'a', data 'b'",
+                                                              kennardStone("data 'a', data 'c'")));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The data 'c' of 'features' is not read by the step 'split-writer'. Add it to its reads."
+        ]);
+    });
+
+    test('data named twice is an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone("data 'a', data 'b', data 'a'"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'features' of 'kennard-stone-split' names the data 'a' twice."
+        ]);
+    });
+
+    test('nominal numeric data is an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone("data 'a', data 'n'"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'kennard-stone-split' needs data of at least cardinal scale, but 'n' is nominal."
+        ]);
+    });
+
+    test('data without a scale is an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone("data 'x'"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'kennard-stone-split' needs data of at least cardinal scale, but 'x' is nominal."
+        ]);
+    });
+
+    test('cardinal string data is an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone("data 'a', data 's'"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'kennard-stone-split' needs real or integer data, but 's' is string data."
+        ]);
+    });
+
+    test('structured data is an error', async () => {
+        // given: a write of structured data is an error of its own
+        const pipelines = `
+            pipeline 'p' [
+                step {
+                    component 'traces' {}
+                    writes [data 'a', data 'tree'];
+                }
+            ]`;
+
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone("data 'a', data 'tree'"), pipelines);
+
+        // then
+        expect(diagnostics).toContain("error: 'kennard-stone-split' needs real or integer data, but 'tree' is "
+                                      + 'structured data.');
+    });
+
+    test('features left out are an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics(
+            "'kennard-stone-split' { distance := 'euclidean-distance' {}; }");
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The attribute 'features' of 'kennard-stone-split' needs a value."
+        ]);
+    });
+
+    test('no features are an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics(kennardStone(''));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'features' has 0 elements, but needs at least 1."
+        ]);
+    });
+
+    test('a distance left out is an error', async () => {
+        // when
+        const diagnostics = await splitDiagnostics("'kennard-stone-split' { features := [data 'a']; }");
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The attribute 'distance' of 'kennard-stone-split' needs a value."
+        ]);
+    });
+
+    test('a scheme in a constant names every data once', async () => {
+        // given
+        const constant = "const instance 'split-scheme' 'points' := "
+                         + `${kennardStone("data 'a', data 'b', data 'a'")};`;
+
+        // when
+        const diagnostics = await generatorDiagnostics("execute('p');",
+                                                       `${constant} ${writer("data 'a', data 'b'", "'points'")}`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'features' of 'kennard-stone-split' names the data 'a' twice."
+        ]);
+    });
+
+    test('a scheme in a constant is checked against the rows where it is used', async () => {
+        // given: the step does not read the data 'c'
+        const constant = "const instance 'split-scheme' 'points' := "
+                         + `${kennardStone("data 'a', data 'c'")};`;
+
+        // when
+        const diagnostics = await generatorDiagnostics("execute('p');",
+                                                       `${constant} ${writer("data 'a', data 'b'", "'points'")}`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: In the constant 'points': The data 'c' of 'features' is not read by the step 'split-writer'. "
+            + 'Add it to its reads.'
+        ]);
+    });
+
+    test('groups and strata of a scheme in a constant name different data', async () => {
+        // given
+        const constant = "const instance 'split-scheme' 'grouped' := "
+                         + "'random-split' { groups := data 'c'; strata := data 'c'; };";
+
+        // when
+        const diagnostics = await generatorDiagnostics("execute('p');",
+                                                       `${constant} ${writer("data 'c'", "'grouped'")}`);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'groups' and 'strata' of 'random-split' name the same data 'c'."
+        ]);
+    });
+});
+
+describe('given the data attributes of another split scheme', () => {
+    test("'features' of another scheme name data that the rows have, each once", async () => {
+        // when
+        const diagnostics = await generatorDiagnostics(split('"a.csv" with 0.5, "b.csv" with 0.5',
+                                                             "'feature-scheme' { features := [data 'other', "
+                                                             + "data 'x', data 'x']; }"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The data 'other' of 'features' is read or written by no step of the pipelines of 'write', so "
+            + 'its rows have no value of it.',
+            "error: 'features' of 'feature-scheme' names the data 'x' twice."
         ]);
     });
 });

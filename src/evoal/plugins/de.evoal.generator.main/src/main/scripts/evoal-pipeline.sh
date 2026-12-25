@@ -34,6 +34,10 @@ if [ ${EVOAL_SEED+x} ]; then
   POSITIONAL_ARGUMENTS+=( "-Bcore:seed=$EVOAL_SEED" )
 fi
 
+if [ ${EVOAL_THREADS+x} ]; then
+  POSITIONAL_ARGUMENTS+=( "-Bcore:evaluation-threads=$EVOAL_THREADS" )
+fi
+
 # LOCAL_JVM_ARGUMENTS stays unquoted, as in every launcher: EVOAL_VM may hold several JVM
 # options in one string, e.g. the agent and the options of a coverage run.
 set -x

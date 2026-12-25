@@ -16,8 +16,8 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.pipeline.api.split.SplitPart;
 
 /**
- * The rows of {@code split.ddl}: the real {@code x}, the trace {@code trace} that a row belongs to, and the label
- *   {@code label} of the trace.
+ * The rows of {@code split.ddl}: the reals {@code x} and {@code y}, the trace {@code trace} that a row belongs to,
+ *   and the label {@code label} of the trace.
  */
 public final class SplitRows {
     /**
@@ -60,11 +60,19 @@ public final class SplitRows {
     }
 
     /**
-     * @return A row with the values, without the data whose value is {@code null}.
+     * @return A row with the values, without {@code y} and without the data whose value is {@code null}.
      */
     public TypedEObject row(final double x, final Integer trace, final Integer label) {
+        return row(x, null, trace, label);
+    }
+
+    /**
+     * @return A row with the values, without the data whose value is {@code null}.
+     */
+    public TypedEObject row(final double x, final Double y, final Integer trace, final Integer label) {
         final TypedEObject row = space.newEObject();
         set(row, "x", x);
+        set(row, "y", y);
         set(row, "trace", trace);
         set(row, "label", label);
 

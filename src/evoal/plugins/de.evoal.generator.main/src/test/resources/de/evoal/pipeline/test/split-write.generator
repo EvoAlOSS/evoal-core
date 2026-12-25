@@ -11,7 +11,7 @@ module 'de.evoal.pipeline.test.split-write' {
                 filename := "rows.csv";
             }
 
-            writes [data 'x', data 'trace', data 'label'];
+            writes [data 'x', data 'y', data 'trace', data 'label'];
         }
     ]
 

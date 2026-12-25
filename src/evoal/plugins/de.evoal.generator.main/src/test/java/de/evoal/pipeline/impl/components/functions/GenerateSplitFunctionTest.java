@@ -345,4 +345,84 @@ public class GenerateSplitFunctionTest {
             Assertions.assertEquals(14, second.size());
         }
     }
+
+    @Nested
+    @DisplayName("given 'kennard-stone-split'")
+    public class GivenKennardStone {
+        private static final String SCHEME = "'kennard-stone-split' { features := [data 'x']; "
+                                             + "distance := 'euclidean-distance' {}; }";
+
+        /**
+         * @return The values of {@code x} of the lines.
+         */
+        private static List<Double> xOf(final List<String> lines) {
+            return lines.stream()
+                        .map(line -> line.split(",")[0])
+                        .map(Double::valueOf)
+                        .toList();
+        }
+
+        @Test
+        public void allSamplesGiveTheFirstFileTheRowsThatCoverTheRangeOfX() throws IOException {
+            // when: the order 0, 19, 9, 14, 4, 2, 6, 11, 16, 1, 3, 5, 7, 8 of the first 14 rows
+            run("write all samples from executing ['main'] split with " + SCHEME
+                + " into \"FOLDER/training.csv\" with 0.7, \"FOLDER/test.csv\" with 0.3;");
+
+            // then
+            final List<String> training = lines("training.csv");
+            final List<String> test = lines("test.csv");
+            Assertions.assertEquals(List.of(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 11.0, 14.0, 16.0, 19.0),
+                                    xOf(training));
+            Assertions.assertEquals(List.of(10.0, 12.0, 13.0, 15.0, 17.0, 18.0), xOf(test));
+        }
+
+        @Test
+        public void nSamplesChooseAmongTheFirstNRows() throws IOException {
+            // when
+            run("write 10 samples from executing ['main'] split with " + SCHEME
+                + " into \"FOLDER/first.csv\" with 0.5, \"FOLDER/second.csv\" with 0.5;");
+
+            // then
+            Assertions.assertEquals(List.of(0.0, 2.0, 4.0, 6.0, 9.0), xOf(lines("first.csv")));
+            Assertions.assertEquals(List.of(1.0, 3.0, 5.0, 7.0, 8.0), xOf(lines("second.csv")));
+        }
+
+        @Test
+        public void everyPassOfALoopWritesTheSameParts() throws IOException {
+            // when
+            run("for n in [1, 2] begin write all samples from executing ['main'] split with " + SCHEME
+                + " into \"FOLDER/a-${n}.csv\" with 0.7, \"FOLDER/b-${n}.csv\" with 0.3; end");
+
+            // then
+            Assertions.assertEquals(lines("a-1.csv"), lines("a-2.csv"));
+            Assertions.assertEquals(lines("b-1.csv"), lines("b-2.csv"));
+        }
+
+        @Test
+        public void aStepSplitWriterUsesTheScheme() throws IOException {
+            // when
+            run("""
+                    execute([
+                        pipeline 'main',
+                        step {
+                            component 'split-writer' {
+                                targets := [
+                                    'split-target' { filename := "FOLDER/first.csv"; share := 0.25; },
+                                    'split-target' { filename := "FOLDER/second.csv"; share := 0.75; }
+                                ];
+                                scheme := 'kennard-stone-split' {
+                                    features := [data 'x'];
+                                    distance := 'standardised-euclidean-distance' {};
+                                };
+                            }
+                            reads [data 'x', data 'trace'];
+                        }
+                    ]);
+                    """);
+
+            // then: the order 0, 19, 9, 14, 4 of the first 5 rows
+            Assertions.assertEquals(List.of(0.0, 4.0, 9.0, 14.0, 19.0), xOf(lines("first.csv")));
+            Assertions.assertEquals(15, lines("second.csv").size());
+        }
+    }
 }

@@ -97,4 +97,99 @@ module 'de.evoal.pipeline.split' {
          */
         groups : optional data;
     }
+
+    /**
+     * Chooses the rows that cover the space of the <code>features</code> evenly, with the algorithm of Kennard
+     *   and Stone (1969), also called CADEX after the authors' program (p. 148). It is the usual way in chemometrics to
+     *   choose the calibration (training) rows of a model. The name is not a literature term, but the one of
+     *   tools such as DataSplits.jl (KennardStoneSplit) and astartes (kennard_stone).
+     *
+     * The algorithm starts with the two rows farthest apart, the first of them the one with the smaller index.
+     *   Then it takes the row whose distance to its nearest chosen row is largest (maximin), until every part but
+     *   the last has its rows (Kennard and Stone 1969, pp. 139–140, eq. 2.2 to 2.5). The ties of the start go to
+     *   the pair with the smallest first index, and the ties of a later row to the smallest index (p. 140). The
+     *   paper leaves open the ties of pairs with the same first index, which go to the smallest second index. The
+     *   first part gets the first rows of this order, the second part the next, and the last part the rest. The
+     *   numbers of rows are rounded as for <code>'ordered-split'</code>. Within a part, the rows keep the order of
+     *   the stream. The scheme uses no random numbers, so the same rows give the same parts with every seed and in
+     *   every pass of a loop.
+     *
+     * The method starts on the boundary of the space (Kennard and Stone 1969, pp. 138–139), so the later parts lie
+     *   inside it. An error measured on them describes interpolation and is optimistic, and the method is prone to
+     *   choosing outliers. The last part gets the rows chosen last, the most interior and redundant ones, so
+     *   an error measured on it is the most optimistic. An independent test set comes from a
+     *   <code>'random-split'</code> before the Kennard-Stone split. A row at the same point as a chosen row has
+     *   the distance 0 and comes last, so repeated points go to the last part, with a warning that gives their
+     *   number. A <code>'condition-filter'</code> or a removal of duplicates before the split avoids them.
+     *
+     * The search of the farthest pair takes time in O(n² · d) for n rows and d features, and the maximin steps
+     *   take about as much again. Both run on <code>core:evaluation-threads</code> threads, with the same result
+     *   for every number of threads. The scheme holds the values of the features of all rows in memory, but no matrix
+     *   of distances. A row without a value of a feature or with a value that is not finite stops the run, and so
+     *   do a set of features that are all constant and a distance of two rows that is not finite, e.g. since the
+     *   values are too large.
+     */
+    @Literature { keys := ["kennard1969computer"]; }
+    @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "features"; }
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer'];
+                              features := path "features"; }
+    type 'kennard-stone-split' extends 'split-scheme' {
+        /**
+         * The data whose space the rows cover, usually the inputs of the later model. Outputs do not belong here:
+         *   Kennard and Stone choose by the design variables only (p. 139). Each data at most once.
+         */
+        @MinimumNumberOfElements { bound := 1; }
+        features : array data;
+
+        /**
+         * The distance between two rows over the <code>features</code>.
+         */
+        distance : instance 'row-distance';
+    }
+
+    /**
+     * The distance between two rows of data, computed from the values of some features, e.g. the
+     *   <code>features</code> of <code>'kennard-stone-split'</code>. A distance fits its statistics, e.g. the
+     *   standard deviations, once on all rows, and computes every distance from the differences of the raw values,
+     *   so that pairs with the same differences have the same distance. It gives the distance d, not its square.
+     *   A statistic that is not finite, e.g. since the values are too large, stops the run.
+     */
+    abstract type 'row-distance' extends configuration {}
+
+    /**
+     * The Euclidean distance of the raw values: d² = Σₖ Δₖ² over the differences Δₖ of the features k. Features
+     *   with large values dominate it, so it suits features of the same unit and range.
+     */
+    type 'euclidean-distance' extends 'row-distance' {}
+
+    /**
+     * The Euclidean distance of the values divided by the standard deviations of their features:
+     *   d² = Σₖ Δₖ² / sₖ², with the standard deviation sₖ of feature k over all rows (divisor n − 1). It is the
+     *   scaling of Kennard and Stone (1969, p. 140, eq. 2.6) up to the constant factor √(n − 1), which does not
+     *   change the order, the diagonal case of the distance of Mahalanobis (1936, p. 50, eq. 2·1, which divides d²
+     *   by the number of features as well) and seuclidean of SciPy and MATLAB. A constant feature is left out, with
+     *   an info.
+     */
+    @Literature { keys := ["kennard1969computer", "mahalanobis1936generalized"]; }
+    type 'standardised-euclidean-distance' extends 'row-distance' {}
+
+    /**
+     * The Euclidean distance of the values divided by the ranges of their features: d² = Σₖ Δₖ² / rₖ², with the
+     *   difference rₖ of the largest and the smallest value of feature k over all rows. The name is not a
+     *   literature term: no tool names such a distance. A constant feature is left out, with an info.
+     */
+    type 'range-scaled-euclidean-distance' extends 'row-distance' {}
+
+    /**
+     * The distance of Mahalanobis (1936, pp. 50–51, eq. 2·4 and 4·0, there divided by the number of features and
+     *   measured between the means of two populations): d² = Δᵀ S⁻¹ Δ, with the vector Δ of the differences and the
+     *   covariance matrix S of the features over all rows (divisor n − 1). It does not change with the units of the
+     *   features and takes their correlations into account (De Maesschalck, Jouan-Rimbaud and Massart 2000). Up to
+     *   the constant factor 1/√(n − 1), it is the Euclidean distance after the orthonormalisation of Kennard and
+     *   Stone (1969, pp. 140–141, eq. 2.6 to 2.8), so both give the same order. A distance costs O(d²) for d
+     *   features. A covariance matrix without an inverse, e.g. of collinear or constant features or of no more rows
+     *   than features, stops the run.
+     */
+    @Literature { keys := ["mahalanobis1936generalized", "demaesschalck2000mahalanobis", "kennard1969computer"]; }
+    type 'mahalanobis-distance' extends 'row-distance' {}
 }

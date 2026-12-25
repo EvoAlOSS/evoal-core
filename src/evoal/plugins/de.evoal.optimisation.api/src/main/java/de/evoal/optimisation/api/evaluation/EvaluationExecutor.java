@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import jakarta.annotation.PreDestroy;
 import jakarta.inject.Inject;
 
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import de.evoal.core.api.board.Blackboard;
@@ -128,26 +129,6 @@ public class EvaluationExecutor {
         return values;
     }
 
-    private int readThreadCount() {
-        final Object configured = board.getOrNull(CoreBlackboardEntries.EVALUATION_THREADS);
-
-        if(configured == null || configured.toString().isBlank()) {
-            return Runtime.getRuntime()
-                          .availableProcessors();
-        }
-
-        final String text = configured.toString();
-        final String trimmed = text.trim();
-        try {
-            final int value = configured instanceof Number number ? number.intValue() : Integer.parseInt(trimmed);
-
-            return requireValidThreadCount(value, text);
-        } catch(final NumberFormatException e) {
-            throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS
-                                               + " is not a number: " + configured, e);
-        }
-    }
-
     private static int requireValidThreadCount(final int value, final String configured) {
         if(value < 1) {
             throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS
@@ -235,11 +216,39 @@ public class EvaluationExecutor {
     }
 
     /**
+     * Reads the number of threads of {@link CoreBlackboardEntries#EVALUATION_THREADS}, for the executor and for other
+     *   components that run parallel work of a run, e.g. the Kennard-Stone split.
+     *
+     * @param board The blackboard of the run.
+     * @return The number of threads, the number of available processors if the entry is not set or blank.
+     * @throws IllegalArgumentException if the value is no number or less than 1.
+     */
+    public static int threadCount(final @NonNull Blackboard board) {
+        final Object configured = board.getOrNull(CoreBlackboardEntries.EVALUATION_THREADS);
+
+        if(configured == null || configured.toString().isBlank()) {
+            return Runtime.getRuntime()
+                          .availableProcessors();
+        }
+
+        final String text = configured.toString();
+        final String trimmed = text.trim();
+        try {
+            final int value = configured instanceof Number number ? number.intValue() : Integer.parseInt(trimmed);
+
+            return requireValidThreadCount(value, text);
+        } catch(final NumberFormatException e) {
+            throw new IllegalArgumentException("The value of " + CoreBlackboardEntries.EVALUATION_THREADS
+                                               + " is not a number: " + configured, e);
+        }
+    }
+
+    /**
      * @return The number of threads (at least 1).
      */
     public int threads() {
         if(threads == 0) {
-            threads = readThreadCount();
+            threads = threadCount(board);
             log.info("Evaluating with up to {} thread(s).", threads);
         }
 

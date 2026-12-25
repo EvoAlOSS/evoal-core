@@ -1,3 +1,5 @@
+import type { AstNode } from 'langium';
+
 import {
     isArrayExpression,
     isAttribute,
@@ -18,42 +20,43 @@ import { isShare, SHARE_TOLERANCE, SPLIT_SCHEME, sumMessage, twiceNamedFiles, va
 import { stepOf, valueNodeOf } from './step-data.js';
 
 /** The attributes of a split scheme with data, in the order in which Java reads them. */
-const DATA_ATTRIBUTES = ['groups', 'strata'];
+const DATA_ATTRIBUTES = ['groups', 'strata', 'features'];
 
 /**
- * The data of a split scheme: `groups` and `strata` name different data, and data that the rows have. The rows of a
- *   `write` have the data of the steps of its pipelines, those of the step `'split-writer'` the data that the step
- *   reads.
+ * The data of a split scheme: `groups`, `strata` and `features` name different data, and data that the rows have.
+ *   The rows of a `write` have the data of the steps of its pipelines, those of the step `'split-writer'` the data that
+ *   the step reads. An attribute of type `array data` (`features`) names every data once, and each of its elements
+ *   gets its own error. A scheme as it is written in a constant has no rows, so its data are only compared with each
+ *   other there, and with the rows at each use of the constant (`constant-use-checks.ts`).
  */
 export const SPLIT_SCHEME_DATA: TypeChecker = {
     type: SPLIT_SCHEME,
     check: (instance, accept) => {
         const place = placeOf(instance);
-        if(place === undefined) {
-            return;
-        }
-
         const component = instance.definition?.ref?.name ?? 'split-scheme';
-        const known = place.data;
+        const known = place?.data;
         const settings = new Settings(instance);
         const previous = new Map<string, string>();
         for(const attribute of DATA_ATTRIBUTES) {
-            const data = settings.valueOf(attribute);
-            const node = valueNodeOf(instance, attribute);
-            if(!isDataDescription(data) || data.name === undefined || node === undefined) {
-                continue;
-            }
+            const inAttribute = new Set<string>();
+            for(const { data, node } of namedData(instance, settings, attribute)) {
+                if(inAttribute.has(data)) {
+                    accept('error', `'${attribute}' of '${component}' names the data '${data}' twice.`, { node });
+                    continue;
+                }
 
-            const other = previous.get(data.name);
-            if(other !== undefined) {
-                accept('error', `'${other}' and '${attribute}' of '${component}' name the same data '${data.name}'.`,
-                       { node });
-                continue;
-            }
+                inAttribute.add(data);
+                const other = previous.get(data);
+                if(other !== undefined) {
+                    accept('error', `'${other}' and '${attribute}' of '${component}' name the same data '${data}'.`,
+                           { node });
+                    continue;
+                }
 
-            previous.set(data.name, attribute);
-            if(known !== undefined && !known.has(data.name)) {
-                accept('error', `The data '${data.name}' of '${attribute}' ${place.missing}`, { node });
+                previous.set(data, attribute);
+                if(place !== undefined && known !== undefined && !known.has(data)) {
+                    accept('error', `The data '${data}' of '${attribute}' ${place.missing}`, { node });
+                }
             }
         }
     }
@@ -143,13 +146,37 @@ function dataOfStep(step: ConcreteStep): ReadonlySet<string> | undefined {
     return names.every(name => name !== undefined) ? new Set(names as string[]) : undefined;
 }
 
+/**
+ * @returns The data that the attribute of the scheme names, one or a list, each with the node of its error: the
+ *   element of a written array, otherwise the value of the attribute.
+ */
+function namedData(instance: Instance, settings: Settings, attribute: string): { data: string; node: AstNode }[] {
+    const node = valueNodeOf(instance, attribute);
+    if(node === undefined) {
+        return [];
+    }
+
+    const value = settings.valueOf(attribute);
+    const values = Array.isArray(value) ? valuesOf(value) : [value];
+    const elements = isArrayExpression(node) && node.values.length === values.length ? node.values : undefined;
+    const result: { data: string; node: AstNode }[] = [];
+    values.forEach((element, index) => {
+        if(isDataDescription(element) && element.name !== undefined) {
+            result.push({ data: element.name, node: elements?.[index] ?? node });
+        }
+    });
+
+    return result;
+}
+
 function isNumberValue(value: Value | undefined): value is NumberValue {
     return value !== undefined && isNumber(value);
 }
 
 /**
  * @returns Where the scheme divides rows: the data that the rows have, `undefined` if it is not known, and the end
- *   of the message for data that they lack. A scheme in a constant has no place.
+ *   of the message for data that they lack. A scheme as it is written in a constant has no place, only its copies at
+ *   the uses of the constant.
  */
 function placeOf(instance: Instance): { data: ReadonlySet<string> | undefined; missing: string } | undefined {
     const container = instance.$container;

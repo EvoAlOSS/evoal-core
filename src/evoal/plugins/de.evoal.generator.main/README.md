@@ -53,14 +53,32 @@ written as `1/3`). The shares and the file names may use loop variables. The sch
 |---|---|
 | `'random-split'` | at random (hold-out, Arlot and Celisse 2010), from the random stream `de.evoal.pipeline.split.random-split@<path>`, so `EVOAL_SEED` repeats a split |
 | `'ordered-split'` | in the order of the stream: the first rows to the first file, e.g. the last cases of a process as test data (temporal split, Teinemaa et al. 2019) |
+| `'kennard-stone-split'` | by the position of the rows in the space of their `features`: the first file gets the rows that cover the space evenly (Kennard and Stone 1969), e.g. the training data of a model |
 
-Both schemes have `groups := data 'g';`: the rows with the same value of `g` (e.g. the events of a case)
+`'random-split'` and `'ordered-split'` have `groups := data 'g';`: the rows with the same value of `g` (e.g. the events of a case)
 stay in one file, and the shares count groups instead of rows. `'random-split'` also has
 `strata := data 's';`: every file gets its share of every value of `s`. All rows of a group need the same
 stratum. The numbers of a file and of each stratum in it are the exact shares rounded down or up, and
 the numbers of the files are those of Hamilton's method (largest remainder) where a controlled rounding
 of the strata allows it (Cox and Ernst 1982, a small max-flow in `SplitRounding`). A stratum with fewer
 groups or rows than files and a file without rows (only its header) get a warning.
+
+`'kennard-stone-split' { features := [data 'x', data 'y']; distance := 'standardised-euclidean-distance' {}; }`
+chooses rows with the algorithm of Kennard and Stone (1969): the two rows farthest apart, then again and
+again the row farthest from its nearest chosen row, ties to the smallest index. This order is cut into the
+files in their order, so the first file gets the rows chosen first and the last file the rest, with the
+numbers of rows of `'ordered-split'`. The `features` are cardinal real or integer data, usually the
+inputs of the later model. The `distance` is a `'row-distance'`: `'euclidean-distance'` of the raw
+values, `'standardised-euclidean-distance'` (divided by the standard deviations, the scaling of the
+paper), `'range-scaled-euclidean-distance'` (divided by the ranges) or `'mahalanobis-distance'`. The rows
+of the later files lie inside the space that the first file covers, so an error measured on them is
+optimistic. An independent test set comes from a `'random-split'` before. A row at the same point as a
+chosen row goes to the last file, with a warning that counts these rows. The scheme uses no random
+numbers. It computes about n² distances for n rows on `core:evaluation-threads` threads (`EVOAL_THREADS`
+of `evoal-pipeline.sh`), with the same result for every number of threads (`KennardStone`). A row without a
+value of a feature or with one that is not finite, features that are all constant, a covariance matrix
+without an inverse (also with no more rows than features) and a statistic or a distance that is not finite,
+e.g. since the values are too large, stop the run.
 
 `GeneratorDSLConverter` passes the files, the shares and the pipelines to the function, whose last
 pipeline `'split-to-files'` has one step `'split-writer'` of `de.evoal.pipeline.io` with the targets and
@@ -207,7 +225,7 @@ set once per execution (`write` or `execute`); a later execution replaces it.
 | `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1`, `zdt2` |
 | `de.evoal.pipeline.sequences` | `'sequence-generator'` (processor) with `'expression-based-sequence'` |
 | `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `'split-writer'`, `template` and `'csv-writer'` |
-| `de.evoal.pipeline.split` | split schemes `'random-split'` and `'ordered-split'` of `'split-writer'` and of `write ... split with` |
+| `de.evoal.pipeline.split` | split schemes `'random-split'`, `'ordered-split'` and `'kennard-stone-split'` of `'split-writer'` and of `write ... split with`, and the distances between rows `'euclidean-distance'`, `'standardised-euclidean-distance'`, `'range-scaled-euclidean-distance'` and `'mahalanobis-distance'` (`RowDistance`) |
 | `de.evoal.pipeline.statistics` | sink `'correlation-estimation'` |
 | `de.evoal.pipeline.misc` | `constants`, `limit`, filters `'condition-filter'`, `'constraint-validation'` and `'rejection-sampling'` |
 | `de.evoal.pipeline.optimisation` | `'benchmark-function'`: the benchmarks as optimisation function of a search. `'memory-model-reader'` (source) and `'tree-measures'` (processor) for the candidates of finished runs |
@@ -408,6 +426,7 @@ nested values are rejected; an empty list writes an empty file.
 | `generator-constraints` | keeping the samples that satisfy the DDL constraints (`'constraint-validation'`) |
 | `generator-sample-counts` | training and test data of several sizes with a loop over the sample count |
 | `generator-split` | the events of cases split into training and test data at random, with the cases as groups and their outcome as strata, and in their order |
+| `generator-kennard-stone` | measurements split by Kennard-Stone into training data that covers the space of the inputs evenly and test data inside it |
 | `generator-rejection-sampling` | data with the density 2x by rejection sampling (`'rejection-sampling'`) |
 | `generator-sobol-sequence` | evenly covering data from a randomly shifted Sobol' sequence, compared with uniform data |
 | `generator-gaussian-copula` | a normal and a log-normal variable coupled by a Gaussian copula on Sobol' points; Pearson vs. Spearman |

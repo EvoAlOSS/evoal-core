@@ -87,7 +87,7 @@ General parameters:
 | `core:logging` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` (default) or `OFF`, in any case. |
 | `core:seed` | The seed of all random numbers. Without it, EvoAl chooses one and prints it. |
 | `core:search-path` | More folders for the imports of DSL files, passed to `evoal-lang`. |
-| `core:evaluation-threads` | The threads that evaluate candidates, the results do not depend on it. |
+| `core:evaluation-threads` | The threads that evaluate candidates or run other parallel work, such as the Kennard-Stone split, the results do not depend on it. |
 
 The start scripts of the plugins (`bin/evoal-*.sh`) source `bin/paths.env`, which builds the
 module path and the JVM options of `modules/` and every plugin. They accept EvoAl parameters

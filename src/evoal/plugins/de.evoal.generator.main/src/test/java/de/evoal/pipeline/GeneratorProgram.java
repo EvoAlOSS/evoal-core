@@ -58,6 +58,7 @@ import de.evoal.optimisation.main.constraints.ImportedDataModules;
 
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.split.RowDistance;
 import de.evoal.pipeline.api.split.SplitScheme;
 import de.evoal.pipeline.impl.components.functions.ExecuteFunction;
 import de.evoal.pipeline.impl.components.functions.GenerateAllFunction;
@@ -74,8 +75,13 @@ import de.evoal.pipeline.impl.components.misc.ConditionFilter;
 import de.evoal.pipeline.impl.components.misc.Limit;
 import de.evoal.pipeline.impl.components.optimisation.MemoryModelSource;
 import de.evoal.pipeline.impl.components.optimisation.TreeMeasures;
+import de.evoal.pipeline.impl.components.split.EuclideanDistance;
+import de.evoal.pipeline.impl.components.split.KennardStoneSplit;
+import de.evoal.pipeline.impl.components.split.MahalanobisDistance;
 import de.evoal.pipeline.impl.components.split.OrderedSplit;
 import de.evoal.pipeline.impl.components.split.RandomSplit;
+import de.evoal.pipeline.impl.components.split.RangeScaledEuclideanDistance;
+import de.evoal.pipeline.impl.components.split.StandardisedEuclideanDistance;
 import de.evoal.pipeline.impl.components.statistics.CorrelationEstimation;
 import de.evoal.pipeline.impl.internal.WriteConversionTest;
 
@@ -102,6 +108,14 @@ public final class GeneratorProgram {
                           Map.entry("template", TemplateSink::new), Map.entry("tree-measures", TreeMeasures::new),
                           Map.entry("writer", Writer::new));
 
+    /**
+     * The distances between rows by the names of their DL types.
+     */
+    private static final Map<String, Supplier<RowDistance>> DISTANCES =
+            Map.of("euclidean-distance", EuclideanDistance::new, "mahalanobis-distance", MahalanobisDistance::new,
+                   "range-scaled-euclidean-distance", RangeScaledEuclideanDistance::new,
+                   "standardised-euclidean-distance", StandardisedEuclideanDistance::new);
+
     private static final Map<String, Supplier<EvoalBuiltinFunction<?>>> FUNCTIONS =
             Map.of("execute", ExecuteFunction::new, "generate", GenerateFunction::new,
                    "generate-all", GenerateAllFunction::new, "generate-all-split", GenerateAllSplitFunction::new,
@@ -111,7 +125,8 @@ public final class GeneratorProgram {
      * The split schemes by the names of their DL types.
      */
     private static final Map<String, Supplier<SplitScheme>> SCHEMES =
-            Map.of("ordered-split", OrderedSplit::new, "random-split", RandomSplit::new);
+            Map.of("kennard-stone-split", KennardStoneSplit::new, "ordered-split", OrderedSplit::new,
+                   "random-split", RandomSplit::new);
 
     private final Map<Class<?>, Object> beans = new HashMap<>();
 
@@ -147,6 +162,19 @@ public final class GeneratorProgram {
 
         try {
             return component.init(configuration);
+        } catch(final InitializationException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private static RowDistance createDistance(final EObject configuration) {
+        final String name = configuration.eClass()
+                                         .getName();
+        final RowDistance distance = DISTANCES.get(name)
+                                              .get();
+
+        try {
+            return distance.init(configuration);
         } catch(final InitializationException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
@@ -215,6 +243,9 @@ public final class GeneratorProgram {
             factory.when(() -> BeanFactory.createComponent(ArgumentMatchers.eq(SplitScheme.class),
                                                            ArgumentMatchers.any(EObject.class)))
                    .thenAnswer(invocation -> createScheme(invocation.getArgument(1)));
+            factory.when(() -> BeanFactory.createComponent(ArgumentMatchers.eq(RowDistance.class),
+                                                           ArgumentMatchers.any(EObject.class)))
+                   .thenAnswer(invocation -> createDistance(invocation.getArgument(1)));
             factory.when(() -> BeanFactory.create(ArgumentMatchers.anyString(),
                                                   ArgumentMatchers.eq(EObjectReader.class)))
                    .thenAnswer(invocation -> new LineReader());
