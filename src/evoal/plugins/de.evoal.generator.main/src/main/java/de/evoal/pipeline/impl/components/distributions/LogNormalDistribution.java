@@ -75,7 +75,8 @@ public class LogNormalDistribution implements UnivariateDistribution {
 
     private void configure(final double μ, final double σ) {
         Requirements.requireTrue(σ > 0,
-                "The standard deviation σ of the log-normal distribution has to be positive, but is " + σ + ".");
+                () -> "The standard deviation σ of the log-normal distribution has to be positive, but is " + σ
+                + ".");
 
         this.μ = μ;
         this.σ = σ;

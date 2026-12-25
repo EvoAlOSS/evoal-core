@@ -63,7 +63,7 @@ public class RandomFitness extends OptimisationFunctionImpl {
             final EClassifier classifier = feature.getEType();
             final boolean isNumeric = EClassifierHelper.isNumeric(classifier);
 
-            Requirements.requireTrue(isNumeric, "Representation type " + classifier + " not supported");
+            Requirements.requireTrue(isNumeric, () -> "Representation type " + classifier + " not supported");
         }
     }
 
@@ -119,7 +119,7 @@ public class RandomFitness extends OptimisationFunctionImpl {
         final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
         final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
         final String name = feature.getName();
-        Requirements.requireTrue(lower <= upper, "Feature '" + name + "' has no valid value.");
+        Requirements.requireTrue(lower <= upper, () -> "Feature '" + name + "' has no valid value.");
 
         return (object, randomness) -> setRandomInteger(object, feature, randomness, lower, upper);
     }

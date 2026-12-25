@@ -71,16 +71,17 @@ public class GaussianCopula implements Copula {
     @Override
     public void prepare(final int dimension) {
         Requirements.requireTrue(correlation.length == dimension,
-                "The correlation matrix of the Gaussian copula has " + correlation.length + " rows, but there are "
-                + dimension + " marginals.");
+                () -> "The correlation matrix of the Gaussian copula has " + correlation.length
+                + " rows, but there are " + dimension + " marginals.");
 
         for(int i = 0; i < dimension; ++i) {
-            Requirements.requireTrue(correlation[i].length == dimension,
-                    "Row " + i + " of the correlation matrix of the Gaussian copula has " + correlation[i].length
-                    + " columns, but there are " + dimension + " marginals.");
-            Requirements.requireTrue(Math.abs(correlation[i][i] - 1.0) <= DIAGONAL_TOLERANCE,
-                    "The diagonal of the correlation matrix of the Gaussian copula has to be 1, but entry " + i
-                    + " is " + correlation[i][i] + ".");
+            final int row = i;
+            Requirements.requireTrue(correlation[row].length == dimension,
+                    () -> "Row " + row + " of the correlation matrix of the Gaussian copula has "
+                    + correlation[row].length + " columns, but there are " + dimension + " marginals.");
+            Requirements.requireTrue(Math.abs(correlation[row][row] - 1.0) <= DIAGONAL_TOLERANCE,
+                    () -> "The diagonal of the correlation matrix of the Gaussian copula has to be 1, but entry " + row
+                    + " is " + correlation[row][row] + ".");
         }
 
         sampler = new CorrelatedGaussianSampler(new double[dimension], correlation, "correlation matrix of the Gaussian copula");

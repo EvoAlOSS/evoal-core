@@ -69,7 +69,9 @@ public class VariableToEObjectHelper {
                                                   .map(EStructuralFeature::getName)
                                                   .toList();
 
-        Requirements.requireTrue(missing.isEmpty(), "No value specified for the variable(s) " + missing + " of the space " + specification + ".");
+        Requirements.requireTrue(missing.isEmpty(),
+                                 () -> "No value specified for the variable(s) " + missing + " of the space "
+                                       + specification + ".");
 
         return result;
     }

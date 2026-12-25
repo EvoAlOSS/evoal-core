@@ -105,16 +105,18 @@ public class GaussianMixtureDistribution extends InversionDistribution {
     private void configure(final double [] weights, final double [] μ, final double [] σ) {
         Requirements.requireTrue(weights.length > 0, "The Gaussian mixture needs at least one component.");
         Requirements.requireTrue(weights.length == μ.length && weights.length == σ.length,
-                "The Gaussian mixture has " + weights.length + " weights, " + μ.length + " means and " + σ.length
-                + " standard deviations; it needs one of each per component.");
+                () -> "The Gaussian mixture has " + weights.length + " weights, " + μ.length + " means and "
+                + σ.length + " standard deviations; it needs one of each per component.");
         Requirements.requireTrue(Arrays.stream(weights).allMatch(w -> w >= 0.0),
-                "The weights of the Gaussian mixture have to be non-negative, but are " + Arrays.toString(weights) + ".");
+                () -> "The weights of the Gaussian mixture have to be non-negative, but are "
+                + Arrays.toString(weights) + ".");
         Requirements.requireTrue(Arrays.stream(σ).allMatch(s -> s > 0.0),
-                "The standard deviations of the Gaussian mixture have to be positive, but are " + Arrays.toString(σ) + ".");
+                () -> "The standard deviations of the Gaussian mixture have to be positive, but are "
+                + Arrays.toString(σ) + ".");
 
         final double sum = Arrays.stream(weights).sum();
         Requirements.requireTrue(Math.abs(sum - 1.0) <= SUM_TOLERANCE,
-                "The weights of the Gaussian mixture have to sum to 1, but sum to " + sum + ".");
+                () -> "The weights of the Gaussian mixture have to sum to 1, but sum to " + sum + ".");
 
         this.weights = Arrays.stream(weights).map(w -> w / sum).toArray();
         this.μ = μ.clone();

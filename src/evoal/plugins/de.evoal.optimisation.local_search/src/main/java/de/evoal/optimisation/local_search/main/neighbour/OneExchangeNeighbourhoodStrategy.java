@@ -193,8 +193,9 @@ public class OneExchangeNeighbourhoodStrategy implements NeighbourChoosingStrate
         final boolean isSupported = type instanceof EEnum
                                     || EClassifierHelper.isBoolean(type)
                                     || EClassifierHelper.isNumeric(type);
-        Requirements.requireTrue(isSupported, "'one-exchange-neighbourhood' supports numbers, booleans and enums, but '"
-                                              + feature.getName() + "' is none of them.");
+        Requirements.requireTrue(isSupported,
+                                 () -> "'one-exchange-neighbourhood' supports numbers, booleans and enums, but '"
+                                       + feature.getName() + "' is none of them.");
     }
 
     /**

@@ -84,16 +84,16 @@ public class CategoricalDistribution extends DiscreteDistribution {
 
     private void configure(final List<?> values, final double [] probabilities) {
         Requirements.requireTrue(values.size() == probabilities.length,
-                "The categorical distribution has " + values.size() + " values but " + probabilities.length
+                () -> "The categorical distribution has " + values.size() + " values but " + probabilities.length
                 + " probabilities; it needs one probability per value.");
         Requirements.requireTrue(!values.isEmpty(), "The categorical distribution needs at least one value.");
         Requirements.requireTrue(Arrays.stream(probabilities).allMatch(p -> p >= 0.0),
-                "The probabilities of the categorical distribution have to be non-negative, but are "
+                () -> "The probabilities of the categorical distribution have to be non-negative, but are "
                 + Arrays.toString(probabilities) + ".");
 
         final double sum = Arrays.stream(probabilities).sum();
         Requirements.requireTrue(Math.abs(sum - 1.0) <= SUM_TOLERANCE,
-                "The probabilities of the categorical distribution have to sum to 1, but sum to " + sum + ".");
+                () -> "The probabilities of the categorical distribution have to sum to 1, but sum to " + sum + ".");
 
         enumDefinition = enumOf(values).orElse(null);
         this.values = values.stream().mapToInt(CategoricalDistribution::toNumber).toArray();

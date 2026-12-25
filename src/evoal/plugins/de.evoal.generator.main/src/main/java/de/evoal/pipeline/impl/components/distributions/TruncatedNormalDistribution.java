@@ -99,8 +99,8 @@ public class TruncatedNormalDistribution extends InversionDistribution {
         mass = StandardNormal.cdf(mirrored ? -α : β) - fromProbability;
 
         Requirements.requireTrue(mass > 0.0,
-                "The interval [" + lower + ", " + upper + "] of the truncated normal distribution lies so far in the tail of N("
-                + μ + ", " + σ + "²) that its probability is 0 in double precision.");
+                () -> "The interval [" + lower + ", " + upper + "] of the truncated normal distribution lies so far "
+                + "in the tail of N(" + μ + ", " + σ + "²) that its probability is 0 in double precision.");
     }
 
     @Override

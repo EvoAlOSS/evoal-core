@@ -105,7 +105,7 @@ public class DistributionBasedData extends PipelineComponentImpl {
         final boolean hasEnum = feature.getEType() instanceof EEnum type
                                 && EClassifierHelper.isCreatedFrom(type, definition);
         Requirements.requireTrue(hasEnum,
-                "'distribution-based-data' writes the literals of " + name + " to '" + feature.getName()
+                () -> "'distribution-based-data' writes the literals of " + name + " to '" + feature.getName()
                 + "', which is not data of the enum '" + definition.getName() + "'.");
     }
 
@@ -120,8 +120,8 @@ public class DistributionBasedData extends PipelineComponentImpl {
 
         final int values = distributions.stream().mapToInt(Distribution::dimension).sum();
         Requirements.requireTrue(writes.size() == values,
-                "'distribution-based-data' writes " + writes.size() + " data, but its distributions give " + values
-                + " values per sample.");
+                () -> "'distribution-based-data' writes " + writes.size() + " data, but its distributions give "
+                + values + " values per sample.");
 
         final boolean [] result = new boolean[values];
         int index = 0;
@@ -141,19 +141,20 @@ public class DistributionBasedData extends PipelineComponentImpl {
 
                 if(result[index]) {
                     Requirements.requireTrue(EClassifierHelper.isInteger(feature.getEType()),
-                            "'distribution-based-data' writes the whole numbers of " + name + " to '" + feature.getName()
-                            + "', which is not integer data.");
+                            () -> "'distribution-based-data' writes the whole numbers of " + name + " to '"
+                            + feature.getName() + "', which is not integer data.");
                 }
                 if(distribution.isCategorical(i)) {
                     final ScaleType scale = scaleOf(feature);
                     Requirements.requireTrue(scale == ScaleType.NOMINAL || scale == ScaleType.ORDINAL,
-                            "'distribution-based-data' writes the categories of " + name + " to '" + feature.getName()
-                            + "', whose scale is " + scale.getLiteral() + "; categories need nominal or ordinal data.");
+                            () -> "'distribution-based-data' writes the categories of " + name + " to '"
+                            + feature.getName() + "', whose scale is " + scale.getLiteral()
+                            + "; categories need nominal or ordinal data.");
                 }
                 if(!result[index]) {
                     Requirements.requireTrue(EClassifierHelper.isDouble(feature.getEType()),
-                            "'distribution-based-data' writes the real numbers of " + name + " to '" + feature.getName()
-                            + "', which is not real data.");
+                            () -> "'distribution-based-data' writes the real numbers of " + name + " to '"
+                            + feature.getName() + "', which is not real data.");
                 }
             }
         }

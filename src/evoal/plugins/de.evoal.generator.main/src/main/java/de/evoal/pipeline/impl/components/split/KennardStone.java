@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import lombok.NonNull;
@@ -51,7 +52,7 @@ final class KennardStone {
      */
     KennardStone(final @NonNull RowDistance distance, final int threads) {
         final boolean hasThreads = threads >= 1;
-        final String message = "Kennard-Stone needs at least 1 thread, but it has " + threads + ".";
+        final Supplier<String> message = () -> "Kennard-Stone needs at least 1 thread, but it has " + threads + ".";
         Requirements.requireTrue(hasThreads, message);
 
         this.distance = distance;
@@ -190,7 +191,8 @@ final class KennardStone {
      */
     Selection select(final double @NonNull [][] rows, final int count) {
         final boolean isPossibleCount = count >= 0 && count <= rows.length;
-        final String message = "Kennard-Stone can choose from 0 to " + rows.length + " rows, but not " + count + ".";
+        final Supplier<String> message = () -> "Kennard-Stone can choose from 0 to " + rows.length + " rows, but not "
+                                               + count + ".";
         Requirements.requireTrue(isPossibleCount, message);
 
         if(count == 0) {

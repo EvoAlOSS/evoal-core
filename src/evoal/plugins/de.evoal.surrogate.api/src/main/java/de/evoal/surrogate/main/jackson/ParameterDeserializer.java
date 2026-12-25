@@ -344,7 +344,8 @@ public class ParameterDeserializer extends StdDeserializer<Parameter> {
 
     private int nestingLevel = 0;
     private Runnable objectBalanceChecker(final JsonParser parser) {
-        Requirements.requireTrue(JsonToken.START_OBJECT.equals(parser.currentToken()), parser.currentToken().toString());
+        Requirements.requireTrue(JsonToken.START_OBJECT.equals(parser.currentToken()),
+                                 () -> parser.currentToken().toString());
         final int expectedLevel = nestingLevel;
 
         log.debug("{} creating checker @{}", " ".repeat(nestingLevel), expectedLevel);

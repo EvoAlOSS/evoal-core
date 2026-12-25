@@ -132,13 +132,14 @@ public class GaussianSamples implements NumberNeighbours {
     @Override
     public GaussianSamples init(final EObject configuration) {
         final Integer configuredCount = helper.lookup(configuration, "count");
-        Requirements.requireTrue(configuredCount >= 1, "'count' has to be at least 1, but is " + configuredCount + ".");
+        Requirements.requireTrue(configuredCount >= 1,
+                                 () -> "'count' has to be at least 1, but is " + configuredCount + ".");
         count = configuredCount;
 
         final Double deviation = helper.lookup(configuration, "standard-deviation");
         final boolean isShare = deviation > 0.0 && deviation <= 1.0;
-        Requirements.requireTrue(isShare, "'standard-deviation' has to be above 0 and at most 1, but is "
-                                          + deviation + ".");
+        Requirements.requireTrue(isShare, () -> "'standard-deviation' has to be above 0 and at most 1, but is "
+                                                + deviation + ".");
         standardDeviation = deviation;
 
         final String streamName = RandomService.streamName(NAME, configuration);

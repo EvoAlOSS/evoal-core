@@ -145,8 +145,8 @@ public class MooreNeighbourhoodStrategy implements NeighbourChoosingStrategy {
 
         final boolean isNominal = FeatureScales.scaleOf(feature) == ScaleType.NOMINAL;
         Requirements.requireFalse(isNominal && step != 0,
-                                  "The 'step-size' of the enum data '" + feature.getName() + "' has to be 0, since its "
-                                  + "enum is nominal and has no order, but got '" + stepSize + "'.");
+                                  () -> "The 'step-size' of the enum data '" + feature.getName() + "' has to be 0, "
+                                  + "since its enum is nominal and has no order, but got '" + stepSize + "'.");
 
         return step;
     }

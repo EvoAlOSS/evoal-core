@@ -83,11 +83,11 @@ final class CorrelatedGaussianSampler {
     private static void requireMatchingSizes(final double [] means, final double [][] covariance, final String matrixName) {
         final int size = means.length;
         Requirements.requireTrue(covariance.length == size,
-                "The " + matrixName + " has " + covariance.length + " rows, but there are " + size + " means.");
+                () -> "The " + matrixName + " has " + covariance.length + " rows, but there are " + size + " means.");
 
         for(final double [] row : covariance) {
             Requirements.requireTrue(row.length == size,
-                    "The " + matrixName + " has a row with " + row.length + " columns, but there are "
+                    () -> "The " + matrixName + " has a row with " + row.length + " columns, but there are "
                     + size + " means.");
         }
     }
@@ -128,7 +128,7 @@ final class CorrelatedGaussianSampler {
     private static RealMatrix toSamplingMatrix(final double [][] covariance, final String matrixName) {
         final RealMatrix covarianceMatrix = MatrixUtils.createRealMatrix(covariance);
         final boolean isSymmetric = MatrixUtils.isSymmetric(covarianceMatrix, RELATIVE_SYMMETRY_TOLERANCE);
-        Requirements.requireTrue(isSymmetric, "The " + matrixName + " is not symmetric.");
+        Requirements.requireTrue(isSymmetric, () -> "The " + matrixName + " is not symmetric.");
 
         final EigenDecomposition decomposition = new EigenDecomposition(covarianceMatrix);
         final double [] eigenvalues = decomposition.getRealEigenvalues();
@@ -136,11 +136,12 @@ final class CorrelatedGaussianSampler {
 
         final double [] roots = new double[eigenvalues.length];
         for(int i = 0; i < eigenvalues.length; ++i) {
-            Requirements.requireTrue(eigenvalues[i] >= -tolerance,
-                    "The " + matrixName + " is not positive semi-definite (eigenvalue " + eigenvalues[i] + ").");
+            final double eigenvalue = eigenvalues[i];
+            Requirements.requireTrue(eigenvalue >= -tolerance,
+                    () -> "The " + matrixName + " is not positive semi-definite (eigenvalue " + eigenvalue + ").");
 
             // a rounding error of 1e-16 would otherwise contribute its root, 1e-8
-            roots[i] = eigenvalues[i] <= tolerance ? 0.0 : Math.sqrt(eigenvalues[i]);
+            roots[i] = eigenvalue <= tolerance ? 0.0 : Math.sqrt(eigenvalue);
         }
 
         final RealMatrix eigenvectors = decomposition.getV();

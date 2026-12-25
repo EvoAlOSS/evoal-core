@@ -42,19 +42,23 @@ public record StrategyParameters(int dimension,
      * @throws IllegalArgumentException if a parameter lies outside its range.
      */
     public StrategyParameters {
-        weights = weights.clone();
+        final double[] copied = weights.clone();
 
-        requireTrue(dimension >= 1, "The dimension must be at least 1, but is " + dimension + ".");
-        requireTrue(weights.length >= 1 && weights.length <= populationSize,
-                    "The number of parents must lie in [1, " + populationSize + "], but is " + weights.length + ".");
-        requireTrue(Arrays.stream(weights).allMatch(weight -> weight > 0.0),
-                    "The recombination weights must be positive: " + Arrays.toString(weights) + ".");
-        requireTrue(isInOpenUnitInterval(cSigma), "c_sigma must lie in (0, 1), but is " + cSigma + ".");
-        requireTrue(dSigma > 0.0, "d_sigma must be positive, but is " + dSigma + ".");
-        requireTrue(isInHalfOpenUnitInterval(cC), "c_c must lie in (0, 1], but is " + cC + ".");
+        requireTrue(dimension >= 1, () -> "The dimension must be at least 1, but is " + dimension + ".");
+        requireTrue(copied.length >= 1 && copied.length <= populationSize,
+                    () -> "The number of parents must lie in [1, " + populationSize + "], but is " + copied.length
+                    + ".");
+        requireTrue(Arrays.stream(copied).allMatch(weight -> weight > 0.0),
+                    () -> "The recombination weights must be positive: " + Arrays.toString(copied) + ".");
+        requireTrue(isInOpenUnitInterval(cSigma), () -> "c_sigma must lie in (0, 1), but is " + cSigma + ".");
+        requireTrue(dSigma > 0.0, () -> "d_sigma must be positive, but is " + dSigma + ".");
+        requireTrue(isInHalfOpenUnitInterval(cC), () -> "c_c must lie in (0, 1], but is " + cC + ".");
         requireTrue(c1 >= 0.0 && cMu >= 0.0 && c1 + cMu <= 1.0,
-                    "c_1 and c_mu must not be negative and sum to at most 1, but are " + c1 + " and " + cMu + ".");
-        requireTrue(isInHalfOpenUnitInterval(cM), "c_m must lie in (0, 1], but is " + cM + ".");
+                    () -> "c_1 and c_mu must not be negative and sum to at most 1, but are " + c1 + " and " + cMu
+                    + ".");
+        requireTrue(isInHalfOpenUnitInterval(cM), () -> "c_m must lie in (0, 1], but is " + cM + ".");
+
+        weights = copied;
     }
 
     /**
@@ -113,9 +117,11 @@ public record StrategyParameters(int dimension,
                                              final int parentNumber,
                                              final LearningRates configured,
                                              final double covarianceFactor) {
-        requireTrue(populationSize >= 2, "The population size must be at least 2, but is " + populationSize + ".");
+        requireTrue(populationSize >= 2,
+                    () -> "The population size must be at least 2, but is " + populationSize + ".");
         requireTrue(parentNumber >= 1 && parentNumber <= populationSize,
-                    "The number of parents must lie in [1, " + populationSize + "], but is " + parentNumber + ".");
+                    () -> "The number of parents must lie in [1, " + populationSize + "], but is " + parentNumber
+                    + ".");
 
         final double[] weights = weights(populationSize, parentNumber);
         final double massOfSelection = effectiveSelectionMass(weights);
@@ -142,7 +148,7 @@ public record StrategyParameters(int dimension,
         final double cMu = LearningRates.orDefault(configured.cMu(), defaultCMu);
 
         requireTrue(configured.cMu() == null || configured.c1() != null || c1 + cMu <= 1.0,
-                    "The configured c_mu = " + cMu + " and the default c_1 = " + c1 + " for lambda = "
+                    () -> "The configured c_mu = " + cMu + " and the default c_1 = " + c1 + " for lambda = "
                     + populationSize + " sum to more than 1. Configure a smaller 'c-mu', or a 'c-1' of at most "
                     + "1 - c_mu.");
 
@@ -246,7 +252,7 @@ public record StrategyParameters(int dimension,
         }
 
         requireTrue(raw[parentNumber - 1] > 0.0,
-                    "With a population size of " + populationSize + ", at most " + populationSize / 2
+                    () -> "With a population size of " + populationSize + ", at most " + populationSize / 2
                     + " parents have positive weights, but " + parentNumber + " are configured.");
 
         final double sum = Arrays.stream(raw).sum();

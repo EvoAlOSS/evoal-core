@@ -44,7 +44,8 @@ public abstract class LowDiscrepancySequence extends UniformPointSetBase {
 
     private void configureSequence(final @NonNull Randomisation randomisation, final @NonNull RandomGenerator randomness) {
         Requirements.requireTrue(supports(randomisation),
-                "The " + typeName() + " does not support the randomisation " + randomisation.getClass().getSimpleName() + ".");
+                () -> "The " + typeName() + " does not support the randomisation "
+                + randomisation.getClass().getSimpleName() + ".");
 
         this.randomisation = randomisation;
 

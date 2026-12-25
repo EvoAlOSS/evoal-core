@@ -112,7 +112,8 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
             final EClassifier type = feature.getEType();
             final boolean isReal = EClassifierHelper.isReal(type);
             final String name = feature.getName();
-            Requirements.requireTrue(isReal, "The objective '" + name + "' of a 'noisy-function' is not real-valued.");
+            Requirements.requireTrue(isReal,
+                                     () -> "The objective '" + name + "' of a 'noisy-function' is not real-valued.");
         }
 
         final EObject functionConfiguration = helper.lookup(configuration, "function");

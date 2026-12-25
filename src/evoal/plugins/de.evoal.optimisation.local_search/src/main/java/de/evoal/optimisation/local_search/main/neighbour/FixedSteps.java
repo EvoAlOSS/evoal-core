@@ -58,8 +58,8 @@ public class FixedSteps implements NumberNeighbours {
      * @throws IllegalArgumentException if the step is not above 0 or does not fit the type of the feature.
      */
     private void addStep(final EStructuralFeature feature, final double size) {
-        Requirements.requireTrue(size > 0.0, "The step of '" + feature.getName() + "' has to be above 0, but is "
-                                             + size + ".");
+        Requirements.requireTrue(size > 0.0, () -> "The step of '" + feature.getName() + "' has to be above 0, but is "
+                                                   + size + ".");
 
         final EClassifier type = feature.getEType();
         final Object step = NumericConversions.toType(size, type);

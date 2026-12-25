@@ -76,7 +76,8 @@ public class CopulaDistribution implements Distribution {
                                                               .toList();
         final Distribution points = BeanFactory.createComponentForAttribute(Distribution.class, configuration, "points");
         Requirements.requireTrue(points instanceof UniformPointSet,
-                "The points of the copula distribution have to be a uniform point set, but are " + points.getClass().getSimpleName() + ".");
+                () -> "The points of the copula distribution have to be a uniform point set, but are "
+                + points.getClass().getSimpleName() + ".");
 
         configure(copula, marginals, (UniformPointSet)points);
 
@@ -85,7 +86,7 @@ public class CopulaDistribution implements Distribution {
 
     private static UnivariateDistribution asUnivariate(final Distribution distribution) {
         Requirements.requireTrue(distribution instanceof UnivariateDistribution,
-                "A marginal of the copula distribution has to be a univariate distribution, but is "
+                () -> "A marginal of the copula distribution has to be a univariate distribution, but is "
                 + distribution.getClass().getSimpleName() + ".");
 
         return (UnivariateDistribution)distribution;
@@ -105,11 +106,12 @@ public class CopulaDistribution implements Distribution {
         final double [] lower = points.lower();
         final double [] upper = points.upper();
         Requirements.requireTrue(lower.length == copula.pointDimension(),
-                "The points of the copula distribution have " + lower.length + " dimensions, but its copula needs "
-                + copula.pointDimension() + ".");
+                () -> "The points of the copula distribution have " + lower.length
+                + " dimensions, but its copula needs " + copula.pointDimension() + ".");
         Requirements.requireTrue(Arrays.stream(lower).allMatch(b -> b == 0.0) && Arrays.stream(upper).allMatch(b -> b == 1.0),
-                "The points of the copula distribution have to lie on the unit cube (every lower bound 0, every upper bound 1), "
-                + "but their box is " + Arrays.toString(lower) + " to " + Arrays.toString(upper) + ".");
+                () -> "The points of the copula distribution have to lie on the unit cube (every lower bound 0, "
+                + "every upper bound 1), but their box is " + Arrays.toString(lower) + " to " + Arrays.toString(upper)
+                + ".");
 
         this.copula = copula;
         this.marginals = List.copyOf(marginals);

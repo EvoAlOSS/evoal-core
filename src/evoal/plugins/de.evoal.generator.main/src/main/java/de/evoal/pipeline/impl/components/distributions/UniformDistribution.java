@@ -72,8 +72,8 @@ public class UniformDistribution implements UnivariateDistribution {
 
     private void configure(final double lower, final double upper) {
         Requirements.requireTrue(lower < upper,
-                "The lower bound of the uniform distribution (" + lower + ") has to be less than its upper bound ("
-                + upper + ").");
+                () -> "The lower bound of the uniform distribution (" + lower
+                + ") has to be less than its upper bound (" + upper + ").");
 
         this.lower = lower;
         this.upper = upper;

@@ -57,14 +57,16 @@ public abstract class UniformPointSetBase implements UniformPointSet {
     protected void configureBox(final double @NonNull [] lower, final double @NonNull [] upper) {
         final String type = typeName();
         Requirements.requireTrue(lower.length == upper.length,
-                "The " + type + " has " + lower.length + " lower but " + upper.length + " upper bounds.");
+                () -> "The " + type + " has " + lower.length + " lower but " + upper.length + " upper bounds.");
         Requirements.requireTrue(lower.length >= 1 && lower.length <= maximumDimension(),
-                "The " + type + " supports 1 to " + maximumDimension() + " dimensions, but has " + lower.length + ".");
+                () -> "The " + type + " supports 1 to " + maximumDimension() + " dimensions, but has "
+                + lower.length + ".");
 
         for(int j = 0; j < lower.length; ++j) {
-            Requirements.requireTrue(lower[j] < upper[j],
-                    "The lower bound of dimension " + j + " of the " + type + " (" + lower[j]
-                    + ") has to be less than its upper bound (" + upper[j] + ").");
+            final int dimension = j;
+            Requirements.requireTrue(lower[dimension] < upper[dimension],
+                    () -> "The lower bound of dimension " + dimension + " of the " + type + " (" + lower[dimension]
+                    + ") has to be less than its upper bound (" + upper[dimension] + ").");
         }
 
         this.lower = lower.clone();
