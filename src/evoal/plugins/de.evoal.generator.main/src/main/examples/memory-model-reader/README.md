@@ -50,15 +50,13 @@ iteration,individual,size,calculated-size,calculated-depth
 0,2,5,5,2
 0,4,5,5,2
 1,17,9,9,4
-2,37,9,9,4
-3,54,11,11,4
-3,55,11,11,4
-4,62,13,13,4
-5,82,15,15,4
-5,84,15,15,5
+2,33,10,10,5
+3,50,12,12,4
+4,65,13,13,5
+5,82,15,15,5
 ```
 
 The search maximises `size` with `'model-measures'`, so `calculated-size` is the same as the objective of the
 run. The depth is new: the search did not calculate it. Several candidates of one iteration can be in the first
 rank. An evolutionary algorithm gives a candidate that survives a new number in every iteration, e.g. individual
-17 is individual 37 in iteration 2.
+1 is individual 8 in iteration 1.

@@ -25,9 +25,10 @@ import de.evoal.optimisation.ea.api.operators.NodeSelection;
 /**
  * Subtree mutation (DL type {@code 'subtree-mutation'}): a node of every model, the root
  *   included, is replaced by a new random tree of the type of its place, built with the
- *   {@code method} (Poli, Langdon and McPhee 2008, sec. 2.4; typed as in Montana 1995, sec. 2.1).
- *   The node is chosen by the {@link NodeSelection}, with {@code 'nesting-limits'} of the method
- *   only among the nodes whose place can take a tree within them.
+ *   {@code method} (Poli, Langdon and McPhee 2008, sec. 2.4, typed as in Montana 1995, sec. 2.1).
+ *   The limits of the method count from the new tree (Koza 1990, sec. 7.1, p. 99). The node is
+ *   chosen by the {@link NodeSelection}, with {@code 'nesting-limits'} of the method only among the
+ *   nodes whose place can take a tree within them.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.subtree-mutation")
@@ -105,8 +106,7 @@ public class SubtreeMutation extends AbstractModelMutation {
         final EObject node = selection.choose(candidates, random);
         final EClass place = typeOfPlace(rootType, root, node);
         final EObject container = containerOf(root, node);
-        final long rest = ModelTrees.size(root) - ModelTrees.size(node);
-        final EObject subtree = subtrees.build(context, place, root, container, rest, random);
+        final EObject subtree = subtrees.build(context, place, root, container, random);
 
         if(node == root) {
             models.setRoot(model, subtree);

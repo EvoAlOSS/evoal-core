@@ -14,9 +14,14 @@
                 "type" : "de.evoal.optimisation.gp.genetic-programming.protected-division",
                 "values" : {
                   "left" : {
-                    "type" : "gp-example.c",
+                    "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
                     "values" : {
-                      "value" : -10.208596849889375
+                      "operand" : {
+                        "type" : "gp-example.c",
+                        "values" : {
+                          "value" : 10.221985338577298
+                        }
+                      }
                     }
                   },
                   "right" : {
@@ -78,9 +83,9 @@
       }
     },
     "output" : {
-      "error" : 4.710480857278828E18
+      "error" : 4.710480857229672E18
     },
-    "fitness" : [ 4.710480857278828E18 ],
+    "fitness" : [ 4.710480857229672E18 ],
     "relationships" : [ {
       "kind" : "recombination",
       "targets" : [ 42, 41 ],

@@ -1,6 +1,6 @@
 {
   "formatVersion" : "2027.4.0",
   "numberOfIterations" : 6,
-  "best" : [ 82, 84 ],
+  "best" : [ 82 ],
   "metrics" : { }
 }

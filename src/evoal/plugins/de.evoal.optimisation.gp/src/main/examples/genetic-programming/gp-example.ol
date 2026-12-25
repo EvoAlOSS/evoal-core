@@ -13,7 +13,7 @@ module example {
     const instance 'tree-method' 'random-trees' := 'ramped-half-and-half' {
         'minimum-depth' := 2;
         'maximum-depth' := 5;
-        'maximum-size' := 32;
+        'maximum-size' := 63;
     };
 
     specify problem 'regression-function-search' {
@@ -55,7 +55,9 @@ module example {
             chromosomes := [
                 'model-chromosome' {
                     features := [ data 'regression-function' ];
-                    recombination := [ 'subtree-crossover' { probability := 0.9; 'internal-node-probability' := 0.9; } ];
+                    recombination := [
+                        'subtree-crossover' { probability := 0.9; 'internal-node-probability' := 0.9; }
+                    ];
                     mutation := [
                         'subtree-mutation' {
                             probability := 0.2;

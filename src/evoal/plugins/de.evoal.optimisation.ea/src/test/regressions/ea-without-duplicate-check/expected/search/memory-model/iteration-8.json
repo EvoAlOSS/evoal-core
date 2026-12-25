@@ -2,415 +2,7 @@
   "formatVersion" : "2027.4.0",
   "number" : 8,
   "individuals" : [ {
-    "id" : 162,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 159 ]
-    } ]
-  }, {
-    "id" : 163,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 161 ]
-    } ]
-  }, {
-    "id" : 164,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 161 ]
-    } ]
-  }, {
     "id" : 165,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 161 ]
-    } ]
-  }, {
-    "id" : 166,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 159 ]
-    } ]
-  }, {
-    "id" : 167,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 158 ]
-    } ]
-  }, {
-    "id" : 168,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 159 ]
-    } ]
-  }, {
-    "id" : 169,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 142 ]
-    } ]
-  }, {
-    "id" : 170,
     "input" : {
       "term" : {
         "type" : "terms.conjunction",
@@ -461,7 +53,7 @@
       "targets" : [ 162 ]
     } ]
   }, {
-    "id" : 171,
+    "id" : 166,
     "input" : {
       "term" : {
         "type" : "terms.conjunction",
@@ -478,7 +70,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -509,7 +101,262 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 163 ]
+      "targets" : [ 164 ]
+    } ]
+  }, {
+    "id" : 167,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 164 ]
+    } ]
+  }, {
+    "id" : 168,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 164 ]
+    } ]
+  }, {
+    "id" : 169,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 162 ]
+    } ]
+  }, {
+    "id" : 170,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 161 ]
+    } ]
+  }, {
+    "id" : 171,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 162 ]
     } ]
   }, {
     "id" : 172,
@@ -523,13 +370,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -540,13 +387,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -559,13 +406,8 @@
     },
     "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 163 ],
-      "partner" : 173,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 144 ]
     } ]
   }, {
     "id" : 173,
@@ -579,13 +421,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -615,13 +457,8 @@
     },
     "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 163 ],
-      "partner" : 172,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 165 ]
     } ]
   }, {
     "id" : 174,
@@ -658,7 +495,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
@@ -671,13 +508,8 @@
     },
     "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 162, 167 ],
-      "partner" : 175,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 166 ]
     } ]
   }, {
     "id" : 175,
@@ -691,13 +523,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -727,13 +559,8 @@
     },
     "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 167, 162 ],
-      "partner" : 174,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 166 ]
     } ]
   }, {
     "id" : 176,
@@ -770,7 +597,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
@@ -783,13 +610,8 @@
     },
     "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 162, 169 ],
-      "partner" : 177,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 166 ]
     } ]
   }, {
     "id" : 177,
@@ -818,15 +640,37 @@
             "type" : "terms.conjunction",
             "values" : {
               "left" : {
-                "type" : "terms.variable",
+                "type" : "terms.conjunction",
                 "values" : {
-                  "index" : 0
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
                 }
               },
               "right" : {
-                "type" : "terms.variable",
+                "type" : "terms.conjunction",
                 "values" : {
-                  "index" : 0
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  }
                 }
               }
             }
@@ -834,14 +678,12 @@
         }
       }
     },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
+    "output" : { },
+    "fitness" : [ ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 169, 162 ],
-      "partner" : 176,
+      "targets" : [ 165, 170 ],
+      "partner" : 178,
       "properties" : {
         "operators" : [ "subtree-crossover" ],
         "changed-features" : [ "term" ]
@@ -854,51 +696,30 @@
         "type" : "terms.conjunction",
         "values" : {
           "left" : {
-            "type" : "terms.conjunction",
+            "type" : "terms.variable",
             "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
+              "index" : 0
             }
           },
           "right" : {
-            "type" : "terms.conjunction",
+            "type" : "terms.variable",
             "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
+              "index" : 0
             }
           }
         }
       }
     },
     "output" : {
-      "size" : 7
+      "size" : 3
     },
-    "fitness" : [ -7.0 ],
+    "fitness" : [ -3.0 ],
     "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 170 ],
+      "kind" : "recombination",
+      "targets" : [ 170, 165 ],
+      "partner" : 177,
       "properties" : {
-        "operators" : [ "subtree-mutation" ],
+        "operators" : [ "subtree-crossover" ],
         "changed-features" : [ "term" ]
       }
     } ]
@@ -909,51 +730,30 @@
         "type" : "terms.conjunction",
         "values" : {
           "left" : {
-            "type" : "terms.conjunction",
+            "type" : "terms.variable",
             "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
+              "index" : 0
             }
           },
           "right" : {
-            "type" : "terms.conjunction",
+            "type" : "terms.variable",
             "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
+              "index" : 1
             }
           }
         }
       }
     },
     "output" : {
-      "size" : 7
+      "size" : 3
     },
-    "fitness" : [ -7.0 ],
+    "fitness" : [ -3.0 ],
     "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 171 ],
+      "kind" : "recombination",
+      "targets" : [ 165, 172 ],
+      "partner" : 180,
       "properties" : {
-        "operators" : [ "subtree-mutation" ],
+        "operators" : [ "subtree-crossover" ],
         "changed-features" : [ "term" ]
       }
     } ]
@@ -969,7 +769,7 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               },
               "right" : {
@@ -984,15 +784,37 @@
             "type" : "terms.conjunction",
             "values" : {
               "left" : {
-                "type" : "terms.variable",
+                "type" : "terms.conjunction",
                 "values" : {
-                  "index" : 0
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  }
                 }
               },
               "right" : {
-                "type" : "terms.variable",
+                "type" : "terms.conjunction",
                 "values" : {
-                  "index" : 1
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
                 }
               }
             }
@@ -1000,13 +822,16 @@
         }
       }
     },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
+    "output" : { },
+    "fitness" : [ ],
     "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 139 ]
+      "kind" : "recombination",
+      "targets" : [ 172, 165 ],
+      "partner" : 179,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "term" ]
+      }
     } ]
   }, {
     "id" : 181,
@@ -1020,13 +845,18 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
-                "type" : "terms.variable",
+                "type" : "terms.negation",
                 "values" : {
-                  "index" : 0
+                  "operand" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
                 }
               }
             }
@@ -1037,13 +867,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
@@ -1051,13 +881,15 @@
         }
       }
     },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
+    "output" : { },
+    "fitness" : [ ],
     "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 143 ]
+      "kind" : "mutation",
+      "targets" : [ 176 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation" ],
+        "changed-features" : [ "term" ]
+      }
     } ]
   }, {
     "id" : 182,
@@ -1071,7 +903,7 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
@@ -1086,15 +918,37 @@
             "type" : "terms.conjunction",
             "values" : {
               "left" : {
-                "type" : "terms.variable",
+                "type" : "terms.conjunction",
                 "values" : {
-                  "index" : 0
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
                 }
               },
               "right" : {
-                "type" : "terms.variable",
+                "type" : "terms.conjunction",
                 "values" : {
-                  "index" : 1
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  }
                 }
               }
             }
@@ -1102,13 +956,15 @@
         }
       }
     },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
+    "output" : { },
+    "fitness" : [ ],
     "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 160 ]
+      "kind" : "mutation",
+      "targets" : [ 177 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation" ],
+        "changed-features" : [ "term" ]
+      }
     } ]
   }, {
     "id" : 183,
@@ -1128,6 +984,345 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "terms.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 180 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation", "random-reset-mutation" ],
+        "changed-features" : [ "term" ]
+      }
+    } ]
+  }, {
+    "id" : 184,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 166 ],
+      "properties" : {
+        "attempts" : 4
+      }
+    } ]
+  }, {
+    "id" : 185,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 165 ],
+      "properties" : {
+        "attempts" : 4
+      }
+    } ]
+  }, {
+    "id" : 186,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 172 ],
+      "properties" : {
+        "attempts" : 3
+      }
+    } ]
+  }, {
+    "id" : 187,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 141 ]
+    } ]
+  }, {
+    "id" : 188,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 145 ]
+    } ]
+  }, {
+    "id" : 189,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
                   "index" : 0
                 }
               }
@@ -1159,41 +1354,92 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 140 ]
+      "targets" : [ 163 ]
+    } ]
+  }, {
+    "id" : 190,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 142 ]
     } ]
   } ],
   "steps" : [ {
     "kind" : "unordered",
     "description" : "Selection: select 8 parents by tournament-selection",
-    "individuals" : [ 162, 163, 164, 165, 166, 167, 168, 169 ]
+    "individuals" : [ 165, 166, 167, 168, 169, 170, 171, 172 ]
   }, {
     "kind" : "unordered",
     "description" : "Adaption: recombine 4 pairs",
-    "individuals" : [ 170, 171, 172, 173, 174, 175, 176, 177 ]
+    "individuals" : [ 173, 174, 175, 176, 177, 178, 179, 180 ]
   }, {
     "kind" : "unordered",
     "description" : "Adaption: mutate 8 children",
-    "individuals" : [ 178, 179, 172, 173, 174, 175, 176, 177 ]
+    "individuals" : [ 173, 174, 175, 181, 182, 178, 179, 183 ]
   }, {
     "kind" : "unordered",
-    "description" : "Check: maximum-depth (resample): 0 of 8 candidates failed",
-    "individuals" : [ 178, 179, 172, 173, 174, 175, 176, 177 ]
+    "description" : "Check: maximum-depth (resample): 3 of 8 candidates failed",
+    "individuals" : [ 173, 174, 175, 184, 185, 178, 179, 186 ]
   }, {
     "kind" : "unordered",
     "description" : "FitnessCalculation: evaluate the candidates",
-    "individuals" : [ 178, 179, 172, 173, 174, 175, 176, 177 ]
+    "individuals" : [ 178, 179 ]
   }, {
     "kind" : "unordered",
     "description" : "Acceptance: plus-replacement by elite-selection",
-    "individuals" : [ 167, 180, 181, 162, 182, 169, 163, 183 ]
+    "individuals" : [ 170, 187, 188, 165, 189, 172, 166, 190 ]
   } ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 167, 180, 181, 162, 182, 169, 163, 183 ]
+    "members" : [ 170, 187, 188, 165, 189, 172, 166, 190 ]
   } ],
   "bestSoFar" : 3,
   "metrics" : {
-    "evaluations.real" : 55,
+    "evaluations.real" : 47,
     "evaluations.surrogate" : 0
   }
 }

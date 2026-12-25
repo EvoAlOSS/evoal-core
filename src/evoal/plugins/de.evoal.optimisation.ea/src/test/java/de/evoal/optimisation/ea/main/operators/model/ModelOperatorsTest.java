@@ -126,6 +126,34 @@ public class ModelOperatorsTest {
         private final List<EObject> models = space.models(new TreeMethod.RampedHalfAndHalf(5, 5), null, MODELS, 1);
 
         @Test
+        public void aNewElementThatNoClassFitsWithinTheDepthLimitIsDrawnAmongTheSmallestClasses() {
+            // given: no element type of the policies fits the depth limit 0, which counts from the new element
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(0), BuildSettings.NO_SIZE_LIMIT, null);
+            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
+            final RandomGenerator random = ModelSpace.random(9);
+
+            // when
+            final Set<String> newComparisons = new HashSet<>();
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final EObject root = genes.root(0);
+                final List<EObject> objectsBefore = ModelTrees.objects(root);
+                mutation.mutate(genes, 1.0, random);
+
+                final EObject mutated = genes.root(0);
+                final List<EObject> objectsAfter = ModelTrees.objects(mutated);
+                objectsAfter.stream()
+                            .filter(object -> !objectsBefore.contains(object))
+                            .map(object -> object.eClass().getName())
+                            .filter(name -> name.endsWith("Comparison"))
+                            .forEach(newComparisons::add);
+            }
+
+            // then: both comparisons have the smallest minimal depth 1, and the default weights draw both
+            final Set<String> smallestClasses = Set.of("BooleanComparison", "IntegerComparison");
+            Assertions.assertEquals(smallestClasses, newComparisons);
+        }
+
+        @Test
         public void aPluginOperatorRotatesAllDirectionsTogether() {
             // given: the DL type of the plugin operator
             final DefinitionModule rotation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation.dl");
@@ -391,8 +419,8 @@ public class ModelOperatorsTest {
         private final List<EObject> models = space.models(new TreeMethod.RampedHalfAndHalf(2, 6), null, MODELS, 11);
 
         @Test
-        public void aNewElementDeeperThanTheDepthLimitIsDrawnAmongTheSmallestClasses() {
-            // given: a new operand at depth 1 does not fit the depth limit 0
+        public void aNewElementOfDepthLimitZeroIsATerminal() {
+            // given: the depth limit 0 counts from the new operand
             final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(0), BuildSettings.NO_SIZE_LIMIT, null);
             final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
             final RandomGenerator random = ModelSpace.random(18);
@@ -414,9 +442,9 @@ public class ModelOperatorsTest {
                         .forEach(newOperands::add);
             }
 
-            // then: constant and variable have the smallest minimal depth 0
-            final Set<String> smallestClasses = Set.of("constant", "variable");
-            Assertions.assertEquals(smallestClasses, newOperands);
+            // then: constant and variable are the classes of depth 0
+            final Set<String> terminals = Set.of("constant", "variable");
+            Assertions.assertEquals(terminals, newOperands);
         }
 
         @Test
@@ -472,6 +500,19 @@ public class ModelOperatorsTest {
             Assertions.assertSame(plus, childB);
             Assertions.assertEquals("variable", classOfTheRootOfA);
             Assertions.assertEquals(1, constants);
+        }
+
+        /**
+         * @return A chain of sums whose innermost constant lies at the depth.
+         */
+        private EObject chainOfDepth(final int depth) {
+            EObject chain = object("constant");
+            for(int i = 0; i < depth; ++i) {
+                final EObject variable = object("variable");
+                chain = object("plus", chain, variable);
+            }
+
+            return chain;
         }
 
         private static long countOf(final EObject root, final String type) {
@@ -543,6 +584,17 @@ public class ModelOperatorsTest {
             final ModelGenes.Context context = chromosome.context();
 
             return new ModelGenes(new EObject[] {root}, context);
+        }
+
+        /**
+         * @return The innermost sum of the chain.
+         */
+        private static EObject innermostSum(final EObject chain) {
+            return ModelTrees.objects(chain)
+                             .stream()
+                             .filter(object -> "plus".equals(object.eClass().getName()))
+                             .reduce((first, second) -> second)
+                             .orElseThrow();
         }
 
         /**
@@ -640,11 +692,12 @@ public class ModelOperatorsTest {
         }
 
         @Test
-        public void subtreeMutationReplacesANodeWithinTheLimitsOfItsMethod() {
+        public void subtreeMutationReplacesANodeByATreeOfItsPlace() {
             // given
             final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), 40, null);
             final SubtreeMutation mutation = new SubtreeMutation(1.0, NodeSelection.UNIFORM, settings);
             final RandomGenerator random = ModelSpace.random(14);
+            final EClass rootType = chromosome.context().rootTypes().getFirst();
 
             // when / then
             int rootReplaced = 0;
@@ -652,13 +705,43 @@ public class ModelOperatorsTest {
                 final EObject root = genes.root(0);
                 mutation.mutate(genes, 1.0, random);
 
-                Assertions.assertTrue(fitsItsPlaces(genes.root(0)));
-                Assertions.assertTrue(ModelTrees.height(genes.root(0)) <= 6, "height " + ModelTrees.height(genes.root(0)));
-                Assertions.assertTrue(chromosome.context().rootTypes().getFirst().isSuperTypeOf(genes.root(0).eClass()));
-                rootReplaced += genes.root(0) == root ? 0 : 1;
+                final EObject mutated = genes.root(0);
+                final boolean objectsFitTheirPlaces = fitsItsPlaces(mutated);
+                final EClass classOfTheRoot = mutated.eClass();
+                final boolean fitsTheRootType = rootType.isSuperTypeOf(classOfTheRoot);
+                Assertions.assertTrue(objectsFitTheirPlaces);
+                Assertions.assertTrue(fitsTheRootType);
+                rootReplaced += mutated == root ? 0 : 1;
             }
             Assertions.assertTrue(rootReplaced > 0, "the root is a node, too");
             Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
+        }
+
+        @Test
+        public void theDepthLimitOfTheMethodCountsFromTheNewSubtree() {
+            // given: the new subtrees lie at depth 6, below the depth limit 2 of the method
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(2), BuildSettings.NO_SIZE_LIMIT, null);
+            final SubtreeFactory subtrees = new SubtreeFactory(settings);
+            final RandomGenerator random = ModelSpace.random(23);
+            final EObject chain = chainOfDepth(6);
+            final EObject container = innermostSum(chain);
+            final ModelGenes.Context context = chromosome.context();
+            final EClass rootType = context.rootTypes().getFirst();
+
+            // when
+            final List<Integer> heights = new ArrayList<>();
+            for(int i = 0; i < MODELS; ++i) {
+                final EObject subtree = subtrees.build(context, rootType, chain, container, random);
+                final int height = ModelTrees.height(subtree);
+                heights.add(height);
+            }
+
+            // then
+            final int largest = heights.stream()
+                                       .mapToInt(Integer::intValue)
+                                       .max()
+                                       .orElseThrow();
+            Assertions.assertEquals(2, largest);
         }
 
         @Test
@@ -731,6 +814,36 @@ public class ModelOperatorsTest {
             final boolean childBIsACopyOfA = EcoreUtil.equals(beforeA, childB);
             Assertions.assertTrue(childAIsACopyOfB);
             Assertions.assertTrue(childBIsACopyOfA);
+        }
+
+        @Test
+        public void theSizeLimitOfTheMethodCountsTheNewSubtreeAlone() {
+            // given: a model of 21 objects and a size limit of 7 for the new subtrees
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), 7, null);
+            final SubtreeFactory subtrees = new SubtreeFactory(settings);
+            final RandomGenerator random = ModelSpace.random(24);
+            final EObject chain = chainOfDepth(10);
+            final EObject container = innermostSum(chain);
+            final ModelGenes.Context context = chromosome.context();
+            final EClass rootType = context.rootTypes().getFirst();
+
+            // when
+            final List<Integer> sizes = new ArrayList<>();
+            for(int i = 0; i < MODELS; ++i) {
+                final EObject subtree = subtrees.build(context, rootType, chain, container, random);
+                final int size = ModelTrees.size(subtree);
+                sizes.add(size);
+            }
+
+            // then
+            final int largest = sizes.stream()
+                                     .mapToInt(Integer::intValue)
+                                     .max()
+                                     .orElseThrow();
+            final int sizeOfTheModel = ModelTrees.size(chain);
+            Assertions.assertEquals(21, sizeOfTheModel);
+            Assertions.assertTrue(largest > 1, "largest " + largest);
+            Assertions.assertTrue(largest <= 7, "largest " + largest);
         }
     }
 

@@ -2,7 +2,7 @@
   "formatVersion" : "2027.4.0",
   "number" : 3,
   "individuals" : [ {
-    "id" : 43,
+    "id" : 45,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
@@ -36,7 +36,7 @@
       "targets" : [ 26 ]
     } ]
   }, {
-    "id" : 45,
+    "id" : 47,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
@@ -70,7 +70,7 @@
       "targets" : [ 34 ]
     } ]
   }, {
-    "id" : 48,
+    "id" : 50,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
@@ -104,7 +104,45 @@
       "targets" : [ 35 ]
     } ]
   }, {
-    "id" : 53,
+    "id" : 54,
+    "input" : {
+      "regression-function" : {
+        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
+        "values" : {
+          "left" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.variable",
+            "values" : {
+              "input" : "x1"
+            }
+          },
+          "right" : {
+            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
+            "values" : {
+              "operand" : {
+                "type" : "de.evoal.optimisation.gp.genetic-programming.variable",
+                "values" : {
+                  "input" : "x0"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "error" : 137.69291223447559
+    },
+    "fitness" : [ 137.69291223447559 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 29, 26 ],
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "regression-function" ]
+      }
+    } ]
+  }, {
+    "id" : 55,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
@@ -138,41 +176,7 @@
       "targets" : [ 34 ]
     } ]
   }, {
-    "id" : 54,
-    "input" : {
-      "regression-function" : {
-        "type" : "de.evoal.optimisation.gp.genetic-programming.protected-power",
-        "values" : {
-          "left" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.variable",
-            "values" : {
-              "input" : "x1"
-            }
-          },
-          "right" : {
-            "type" : "de.evoal.optimisation.gp.genetic-programming.protected-square-root",
-            "values" : {
-              "operand" : {
-                "type" : "de.evoal.optimisation.gp.genetic-programming.variable",
-                "values" : {
-                  "input" : "x0"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "error" : 137.69291223447559
-    },
-    "fitness" : [ 137.69291223447559 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 26 ]
-    } ]
-  }, {
-    "id" : 50,
+    "id" : 52,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
@@ -233,7 +237,7 @@
       "targets" : [ 36 ]
     } ]
   }, {
-    "id" : 62,
+    "id" : 64,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
@@ -289,7 +293,7 @@
       "targets" : [ 41 ]
     } ]
   }, {
-    "id" : 63,
+    "id" : 65,
     "input" : {
       "regression-function" : {
         "type" : "de.evoal.optimisation.gp.genetic-programming.plus",
@@ -337,20 +341,20 @@
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 43, 45, 48, 53, 54 ]
+    "members" : [ 45, 47, 50, 54, 55 ]
   }, {
     "number" : 1,
-    "members" : [ 50 ]
+    "members" : [ 52 ]
   }, {
     "number" : 2,
-    "members" : [ 62 ]
+    "members" : [ 64 ]
   }, {
     "number" : 3,
-    "members" : [ 63 ]
+    "members" : [ 65 ]
   } ],
   "bestSoFar" : 1,
   "metrics" : {
-    "evaluations.real" : 28,
+    "evaluations.real" : 29,
     "evaluations.surrogate" : 0
   }
 }

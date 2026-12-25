@@ -472,11 +472,12 @@ module de.evoal.optimisation.ea.optimisation {
      * Subtree mutation: a node of every model, the root included, is replaced by a new random
      *   tree of the type of its place, built with 'method' (Poli, Langdon and McPhee 2008,
      *   sec. 2.4, typed as in Montana 1995, sec. 2.1). The depth limit of the method counts from
-     *   the root of the model, its 'maximum-size' limits the whole model. A node deeper than the
-     *   depth limit gets a single object of a class of the smallest minimal depth, drawn by the
-     *   'subtype-weights' of the method. Its 'nesting-limits' also count the objects above the new
-     *   tree, and the node is drawn among the nodes whose place can take a tree within them. The
-     *   mutation changes every model once, so it has no 'gene-probability'.
+     *   the root of the new tree, and its 'maximum-size' limits the new tree alone, as in Koza (1990,
+     *   sec. 7.1, p. 99). So the mutation can make a model deeper or larger, and the checks
+     *   'maximum-depth' and 'maximum-size' limit the whole model. The 'nesting-limits' of the method
+     *   also count the objects above the new tree, and the node is drawn among the nodes whose place
+     *   can take a tree within them. The mutation changes every model once, so it has no
+     *   'gene-probability'.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     @Literature { keys := ["koza1990genetic", "koza1992genetic", "poli2008field", "montana1995strongly"]; }
@@ -501,10 +502,9 @@ module de.evoal.optimisation.ea.optimisation {
      *   more, at its @MaximumNumberOfElements one less, otherwise each with probability 1/2. A
      *   new element is inserted at a uniformly drawn position, as a value drawn as by
      *   'random-population' or as a new tree built with 'method'. A uniformly drawn element is
-     *   removed. The depth limit of the method counts from the root of the model, so a new element
-     *   deeper than the limit is a single object of a class of the smallest minimal depth, drawn by
-     *   the 'subtype-weights' of the method. The 'nesting-limits' of the method also count the
-     *   objects above the new tree. If they leave no tree for an array, the array only loses an
+     *   removed. The depth limit and the 'maximum-size' of the method count from the root of the new
+     *   tree, as for 'subtree-mutation'. The 'nesting-limits' of the method also count the objects
+     *   above the new tree. If they leave no tree for an array, the array only loses an
      *   element, and it is not chosen at its minimum. The mutation changes every model once, so it
      *   has no 'gene-probability'.
      */

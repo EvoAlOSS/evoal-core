@@ -28,7 +28,7 @@
           "method" : {
             "type" : "de.evoal.optimisation.core.ramped-half-and-half",
             "attributes" : {
-              "maximum-size" : 32,
+              "maximum-size" : 63,
               "optional-probability" : null,
               "subtype-weights" : [ ],
               "nesting-limits" : [ ],
@@ -67,7 +67,7 @@
               "method" : {
                 "type" : "de.evoal.optimisation.core.ramped-half-and-half",
                 "attributes" : {
-                  "maximum-size" : 32,
+                  "maximum-size" : 63,
                   "optional-probability" : null,
                   "subtype-weights" : [ ],
                   "nesting-limits" : [ ],
@@ -91,7 +91,7 @@
               "method" : {
                 "type" : "de.evoal.optimisation.core.ramped-half-and-half",
                 "attributes" : {
-                  "maximum-size" : 32,
+                  "maximum-size" : 63,
                   "optional-probability" : null,
                   "subtype-weights" : [ ],
                   "nesting-limits" : [ ],

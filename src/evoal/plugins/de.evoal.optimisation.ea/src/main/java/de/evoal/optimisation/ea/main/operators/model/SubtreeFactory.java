@@ -12,7 +12,6 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelBuilder;
-import de.evoal.optimisation.api.builder.ModelTrees;
 import de.evoal.optimisation.api.builder.ModelTypes;
 import de.evoal.optimisation.api.builder.TreeMethod.Plan;
 import de.evoal.optimisation.api.models.ModelCandidates;
@@ -20,11 +19,13 @@ import de.evoal.optimisation.ea.api.genotype.ModelGenes;
 
 /**
  * Builds the new subtrees of the structural mutations with the configured {@code method}: the
- *   depth limit of the method counts from the root of the model, as for the random population,
- *   and its {@code 'maximum-size'} limits the whole model, so a new subtree may use what the
- *   rest of the model leaves. The plans of the method are used in turn, one per subtree
- *   (ramped half-and-half alternates full and grow over its depth limits). The
- *   {@code 'subtype-weights'} of the method choose the classes of the new subtrees.
+ *   depth limit of the method counts from the root of the new subtree, and its
+ *   {@code 'maximum-size'} limits the new subtree alone, as the limits of the mutation subtrees in
+ *   Koza (1990, sec. 7.1, p. 99). The rest of the model does not count, so the mutation can make a
+ *   model deeper or larger, and the checks {@code 'maximum-depth'} and {@code 'maximum-size'} limit
+ *   the whole model. The plans of the method are used in turn, one per subtree (ramped half-and-half
+ *   alternates full and grow over its depth limits). The {@code 'subtype-weights'} of the method
+ *   choose the classes of the new subtrees.
  * <p>
  * The {@code 'nesting-limits'} of the method hold for the whole model: the objects above the place of
  *   a subtree are counted first, and the subtree gets what they leave. They may leave no tree for a
@@ -34,7 +35,7 @@ import de.evoal.optimisation.ea.api.genotype.ModelGenes;
 @Slf4j
 final class SubtreeFactory {
     /**
-     * The number of subtrees built so far; it selects the plan of the method.
+     * The number of subtrees built so far, which selects the plan of the method.
      */
     private int built;
 
@@ -63,22 +64,20 @@ final class SubtreeFactory {
      * @param type The type of the place of the subtree.
      * @param root The root of the model.
      * @param container The object of the model that gets the subtree, {@code null} for a new root.
-     * @param restSize The number of objects of the model without the subtree.
      * @param random The random numbers of the mutation.
-     * @return The new subtree.
+     * @return The new subtree, whose root has the depth 0 of the plan.
      * @throws IllegalStateException if the nesting limits leave no tree ({@link #canBuild}).
      */
     EObject build(final ModelGenes.Context context, final EClass type, final EObject root, final EObject container,
-                  final long restSize, final RandomGenerator random) {
+                  final RandomGenerator random) {
         final Plan plan = settings.method().planFor(built++);
-        final long free = settings.maximumSize() - restSize;
         final ModelTypes place = tablesOf(context, root, container);
         final long smallest = place.minimumSizeOfType(type);
-        final long sizeLimit = Math.max(smallest, free);
-        final int depth = container == null ? 0 : ModelTrees.depthOf(container, root) + 1;
+        final long maximumSize = settings.maximumSize();
+        final long sizeLimit = Math.max(smallest, maximumSize);
         final ModelBuilder builder = new ModelBuilder(context.types(), context.values(), settings, random);
 
-        return builder.build(place, type, depth, plan, sizeLimit);
+        return builder.build(place, type, 0, plan, sizeLimit);
     }
 
     /**

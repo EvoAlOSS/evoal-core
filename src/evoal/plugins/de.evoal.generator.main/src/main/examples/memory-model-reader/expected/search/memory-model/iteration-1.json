@@ -72,6 +72,62 @@
       }
     } ]
   }, {
+    "id" : 18,
+    "input" : {
+      "formula" : {
+        "type" : "expressions.operation",
+        "values" : {
+          "operator" : "subtract",
+          "left" : {
+            "type" : "expressions.operation",
+            "values" : {
+              "operator" : "subtract",
+              "left" : {
+                "type" : "expressions.negation",
+                "values" : {
+                  "operand" : {
+                    "type" : "expressions.negation",
+                    "values" : {
+                      "operand" : {
+                        "type" : "expressions.number",
+                        "values" : {
+                          "value" : 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "expressions.number",
+                "values" : {
+                  "value" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "expressions.number",
+            "values" : {
+              "value" : 0
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 5, 4 ],
+      "properties" : {
+        "operators" : [ "subtree-crossover", "subtree-mutation" ],
+        "changed-features" : [ "formula" ]
+      }
+    } ]
+  }, {
     "id" : 14,
     "input" : {
       "formula" : {
@@ -165,7 +221,7 @@
       "targets" : [ 1 ]
     } ]
   }, {
-    "id" : 21,
+    "id" : 20,
     "input" : {
       "formula" : {
         "type" : "expressions.operation",
@@ -246,52 +302,6 @@
       "kind" : "identity",
       "targets" : [ 4 ]
     } ]
-  }, {
-    "id" : 18,
-    "input" : {
-      "formula" : {
-        "type" : "expressions.operation",
-        "values" : {
-          "operator" : "subtract",
-          "left" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "subtract",
-              "left" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 3
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "expressions.number",
-            "values" : {
-              "value" : 0
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 5
-    },
-    "fitness" : [ -5.0 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 5, 4 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover", "subtree-mutation" ],
-        "changed-features" : [ "formula" ]
-      }
-    } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
@@ -299,10 +309,13 @@
     "members" : [ 17 ]
   }, {
     "number" : 1,
-    "members" : [ 14 ]
+    "members" : [ 18 ]
   }, {
     "number" : 2,
-    "members" : [ 8, 21, 7, 18 ]
+    "members" : [ 14 ]
+  }, {
+    "number" : 3,
+    "members" : [ 8, 20, 7 ]
   } ],
   "bestSoFar" : 17,
   "metrics" : {

@@ -168,8 +168,7 @@ the one of the `'initialisation'`.
 `y = 5 x^3 + 42` on `x = -1000, -998, ..., 1000` with the EA (see its README). Its memory model
 also writes every expression as a formula: the model-to-text transformation `'text-template'` runs
 `expression.ftl` on the tree, and the reference iterations hold the formulas as `texts` of the
-individuals, e.g.
-`((x0 * (x0 * (x0 + (x0 + x0)))) + (x0 * (x0 * (x0 + 15.663105310722987))))`.
+individuals, e.g. `(32.44493290334067 * (49.17922195877084 * x0))`.
 
 ## Tests
 

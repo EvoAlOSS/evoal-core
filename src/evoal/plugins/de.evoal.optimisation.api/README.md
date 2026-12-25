@@ -741,10 +741,10 @@ with `@WithinBoundariesOf`), so other sources of classes than the DL can use it:
   - If no class of a place fits both the depth and the size limit, the depth limit wins: the class
     is drawn among those of the smallest minimal size that fit the depth limit, or, if none fits it,
     among those of the smallest minimal depth, by the weights as any other draw. A single smallest
-    class takes no random number. This fallback serves a new subtree of `'subtree-mutation'` and a
-    new element of `'array-size-mutation'` at a place deeper than the depth limit of their `method`,
-    the depth repair of `'maximum-depth'` (`buildMinimal`) and a random model whose size limit no
-    fitting class meets.
+    class takes no random number. This fallback serves the depth repair of `'maximum-depth'`
+    (`buildMinimal`), a random model whose size limit no fitting class meets, and a new subtree of
+    `'subtree-mutation'` or a new element of `'array-size-mutation'` whose place has no class within
+    the limits of their `method`, which count from the new subtree.
   - The size budget is spent depth first from left to right, so a full tree that the size limit
     cuts has a deep first branch and short later ones. A size limit of at least 2^(d+1) - 1 keeps
     the full binary trees of depth d complete (63 for depth 5).

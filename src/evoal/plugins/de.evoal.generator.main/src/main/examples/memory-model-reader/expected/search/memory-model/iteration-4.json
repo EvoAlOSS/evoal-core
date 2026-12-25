@@ -2,256 +2,6 @@
   "formatVersion" : "2027.4.0",
   "number" : 4,
   "individuals" : [ {
-    "id" : 62,
-    "input" : {
-      "formula" : {
-        "type" : "expressions.operation",
-        "values" : {
-          "operator" : "subtract",
-          "left" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "subtract",
-              "left" : {
-                "type" : "expressions.operation",
-                "values" : {
-                  "operator" : "multiply",
-                  "left" : {
-                    "type" : "expressions.operation",
-                    "values" : {
-                      "operator" : "multiply",
-                      "left" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 3
-                        }
-                      },
-                      "right" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 6
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "expressions.operation",
-                    "values" : {
-                      "operator" : "subtract",
-                      "left" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 0
-                        }
-                      },
-                      "right" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 5
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "subtract",
-              "left" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 5
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 13
-    },
-    "fitness" : [ -13.0 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 54 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "formula" ]
-      }
-    } ]
-  }, {
-    "id" : 56,
-    "input" : {
-      "formula" : {
-        "type" : "expressions.operation",
-        "values" : {
-          "operator" : "subtract",
-          "left" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "subtract",
-              "left" : {
-                "type" : "expressions.operation",
-                "values" : {
-                  "operator" : "multiply",
-                  "left" : {
-                    "type" : "expressions.operation",
-                    "values" : {
-                      "operator" : "multiply",
-                      "left" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 3
-                        }
-                      },
-                      "right" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 6
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "expressions.number",
-                    "values" : {
-                      "value" : 3
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "subtract",
-              "left" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 5
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 11
-    },
-    "fitness" : [ -11.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 54 ]
-    } ]
-  }, {
-    "id" : 59,
-    "input" : {
-      "formula" : {
-        "type" : "expressions.operation",
-        "values" : {
-          "operator" : "subtract",
-          "left" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "subtract",
-              "left" : {
-                "type" : "expressions.operation",
-                "values" : {
-                  "operator" : "multiply",
-                  "left" : {
-                    "type" : "expressions.operation",
-                    "values" : {
-                      "operator" : "multiply",
-                      "left" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 3
-                        }
-                      },
-                      "right" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 6
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "expressions.number",
-                    "values" : {
-                      "value" : 6
-                    }
-                  }
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "multiply",
-              "left" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 3
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 6
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 11
-    },
-    "fitness" : [ -11.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 55 ]
-    } ]
-  }, {
     "id" : 65,
     "input" : {
       "formula" : {
@@ -265,21 +15,26 @@
               "left" : {
                 "type" : "expressions.operation",
                 "values" : {
-                  "operator" : "multiply",
+                  "operator" : "subtract",
                   "left" : {
                     "type" : "expressions.operation",
                     "values" : {
-                      "operator" : "multiply",
+                      "operator" : "subtract",
                       "left" : {
-                        "type" : "expressions.number",
+                        "type" : "expressions.negation",
                         "values" : {
-                          "value" : 3
+                          "operand" : {
+                            "type" : "expressions.number",
+                            "values" : {
+                              "value" : 9
+                            }
+                          }
                         }
                       },
                       "right" : {
                         "type" : "expressions.number",
                         "values" : {
-                          "value" : 6
+                          "value" : 0
                         }
                       }
                     }
@@ -303,17 +58,22 @@
           "right" : {
             "type" : "expressions.operation",
             "values" : {
-              "operator" : "multiply",
+              "operator" : "add",
               "left" : {
                 "type" : "expressions.number",
                 "values" : {
-                  "value" : 3
+                  "value" : 8
                 }
               },
               "right" : {
-                "type" : "expressions.number",
+                "type" : "expressions.negation",
                 "values" : {
-                  "value" : 6
+                  "operand" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 0
+                    }
+                  }
                 }
               }
             }
@@ -322,48 +82,35 @@
       }
     },
     "output" : {
-      "size" : 11
+      "size" : 13
     },
-    "fitness" : [ -11.0 ],
+    "fitness" : [ -13.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 55, 52 ],
+      "kind" : "mutation",
+      "targets" : [ 37 ],
       "properties" : {
-        "operators" : [ "subtree-crossover" ],
+        "operators" : [ "subtree-mutation" ],
         "changed-features" : [ "formula" ]
       }
     } ]
   }, {
-    "id" : 66,
+    "id" : 52,
     "input" : {
       "formula" : {
         "type" : "expressions.operation",
         "values" : {
           "operator" : "subtract",
           "left" : {
-            "type" : "expressions.operation",
+            "type" : "expressions.negation",
             "values" : {
-              "operator" : "subtract",
-              "left" : {
+              "operand" : {
                 "type" : "expressions.operation",
                 "values" : {
-                  "operator" : "multiply",
+                  "operator" : "add",
                   "left" : {
-                    "type" : "expressions.operation",
+                    "type" : "expressions.number",
                     "values" : {
-                      "operator" : "multiply",
-                      "left" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 3
-                        }
-                      },
-                      "right" : {
-                        "type" : "expressions.number",
-                        "values" : {
-                          "value" : 6
-                        }
-                      }
+                      "value" : 9
                     }
                   },
                   "right" : {
@@ -373,52 +120,10 @@
                     }
                   }
                 }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 0
-                }
               }
             }
           },
           "right" : {
-            "type" : "expressions.operation",
-            "values" : {
-              "operator" : "multiply",
-              "left" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 3
-                }
-              },
-              "right" : {
-                "type" : "expressions.number",
-                "values" : {
-                  "value" : 6
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 11
-    },
-    "fitness" : [ -11.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 55 ]
-    } ]
-  }, {
-    "id" : 61,
-    "input" : {
-      "formula" : {
-        "type" : "expressions.operation",
-        "values" : {
-          "operator" : "subtract",
-          "left" : {
             "type" : "expressions.operation",
             "values" : {
               "operator" : "subtract",
@@ -459,14 +164,287 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 12
+    },
+    "fitness" : [ -12.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 50 ]
+    } ]
+  }, {
+    "id" : 55,
+    "input" : {
+      "formula" : {
+        "type" : "expressions.operation",
+        "values" : {
+          "operator" : "subtract",
+          "left" : {
+            "type" : "expressions.operation",
+            "values" : {
+              "operator" : "subtract",
+              "left" : {
+                "type" : "expressions.operation",
+                "values" : {
+                  "operator" : "subtract",
+                  "left" : {
+                    "type" : "expressions.operation",
+                    "values" : {
+                      "operator" : "subtract",
+                      "left" : {
+                        "type" : "expressions.negation",
+                        "values" : {
+                          "operand" : {
+                            "type" : "expressions.number",
+                            "values" : {
+                              "value" : 9
+                            }
+                          }
+                        }
+                      },
+                      "right" : {
+                        "type" : "expressions.number",
+                        "values" : {
+                          "value" : 0
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 0
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "expressions.number",
+                "values" : {
+                  "value" : 0
+                }
+              }
+            }
           },
           "right" : {
+            "type" : "expressions.number",
+            "values" : {
+              "value" : 0
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 10
+    },
+    "fitness" : [ -10.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 37 ]
+    } ]
+  }, {
+    "id" : 57,
+    "input" : {
+      "formula" : {
+        "type" : "expressions.operation",
+        "values" : {
+          "operator" : "subtract",
+          "left" : {
+            "type" : "expressions.operation",
+            "values" : {
+              "operator" : "subtract",
+              "left" : {
+                "type" : "expressions.operation",
+                "values" : {
+                  "operator" : "subtract",
+                  "left" : {
+                    "type" : "expressions.operation",
+                    "values" : {
+                      "operator" : "subtract",
+                      "left" : {
+                        "type" : "expressions.negation",
+                        "values" : {
+                          "operand" : {
+                            "type" : "expressions.number",
+                            "values" : {
+                              "value" : 9
+                            }
+                          }
+                        }
+                      },
+                      "right" : {
+                        "type" : "expressions.number",
+                        "values" : {
+                          "value" : 0
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 0
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "expressions.number",
+                "values" : {
+                  "value" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "expressions.number",
+            "values" : {
+              "value" : 0
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 10
+    },
+    "fitness" : [ -10.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 43 ]
+    } ]
+  }, {
+    "id" : 66,
+    "input" : {
+      "formula" : {
+        "type" : "expressions.operation",
+        "values" : {
+          "operator" : "subtract",
+          "left" : {
+            "type" : "expressions.operation",
+            "values" : {
+              "operator" : "subtract",
+              "left" : {
+                "type" : "expressions.operation",
+                "values" : {
+                  "operator" : "subtract",
+                  "left" : {
+                    "type" : "expressions.operation",
+                    "values" : {
+                      "operator" : "subtract",
+                      "left" : {
+                        "type" : "expressions.negation",
+                        "values" : {
+                          "operand" : {
+                            "type" : "expressions.number",
+                            "values" : {
+                              "value" : 0
+                            }
+                          }
+                        }
+                      },
+                      "right" : {
+                        "type" : "expressions.number",
+                        "values" : {
+                          "value" : 0
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 0
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "expressions.number",
+                "values" : {
+                  "value" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "expressions.number",
+            "values" : {
+              "value" : 0
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 10
+    },
+    "fitness" : [ -10.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 46 ]
+    } ]
+  }, {
+    "id" : 59,
+    "input" : {
+      "formula" : {
+        "type" : "expressions.operation",
+        "values" : {
+          "operator" : "subtract",
+          "left" : {
             "type" : "expressions.negation",
             "values" : {
               "operand" : {
+                "type" : "expressions.operation",
+                "values" : {
+                  "operator" : "add",
+                  "left" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 9
+                    }
+                  },
+                  "right" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 6
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "expressions.operation",
+            "values" : {
+              "operator" : "subtract",
+              "left" : {
+                "type" : "expressions.operation",
+                "values" : {
+                  "operator" : "multiply",
+                  "left" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 3
+                    }
+                  },
+                  "right" : {
+                    "type" : "expressions.number",
+                    "values" : {
+                      "value" : 3
+                    }
+                  }
+                }
+              },
+              "right" : {
                 "type" : "expressions.number",
                 "values" : {
-                  "value" : 9
+                  "value" : 0
                 }
               }
             }
@@ -479,24 +457,28 @@
     },
     "fitness" : [ -10.0 ],
     "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 51 ]
+      "kind" : "recombination",
+      "targets" : [ 50 ],
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "formula" ]
+      }
     } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 62 ]
+    "members" : [ 65 ]
   }, {
     "number" : 1,
-    "members" : [ 56, 59, 65, 66 ]
+    "members" : [ 52 ]
   }, {
     "number" : 2,
-    "members" : [ 61 ]
+    "members" : [ 55, 57, 66, 59 ]
   } ],
-  "bestSoFar" : 62,
+  "bestSoFar" : 65,
   "metrics" : {
-    "evaluations.real" : 26,
+    "evaluations.real" : 27,
     "evaluations.surrogate" : 0
   }
 }

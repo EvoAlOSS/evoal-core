@@ -32,12 +32,15 @@ and its constant itself, and the problem gives the inputs, the table and the tar
     `x0`. A variable of a tree names its input by its `'input'`, here always `"x0"`.
   - `'size-of-population' := 20`, `'number-of-offspring' := 20`, 20 generations.
   - The constant `'random-trees'` is the method that builds random trees:
-    `'ramped-half-and-half'` with trees of depth 2 to 5 and at most 32 nodes, half of them full,
-    half grown. The initial population and both checks below use it.
+    `'ramped-half-and-half'` with the depth limits 2 to 5 and at most 63 nodes, half of the trees
+    full, half grown. 63 nodes keep the full binary trees of depth 5 complete. The root of the
+    expression of a grown tree is a function, as in Koza (1990), so no initial tree is a single
+    terminal. The initial population and both checks below use it.
   - `'model-chromosome'` with `'subtree-crossover'` (probability 0.9, the crossover points are
-    inner nodes with probability 0.9, Koza's 90/10 rule), `'subtree-mutation'` (probability
-    0.2, new subtrees grown to depth 4 and 16 nodes) and `'gaussian-mutation'` of the constants
-    (probability 0.3, standard deviation 0.02 of their range, i.e. 2).
+    inner nodes with probability 0.9, Koza's 90/10 rule, the roots included), `'subtree-mutation'`
+    (probability 0.2, new subtrees grown to depth 4 and 16 nodes, counted from the new subtree
+    at every node of the tree) and `'gaussian-mutation'` of the constants (probability 0.3,
+    standard deviation 0.02 of their range, i.e. 2).
   - `'plus-replacement'` keeps the best 20 of parents and children.
   - `'symbolic-regression-fitness'` evaluates the expression on the fitness cases and writes the
     sum of absolute errors into `'error'`, which the problem minimises.
@@ -64,11 +67,11 @@ EVOAL_SEED=42 ./01-run-search.sh
 - `output/gp-example/memory-model/iteration-<n>.json`: the population of generation `n`, every
   candidate with its tree (`"input"`), the tree as a formula (`"texts"`) and its error
   (`"output"`). A variable of the tree is the type `variable` with its `"input"` value `"x0"`.
-  With the seed 42, the smallest error falls from about 1.26e12 to about 2.5e11 within the 20
+  With the seed 42, the smallest error falls from about 1.25e12 to about 6.3e11 within the 20
   generations, but the formula is not found in so few generations. The best candidate of the
   last generation is
-  `((x0 * (x0 * (x0 + (x0 + x0)))) + (x0 * (x0 * (x0 + 15.663105310722987))))`, that is
-  4 x0^3 + 15.66 x0^2.
+  `(31.865985898865976 * ((25.538625064605046 * (47.70913341830898 * (32.44493290334067 * x0))) + (((32.44493290334067 * (47.70913341830898 * (28.566403018342722 * x0))) + (-6.845145923243209 + (32.44493290334067 * (x0 + 16.286898343175867)))) + (32.44493290334067 * x0))))`,
+  that is the straight line 2670851.59 x0 + 16620.73.
 - The formulas write `plus`, `minus` and `multiply` as `+`, `-` and `*`. The protected
   operators have no common infix notation: the protected division is written `%`, as GP often
   writes it (Poli, Langdon and McPhee 2008, sec. 3.2.1), although `%` is the remainder in most

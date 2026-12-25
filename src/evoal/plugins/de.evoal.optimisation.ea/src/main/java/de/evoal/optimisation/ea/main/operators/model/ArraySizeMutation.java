@@ -17,7 +17,6 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelFeatures;
-import de.evoal.optimisation.api.builder.ModelTrees;
 import de.evoal.optimisation.api.builder.ModelTypes;
 import de.evoal.optimisation.api.models.ModelCandidates;
 import de.evoal.optimisation.ea.api.genotype.Chromosome;
@@ -30,9 +29,9 @@ import de.evoal.optimisation.ea.api.operators.AbstractModelMutation;
  *   number of elements can change (its @MinimumNumberOfElements is below its
  *   @MaximumNumberOfElements) is chosen uniformly and gets one element more or less: at the
  *   minimum one more, at the maximum one less, otherwise each with probability 1/2. A new
- *   element is inserted at a uniformly drawn position; it is a value drawn as by the random
- *   population, or a new tree built with the {@code method}. A uniformly drawn element is
- *   removed. A model without such an array stays unchanged.
+ *   element is inserted at a uniformly drawn position. It is a value drawn as by the random
+ *   population, or a new tree built with the {@code method}, whose limits count from the new tree.
+ *   A uniformly drawn element is removed. A model without such an array stays unchanged.
  * <p>
  * The {@code 'nesting-limits'} of the method may leave no tree for a new element. Such an array only
  *   loses an element, as an array at its maximum, and it is not chosen at its minimum.
@@ -163,8 +162,7 @@ public class ArraySizeMutation extends AbstractModelMutation {
         } else {
             final EClass type = ((EReference) array.feature()).getEReferenceType();
             final EObject container = array.object();
-            final long size = ModelTrees.size(root);
-            final EObject element = subtrees.build(context, type, root, container, size, random);
+            final EObject element = subtrees.build(context, type, root, container, random);
             elements.add(position, element);
         }
     }
