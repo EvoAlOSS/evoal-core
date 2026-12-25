@@ -13,7 +13,7 @@ module 'time_series' {
          */
         step {
             component 'sequence-generator' {
-                // Generate a time and a value data series. Value is based on time.‚
+                // Generate a time and a value data series. Value is based on time.
                 sequences := [
                     // Generate a time value that starts with 1 and is increased for every new data set
                     'expression-based-sequence' {
@@ -25,7 +25,7 @@ module 'time_series' {
                     'expression-based-sequence' {
                         variable   := data 'value';
                         initial    := 1;
-                       'expression' := data time * 42;
+                        'expression' := data time * 42;
                     }
                 ];
             }
@@ -34,7 +34,7 @@ module 'time_series' {
         }
     ]
 
-	begin
-    	write "output/time.json" with 25 samples from executing [ 'main-pipeline'];
+    begin
+        write "output/time.json" with 25 samples from executing [ 'main-pipeline'];
     end
 }

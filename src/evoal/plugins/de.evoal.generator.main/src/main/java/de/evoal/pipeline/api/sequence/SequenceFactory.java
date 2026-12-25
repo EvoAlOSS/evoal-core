@@ -11,7 +11,8 @@ import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.utils.AttributeHelper;
 
 /**
- * Creates the sequences of a configuration, e.g. those of 'sequence-generator'.
+ * Creates the sequences of a configuration, e.g. those of 'sequence-generator', each with the component that its DL
+ *   type names.
  */
 @ApplicationScoped
 public class SequenceFactory {
@@ -24,7 +25,6 @@ public class SequenceFactory {
      * @return The sequences, configured, in the order of the attribute.
      */
     public List<Sequence> readSequence(final EObject instance, final String name) {
-
         final List<EObject> sequences = helper.lookup(instance, name);
 
         return sequences.stream()

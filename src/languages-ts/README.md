@@ -242,19 +242,23 @@ name can be the misspelled one of the attribute.
 - The rules for one DL type that no annotation can express (`src/checks/type-checkers.ts`): the
   parts of a `'mixed-function'` write each output of the problem once, and a search without real
   evaluations has a criterion that can stop it (warning). A step with a `'memory-model-reader'`
-  writes data, and the data of its `iteration`, `individual`, `repetition` and `target` is among
-  it. A step with `'tree-measures'` reads the data of `model`, which is structured, and writes the
-  data of `size` and `depth`. The attributes of a step with written data name different data. The
-  steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'` and `'test-data-loader'` use no
-  structured data, a `writer` reads data, and `'csv-writer'` and `template` have no `reads` and
-  `writes`. The targets of a `'split-writer'` are different files whose known shares add up to 1, and `groups`, `strata` and the
-  elements of `features` of a split scheme name different data that the rows have, `features` each
-  data once: the data of the steps of the module for a `write`, the `reads` of the step for a
-  `'split-writer'` (`src/checks/types/split.ts`). Each `constraint` of the DDL
-  modules of the data that a step with `'constraint-validation'` reads compares only read data and is
-  no equality, since generated data almost never satisfies one exactly. The `model` of
-  `'uses-variable'` and the `function` of `'symbolic-regression-fitness'` are data of instance
-  `'expression'` or of a subtype (`src/checks/types/genetic-programming.ts`).
+  writes data, and the data of its `iteration`, `individual`, `repetition` and `target` is among it.
+  A step with `'tree-measures'` reads the data of `model`, which is structured, and writes the data
+  of `size` and `depth`. A step with `'sequence-generator'` has exactly one sequence for each
+  written data, the `variable` of each sequence is written by the step, and the `'expression'` of a
+  sequence names only the data of the sequences of the step, since Java knows only their values
+  (`src/checks/types/sequence-generator.ts`). The attributes of a step with written data name
+  different data. The steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'` and
+  `'test-data-loader'` use no structured data, a `writer` reads data, and `'csv-writer'` and
+  `template` have no `reads` and `writes`. The targets of a `'split-writer'` are different files
+  whose known shares add up to 1, and `groups`, `strata` and the elements of `features` of a split
+  scheme name different data that the rows have, `features` each data once: the data of the steps of
+  the module for a `write`, the `reads` of the step for a `'split-writer'`
+  (`src/checks/types/split.ts`). Each `constraint` of the DDL modules of the data that a step with
+  `'constraint-validation'` reads compares only read data and is no equality, since generated data
+  almost never satisfies one exactly. The `model` of `'uses-variable'` and the `function` of
+  `'symbolic-regression-fitness'` are data of instance `'expression'` or of a subtype
+  (`src/checks/types/genetic-programming.ts`).
 - The rules for the subtypes of one DL type that no annotation can express (`DEFINITION_CHECKERS`,
   also in `src/checks/type-checkers.ts`), reported in the DL file that declares the subtype. A
   constant type of genetic programming, a subtype of

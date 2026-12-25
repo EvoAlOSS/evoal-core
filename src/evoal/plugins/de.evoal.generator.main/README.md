@@ -301,6 +301,19 @@ literal, any other as a `double`.
 `constants`, `'sequence-generator'`, `'noise-data'` and the benchmarks extend `CalculatingComponent`,
 whose `init` rejects data of enums and structured data in `reads` and `writes` at start-up.
 
+### `'sequence-generator'`
+
+`'sequence-generator'` (`SequenceGenerator`) writes the next value of each of its `sequences` into the
+`variable` of the sequence, one value per row. The sequences advance in the order of the configuration,
+so a sequence sees the new values of the sequences before it and the old values of those after it. The
+first row gets the initial values.
+
+- Every written data has exactly one sequence, and the `variable` of every sequence is written by the
+  step. evoal-lang reports a violation before the run, `init` once more for the Java API. `variable` is
+  an attribute of `'sequence-provider'`, so the check knows the data of every sequence type.
+- The `'expression'` of an `'expression-based-sequence'` can only name the data of the sequences of the
+  same step, since only their values are known to it. evoal-lang reports other data.
+
 ### `'memory-model-reader'` and `'tree-measures'`
 
 `'memory-model-reader'` (`MemoryModelSource`) reads the candidates of a finished run from the folder of

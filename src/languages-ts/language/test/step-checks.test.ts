@@ -21,9 +21,11 @@ const DEFINITIONS = [
     ['plugins/de.evoal.optimisation.api', 'de/evoal/optimisation/core.dl'],
     [GENERATOR, 'de/evoal/pipeline/base.dl'],
     [GENERATOR, 'de/evoal/pipeline/benchmarks.dl'],
+    [GENERATOR, 'de/evoal/pipeline/distributions.dl'],
     [GENERATOR, 'de/evoal/pipeline/io.dl'],
     [GENERATOR, 'de/evoal/pipeline/misc.dl'],
     [GENERATOR, 'de/evoal/pipeline/optimisation.dl'],
+    [GENERATOR, 'de/evoal/pipeline/sequences.dl'],
     [GENERATOR, 'de/evoal/pipeline/split.dl'],
     [SURROGATE, 'de/evoal/surrogate/ml.dl'],
     [SURROGATE, 'de/evoal/surrogate/pipeline.dl']
@@ -32,8 +34,10 @@ const DEFINITIONS = [
 const IMPORTS = `
     import "definitions" from 'de.evoal.optimisation.core';
     import "definitions" from 'de.evoal.pipeline.base';
+    import "definitions" from 'de.evoal.pipeline.distributions';
     import "definitions" from 'de.evoal.pipeline.io';
     import "definitions" from 'de.evoal.pipeline.optimisation';
+    import "definitions" from 'de.evoal.pipeline.sequences';
     import "definitions" from 'de.evoal.pipeline.split';
     import "definitions" from 'de.evoal.surrogate.pipeline';
     import "data" from 'data';`;
@@ -334,6 +338,133 @@ describe.each(PLACES)("given a step with 'tree-measures' in %s", (_, diagnostics
 
 /** The end of the messages about structured data in a data file, after the names. */
 const NO_MODELS = 'since a data file cannot hold models.';
+
+describe.each(PLACES)("given a step with 'sequence-generator' in %s", (_, diagnosticsOf) => {
+    /**
+     * @returns The step with the sequences that writes the data.
+     */
+    function generator(sequences: readonly string[], writes: string): string {
+        return `step { component 'sequence-generator' { sequences := [${sequences.join(', ')}]; } writes [${writes}]; }`;
+    }
+
+    /**
+     * @returns An `'expression-based-sequence'` of the data, by default one that counts up.
+     */
+    function sequence(data: string, expression = `data '${data}' + 1`): string {
+        return `'expression-based-sequence' { variable := data '${data}'; 'expression' := ${expression}; }`;
+    }
+
+    test.each([
+        ['one sequence of the written data', [sequence('x')], "data 'x'"],
+        ['sequences in another order than the writes', [sequence('x'), sequence('y', "data 'x' * 2")],
+         "data 'y', data 'x'"],
+        ['data written twice with one sequence', [sequence('x')], "data 'x', data 'x'"],
+        ['an expression over the data of a later sequence', [sequence('x', "data 'y' + 1"), sequence('y')],
+         "data 'x', data 'y'"]
+    ])('%s has no error', async (_, sequences, writes) => {
+        // when
+        const diagnostics = await diagnosticsOf(generator(sequences, writes));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['a written data without a sequence', [sequence('x')], "data 'x', data 'y'",
+         "The written data 'y' has no sequence in 'sequence-generator'. Add a sequence whose 'variable' is 'y'."],
+        ['a sequence of data that the step does not write', [sequence('x'), sequence('y')], "data 'x'",
+         "The data 'y' of sequence 2 is not written by the step 'sequence-generator'. Add it to its writes."],
+        ['two sequences of one data', [sequence('x'), sequence('x')], "data 'x'",
+         "Sequence 1 and sequence 2 of 'sequence-generator' name the same data 'x'."],
+        ['an expression over data of no step', [sequence('x', "data 'y' + 1")], "data 'x'",
+         "The 'expression' of sequence 1 names the data 'y', which no sequence of 'sequence-generator' writes. An "
+         + 'expression only knows the values of the sequences of its step.']
+    ])('%s is an error', async (_, sequences, writes, problem) => {
+        // when
+        const diagnostics = await diagnosticsOf(generator(sequences, writes));
+
+        // then
+        expect(diagnostics).toEqual([`error: ${problem}`]);
+    });
+
+    test.each([
+        ['the variable', [sequence('missing', '1')], "data 'x'"],
+        ['the writes', [sequence('x')], "data 'x', data 'missing'"]
+    ])('a name that links to nothing in %s gives no second error', async (_, sequences, writes) => {
+        // when
+        const diagnostics = await diagnosticsOf(generator(sequences, writes));
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+});
+
+describe("given a 'sequence-generator' after a step that writes the data of its expression", () => {
+    test('the expression names data of no sequence of its own step, which is an error', async () => {
+        // given
+        const first = "step { component 'sequence-generator' { sequences := ['expression-based-sequence' { "
+                      + "variable := data 'y'; 'expression' := data 'y' + 1; }]; } writes [data 'y']; }";
+        const second = "step { component 'sequence-generator' { sequences := ['expression-based-sequence' { "
+                       + "variable := data 'x'; 'expression' := data 'y' + 1; }]; } writes [data 'x']; }";
+
+        // when
+        const diagnostics = await generatorDiagnostics(`pipeline 'p' [ ${first} ${second} ]`, '');
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The 'expression' of sequence 1 names the data 'y', which no sequence of 'sequence-generator' "
+            + 'writes. An expression only knows the values of the sequences of its step.'
+        ]);
+    });
+});
+
+describe("given a step with a sequence of a DL type of a test that extends 'sequence-provider'", () => {
+    beforeEach(() => {
+        workspace.write({
+            'counters.dl': `
+                import "definitions" from 'de.evoal.pipeline.sequences';
+                module 'counters' { type 'counter' extends 'sequence-provider' { increment : real := 1.0; } }`
+        });
+    });
+
+    /**
+     * @returns The diagnostics of a generator module with a step that has a counter of `x` and writes the data.
+     */
+    async function diagnosticsOf(writes: string): Promise<string[]> {
+        const step = `step {
+            component 'sequence-generator' { sequences := ['counter' { variable := data 'x'; }]; }
+            writes [${writes}];
+        }`;
+        workspace.write({
+            'test.generator': `${IMPORTS}
+                import "definitions" from 'counters';
+                module 'test' { pipeline 'p' [ ${step} ] begin end }`
+        });
+        const diagnostics = await workspace.validate('test.generator');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    test('its variable is the data of the sequence', async () => {
+        // when
+        const diagnostics = await diagnosticsOf("data 'x'");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('a written data without a sequence is an error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf("data 'x', data 'y'");
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The written data 'y' has no sequence in 'sequence-generator'. Add a sequence whose 'variable' is "
+            + "'y'."
+        ]);
+    });
+});
 
 describe.each(PLACES)('given a step with a data file in %s', (_, diagnosticsOf) => {
 
@@ -1068,7 +1199,8 @@ describe('given the DL types that the checks name', () => {
      */
     async function attributesOfSteps(): Promise<Map<string, string[]>> {
         const attributes = new Map<string, string[]>();
-        const paths = ['de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl', 'de/evoal/pipeline/optimisation.dl',
+        const paths = ['de/evoal/pipeline/distributions.dl', 'de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl',
+                       'de/evoal/pipeline/optimisation.dl', 'de/evoal/pipeline/sequences.dl',
                        'de/evoal/pipeline/split.dl'];
         for(const path of paths) {
             const document = await workspace.build(path);

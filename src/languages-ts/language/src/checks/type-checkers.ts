@@ -25,6 +25,7 @@ import {
 import { MEMORY_MODEL_READER } from './types/memory-model-reader.js';
 import { MIXED_FUNCTION } from './types/mixed-function.js';
 import { PREPARATION_STEP } from './types/preparation-step.js';
+import { SEQUENCE_GENERATOR } from './types/sequence-generator.js';
 import { SPLIT_SCHEME_DATA, SPLIT_WRITER } from './types/split.js';
 import { SURROGATE } from './types/surrogate.js';
 import { TREE_MEASURES } from './types/tree-measures.js';
@@ -44,6 +45,7 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     MODEL_PREDICTION,
     PREPARATION_STEP,
     READER,
+    SEQUENCE_GENERATOR,
     SPLIT_SCHEME_DATA,
     SPLIT_WRITER,
     SPLIT_WRITER_DATA,

@@ -19,10 +19,11 @@ import de.evoal.languages.v202704.base.expressions.Expression;
 
 import de.evoal.pipeline.api.sequence.Sequence;
 
-
 /**
  * The sequence {@code 'expression-based-sequence'}: starts with its initial value and computes each next
- *   value with its expression from the current values of the sequences of its generator.
+ *   value with its expression from the current values of the sequences of its generator. {@link #next()} returns
+ *   the current value and stores the computed one, so the first row gets the initial value. The expression can only
+ *   name the data of the sequences of its generator, the symbol table has no other values.
  */
 @Dependent
 @Named("de.evoal.pipeline.sequences.expression-based-sequence")
@@ -47,7 +48,7 @@ public class ExpressionBasedSequence implements Sequence {
     private double initialValue;
 
     /**
-     * The feature (data) to write.
+     * The feature (data) to write, the attribute {@code variable} of {@code 'sequence-provider'}.
      */
     @Getter
     private EStructuralFeature variable;
@@ -67,6 +68,9 @@ public class ExpressionBasedSequence implements Sequence {
         return this;
     }
 
+    /**
+     * @return The current value. The value of the expression becomes the current one.
+     */
     @Override
     public Object next() {
         return dynamicSwitch.evaluateAndUpdate(variable, expression);

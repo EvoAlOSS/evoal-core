@@ -57,6 +57,8 @@ import de.evoal.optimisation.main.constraints.ImportedDataModules;
 
 import de.evoal.pipeline.api.board.PipelineBlackboardEntries;
 import de.evoal.pipeline.api.model.PipelineComponentImpl;
+import de.evoal.pipeline.api.sequence.Sequence;
+import de.evoal.pipeline.api.sequence.SequenceFactory;
 import de.evoal.pipeline.api.split.RowDistance;
 import de.evoal.pipeline.api.split.SplitScheme;
 import de.evoal.pipeline.impl.components.functions.ExecuteFunction;
@@ -74,6 +76,8 @@ import de.evoal.pipeline.impl.components.misc.ConditionFilter;
 import de.evoal.pipeline.impl.components.misc.Limit;
 import de.evoal.pipeline.impl.components.optimisation.MemoryModelSource;
 import de.evoal.pipeline.impl.components.optimisation.TreeMeasures;
+import de.evoal.pipeline.impl.components.sequences.ExpressionBasedSequence;
+import de.evoal.pipeline.impl.components.sequences.SequenceGenerator;
 import de.evoal.pipeline.impl.components.split.EuclideanDistance;
 import de.evoal.pipeline.impl.components.split.KennardStoneSplit;
 import de.evoal.pipeline.impl.components.split.MahalanobisDistance;
@@ -96,7 +100,8 @@ public final class GeneratorProgram {
                           Map.entry("correlation-estimation", CorrelationEstimation::new),
                           Map.entry("csv-writer", CsvValueWriter::new), Map.entry("empty", EmptyObjectGenerator::new),
                           Map.entry("limit", Limit::new), Map.entry("memory-model-reader", MemoryModelSource::new),
-                          Map.entry("reader", Reader::new), Map.entry("split-writer", SplitWriter::new),
+                          Map.entry("reader", Reader::new), Map.entry("sequence-generator", SequenceGenerator::new),
+                          Map.entry("split-writer", SplitWriter::new),
                           Map.entry("template", TemplateSink::new), Map.entry("tree-measures", TreeMeasures::new),
                           Map.entry("writer", Writer::new));
 
@@ -127,6 +132,12 @@ public final class GeneratorProgram {
      */
     public static final long SEED = 42;
 
+    /**
+     * The sequences of 'sequence-generator' by the names of their DL types.
+     */
+    private static final Map<String, Supplier<Sequence>> SEQUENCES =
+            Map.of("expression-based-sequence", ExpressionBasedSequence::new);
+
     private final Map<Class<?>, Object> beans = new HashMap<>();
 
     /**
@@ -141,6 +152,9 @@ public final class GeneratorProgram {
         beans.put(AttributeEvaluator.class, new AttributeEvaluator());
         inject(helper);
         beans.put(AttributeHelper.class, helper);
+        final SequenceFactory sequences = new SequenceFactory();
+        inject(sequences);
+        beans.put(SequenceFactory.class, sequences);
         beans.put(DynamicEClassProvider.class, provider);
         beans.put(EAnnotationHelper.class, new EAnnotationHelper());
         final EcoreModels ecoreModels = new EcoreModels(List.of());
@@ -188,6 +202,20 @@ public final class GeneratorProgram {
 
         try {
             return scheme.init(configuration);
+        } catch(final InitializationException e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private Sequence createSequence(final EObject configuration) {
+        final String name = configuration.eClass()
+                                         .getName();
+        final Sequence sequence = SEQUENCES.get(name)
+                                           .get();
+        inject(sequence);
+
+        try {
+            return sequence.init(configuration);
         } catch(final InitializationException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
@@ -245,6 +273,9 @@ public final class GeneratorProgram {
             factory.when(() -> BeanFactory.createComponent(ArgumentMatchers.eq(RowDistance.class),
                                                            ArgumentMatchers.any(EObject.class)))
                    .thenAnswer(invocation -> createDistance(invocation.getArgument(1)));
+            factory.when(() -> BeanFactory.createComponent(ArgumentMatchers.eq(Sequence.class),
+                                                           ArgumentMatchers.any(EObject.class)))
+                   .thenAnswer(invocation -> createSequence(invocation.getArgument(1)));
             factory.when(() -> BeanFactory.create(ArgumentMatchers.anyString(),
                                                   ArgumentMatchers.eq(EObjectReader.class)))
                    .thenAnswer(invocation -> new LineReader());
