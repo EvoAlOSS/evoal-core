@@ -1,0 +1,85 @@
+/**
+ * Pieces for the tests of the fallback of the builder: the smallest piece is too deep for a
+ *   tight depth limit, and two larger pieces of the same size fit it.
+ */
+module 'de.evoal.optimisation.test.models.pieces' {
+    /**
+     * The root of the models.
+     */
+    type holder {
+        /**
+         * The piece.
+         */
+        part : instance piece;
+    }
+
+    /**
+     * Abstract base type of the pieces.
+     */
+    abstract type piece {}
+
+    /**
+     * A chain of three objects: size 3, depth 2.
+     */
+    type chain extends piece {
+        /**
+         * The link of the chain.
+         */
+        next : instance link;
+    }
+
+    /**
+     * The middle object of a chain.
+     */
+    type link {
+        /**
+         * The end of the chain.
+         */
+        end : instance tip;
+    }
+
+    /**
+     * An object without attributes.
+     */
+    type tip {}
+
+    /**
+     * A fan of three tips: size 4, depth 1.
+     */
+    type fan extends piece {
+        /**
+         * The first tip.
+         */
+        first : instance tip;
+
+        /**
+         * The second tip.
+         */
+        second : instance tip;
+
+        /**
+         * The third tip.
+         */
+        third : instance tip;
+    }
+
+    /**
+     * Another fan of three tips: size 4, depth 1.
+     */
+    type 'other-fan' extends piece {
+        /**
+         * The first tip.
+         */
+        first : instance tip;
+
+        /**
+         * The second tip.
+         */
+        second : instance tip;
+
+        /**
+         * The third tip.
+         */
+        third : instance tip;
+    }
+}

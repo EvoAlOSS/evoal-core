@@ -10,225 +10,6 @@
           "entries" : [ {
             "type" : "policies.Entry",
             "values" : {
-              "action" : 1,
-              "condition" : {
-                "type" : "policies.OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "policies.BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.isLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "policies.Entry",
-            "values" : {
-              "action" : 2,
-              "condition" : {
-                "type" : "policies.OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "policies.BooleanLiteral",
-                            "values" : {
-                              "value" : false
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.isLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 1
-        }
-      },
-      "weight" : 1.0
-    },
-    "output" : {
-      "size" : 24
-    },
-    "fitness" : [ -24.0 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 6, 11 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover", "gaussian-mutation" ],
-        "changed-features" : [ "policy", "weight" ],
-        "repair" : "minimal-subtree-repair",
-        "attempts" : 1
-      }
-    } ]
-  }, {
-    "id" : 40,
-    "input" : {
-      "policy" : {
-        "type" : "policies.policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "policies.Entry",
-            "values" : {
-              "action" : 2,
-              "condition" : {
-                "type" : "policies.OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  }, {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "policies.BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.isLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "policies.Entry",
-            "values" : {
               "action" : 0,
               "condition" : {
                 "type" : "policies.OrExpression",
@@ -239,7 +20,7 @@
                       "comparisons" : [ {
                         "type" : "policies.BooleanComparison",
                         "values" : {
-                          "negated" : true,
+                          "negated" : false,
                           "leftOperand" : {
                             "type" : "policies.BooleanLiteral",
                             "values" : {
@@ -247,13 +28,16 @@
                             }
                           },
                           "rightOperand" : {
-                            "type" : "policies.canMoveInDirection",
-                            "values" : {
-                              "direction" : 3
-                            }
+                            "type" : "policies.isLargestInCorner",
+                            "values" : { }
                           }
                         }
-                      }, {
+                      } ]
+                    }
+                  }, {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
                         "type" : "policies.BooleanComparison",
                         "values" : {
                           "negated" : true,
@@ -264,9 +48,77 @@
                             }
                           },
                           "rightOperand" : {
-                            "type" : "policies.canMoveInDirection",
+                            "type" : "policies.isLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      }, {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "policies.Entry",
+            "values" : {
+              "action" : 3,
+              "condition" : {
+                "type" : "policies.OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "policies.BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.isLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 0
                             }
                           }
                         }
@@ -280,18 +132,20 @@
           "action" : 3
         }
       },
-      "weight" : 0.7184405062018142
+      "weight" : 0.37535798477552007
     },
     "output" : {
-      "size" : 23
+      "size" : 24
     },
-    "fitness" : [ -23.0 ],
+    "fitness" : [ -24.0 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 11, 4 ],
+      "targets" : [ 2, 10 ],
       "properties" : {
-        "operators" : [ "subtree-crossover", "bit-flip-mutation", "gaussian-mutation" ],
-        "changed-features" : [ "policy", "weight" ]
+        "operators" : [ "subtree-crossover", "random-reset-mutation", "gaussian-mutation" ],
+        "changed-features" : [ "policy", "weight" ],
+        "repair" : "minimal-subtree-repair",
+        "attempts" : 1
       }
     } ]
   }, {
@@ -849,17 +703,17 @@
                       }, {
                         "type" : "policies.IntegerComparison",
                         "values" : {
-                          "operator" : "greater",
+                          "operator" : "less",
                           "leftOperand" : {
                             "type" : "policies.scoreGain",
                             "values" : {
-                              "direction" : 1
+                              "direction" : 2
                             }
                           },
                           "rightOperand" : {
                             "type" : "policies.scoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 0
                             }
                           }
                         }
@@ -910,7 +764,263 @@
       }
     } ]
   }, {
-    "id" : 43,
+    "id" : 38,
+    "input" : {
+      "policy" : {
+        "type" : "policies.policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "policies.Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "policies.OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "policies.Entry",
+            "values" : {
+              "action" : 2,
+              "condition" : {
+                "type" : "policies.OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "policies.BooleanLiteral",
+                            "values" : {
+                              "value" : false
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.isLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 3
+        }
+      },
+      "weight" : 0.9910338968051566
+    },
+    "output" : {
+      "size" : 20
+    },
+    "fitness" : [ -20.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 11, 6 ],
+      "partner" : 39,
+      "properties" : {
+        "operators" : [ "subtree-crossover", "array-reorder-mutation", "random-reset-mutation", "gaussian-mutation" ],
+        "changed-features" : [ "policy", "weight" ]
+      }
+    } ]
+  }, {
+    "id" : 39,
+    "input" : {
+      "policy" : {
+        "type" : "policies.policy",
+        "values" : {
+          "entries" : [ {
+            "type" : "policies.Entry",
+            "values" : {
+              "action" : 1,
+              "condition" : {
+                "type" : "policies.OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "less",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 2
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 0
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "policies.BooleanComparison",
+                        "values" : {
+                          "negated" : true,
+                          "leftOperand" : {
+                            "type" : "policies.BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.canMoveInDirection",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.IntegerComparison",
+                        "values" : {
+                          "operator" : "greater",
+                          "leftOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 1
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.scoreGain",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          }, {
+            "type" : "policies.Entry",
+            "values" : {
+              "action" : 0,
+              "condition" : {
+                "type" : "policies.OrExpression",
+                "values" : {
+                  "subexpressions" : [ {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "policies.BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.isLargestInCorner",
+                            "values" : { }
+                          }
+                        }
+                      } ]
+                    }
+                  } ]
+                }
+              }
+            }
+          } ],
+          "action" : 1
+        }
+      },
+      "weight" : 1.0
+    },
+    "output" : {
+      "size" : 20
+    },
+    "fitness" : [ -20.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 6, 11 ],
+      "partner" : 38,
+      "properties" : {
+        "operators" : [ "subtree-crossover", "gaussian-mutation" ],
+        "changed-features" : [ "policy", "weight" ]
+      }
+    } ]
+  }, {
+    "id" : 40,
     "input" : {
       "policy" : {
         "type" : "policies.policy",
@@ -932,29 +1042,51 @@
                           "leftOperand" : {
                             "type" : "policies.BooleanLiteral",
                             "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.canMoveInDirection",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      }, {
+                        "type" : "policies.BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "policies.BooleanLiteral",
+                            "values" : {
+                              "value" : true
+                            }
+                          },
+                          "rightOperand" : {
+                            "type" : "policies.canMoveInDirection",
+                            "values" : {
+                              "direction" : 3
+                            }
+                          }
+                        }
+                      } ]
+                    }
+                  }, {
+                    "type" : "policies.AndExpression",
+                    "values" : {
+                      "comparisons" : [ {
+                        "type" : "policies.BooleanComparison",
+                        "values" : {
+                          "negated" : false,
+                          "leftOperand" : {
+                            "type" : "policies.BooleanLiteral",
+                            "values" : {
                               "value" : false
                             }
                           },
                           "rightOperand" : {
                             "type" : "policies.isLargestInCorner",
                             "values" : { }
-                          }
-                        }
-                      }, {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
                           }
                         }
                       } ]
@@ -966,7 +1098,7 @@
           }, {
             "type" : "policies.Entry",
             "values" : {
-              "action" : 3,
+              "action" : 1,
               "condition" : {
                 "type" : "policies.OrExpression",
                 "values" : {
@@ -976,7 +1108,7 @@
                       "comparisons" : [ {
                         "type" : "policies.BooleanComparison",
                         "values" : {
-                          "negated" : true,
+                          "negated" : false,
                           "leftOperand" : {
                             "type" : "policies.BooleanLiteral",
                             "values" : {
@@ -990,28 +1122,6 @@
                         }
                       } ]
                     }
-                  }, {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "greater",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 3
-                            }
-                          }
-                        }
-                      } ]
-                    }
                   } ]
                 }
               }
@@ -1020,7 +1130,7 @@
           "action" : 3
         }
       },
-      "weight" : 0.37535798477552007
+      "weight" : 0.7184405062018142
     },
     "output" : {
       "size" : 20
@@ -1028,9 +1138,9 @@
     "fitness" : [ -20.0 ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 2, 10 ],
+      "targets" : [ 11, 4 ],
       "properties" : {
-        "operators" : [ "subtree-crossover", "random-reset-mutation", "gaussian-mutation" ],
+        "operators" : [ "subtree-crossover", "random-reset-mutation", "bit-flip-mutation", "gaussian-mutation" ],
         "changed-features" : [ "policy", "weight" ]
       }
     } ]
@@ -1053,7 +1163,7 @@
                       "comparisons" : [ {
                         "type" : "policies.BooleanComparison",
                         "values" : {
-                          "negated" : true,
+                          "negated" : false,
                           "leftOperand" : {
                             "type" : "policies.BooleanLiteral",
                             "values" : {
@@ -1083,7 +1193,7 @@
                           "rightOperand" : {
                             "type" : "policies.scoreGain",
                             "values" : {
-                              "direction" : 3
+                              "direction" : 0
                             }
                           }
                         }
@@ -1142,7 +1252,7 @@
               }
             }
           } ],
-          "action" : 1
+          "action" : 3
         }
       },
       "weight" : 1.0
@@ -1155,7 +1265,7 @@
       "kind" : "mutation",
       "targets" : [ 11 ],
       "properties" : {
-        "operators" : [ "array-reorder-mutation", "random-reset-mutation", "bit-flip-mutation", "gaussian-mutation" ],
+        "operators" : [ "array-reorder-mutation", "gaussian-mutation" ],
         "changed-features" : [ "policy", "weight" ]
       }
     } ]
@@ -1393,128 +1503,6 @@
       "kind" : "identity",
       "targets" : [ 4 ]
     } ]
-  }, {
-    "id" : 47,
-    "input" : {
-      "policy" : {
-        "type" : "policies.policy",
-        "values" : {
-          "entries" : [ {
-            "type" : "policies.Entry",
-            "values" : {
-              "action" : 0,
-              "condition" : {
-                "type" : "policies.OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.IntegerComparison",
-                        "values" : {
-                          "operator" : "less",
-                          "leftOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.scoreGain",
-                            "values" : {
-                              "direction" : 0
-                            }
-                          }
-                        }
-                      }, {
-                        "type" : "policies.BooleanComparison",
-                        "values" : {
-                          "negated" : false,
-                          "leftOperand" : {
-                            "type" : "policies.BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.canMoveInDirection",
-                            "values" : {
-                              "direction" : 1
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          }, {
-            "type" : "policies.Entry",
-            "values" : {
-              "action" : 1,
-              "condition" : {
-                "type" : "policies.OrExpression",
-                "values" : {
-                  "subexpressions" : [ {
-                    "type" : "policies.AndExpression",
-                    "values" : {
-                      "comparisons" : [ {
-                        "type" : "policies.BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : {
-                            "type" : "policies.BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.isLargestInCorner",
-                            "values" : { }
-                          }
-                        }
-                      }, {
-                        "type" : "policies.BooleanComparison",
-                        "values" : {
-                          "negated" : true,
-                          "leftOperand" : {
-                            "type" : "policies.BooleanLiteral",
-                            "values" : {
-                              "value" : true
-                            }
-                          },
-                          "rightOperand" : {
-                            "type" : "policies.canMoveInDirection",
-                            "values" : {
-                              "direction" : 2
-                            }
-                          }
-                        }
-                      } ]
-                    }
-                  } ]
-                }
-              }
-            }
-          } ],
-          "action" : 2
-        }
-      },
-      "weight" : 0.4359656559835563
-    },
-    "output" : {
-      "size" : 19
-    },
-    "fitness" : [ -19.0 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 3, 9 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover", "subtree-mutation", "array-reorder-mutation", "random-reset-mutation", "gaussian-mutation" ],
-        "changed-features" : [ "policy", "weight" ]
-      }
-    } ]
   } ],
   "steps" : [ ],
   "ranks" : [ {
@@ -1522,13 +1510,10 @@
     "members" : [ 48 ]
   }, {
     "number" : 1,
-    "members" : [ 40 ]
+    "members" : [ 19, 13, 12, 14, 37, 38, 39, 40, 44 ]
   }, {
     "number" : 2,
-    "members" : [ 19, 13, 12, 14, 37, 43, 44 ]
-  }, {
-    "number" : 3,
-    "members" : [ 23, 17, 47 ]
+    "members" : [ 23, 17 ]
   } ],
   "bestSoFar" : 48,
   "metrics" : {

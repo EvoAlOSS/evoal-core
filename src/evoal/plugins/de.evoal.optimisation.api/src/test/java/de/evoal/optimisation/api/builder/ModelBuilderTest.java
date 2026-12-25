@@ -2,7 +2,9 @@ package de.evoal.optimisation.api.builder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
@@ -468,6 +470,242 @@ public class ModelBuilderTest {
             Assertions.assertEquals(expected, subtypes);
             Assertions.assertTrue(hasOptionalFeatures);
             Assertions.assertEquals(ModelTypes.UNBOUNDED, maximumDepthOfPlus);
+        }
+    }
+
+    @Nested
+    @DisplayName("given grow models of recursive expressions")
+    class GrowRoots {
+        private static final Set<String> FUNCTIONS = Set.of("plus", "negation");
+
+        private EClass expression;
+
+        private ModelTypes types;
+
+        @Test
+        public void aDepthLimitOfZeroKeepsATerminalRoot() {
+            // when
+            final List<EObject> models = models(new TreeMethod.Grow(0), BuildSettings.NO_SIZE_LIMIT, 43);
+
+            // then
+            for(final EObject model : models) {
+                final int size = objectsOf(model).size();
+                Assertions.assertEquals(1, size);
+            }
+        }
+
+        @Test
+        public void aSizeLimitThatNoFunctionFitsKeepsATerminalRoot() {
+            // when
+            final List<EObject> models = models(new TreeMethod.Grow(4), 1, 47);
+
+            // then
+            for(final EObject model : models) {
+                final int size = objectsOf(model).size();
+                Assertions.assertEquals(1, size);
+            }
+        }
+
+        @Test
+        public void aSubtreeAtDepthZeroCanBeATerminal() {
+            // given
+            final TreeMethod.Plan plan = new TreeMethod.Plan(TreeMethod.Shape.GROW, 4);
+            final ModelBuilder builder = builder(types, new TreeMethod.Grow(4), BuildSettings.NO_SIZE_LIMIT, 0.5, 53);
+
+            // when
+            final List<EObject> subtrees = new ArrayList<>();
+            for(int i = 0; i < MODELS; i++) {
+                final EObject subtree = builder.build(expression, 0, plan, BuildSettings.NO_SIZE_LIMIT);
+                subtrees.add(subtree);
+            }
+
+            // then
+            final boolean hasTerminals = subtrees.stream()
+                                                 .anyMatch(subtree -> subtree.eContents().isEmpty());
+            Assertions.assertTrue(hasTerminals);
+        }
+
+        @BeforeEach
+        public void loadTypes() {
+            final DefinitionModule negation =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/negation.dl");
+            final ClassDefinition negationType = typeOf(negation, "negation");
+            final ClassDefinition superType = negationType.getSuperType();
+            expression = provider.toEClass(superType);
+            final List<EClass> roots = List.of(expression);
+            types = new ModelTypes(source, values, roots);
+        }
+
+        private List<EObject> models(final TreeMethod method, final long maximumSize, final long seed) {
+            final ModelBuilder builder = builder(types, method, maximumSize, 0.5, seed);
+            final List<EObject> models = new ArrayList<>();
+            for(int i = 0; i < MODELS; i++) {
+                final EObject model = builder.build(expression, i);
+                models.add(model);
+            }
+
+            return models;
+        }
+
+        @Test
+        public void rampedHalfAndHalfGrowsAFunctionAtTheRoot() {
+            // given
+            final TreeMethod method = new TreeMethod.RampedHalfAndHalf(1, 3);
+
+            // when
+            final List<EObject> models = models(method, BuildSettings.NO_SIZE_LIMIT, 59);
+
+            // then
+            for(int i = 1; i < MODELS; i += 2) {
+                final EObject model = models.get(i);
+                final String root = model.eClass().getName();
+                Assertions.assertTrue(FUNCTIONS.contains(root), "grow model " + i + " has the root " + root);
+            }
+        }
+
+        @Test
+        public void theRootOfAGrowModelIsAFunction() {
+            // when
+            final List<EObject> models = models(new TreeMethod.Grow(4), BuildSettings.NO_SIZE_LIMIT, 41);
+
+            // then
+            final Set<String> roots = models.stream()
+                                            .map(EObject::eClass)
+                                            .map(EClass::getName)
+                                            .collect(Collectors.toSet());
+            Assertions.assertEquals(FUNCTIONS, roots);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a place of recursive expressions deeper than the depth limit")
+    class DeepPlace {
+        private static final String EXPRESSIONS = "de.evoal.optimisation.test.models.expressions.";
+
+        private static final TreeMethod.Plan PLAN = new TreeMethod.Plan(TreeMethod.Shape.GROW, 4);
+
+        private EClass expression;
+
+        private ModelTypes types;
+
+        @Test
+        public void aSingleSmallestClassTakesNoRandomNumber() {
+            // given: only the constant has the smallest minimal depth
+            final SubtypeWeights weights = weights(EXPRESSIONS + "labelled", 0.0, EXPRESSIONS + "variable", 0.0);
+
+            // when
+            final int numbersOfTheFallback = randomNumbersOf(weights, 5);
+            final int numbersOfTheOnlyFittingClass = randomNumbersOf(weights, 4);
+
+            // then
+            Assertions.assertEquals(numbersOfTheOnlyFittingClass, numbersOfTheFallback);
+        }
+
+        private ModelBuilder builder(final SubtypeWeights weights, final RandomGenerator random) {
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(4), BuildSettings.NO_SIZE_LIMIT, 0.5,
+                                                             weights);
+
+            return new ModelBuilder(types, values, settings, random);
+        }
+
+        /**
+         * @return The classes of the trees built at depth 5, one tree per draw.
+         */
+        private List<String> classesAtDepthFive(final SubtypeWeights weights, final long seed) {
+            final RandomGenerator random = randomness(seed);
+            final ModelBuilder builder = builder(weights, random);
+            final List<String> classes = new ArrayList<>();
+            for(int i = 0; i < MODELS; i++) {
+                final EObject tree = builder.build(expression, 5, PLAN, BuildSettings.NO_SIZE_LIMIT);
+                final String name = tree.eClass().getName();
+                classes.add(name);
+            }
+
+            return classes;
+        }
+
+        @Test
+        public void everyClassOfTheSmallestMinimalDepthIsDrawn() {
+            // when
+            final List<String> classes = classesAtDepthFive(SubtypeWeights.NONE, 67);
+
+            // then
+            final Set<String> drawn = Set.copyOf(classes);
+            final Set<String> terminals = Set.of("constant", "labelled", "variable");
+            Assertions.assertEquals(terminals, drawn);
+        }
+
+        @BeforeEach
+        public void loadTypes() {
+            final DefinitionModule negation =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/negation.dl");
+            final ClassDefinition negationType = typeOf(negation, "negation");
+            final ClassDefinition superType = negationType.getSuperType();
+            expression = provider.toEClass(superType);
+            final List<EClass> roots = List.of(expression);
+            types = new ModelTypes(source, values, roots);
+        }
+
+        /**
+         * @return The number of random numbers that a tree of the plan takes at the depth.
+         */
+        private int randomNumbersOf(final SubtypeWeights weights, final int depth) {
+            final RandomGenerator seeded = randomness(61);
+            final CountingRandomness random = new CountingRandomness(seeded);
+            final ModelBuilder builder = builder(weights, random);
+            builder.build(expression, depth, PLAN, BuildSettings.NO_SIZE_LIMIT);
+
+            return random.count();
+        }
+
+        @Test
+        public void theWeightsChooseAmongTheSmallestClasses() {
+            // given
+            final SubtypeWeights weights = weights(EXPRESSIONS + "constant", 3.0, EXPRESSIONS + "variable", 0.0);
+
+            // when
+            final List<String> classes = classesAtDepthFive(weights, 71);
+
+            // then: constant 3 against labelled 1, variable never
+            final long constants = classes.stream()
+                                          .filter("constant"::equals)
+                                          .count();
+            final boolean hasVariables = classes.contains("variable");
+            assertBinomial(constants, MODELS, 0.75, "constants");
+            Assertions.assertFalse(hasVariables);
+        }
+
+        private static SubtypeWeights weights(final String firstName, final double firstWeight,
+                                              final String secondName, final double secondWeight) {
+            final List<String> names = List.of(firstName, secondName);
+            final List<Double> weights = List.of(firstWeight, secondWeight);
+
+            return SubtypeWeights.of(names, weights);
+        }
+    }
+
+    /**
+     * Counts the random numbers that the builder takes: every draw of the default methods of
+     *   {@link RandomGenerator} goes through {@link #nextLong()}.
+     */
+    private static final class CountingRandomness implements RandomGenerator {
+        private int count;
+
+        private final RandomGenerator randomness;
+
+        private CountingRandomness(final RandomGenerator randomness) {
+            this.randomness = randomness;
+        }
+
+        private int count() {
+            return count;
+        }
+
+        @Override
+        public long nextLong() {
+            count++;
+
+            return randomness.nextLong();
         }
     }
 

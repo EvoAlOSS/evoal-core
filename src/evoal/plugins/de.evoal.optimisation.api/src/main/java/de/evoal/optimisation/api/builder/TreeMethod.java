@@ -31,12 +31,17 @@ public sealed interface TreeMethod {
     enum Shape {
         /**
          * As long as the depth limit can be reached, only objects that can reach it are chosen,
-         *   optional containments are set and arrays get at least one element.
+         *   optional containments are set and arrays get at least one element. The size limit is
+         *   spent depth first from left to right, so a full tree that the size limit cuts has a deep
+         *   first branch and short later ones.
          */
         FULL,
 
         /**
-         * Every object that fits the depth limit may be chosen, so branches may end early.
+         * Every object that fits the depth limit may be chosen, so branches may end early. The
+         *   root of a model is, with a depth limit of at least 1, an object whose minimal tree has a
+         *   depth of at least 1 if one fits the size limit, a function in genetic programming (Koza
+         *   1990, sec. 3.3, p. 10).
          */
         GROW
     }
@@ -79,7 +84,9 @@ public sealed interface TreeMethod {
     }
 
     /**
-     * Grow with a fixed depth limit.
+     * Grow with a fixed depth limit. With a depth limit of at least 1, the root of a model is no
+     *   single terminal if a class with a containment fits the size limit (Koza 1990, sec. 3.3,
+     *   p. 10).
      *
      * @param maximumDepth The depth limit of the trees.
      */
@@ -104,7 +111,8 @@ public sealed interface TreeMethod {
      * Ramped half-and-half (Koza 1992): the depth limits from {@code minimumDepth} to
      *   {@code maximumDepth} are used in turn, each for one full and one grow tree. Candidate
      *   {@code i} has the depth limit {@code minimumDepth + (i / 2) mod (maximumDepth -
-     *   minimumDepth + 1)}. Even candidates are full, odd ones grow.
+     *   minimumDepth + 1)}. Even candidates are full, odd ones grow. A grow tree can stay below its
+     *   depth limit, so the smallest depth limit is no smallest depth of the trees.
      *
      * @param minimumDepth The smallest depth limit.
      * @param maximumDepth The largest depth limit.

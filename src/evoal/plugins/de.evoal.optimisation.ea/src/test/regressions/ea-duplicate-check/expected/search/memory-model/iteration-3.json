@@ -2,204 +2,6 @@
   "formatVersion" : "2027.4.0",
   "number" : 3,
   "individuals" : [ {
-    "id" : 53,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 30 ]
-    } ]
-  }, {
-    "id" : 54,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.negation",
-            "values" : {
-              "operand" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 6
-    },
-    "fitness" : [ -6.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 47 ]
-    } ]
-  }, {
-    "id" : 55,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 46 ]
-    } ]
-  }, {
-    "id" : 56,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 30 ]
-    } ]
-  }, {
     "id" : 57,
     "input" : {
       "term" : {
@@ -211,7 +13,7 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
@@ -234,7 +36,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -248,7 +50,7 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 46 ]
+      "targets" : [ 56 ]
     } ]
   }, {
     "id" : 58,
@@ -262,13 +64,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
@@ -299,7 +101,7 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 43 ]
+      "targets" : [ 56 ]
     } ]
   }, {
     "id" : 59,
@@ -313,13 +115,64 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
                   "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 52 ]
+    } ]
+  }, {
+    "id" : 60,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
                 }
               }
             }
@@ -350,52 +203,7 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 43 ]
-    } ]
-  }, {
-    "id" : 60,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.negation",
-            "values" : {
-              "operand" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 6
-    },
-    "fitness" : [ -6.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 32 ]
+      "targets" : [ 31 ]
     } ]
   }, {
     "id" : 61,
@@ -409,13 +217,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -427,6 +235,57 @@
                 "type" : "terms.variable",
                 "values" : {
                   "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 35 ]
+    } ]
+  }, {
+    "id" : 62,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
                 }
               },
               "right" : {
@@ -446,52 +305,7 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 53 ]
-    } ]
-  }, {
-    "id" : 62,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.negation",
-            "values" : {
-              "operand" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 6
-    },
-    "fitness" : [ -6.0 ],
-    "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 54 ]
+      "targets" : [ 52 ]
     } ]
   }, {
     "id" : 63,
@@ -511,7 +325,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
@@ -522,13 +336,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -536,16 +350,13 @@
         }
       }
     },
-    "output" : { },
-    "fitness" : [ ],
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 55, 53 ],
-      "partner" : 64,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
+      "kind" : "identity",
+      "targets" : [ 34 ]
     } ]
   }, {
     "id" : 64,
@@ -559,67 +370,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : { },
-    "fitness" : [ ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 53, 55 ],
-      "partner" : 63,
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ]
-      }
-    } ]
-  }, {
-    "id" : 65,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -650,7 +407,61 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 55 ]
+      "targets" : [ 35 ]
+    } ]
+  }, {
+    "id" : 65,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 57 ],
+      "partner" : 66,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "term" ]
+      }
     } ]
   }, {
     "id" : 66,
@@ -695,13 +506,16 @@
         }
       }
     },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
+    "output" : { },
+    "fitness" : [ ],
     "relationships" : [ {
-      "kind" : "identity",
-      "targets" : [ 58 ]
+      "kind" : "recombination",
+      "targets" : [ 57 ],
+      "partner" : 65,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "term" ]
+      }
     } ]
   }, {
     "id" : 67,
@@ -710,12 +524,18 @@
         "type" : "terms.conjunction",
         "values" : {
           "left" : {
-            "type" : "terms.negation",
+            "type" : "terms.conjunction",
             "values" : {
-              "operand" : {
+              "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
                 }
               }
             }
@@ -732,7 +552,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
@@ -744,7 +564,7 @@
     "fitness" : [ ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 58, 60 ],
+      "targets" : [ 59, 60 ],
       "partner" : 68,
       "properties" : {
         "operators" : [ "subtree-crossover" ],
@@ -763,7 +583,7 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
@@ -786,7 +606,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -798,7 +618,7 @@
     "fitness" : [ ],
     "relationships" : [ {
       "kind" : "recombination",
-      "targets" : [ 60, 58 ],
+      "targets" : [ 60, 59 ],
       "partner" : 67,
       "properties" : {
         "operators" : [ "subtree-crossover" ],
@@ -817,13 +637,13 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               },
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -854,7 +674,7 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "identity",
-      "targets" : [ 55 ]
+      "targets" : [ 61 ]
     } ]
   }, {
     "id" : 70,
@@ -868,7 +688,166 @@
               "left" : {
                 "type" : "terms.variable",
                 "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 59 ]
+    } ]
+  }, {
+    "id" : 71,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
                   "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 63, 61 ],
+      "partner" : 72,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "term" ]
+      }
+    } ]
+  }, {
+    "id" : 72,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.variable",
+            "values" : {
+              "index" : 0
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 61, 63 ],
+      "partner" : 71,
+      "properties" : {
+        "operators" : [ "subtree-crossover" ],
+        "changed-features" : [ "term" ]
+      }
+    } ]
+  }, {
+    "id" : 73,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
                 }
               },
               "right" : {
@@ -891,7 +870,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -912,158 +891,6 @@
       }
     } ]
   }, {
-    "id" : 71,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.negation",
-            "values" : {
-              "operand" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : { },
-    "fitness" : [ ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 67 ],
-      "properties" : {
-        "operators" : [ "random-reset-mutation" ],
-        "changed-features" : [ "term" ]
-      }
-    } ]
-  }, {
-    "id" : 72,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
-    "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 68 ],
-      "properties" : {
-        "operators" : [ "random-reset-mutation" ],
-        "changed-features" : [ "term" ]
-      }
-    } ]
-  }, {
-    "id" : 73,
-    "input" : {
-      "term" : {
-        "type" : "terms.conjunction",
-        "values" : {
-          "left" : {
-            "type" : "terms.conjunction",
-            "values" : {
-              "left" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              },
-              "right" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 0
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "terms.negation",
-            "values" : {
-              "operand" : {
-                "type" : "terms.variable",
-                "values" : {
-                  "index" : 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 6
-    },
-    "fitness" : [ -6.0 ],
-    "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 53, 54 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover" ],
-        "changed-features" : [ "term" ],
-        "attempts" : 2
-      }
-    } ]
-  }, {
     "id" : 74,
     "input" : {
       "term" : {
@@ -1081,7 +908,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -1098,7 +925,7 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 0
+                  "index" : 1
                 }
               }
             }
@@ -1106,17 +933,14 @@
         }
       }
     },
-    "output" : {
-      "size" : 7
-    },
-    "fitness" : [ -7.0 ],
+    "output" : { },
+    "fitness" : [ ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 54, 53 ],
+      "kind" : "mutation",
+      "targets" : [ 66 ],
       "properties" : {
-        "operators" : [ "subtree-crossover", "subtree-mutation" ],
-        "changed-features" : [ "term" ],
-        "attempts" : 2
+        "operators" : [ "random-reset-mutation" ],
+        "changed-features" : [ "term" ]
       }
     } ]
   }, {
@@ -1135,9 +959,117 @@
                 }
               },
               "right" : {
+                "type" : "terms.conjunction",
+                "values" : {
+                  "left" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "terms.variable",
+                    "values" : {
+                      "index" : 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
                 "type" : "terms.variable",
                 "values" : {
                   "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : { },
+    "fitness" : [ ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 71 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation" ],
+        "changed-features" : [ "term" ]
+      }
+    } ]
+  }, {
+    "id" : 76,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.variable",
+            "values" : {
+              "index" : 0
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 5
+    },
+    "fitness" : [ -5.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 72 ],
+      "properties" : {
+        "operators" : [ "subtree-mutation" ],
+        "changed-features" : [ "term" ]
+      }
+    } ]
+  }, {
+    "id" : 77,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
                 }
               }
             }
@@ -1168,15 +1100,116 @@
     "fitness" : [ -7.0 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 55 ],
+      "targets" : [ 57 ],
       "properties" : {
-        "operators" : [ "subtree-mutation" ],
+        "operators" : [ "random-reset-mutation" ],
+        "changed-features" : [ "term" ],
+        "attempts" : 2
+      }
+    } ]
+  }, {
+    "id" : 78,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 59, 60 ],
+      "properties" : {
+        "operators" : [ "subtree-crossover", "subtree-mutation" ],
         "changed-features" : [ "term" ],
         "attempts" : 5
       }
     } ]
   }, {
-    "id" : 76,
+    "id" : 79,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.variable",
+            "values" : {
+              "index" : 1
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 5
+    },
+    "fitness" : [ -5.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 60, 59 ],
+      "properties" : {
+        "operators" : [ "subtree-crossover", "subtree-mutation" ],
+        "changed-features" : [ "term" ],
+        "attempts" : 6
+      }
+    } ]
+  }, {
+    "id" : 80,
     "input" : {
       "term" : {
         "type" : "terms.negation",
@@ -1207,15 +1240,94 @@
     "fitness" : [ -4.0 ],
     "relationships" : [ {
       "kind" : "mutation",
-      "targets" : [ 53 ],
+      "targets" : [ 61 ],
       "properties" : {
         "operators" : [ "subtree-mutation" ],
+        "changed-features" : [ "term" ],
+        "attempts" : 5
+      }
+    } ]
+  }, {
+    "id" : 81,
+    "input" : {
+      "term" : {
+        "type" : "terms.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "terms.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 1
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 7
+    },
+    "fitness" : [ -7.0 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 59 ],
+      "properties" : {
+        "operators" : [ "random-reset-mutation" ],
         "changed-features" : [ "term" ],
         "attempts" : 3
       }
     } ]
   }, {
-    "id" : 77,
+    "id" : 82,
+    "input" : {
+      "term" : {
+        "type" : "terms.variable",
+        "values" : {
+          "index" : 0
+        }
+      }
+    },
+    "output" : {
+      "size" : 1
+    },
+    "fitness" : [ -1.0 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 63, 61 ],
+      "properties" : {
+        "operators" : [ "subtree-crossover", "random-reset-mutation" ],
+        "changed-features" : [ "term" ],
+        "attempts" : 8
+      }
+    } ]
+  }, {
+    "id" : 83,
     "input" : {
       "term" : {
         "type" : "terms.conjunction",
@@ -1262,16 +1374,11 @@
     },
     "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "mutation",
-      "targets" : [ 58 ],
-      "properties" : {
-        "operators" : [ "random-reset-mutation" ],
-        "changed-features" : [ "term" ],
-        "attempts" : 4
-      }
+      "kind" : "identity",
+      "targets" : [ 33 ]
     } ]
   }, {
-    "id" : 78,
+    "id" : 84,
     "input" : {
       "term" : {
         "type" : "terms.conjunction",
@@ -1288,64 +1395,70 @@
               "right" : {
                 "type" : "terms.variable",
                 "values" : {
-                  "index" : 1
+                  "index" : 0
                 }
               }
             }
           },
           "right" : {
-            "type" : "terms.variable",
+            "type" : "terms.conjunction",
             "values" : {
-              "index" : 1
+              "left" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              },
+              "right" : {
+                "type" : "terms.variable",
+                "values" : {
+                  "index" : 0
+                }
+              }
             }
           }
         }
       }
     },
     "output" : {
-      "size" : 5
+      "size" : 7
     },
-    "fitness" : [ -5.0 ],
+    "fitness" : [ -7.0 ],
     "relationships" : [ {
-      "kind" : "recombination",
-      "targets" : [ 58, 60 ],
-      "properties" : {
-        "operators" : [ "subtree-crossover", "subtree-mutation" ],
-        "changed-features" : [ "term" ],
-        "attempts" : 3
-      }
+      "kind" : "identity",
+      "targets" : [ 39 ]
     } ]
   } ],
   "steps" : [ {
     "kind" : "unordered",
     "description" : "Selection: select 8 parents by tournament-selection",
-    "individuals" : [ 53, 54, 55, 56, 57, 58, 59, 60 ]
+    "individuals" : [ 57, 58, 59, 60, 61, 62, 63, 64 ]
   }, {
     "kind" : "unordered",
     "description" : "Adaption: recombine 4 pairs",
-    "individuals" : [ 61, 62, 63, 64, 65, 66, 67, 68 ]
+    "individuals" : [ 65, 66, 67, 68, 69, 70, 71, 72 ]
   }, {
     "kind" : "unordered",
     "description" : "Adaption: mutate 8 children",
-    "individuals" : [ 61, 62, 69, 64, 70, 66, 71, 72 ]
+    "individuals" : [ 73, 74, 67, 68, 69, 70, 75, 76 ]
   }, {
     "kind" : "unordered",
-    "description" : "Check: maximum-depth (resample): 0 of 8 candidates failed, duplicate-check (resample): 6 of 8 candidates failed",
-    "individuals" : [ 73, 74, 75, 76, 70, 77, 78, 72 ]
+    "description" : "Check: maximum-depth (resample): 1 of 8 candidates failed, duplicate-check (resample): 6 of 8 candidates failed",
+    "individuals" : [ 73, 77, 78, 79, 80, 81, 82, 76 ]
   }, {
     "kind" : "unordered",
     "description" : "FitnessCalculation: evaluate the candidates",
-    "individuals" : [ 73, 74, 75, 76, 70, 77, 78, 72 ]
+    "individuals" : [ 73, 77, 78, 79, 80, 81, 82, 76 ]
   }, {
     "kind" : "unordered",
     "description" : "Acceptance: plus-replacement by elite-selection",
-    "individuals" : [ 53, 55, 58, 74, 75, 70, 77, 72 ]
+    "individuals" : [ 60, 83, 63, 61, 84, 59, 57, 73 ]
   } ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 53, 55, 58, 74, 75, 70, 77, 72 ]
+    "members" : [ 60, 83, 63, 61, 84, 59, 57, 73 ]
   } ],
-  "bestSoFar" : 4,
+  "bestSoFar" : 3,
   "metrics" : {
     "evaluations.real" : 32,
     "evaluations.surrogate" : 0

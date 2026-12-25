@@ -82,9 +82,9 @@ Koza's 90/10 rule, Poli, Langdon and McPhee 2008, sec. 2.4):
 
 | Operator | What it does |
 |---|---|
-| `'subtree-crossover'` | exchanges a subtree of every model between the two children. Each node fits the place of the other (Montana's strong typing, extended to subtypes), roots are not exchanged and element counts stay. The operator has no `method` and keeps no limit |
-| `'subtree-mutation' { method }` | replaces a node (the root included) by a new tree of its place's type. The depth limit of `method` counts from the root, its `'maximum-size'` limits the whole model, and its `'nesting-limits'` also count the objects above the node. The node is chosen among those whose place can take a tree within the nesting limits |
-| `'array-size-mutation' { method }` | one resizable array per model gets one element more or less within its multiplicity. `method` builds new objects. An array that can take no further object within the `'nesting-limits'` of the `method` only loses one, as an array at its maximum, and is not chosen at its minimum |
+| `'subtree-crossover'` | exchanges a subtree of every model between the two children. Each node fits the place of the other (Montana's strong typing, extended to subtypes, the place of a root is the root type of the model). Every node may be exchanged, the roots included (Koza 1990, sec. 3.5.2, p. 13), and the exchange of the two roots gives copies of the parents. Element counts stay. The operator has no `method` and keeps no limit |
+| `'subtree-mutation' { method }` | replaces a node (the root included) by a new tree of its place's type. The depth limit of `method` counts from the root, its `'maximum-size'` limits the whole model, and its `'nesting-limits'` also count the objects above the node. A node deeper than the depth limit gets a single object of a class of the smallest minimal depth, drawn by the weights. The node is chosen among those whose place can take a tree within the nesting limits |
+| `'array-size-mutation' { method }` | one resizable array per model gets one element more or less within its multiplicity. `method` builds new objects, its depth limit counting from the root, so a new element deeper than the limit is a single object of a class of the smallest minimal depth, drawn by the weights. An array that can take no further object within the `'nesting-limits'` of the `method` only loses one, as an array at its maximum, and is not chosen at its minimum |
 | `'array-reorder-mutation'` | swaps two elements of one array per model |
 
 The structural mutations change every model once and have no `'gene-probability'`
@@ -395,10 +395,14 @@ The surrogate plugins have examples that search on a trained model with the EA
   and the defaults of the DL.
 - `ModelOperatorsTest`: the value mutations on models (only their attributes, the binomial
   number of changed values, boundaries, the ordinal enum), subtree crossover (fitting places,
-  no object lost), subtree mutation (depth limit, root included, nesting limits below counted
-  objects), array size (also with a used-up nesting limit) and reorder, the
-  90/10 node choice and the `PolicyRotation` plugin operator; `ModelVariationTest`: a model
-  and a double chromosome in the `Variation`.
+  no object and no entry of both children together lost, the root of one child exchanged with a
+  fitting node, a single-node root counted as a leaf and a root with children as an inner node by
+  the node selection, two roots that are contained nowhere as the only pair with a root, which
+  gives copies of the parents), subtree mutation (depth limit, root included, nesting limits
+  below counted objects), array size (a new element deeper than the depth limit drawn among the
+  smallest classes, also with a used-up nesting limit) and reorder, the 90/10 node choice and the
+  `PolicyRotation` plugin operator. `ModelVariationTest`: a model and a double chromosome in the
+  `Variation`.
 - `DataReferenceOperatorsTest`: every operator on models that refer to data of the problem (`@OneOf`) keeps
   the numbers within the boundaries of their object (`@WithinBoundariesOf`), also a crossover between
   comparisons of different signals. `DependentValuesTest`: the three literals of `'dependent-values'`,

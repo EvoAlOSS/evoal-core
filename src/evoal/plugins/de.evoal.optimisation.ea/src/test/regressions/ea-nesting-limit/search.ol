@@ -22,8 +22,8 @@ module 'search' {
     }
 
     configure 'evolutionary-algorithm' for 'formulas' {
-        'size-of-population' := 8;
-        'number-of-offspring' := 8;
+        'size-of-population' := 12;
+        'number-of-offspring' := 12;
         'initialisation' := 'random-population' {
             method := 'ramped-half-and-half' {
                 'minimum-depth' := 2;
@@ -55,7 +55,7 @@ module 'search' {
             ];
         };
         replacement := 'plus-replacement' {
-            selection := 'elite-selection' { count := 8; rest := 'random-selection' {}; };
+            selection := 'elite-selection' { count := 12; rest := 'random-selection' {}; };
         };
         'comparator' := 'numeric-comparator' {};
         'optimisation-function' := 'model-measures' { model := data 'formula'; size := data 'size'; };

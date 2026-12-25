@@ -15,8 +15,10 @@ import org.eclipse.emf.ecore.EReference;
  *   {@link ModelBuilder#minimal minimal builder} and keeps the rest of the model. The repair is EvoAl's
  *   own: the literature on size and depth limits returns a parent, gives the offspring the worst fitness
  *   or retries the operation (Poli, Langdon and McPhee 2008, sec. 11.3.2), and no source repairs a
- *   nesting limit. Apart from the attribute values of the new objects, which the builder draws, the
- *   repair is deterministic.
+ *   nesting limit. Apart from the new objects, which the builder draws, the repair is deterministic:
+ *   the class of a minimal subtree is drawn by the default weights among the smallest classes of its
+ *   place that fit the depth limit (those of the smallest minimal depth if none fits it), and its
+ *   attribute values are drawn.
  */
 public final class LimitRepairs {
     /**

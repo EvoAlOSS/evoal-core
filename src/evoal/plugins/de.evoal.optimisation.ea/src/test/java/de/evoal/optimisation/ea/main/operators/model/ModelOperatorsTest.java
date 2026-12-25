@@ -126,6 +126,81 @@ public class ModelOperatorsTest {
         private final List<EObject> models = space.models(new TreeMethod.RampedHalfAndHalf(5, 5), null, MODELS, 1);
 
         @Test
+        public void aPluginOperatorRotatesAllDirectionsTogether() {
+            // given: the DL type of the plugin operator
+            final DefinitionModule rotation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation.dl");
+            Assertions.assertEquals("policy-rotation", rotation.getTypes().getFirst().getName());
+
+            final MutationOperator mutation = new PolicyRotation(1.0, Set.of("direction", "action"));
+            final RandomGenerator random = ModelSpace.random(8);
+
+            // when / then
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final List<Slot> before = genes.slots(slot -> Set.of("direction", "action").contains(slot.attribute().getName()));
+                final List<Integer> old = before.stream().map(slot -> (Integer) slot.get()).toList();
+                mutation.mutate(genes, 1.0, random);
+                final List<Integer> rotated = genes.slots(slot -> Set.of("direction", "action").contains(slot.attribute().getName()))
+                                                   .stream()
+                                                   .map(slot -> (Integer) slot.get())
+                                                   .toList();
+
+                final int r = Math.floorMod(rotated.getFirst() - old.getFirst(), 4);
+                Assertions.assertTrue(1 <= r && r <= 3);
+                for(int i = 0; i < old.size(); ++i) {
+                    Assertions.assertEquals((old.get(i) + r) % 4, rotated.get(i));
+                }
+            }
+            Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
+        }
+
+        @Test
+        public void arrayReorderSwapsTwoElements() {
+            // given
+            final ArrayReorderMutation mutation = new ArrayReorderMutation(1.0);
+            final RandomGenerator random = ModelSpace.random(7);
+
+            // when / then
+            int changed = 0;
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final EObject before = EcoreUtil.copy(genes.root(0));
+                mutation.mutate(genes, 1.0, random);
+
+                Assertions.assertEquals(ModelTrees.size(before), ModelTrees.size(genes.root(0)));
+                Assertions.assertEquals(arrayElements(before), arrayElements(genes.root(0)));
+                final boolean hasLongArray = ModelArray.of(before).stream().anyMatch(array -> array.elements().size() >= 2);
+                final boolean isChanged = !EcoreUtil.equals(before, genes.root(0));
+                Assertions.assertTrue(isChanged || !hasLongArray || hasEqualElements(before));
+                changed += isChanged ? 1 : 0;
+            }
+            Assertions.assertTrue(changed > 0);
+        }
+
+        @Test
+        public void arraySizeMutationChangesOneArrayByOneWithinItsMultiplicity() {
+            // given
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, null);
+            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
+            final RandomGenerator random = ModelSpace.random(6);
+
+            // when / then
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final EObject before = EcoreUtil.copy(genes.root(0));
+                mutation.mutate(genes, 1.0, random);
+
+                // every policy has the resizable array of its entries, so every model changes
+                Assertions.assertFalse(EcoreUtil.equals(before, genes.root(0)));
+                Assertions.assertTrue(fitsItsPlaces(genes.root(0)));
+
+                for(final ModelArray array : ModelArray.of(genes.root(0))) {
+                    final EStructuralFeature feature = array.feature();
+                    final int count = array.elements().size();
+                    Assertions.assertTrue(feature.getLowerBound() <= count && count <= feature.getUpperBound(), feature.getName() + " " + count);
+                }
+            }
+            Assertions.assertThrows(InitializationException.class, () -> new ArraySizeMutation(1.0, null).check(chromosome));
+        }
+
+        @Test
         public void aValueMutationNeedsAnAttributeOfItsKind() {
             // then: the policy types have no real attribute, but booleans, ints and an ordinal enum
             Assertions.assertThrows(InitializationException.class, () -> new GaussianMutation(1.0, Double.NaN, 0.1).check(chromosome));
@@ -190,97 +265,10 @@ public class ModelOperatorsTest {
             }
         }
 
-        @Test
-        public void randomResetKeepsTheBoundaries() {
-            // given
-            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0);
-            final RandomGenerator random = ModelSpace.random(4);
+        private static int entriesOf(final EObject policy) {
+            final EStructuralFeature entries = policy.eClass().getEStructuralFeature("entries");
 
-            // when / then
-            for(final ModelGenes genes : genes(chromosome, models)) {
-                mutation.mutate(genes, 1.0, random);
-                for(final Slot slot : genes.slots(slot -> slot.get() instanceof Integer)) {
-                    final int value = (Integer) slot.get();
-                    Assertions.assertTrue(0 <= value && value <= 3, slot.attribute().getName() + " " + value);
-                }
-            }
-        }
-
-        @Test
-        public void subtreeCrossoverExchangesFittingSubtreesAndKeepsTheCounts() {
-            // given
-            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, NodeSelection.UNIFORM);
-            final RandomGenerator random = ModelSpace.random(5);
-            final List<ModelGenes> genes = genes(chromosome, models);
-
-            // when / then
-            int changed = 0;
-            for(int i = 0; i + 1 < genes.size(); i += 2) {
-                final ModelGenes a = genes.get(i);
-                final ModelGenes b = genes.get(i + 1);
-                final int objects = ModelTrees.size(a.root(0)) + ModelTrees.size(b.root(0));
-                final EObject beforeA = EcoreUtil.copy(a.root(0));
-
-                crossover.recombine(a, b, random);
-
-                Assertions.assertTrue(fitsItsPlaces(a.root(0)) && fitsItsPlaces(b.root(0)));
-                Assertions.assertEquals(objects, ModelTrees.size(a.root(0)) + ModelTrees.size(b.root(0)), "no object is lost");
-                Assertions.assertEquals(((List<?>) beforeA.eGet(beforeA.eClass().getEStructuralFeature("entries"))).size(),
-                                        ((List<?>) a.root(0).eGet(a.root(0).eClass().getEStructuralFeature("entries"))).size());
-                changed += EcoreUtil.equals(beforeA, a.root(0)) ? 0 : 1;
-            }
-            Assertions.assertTrue(changed > 0);
-            Assertions.assertDoesNotThrow(() -> crossover.check(chromosome));
-            Assertions.assertThrows(InitializationException.class,
-                                    () -> crossover.check(new DoubleChromosome(List.of(Candidates.real("x")), new double[] {0.0},
-                                                                               new double[] {1.0})));
-        }
-
-        @Test
-        public void arraySizeMutationChangesOneArrayByOneWithinItsMultiplicity() {
-            // given
-            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(5), BuildSettings.NO_SIZE_LIMIT, null);
-            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
-            final RandomGenerator random = ModelSpace.random(6);
-
-            // when / then
-            for(final ModelGenes genes : genes(chromosome, models)) {
-                final EObject before = EcoreUtil.copy(genes.root(0));
-                mutation.mutate(genes, 1.0, random);
-
-                // every policy has the resizable array of its entries, so every model changes
-                Assertions.assertFalse(EcoreUtil.equals(before, genes.root(0)));
-                Assertions.assertTrue(fitsItsPlaces(genes.root(0)));
-
-                for(final ModelArray array : ModelArray.of(genes.root(0))) {
-                    final EStructuralFeature feature = array.feature();
-                    final int count = array.elements().size();
-                    Assertions.assertTrue(feature.getLowerBound() <= count && count <= feature.getUpperBound(), feature.getName() + " " + count);
-                }
-            }
-            Assertions.assertThrows(InitializationException.class, () -> new ArraySizeMutation(1.0, null).check(chromosome));
-        }
-
-        @Test
-        public void arrayReorderSwapsTwoElements() {
-            // given
-            final ArrayReorderMutation mutation = new ArrayReorderMutation(1.0);
-            final RandomGenerator random = ModelSpace.random(7);
-
-            // when / then
-            int changed = 0;
-            for(final ModelGenes genes : genes(chromosome, models)) {
-                final EObject before = EcoreUtil.copy(genes.root(0));
-                mutation.mutate(genes, 1.0, random);
-
-                Assertions.assertEquals(ModelTrees.size(before), ModelTrees.size(genes.root(0)));
-                Assertions.assertEquals(arrayElements(before), arrayElements(genes.root(0)));
-                final boolean hasLongArray = ModelArray.of(before).stream().anyMatch(array -> array.elements().size() >= 2);
-                final boolean isChanged = !EcoreUtil.equals(before, genes.root(0));
-                Assertions.assertTrue(isChanged || !hasLongArray || hasEqualElements(before));
-                changed += isChanged ? 1 : 0;
-            }
-            Assertions.assertTrue(changed > 0);
+            return ((List<?>) policy.eGet(entries)).size();
         }
 
         /**
@@ -305,31 +293,91 @@ public class ModelOperatorsTest {
         }
 
         @Test
-        public void aPluginOperatorRotatesAllDirectionsTogether() {
-            // given: the DL type of the plugin operator
-            final DefinitionModule rotation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation.dl");
-            Assertions.assertEquals("policy-rotation", rotation.getTypes().getFirst().getName());
-
-            final MutationOperator mutation = new PolicyRotation(1.0, Set.of("direction", "action"));
-            final RandomGenerator random = ModelSpace.random(8);
+        public void randomResetKeepsTheBoundaries() {
+            // given
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0);
+            final RandomGenerator random = ModelSpace.random(4);
 
             // when / then
             for(final ModelGenes genes : genes(chromosome, models)) {
-                final List<Slot> before = genes.slots(slot -> Set.of("direction", "action").contains(slot.attribute().getName()));
-                final List<Integer> old = before.stream().map(slot -> (Integer) slot.get()).toList();
                 mutation.mutate(genes, 1.0, random);
-                final List<Integer> rotated = genes.slots(slot -> Set.of("direction", "action").contains(slot.attribute().getName()))
-                                                   .stream()
-                                                   .map(slot -> (Integer) slot.get())
-                                                   .toList();
-
-                final int r = Math.floorMod(rotated.getFirst() - old.getFirst(), 4);
-                Assertions.assertTrue(1 <= r && r <= 3);
-                for(int i = 0; i < old.size(); ++i) {
-                    Assertions.assertEquals((old.get(i) + r) % 4, rotated.get(i));
+                for(final Slot slot : genes.slots(slot -> slot.get() instanceof Integer)) {
+                    final int value = (Integer) slot.get();
+                    Assertions.assertTrue(0 <= value && value <= 3, slot.attribute().getName() + " " + value);
                 }
             }
-            Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
+        }
+
+        @Test
+        public void subtreeCrossoverExchangesFittingSubtreesAndKeepsTheTotalCounts() {
+            // given
+            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, NodeSelection.UNIFORM);
+            final RandomGenerator random = ModelSpace.random(5);
+            final List<ModelGenes> genes = genes(chromosome, models);
+
+            // when / then: the objects and the entries of both children together stay
+            int changed = 0;
+            for(int i = 0; i + 1 < genes.size(); i += 2) {
+                final ModelGenes a = genes.get(i);
+                final ModelGenes b = genes.get(i + 1);
+                final EObject rootOfA = a.root(0);
+                final EObject rootOfB = b.root(0);
+                final int objects = ModelTrees.size(rootOfA) + ModelTrees.size(rootOfB);
+                final int entries = entriesOf(rootOfA) + entriesOf(rootOfB);
+                final EObject beforeA = EcoreUtil.copy(rootOfA);
+
+                crossover.recombine(a, b, random);
+
+                final EObject childA = a.root(0);
+                final EObject childB = b.root(0);
+                final boolean fitTheirPlaces = fitsItsPlaces(childA) && fitsItsPlaces(childB);
+                final int objectsOfTheChildren = ModelTrees.size(childA) + ModelTrees.size(childB);
+                final int entriesOfTheChildren = entriesOf(childA) + entriesOf(childB);
+                Assertions.assertTrue(fitTheirPlaces);
+                Assertions.assertEquals(objects, objectsOfTheChildren, "no object is lost");
+                Assertions.assertEquals(entries, entriesOfTheChildren);
+                changed += EcoreUtil.equals(beforeA, childA) ? 0 : 1;
+            }
+            Assertions.assertTrue(changed > 0);
+            Assertions.assertDoesNotThrow(() -> crossover.check(chromosome));
+            Assertions.assertThrows(InitializationException.class,
+                                    () -> crossover.check(new DoubleChromosome(List.of(Candidates.real("x")), new double[] {0.0},
+                                                                               new double[] {1.0})));
+        }
+
+        @Test
+        public void twoRootsThatAreContainedNowhereFormTheOnlyPairWithARoot() {
+            // given
+            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, NodeSelection.UNIFORM);
+            final RandomGenerator random = ModelSpace.random(7);
+            final List<ModelGenes> genes = genes(chromosome, models);
+
+            // when / then
+            int rootsExchanged = 0;
+            for(int i = 0; i + 1 < genes.size(); i += 2) {
+                final ModelGenes a = genes.get(i);
+                final ModelGenes b = genes.get(i + 1);
+                final EObject rootOfA = a.root(0);
+                final EObject rootOfB = b.root(0);
+                final EObject beforeA = EcoreUtil.copy(rootOfA);
+                final EObject beforeB = EcoreUtil.copy(rootOfB);
+
+                crossover.recombine(a, b, random);
+
+                final EObject childA = a.root(0);
+                final EObject childB = b.root(0);
+                final boolean exchangedA = childA != rootOfA;
+                final boolean exchangedB = childB != rootOfB;
+                Assertions.assertEquals(exchangedA, exchangedB, "a root is exchanged only with the other root");
+                if(exchangedA) {
+                    final boolean childAIsACopyOfB = EcoreUtil.equals(beforeB, childA);
+                    final boolean childBIsACopyOfA = EcoreUtil.equals(beforeA, childB);
+                    Assertions.assertTrue(childAIsACopyOfB, "the children are copies of the parents");
+                    Assertions.assertTrue(childBIsACopyOfA, "the children are copies of the parents");
+                    ++rootsExchanged;
+                }
+            }
+            Assertions.assertTrue(rootsExchanged > 0);
         }
     }
 
@@ -341,6 +389,119 @@ public class ModelOperatorsTest {
         private final ModelChromosome chromosome = space.chromosome(BoundaryHandling.BOUNCE);
 
         private final List<EObject> models = space.models(new TreeMethod.RampedHalfAndHalf(2, 6), null, MODELS, 11);
+
+        @Test
+        public void aNewElementDeeperThanTheDepthLimitIsDrawnAmongTheSmallestClasses() {
+            // given: a new operand at depth 1 does not fit the depth limit 0
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(0), BuildSettings.NO_SIZE_LIMIT, null);
+            final ArraySizeMutation mutation = new ArraySizeMutation(1.0, settings);
+            final RandomGenerator random = ModelSpace.random(18);
+
+            // when
+            final Set<String> newOperands = new HashSet<>();
+            for(int i = 0; i < MODELS; ++i) {
+                final EObject constant = object("constant");
+                final EObject sum = object("sum", constant);
+                final ModelGenes genes = genesOf(sum);
+                mutation.mutate(genes, 1.0, random);
+
+                final EReference operands = (EReference) sum.eClass().getEStructuralFeature("operands");
+                final List<?> elements = (List<?>) genes.root(0).eGet(operands);
+                elements.stream()
+                        .map(EObject.class::cast)
+                        .filter(element -> element != constant)
+                        .map(element -> element.eClass().getName())
+                        .forEach(newOperands::add);
+            }
+
+            // then: constant and variable have the smallest minimal depth 0
+            final Set<String> smallestClasses = Set.of("constant", "variable");
+            Assertions.assertEquals(smallestClasses, newOperands);
+        }
+
+        @Test
+        public void aSingleNodeChildExchangesItsRootWithAFittingNode() {
+            // given
+            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, NodeSelection.UNIFORM);
+            final RandomGenerator random = ModelSpace.random(19);
+
+            for(int i = 0; i < 20; ++i) {
+                final EObject constant = object("constant");
+                final EObject left = object("variable");
+                final EObject right = object("variable");
+                final EObject plus = object("plus", left, right);
+                final ModelGenes a = genesOf(constant);
+                final ModelGenes b = genesOf(plus);
+
+                // when
+                crossover.recombine(a, b, random);
+
+                // then
+                final EObject childA = a.root(0);
+                final EObject childB = b.root(0);
+                final int objects = ModelTrees.size(childA) + ModelTrees.size(childB);
+                final boolean fitTheirPlaces = fitsItsPlaces(childA) && fitsItsPlaces(childB);
+                Assertions.assertNotSame(constant, childA);
+                Assertions.assertEquals(4, objects);
+                Assertions.assertTrue(fitTheirPlaces);
+            }
+        }
+
+        @Test
+        public void aSingleNodeRootIsALeafForTheNodeSelection() {
+            // given: only leaves are chosen
+            final OptionalDouble noInnerNodes = OptionalDouble.of(0.0);
+            final NodeSelection leaves = new NodeSelection(noInnerNodes);
+            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, leaves);
+            final RandomGenerator random = ModelSpace.random(20);
+            final EObject left = object("variable");
+            final EObject right = object("variable");
+            final EObject plus = object("plus", left, right);
+            final EObject constant = object("constant");
+            final ModelGenes a = genesOf(constant);
+            final ModelGenes b = genesOf(plus);
+
+            // when
+            crossover.recombine(a, b, random);
+
+            // then: the root of a is a leaf and exchanged with a leaf of b
+            final EObject childA = a.root(0);
+            final EObject childB = b.root(0);
+            final String classOfTheRootOfA = childA.eClass().getName();
+            final long constants = countOf(childB, "de.evoal.optimisation.ea.test.models.terms.constant");
+            Assertions.assertSame(plus, childB);
+            Assertions.assertEquals("variable", classOfTheRootOfA);
+            Assertions.assertEquals(1, constants);
+        }
+
+        private static long countOf(final EObject root, final String type) {
+            return ModelTrees.objects(root)
+                             .stream()
+                             .filter(object -> type.equals(DynamicEClassProvider.dlTypeOf(object.eClass())))
+                             .count();
+        }
+
+        @Test
+        public void creepChangesTheOrdinalIntegersWithinTheirBoundaries() {
+            // given
+            final CreepMutation mutation = new CreepMutation(1.0, 1.0, 2);
+            final RandomGenerator random = ModelSpace.random(13);
+
+            // when / then
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                mutation.mutate(genes, 1.0, random);
+                chromosome.handleBoundaries(genes, BoundaryHandling.BOUNCE);
+                for(final Slot slot : genes.slots(slot -> "index".equals(slot.attribute().getName()))) {
+                    final int index = (Integer) slot.get();
+                    Assertions.assertTrue(0 <= index && index <= 2, "index " + index);
+                }
+                for(final Slot slot : genes.slots(slot -> "weights".equals(slot.attribute().getName()))) {
+                    // weights are nominal: creep leaves them alone, but they stay within their boundaries
+                    final int weight = (Integer) slot.get();
+                    Assertions.assertTrue(0 <= weight && weight <= 5, "weight " + weight);
+                }
+            }
+        }
 
         @Test
         public void gaussianMutationChangesOnlyTheCardinalRealsWithOneOverN() {
@@ -378,26 +539,104 @@ public class ModelOperatorsTest {
             assertBinomial(changed, trials, expected / trials, "changed reals");
         }
 
-        @Test
-        public void creepChangesTheOrdinalIntegersWithinTheirBoundaries() {
-            // given
-            final CreepMutation mutation = new CreepMutation(1.0, 1.0, 2);
-            final RandomGenerator random = ModelSpace.random(13);
+        private ModelGenes genesOf(final EObject root) {
+            final ModelGenes.Context context = chromosome.context();
 
-            // when / then
-            for(final ModelGenes genes : genes(chromosome, models)) {
-                mutation.mutate(genes, 1.0, random);
-                chromosome.handleBoundaries(genes, BoundaryHandling.BOUNCE);
-                for(final Slot slot : genes.slots(slot -> "index".equals(slot.attribute().getName()))) {
-                    final int index = (Integer) slot.get();
-                    Assertions.assertTrue(0 <= index && index <= 2, "index " + index);
-                }
-                for(final Slot slot : genes.slots(slot -> "weights".equals(slot.attribute().getName()))) {
-                    // weights are nominal: creep leaves them alone, but they stay within their boundaries
-                    final int weight = (Integer) slot.get();
-                    Assertions.assertTrue(0 <= weight && weight <= 5, "weight " + weight);
+            return new ModelGenes(new EObject[] {root}, context);
+        }
+
+        /**
+         * @return An object whose containments hold the children in the order of the class. An array takes
+         *   all remaining children.
+         */
+        private EObject object(final String type, final EObject... children) {
+            final EClass eClass = chromosome.context()
+                                            .types()
+                                            .classes()
+                                            .stream()
+                                            .filter(candidate -> type.equals(candidate.getName()))
+                                            .findFirst()
+                                            .orElseThrow();
+            final EObject object = EcoreUtil.create(eClass);
+            final List<EReference> containments = eClass.getEAllContainments();
+            for(int i = 0; i < children.length; i++) {
+                final int last = containments.size() - 1;
+                final int index = Math.min(i, last);
+                final EReference containment = containments.get(index);
+                if(containment.isMany()) {
+                    @SuppressWarnings("unchecked")
+                    final List<EObject> elements = (List<EObject>) object.eGet(containment);
+                    elements.add(children[i]);
+                } else {
+                    object.eSet(containment, children[i]);
                 }
             }
+
+            return object;
+        }
+
+        @Test
+        public void subtreeCrossoverCanExchangeTheRootOfOneChild() {
+            // given
+            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, NodeSelection.UNIFORM);
+            final RandomGenerator random = ModelSpace.random(21);
+            final List<ModelGenes> genes = genes(chromosome, models);
+            final EClass rootType = chromosome.context().rootTypes().getFirst();
+
+            // when / then
+            int oneRoot = 0;
+            for(int i = 0; i + 1 < genes.size(); i += 2) {
+                final ModelGenes a = genes.get(i);
+                final ModelGenes b = genes.get(i + 1);
+                final EObject rootOfA = a.root(0);
+                final EObject rootOfB = b.root(0);
+                final EObject beforeA = EcoreUtil.copy(rootOfA);
+                final EObject beforeB = EcoreUtil.copy(rootOfB);
+                final int objects = ModelTrees.size(rootOfA) + ModelTrees.size(rootOfB);
+
+                crossover.recombine(a, b, random);
+
+                final EObject childA = a.root(0);
+                final EObject childB = b.root(0);
+                final boolean exchangedA = childA != rootOfA;
+                final boolean exchangedB = childB != rootOfB;
+                final int objectsOfTheChildren = ModelTrees.size(childA) + ModelTrees.size(childB);
+                final boolean fitTheirPlaces = fitsItsPlaces(childA) && fitsItsPlaces(childB);
+                final EClass classOfA = childA.eClass();
+                final EClass classOfB = childB.eClass();
+                final boolean rootsFitTheRootType = rootType.isSuperTypeOf(classOfA)
+                                                    && rootType.isSuperTypeOf(classOfB);
+                Assertions.assertEquals(objects, objectsOfTheChildren, "no object is lost");
+                Assertions.assertTrue(fitTheirPlaces);
+                Assertions.assertTrue(rootsFitTheRootType);
+                if(exchangedA && exchangedB) {
+                    final boolean areCopies = EcoreUtil.equals(beforeB, childA) && EcoreUtil.equals(beforeA, childB);
+                    Assertions.assertTrue(areCopies, "two roots give copies of the parents");
+                } else if(exchangedA || exchangedB) {
+                    ++oneRoot;
+                }
+            }
+            Assertions.assertTrue(oneRoot > 0, "one root");
+        }
+
+        @Test
+        public void subtreeMutationDoesNotCreateTheClassesItsWeightsExclude() {
+            // given
+            final String sum = "de.evoal.optimisation.ea.test.models.terms.sum";
+            final SubtypeWeights weights = SubtypeWeights.of(List.of(sum), List.of(0.0));
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), 40, null, weights);
+            final SubtreeMutation mutation = new SubtreeMutation(1.0, NodeSelection.UNIFORM, settings);
+            final RandomGenerator random = ModelSpace.random(17);
+
+            // when / then: a mutation can remove sums, but never adds one
+            for(final ModelGenes genes : genes(chromosome, models)) {
+                final long before = countOf(genes.root(0), sum);
+                mutation.mutate(genes, 1.0, random);
+
+                Assertions.assertTrue(countOf(genes.root(0), sum) <= before);
+                Assertions.assertTrue(fitsItsPlaces(genes.root(0)));
+            }
+            Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
         }
 
         @Test
@@ -423,30 +662,22 @@ public class ModelOperatorsTest {
         }
 
         @Test
-        public void subtreeMutationDoesNotCreateTheClassesItsWeightsExclude() {
+        public void theGenesAndTheCandidatesShareNoObjects() {
             // given
-            final String sum = "de.evoal.optimisation.ea.test.models.terms.sum";
-            final SubtypeWeights weights = SubtypeWeights.of(List.of(sum), List.of(0.0));
-            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(6), 40, null, weights);
-            final SubtreeMutation mutation = new SubtreeMutation(1.0, NodeSelection.UNIFORM, settings);
-            final RandomGenerator random = ModelSpace.random(17);
+            final EObject model = models.getFirst();
+            final ModelGenes genes = chromosome.encode(space.input(EcoreUtil.copy(model)));
 
-            // when / then: a mutation can remove sums, but never adds one
-            for(final ModelGenes genes : genes(chromosome, models)) {
-                final long before = countOf(genes.root(0), sum);
-                mutation.mutate(genes, 1.0, random);
+            // when
+            new SubtreeMutation(1.0, NodeSelection.UNIFORM, new BuildSettings(new TreeMethod.Full(3), 20, null))
+                    .mutate(genes, 1.0, ModelSpace.random(16));
+            final List<EObject> decoded = new ArrayList<>();
+            final var target = space.space().newEObject();
+            chromosome.decode(genes, target);
+            decoded.add((EObject) target.eGet(space.model()));
 
-                Assertions.assertTrue(countOf(genes.root(0), sum) <= before);
-                Assertions.assertTrue(fitsItsPlaces(genes.root(0)));
-            }
-            Assertions.assertDoesNotThrow(() -> mutation.check(chromosome));
-        }
-
-        private static long countOf(final EObject root, final String type) {
-            return ModelTrees.objects(root)
-                             .stream()
-                             .filter(object -> type.equals(DynamicEClassProvider.dlTypeOf(object.eClass())))
-                             .count();
+            // then
+            Assertions.assertNotSame(genes.root(0), decoded.getFirst());
+            Assertions.assertTrue(EcoreUtil.equals(genes.root(0), decoded.getFirst()));
         }
 
         @Test
@@ -473,22 +704,33 @@ public class ModelOperatorsTest {
         }
 
         @Test
-        public void theGenesAndTheCandidatesShareNoObjects() {
-            // given
-            final EObject model = models.getFirst();
-            final ModelGenes genes = chromosome.encode(space.input(EcoreUtil.copy(model)));
+        public void theNodeSelectionCountsARootWithChildrenAsAnInnerNode() {
+            // given: only inner nodes are chosen, and each child has only its root as inner node
+            final OptionalDouble onlyInnerNodes = OptionalDouble.of(1.0);
+            final NodeSelection innerNodes = new NodeSelection(onlyInnerNodes);
+            final SubtreeCrossover crossover = new SubtreeCrossover(1.0, innerNodes);
+            final RandomGenerator random = ModelSpace.random(22);
+            final EObject constant = object("constant");
+            final EObject firstVariable = object("variable");
+            final EObject rootOfA = object("plus", constant, firstVariable);
+            final EObject secondVariable = object("variable");
+            final EObject thirdVariable = object("variable");
+            final EObject rootOfB = object("plus", secondVariable, thirdVariable);
+            final ModelGenes a = genesOf(rootOfA);
+            final ModelGenes b = genesOf(rootOfB);
+            final EObject beforeA = EcoreUtil.copy(rootOfA);
+            final EObject beforeB = EcoreUtil.copy(rootOfB);
 
             // when
-            new SubtreeMutation(1.0, NodeSelection.UNIFORM, new BuildSettings(new TreeMethod.Full(3), 20, null))
-                    .mutate(genes, 1.0, ModelSpace.random(16));
-            final List<EObject> decoded = new ArrayList<>();
-            final var target = space.space().newEObject();
-            chromosome.decode(genes, target);
-            decoded.add((EObject) target.eGet(space.model()));
+            crossover.recombine(a, b, random);
 
-            // then
-            Assertions.assertNotSame(genes.root(0), decoded.getFirst());
-            Assertions.assertTrue(EcoreUtil.equals(genes.root(0), decoded.getFirst()));
+            // then: the two roots are exchanged
+            final EObject childA = a.root(0);
+            final EObject childB = b.root(0);
+            final boolean childAIsACopyOfB = EcoreUtil.equals(beforeB, childA);
+            final boolean childBIsACopyOfA = EcoreUtil.equals(beforeA, childB);
+            Assertions.assertTrue(childAIsACopyOfB);
+            Assertions.assertTrue(childBIsACopyOfA);
         }
     }
 

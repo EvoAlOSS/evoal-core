@@ -8,6 +8,7 @@ import java.util.random.RandomGenerator;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
@@ -368,6 +369,83 @@ public class LimitRepairsTest {
                     Assertions.assertNotNull(value);
                 }
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given pieces whose smallest class is too deep for the depth limit")
+    class Pieces {
+        private EClass holder;
+
+        private ModelTypes types;
+
+        private EClass classOf(final EClass type, final String name) {
+            return types.concreteSubtypesOf(type)
+                        .stream()
+                        .filter(candidate -> name.equals(candidate.getName()))
+                        .findFirst()
+                        .orElseThrow();
+        }
+
+        /**
+         * @return A holder of a chain, a model of depth 3.
+         */
+        private EObject holderOfAChain() {
+            final EReference part = partOf(holder);
+            final EClass piece = part.getEReferenceType();
+            final EClass chain = classOf(piece, "chain");
+            final EReference next = (EReference) chain.getEStructuralFeature("next");
+            final EClass link = next.getEReferenceType();
+            final EReference end = (EReference) link.getEStructuralFeature("end");
+            final EClass tip = end.getEReferenceType();
+
+            final EObject tipObject = EcoreUtil.create(tip);
+            final EObject linkObject = EcoreUtil.create(link);
+            linkObject.eSet(end, tipObject);
+            final EObject chainObject = EcoreUtil.create(chain);
+            chainObject.eSet(next, linkObject);
+            final EObject model = EcoreUtil.create(holder);
+            model.eSet(part, chainObject);
+
+            return model;
+        }
+
+        @BeforeEach
+        public void loadTypes() {
+            final DefinitionModule module =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/test/models/pieces.dl");
+            final ClassDefinition definition = typeOf(module, "holder");
+            holder = provider.toEClass(definition);
+            final List<EClass> roots = List.of(holder);
+            types = new ModelTypes(source, values, roots);
+        }
+
+        private static EReference partOf(final EClass holder) {
+            return (EReference) holder.getEStructuralFeature("part");
+        }
+
+        @Test
+        public void theDepthRepairDrawsAmongTheSmallestClassesThatFitTheDepthLimit() {
+            // given
+            final ModelBuilder minimal = minimalBuilder(types, 21);
+            final List<String> replacements = new ArrayList<>();
+
+            for(int i = 0; i < MODELS; ++i) {
+                final EObject model = holderOfAChain();
+
+                // when
+                final boolean repaired = LimitRepairs.repairDepth(model, 2, types, minimal);
+
+                // then
+                final EReference part = partOf(holder);
+                final EObject piece = (EObject) model.eGet(part);
+                final String name = piece.eClass().getName();
+                Assertions.assertTrue(repaired);
+                replacements.add(name);
+            }
+
+            final Set<String> drawn = Set.copyOf(replacements);
+            Assertions.assertEquals(Set.of("fan", "other-fan"), drawn);
         }
     }
 

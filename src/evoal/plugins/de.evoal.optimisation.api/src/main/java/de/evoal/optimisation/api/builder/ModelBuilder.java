@@ -1,6 +1,5 @@
 package de.evoal.optimisation.api.builder;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
@@ -43,10 +42,27 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
  * </ul>
  * A class of weight 0 is never created: the builder works with the tables without it
  *   ({@link ModelTypes#withWeights}).
+ * <p>
+ * The root of a model that grow builds with a depth limit of at least 1 ({@link #build(EClass, int)})
+ *   is drawn among the fitting classes whose minimal tree has a depth of at least 1, the functions of
+ *   genetic programming, so the model is no single terminal, as in Koza (1990, sec. 3.3, p. 10). If
+ *   none of them fits the size limit, the root is drawn among all fitting classes. The rule holds only
+ *   for the root of a model: a subtree built for a place of an existing model
+ *   ({@link #build(ModelTypes, EClass, int, Plan, long)}), also at depth 0, may be a single terminal.
+ *   Poli, Langdon and McPhee (2008, Algorithm 2.1, p. 14) let grow choose a terminal root, EvoAl
+ *   follows Koza there.
+ * <p>
  * The size limit is kept by reserving the minimal size of every required object before the
- *   optional ones are drawn. If no subtype fits both limits, the depth limit wins and the
- *   smallest fitting subtype is taken, so the tree may exceed the size limit. The checks of the
- *   run ({@code 'maximum-size'}) catch it.
+ *   optional ones are drawn. If no subtype fits both limits, the depth limit wins: the class is
+ *   drawn among the subtypes of the smallest minimal size that fit the depth limit, or, if none fits
+ *   it, among those of the smallest minimal depth, by the weights as above. A single smallest class
+ *   takes no random number. So the tree may exceed the size limit or the depth limit, and the checks
+ *   of the run ({@code 'maximum-size'}, {@code 'maximum-depth'}) catch it.
+ * <p>
+ * The size budget is spent depth first from left to right: the first containments of an object
+ *   are filled before the later ones. So a full tree that the size limit cuts has a deep first
+ *   branch and short later ones. A size limit of at least 2^(d+1) - 1 keeps the full binary trees
+ *   of depth d complete (63 for depth 5).
  * <p>
  * The {@link NestingLimits} of the settings are never exceeded: they come before the depth limit. The
  *   builder takes the tables of every place ({@link ModelTypes#inside}), which leave out the classes
@@ -104,7 +120,9 @@ public final class ModelBuilder {
     }
 
     /**
-     * Builds the model of a candidate.
+     * Builds the model of a candidate. With grow and a depth limit of at least 1, the root is a
+     *   class whose minimal tree has a depth of at least 1 if one fits the size limit (Koza 1990,
+     *   sec. 3.3, p. 10).
      *
      * @param rootType The type of the root, e.g. the type of the structured data.
      * @param index The number of the candidate in its stream, which selects the plan of the
@@ -114,8 +132,12 @@ public final class ModelBuilder {
     public EObject build(final @NonNull EClass rootType, final int index) {
         final Plan plan = settings.method().planFor(index);
         final long maximumSize = settings.maximumSize();
+        final Budget budget = new Budget(maximumSize);
+        final long freeSize = budget.free();
+        final List<EClass> fitting = fittingSubtypes(types, rootType, 0, plan, freeSize);
+        final List<EClass> candidates = rootCandidatesOf(fitting, plan);
 
-        return build(rootType, 0, plan, maximumSize);
+        return buildFrom(types, candidates, rootType, 0, plan, budget);
     }
 
     /**
@@ -150,12 +172,8 @@ public final class ModelBuilder {
         final Budget budget = new Budget(sizeLimit);
         final long freeSize = budget.free();
         final List<EClass> candidates = fittingSubtypes(place, type, depth, plan, freeSize);
-        final EClass chosen = choose(place, candidates, type, depth, plan);
 
-        final long minimumSize = place.minimumSize(chosen);
-        budget.reserve(minimumSize);
-
-        return buildObject(place, chosen, depth, plan, budget);
+        return buildFrom(place, candidates, type, depth, plan, budget);
     }
 
     /**
@@ -220,11 +238,28 @@ public final class ModelBuilder {
     }
 
     /**
+     * Builds a tree whose root is chosen among the candidates.
+     *
+     * @param place The tables of the place of the root.
+     * @param candidates The classes the root is drawn among, empty for the fallback of {@link #choose}.
+     * @param budget The size budget of the tree, nothing reserved or used yet.
+     */
+    private EObject buildFrom(final ModelTypes place, final List<EClass> candidates, final EClass type,
+                              final int depth, final Plan plan, final Budget budget) {
+        final EClass chosen = choose(place, candidates, type, depth, plan);
+
+        final long minimumSize = place.minimumSize(chosen);
+        budget.reserve(minimumSize);
+
+        return buildObject(place, chosen, depth, plan, budget);
+    }
+
+    /**
      * Builds a tree of the smallest size that fits the depth limit, e.g. to repair a model that
      *   exceeds a limit. The subtype is drawn among the smallest ones that fit the depth limit,
-     *   by the weights of the settings (the default weights for {@link #minimal}, uniformly if
-     *   they are all 1). Only required features get values (with the optional probability 0 of
-     *   {@link #minimal}).
+     *   or among those of the smallest minimal depth if none fits it, by the weights of the
+     *   settings (the default weights for {@link #minimal}, uniformly if they are all 1). Only
+     *   required features get values (with the optional probability 0 of {@link #minimal}).
      *
      * @param type The type of the root of the tree.
      * @param depth The depth of the root of the tree in its model.
@@ -292,36 +327,20 @@ public final class ModelBuilder {
     /**
      * Chooses a class among the candidates, by their weights or uniformly if they all have the
      *   weight 1 by default. Full prefers the candidates that can reach the depth limit, else the
-     *   deepest ones. Without candidate that fits the size limit, the smallest class that fits the
-     *   depth limit is taken.
+     *   deepest ones. Without candidate that fits the size limit, the class is drawn in the same way
+     *   among the smallest classes that fit the depth limit ({@link #smallestClasses}).
      */
     private EClass choose(final ModelTypes place, final List<EClass> candidates, final EClass type, final int depth,
                           final Plan plan) {
         if(candidates.isEmpty()) {
-            return smallestFittingDepth(place, type, depth, plan);
+            final List<EClass> smallest = smallestClasses(place, type, depth, plan);
+
+            return draw(smallest);
         }
 
         final List<EClass> preferred = preferredOf(place, candidates, depth, plan);
-        if(hasSingleChoice(preferred)) {
-            return preferred.getFirst();
-        }
 
-        if(drawsUniformly(preferred)) {
-            final int numberOfPreferred = preferred.size();
-            final int index = randomness.nextInt(numberOfPreferred);
-
-            return preferred.get(index);
-        }
-
-        return chooseByWeight(preferred);
-    }
-
-    /**
-     * @return {@code true} if no weights are configured and every candidate has the default
-     *   weight 1, so the candidates are drawn uniformly as without weights.
-     */
-    private boolean drawsUniformly(final List<EClass> candidates) {
-        return settings.weights().isEmpty() && types.haveUnitDefaultWeights(candidates);
+        return draw(preferred);
     }
 
     /**
@@ -373,6 +392,26 @@ public final class ModelBuilder {
     }
 
     /**
+     * @param choices The classes to draw among, not empty.
+     * @return The only class without a random number, else a class drawn uniformly if no weights are
+     *   configured and the default weights are 1, otherwise by the weights.
+     */
+    private EClass draw(final List<EClass> choices) {
+        if(hasSingleChoice(choices)) {
+            return choices.getFirst();
+        }
+
+        if(drawsUniformly(choices)) {
+            final int numberOfChoices = choices.size();
+            final int index = randomness.nextInt(numberOfChoices);
+
+            return choices.get(index);
+        }
+
+        return chooseByWeight(choices);
+    }
+
+    /**
      * @return A number drawn uniformly from {@code [minimum, maximum]}.
      */
     private int drawCount(final int minimum, final int maximum) {
@@ -418,6 +457,14 @@ public final class ModelBuilder {
      */
     private boolean drawsOptional() {
         return randomness.nextDouble() < settings.optionalProbability();
+    }
+
+    /**
+     * @return {@code true} if no weights are configured and every candidate has the default
+     *   weight 1, so the candidates are drawn uniformly as without weights.
+     */
+    private boolean drawsUniformly(final List<EClass> candidates) {
+        return settings.weights().isEmpty() && types.haveUnitDefaultWeights(candidates);
     }
 
     /**
@@ -480,32 +527,61 @@ public final class ModelBuilder {
     }
 
     /**
-     * @return The concrete subtype of the type with the smallest minimal size among those that
-     *   fit the depth limit, with none the one with the smallest minimal depth.
+     * @return The candidates for the root of a model: with grow and a depth limit of at least 1 those
+     *   whose minimal tree has a depth of at least 1 (Koza 1990, sec. 3.3, p. 10), all candidates if
+     *   there are none or for another plan.
      */
-    private static EClass smallestFittingDepth(final ModelTypes place, final EClass type, final int depth,
-                                               final Plan plan) {
+    private List<EClass> rootCandidatesOf(final List<EClass> candidates, final Plan plan) {
+        final boolean growsBelowRoot = plan.shape() == Shape.GROW && plan.depthLimit() >= 1;
+        if(!growsBelowRoot) {
+            return candidates;
+        }
+
+        final List<EClass> functions = candidates.stream()
+                                                 .filter(candidate -> types.minimumDepth(candidate) >= 1)
+                                                 .toList();
+
+        return functions.isEmpty() ? candidates : functions;
+    }
+
+    /**
+     * @return The concrete subtypes of the type with the smallest minimal size among those that
+     *   fit the depth limit, with none those with the smallest minimal depth, in the order of the
+     *   type tables.
+     * @throws IllegalStateException if the type has no concrete subtype for the place.
+     */
+    private static List<EClass> smallestClasses(final ModelTypes place, final EClass type, final int depth,
+                                                final Plan plan) {
         final int depthLimit = plan.depthLimit();
         final List<EClass> subtypes = place.concreteSubtypesOf(type);
+        if(subtypes.isEmpty()) {
+            final String typeName = type.getName();
+
+            throw new IllegalStateException("The type " + typeName + " has no concrete subtype for the place.");
+        }
+
         final List<EClass> fittingDepth = subtypes.stream()
                                                   .filter(candidate -> place.fitsDepth(candidate, depth, depthLimit))
                                                   .toList();
         if(fittingDepth.isEmpty()) {
-            final Comparator<EClass> byMinimumDepth = Comparator.comparingInt(place::minimumDepth);
-            final String typeName = type.getName();
+            final int smallestDepth = subtypes.stream()
+                                              .mapToInt(place::minimumDepth)
+                                              .min()
+                                              .orElseThrow();
 
             return subtypes.stream()
-                           .min(byMinimumDepth)
-                           .orElseThrow(() -> new IllegalStateException("The type " + typeName
-                                                                        + " has no concrete subtype for the"
-                                                                        + " place."));
+                           .filter(candidate -> place.minimumDepth(candidate) == smallestDepth)
+                           .toList();
         }
 
-        final Comparator<EClass> byMinimumSize = Comparator.comparingLong(place::minimumSize);
+        final long smallestSize = fittingDepth.stream()
+                                              .mapToLong(place::minimumSize)
+                                              .min()
+                                              .orElseThrow();
 
         return fittingDepth.stream()
-                           .min(byMinimumSize)
-                           .orElseThrow();
+                           .filter(candidate -> place.minimumSize(candidate) == smallestSize)
+                           .toList();
     }
 
     /**

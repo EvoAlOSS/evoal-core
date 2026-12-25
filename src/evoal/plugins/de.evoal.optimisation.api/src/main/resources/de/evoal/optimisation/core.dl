@@ -1187,7 +1187,10 @@ module de.evoal.optimisation.core {
     @Literature { keys := ["koza1992genetic", "poli2008field"]; }
     abstract type 'tree-method' {
         /**
-         * The largest number of objects of a model. Without it, the size is not limited.
+         * The largest number of objects of a model. Without it, the size is not limited. The
+         *   size is spent depth first from left to right, so a full tree that the limit cuts has a
+         *   deep first branch and short later ones. A limit of at least 2^(d+1) - 1 keeps the full
+         *   binary trees of depth d complete (63 for depth 5).
          */
         @LowerBoundary { boundary := 1; }
         'maximum-size' : optional integer;
@@ -1295,8 +1298,12 @@ module de.evoal.optimisation.core {
 
     /**
      * Grow: every object, also one that ends a branch early, may be chosen as long as the
-     *   depth limit allows it, so the models vary in size and shape.
+     *   depth limit allows it, so the models vary in size and shape. With a depth limit of at
+     *   least 1 the root of the model is a class whose minimal tree has a depth of at least 1, a
+     *   function in genetic programming, as in Koza (1990, sec. 3.3, p. 10), if one fits the size
+     *   limit. A new subtree of a mutation may still be a single terminal.
      */
+    @Literature { keys := ["koza1990genetic"]; }
     type grow extends 'tree-method' {
         /**
          * The depth limit of the models.
@@ -1310,7 +1317,8 @@ module de.evoal.optimisation.core {
      *   chosen, optional attributes are set and arrays get at least one element, so every
      *   branch that can reach the limit does. A branch whose types cannot reach the limit
      *   becomes as deep as possible. For the expressions of genetic programming, all leaves
-     *   are at the limit.
+     *   are at the limit. The size limit is spent depth first from left to right, so a full
+     *   tree that 'maximum-size' cuts has a deep first branch and short later ones.
      */
     type full extends 'tree-method' {
         /**
@@ -1323,12 +1331,17 @@ module de.evoal.optimisation.core {
     /**
      * Ramped half-and-half: the depth limits from 'minimum-depth' to 'maximum-depth' are used
      *   in turn, and for each one half of the models are built with full and half with grow
-     *   (Koza 1992).
+     *   (Koza 1992). The root of a grow model follows the rule of grow (Koza 1990, sec. 3.3,
+     *   p. 10).
      */
+    @Literature { keys := ["koza1990genetic"]; }
     @MultiVariateConstraint { 'expression' := self.'minimum-depth' <= self.'maximum-depth'; }
     type 'ramped-half-and-half' extends 'tree-method' {
         /**
-         * The smallest depth limit.
+         * The smallest depth limit. A grow tree can stay below its depth limit, so this is no
+         *   smallest depth of the trees. With a depth limit of at least 1 the root of the model
+         *   is a class whose minimal tree has a depth of at least 1, a function in genetic
+         *   programming, as in Koza (1990, sec. 3.3, p. 10).
          */
         @LowerBoundary { boundary := 0; }
         'minimum-depth' : integer;

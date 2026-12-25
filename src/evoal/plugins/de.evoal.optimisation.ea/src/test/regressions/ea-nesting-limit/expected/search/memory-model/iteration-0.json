@@ -53,28 +53,38 @@
     "id" : 1,
     "input" : {
       "formula" : {
-        "type" : "formulas.proposition",
-        "values" : {
-          "index" : 0
-        }
-      }
-    },
-    "output" : {
-      "size" : 1
-    },
-    "fitness" : [ -1.0 ],
-    "relationships" : [ ]
-  }, {
-    "id" : 2,
-    "input" : {
-      "formula" : {
         "type" : "formulas.globally",
         "values" : {
           "operand" : {
             "type" : "formulas.negation",
             "values" : {
               "operand" : {
-                "type" : "formulas.globally",
+                "type" : "formulas.proposition",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 3
+    },
+    "fitness" : [ -3.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 2,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.negation",
+        "values" : {
+          "operand" : {
+            "type" : "formulas.globally",
+            "values" : {
+              "operand" : {
+                "type" : "formulas.negation",
                 "values" : {
                   "operand" : {
                     "type" : "formulas.proposition",
@@ -98,9 +108,31 @@
     "id" : 3,
     "input" : {
       "formula" : {
-        "type" : "formulas.until",
+        "type" : "formulas.conjunction",
         "values" : {
           "left" : {
+            "type" : "formulas.negation",
+            "values" : {
+              "operand" : {
+                "type" : "formulas.until",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 0
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
             "type" : "formulas.until",
             "values" : {
               "left" : {
@@ -109,7 +141,7 @@
                   "left" : {
                     "type" : "formulas.proposition",
                     "values" : {
-                      "index" : 0
+                      "index" : 2
                     }
                   },
                   "right" : {
@@ -121,31 +153,14 @@
                 }
               },
               "right" : {
-                "type" : "formulas.conjunction",
+                "type" : "formulas.negation",
                 "values" : {
-                  "left" : {
+                  "operand" : {
                     "type" : "formulas.proposition",
                     "values" : {
                       "index" : 1
                     }
-                  },
-                  "right" : {
-                    "type" : "formulas.proposition",
-                    "values" : {
-                      "index" : 0
-                    }
                   }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "formulas.globally",
-            "values" : {
-              "operand" : {
-                "type" : "formulas.proposition",
-                "values" : {
-                  "index" : 1
                 }
               }
             }
@@ -154,107 +169,34 @@
       }
     },
     "output" : {
-      "size" : 10
+      "size" : 11
     },
-    "fitness" : [ -10.0 ],
+    "fitness" : [ -11.0 ],
     "relationships" : [ ]
   }, {
     "id" : 4,
     "input" : {
       "formula" : {
-        "type" : "formulas.until",
+        "type" : "formulas.globally",
         "values" : {
-          "left" : {
-            "type" : "formulas.globally",
-            "values" : {
-              "operand" : {
-                "type" : "formulas.conjunction",
-                "values" : {
-                  "left" : {
-                    "type" : "formulas.conjunction",
-                    "values" : {
-                      "left" : {
-                        "type" : "formulas.proposition",
-                        "values" : {
-                          "index" : 2
-                        }
-                      },
-                      "right" : {
-                        "type" : "formulas.proposition",
-                        "values" : {
-                          "index" : 2
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "formulas.negation",
-                    "values" : {
-                      "operand" : {
-                        "type" : "formulas.proposition",
-                        "values" : {
-                          "index" : 0
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right" : {
-            "type" : "formulas.globally",
-            "values" : {
-              "operand" : {
-                "type" : "formulas.conjunction",
-                "values" : {
-                  "left" : {
-                    "type" : "formulas.negation",
-                    "values" : {
-                      "operand" : {
-                        "type" : "formulas.proposition",
-                        "values" : {
-                          "index" : 1
-                        }
-                      }
-                    }
-                  },
-                  "right" : {
-                    "type" : "formulas.negation",
-                    "values" : {
-                      "operand" : {
-                        "type" : "formulas.proposition",
-                        "values" : {
-                          "index" : 1
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "output" : {
-      "size" : 14
-    },
-    "fitness" : [ -14.0 ],
-    "relationships" : [ ]
-  }, {
-    "id" : 5,
-    "input" : {
-      "formula" : {
-        "type" : "formulas.conjunction",
-        "values" : {
-          "left" : {
+          "operand" : {
             "type" : "formulas.negation",
             "values" : {
               "operand" : {
-                "type" : "formulas.negation",
+                "type" : "formulas.conjunction",
                 "values" : {
-                  "operand" : {
+                  "left" : {
+                    "type" : "formulas.negation",
+                    "values" : {
+                      "operand" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 2
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
                     "type" : "formulas.until",
                     "values" : {
                       "left" : {
@@ -274,33 +216,183 @@
                 }
               }
             }
-          },
-          "right" : {
-            "type" : "formulas.until",
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 8
+    },
+    "fitness" : [ -8.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 5,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.negation",
+        "values" : {
+          "operand" : {
+            "type" : "formulas.conjunction",
             "values" : {
               "left" : {
                 "type" : "formulas.conjunction",
                 "values" : {
                   "left" : {
-                    "type" : "formulas.globally",
+                    "type" : "formulas.negation",
                     "values" : {
                       "operand" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 1
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      },
+                      "right" : {
                         "type" : "formulas.proposition",
                         "values" : {
                           "index" : 2
                         }
                       }
                     }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.until",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      }
+                    }
                   },
                   "right" : {
-                    "type" : "formulas.negation",
+                    "type" : "formulas.conjunction",
                     "values" : {
-                      "operand" : {
+                      "left" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      },
+                      "right" : {
                         "type" : "formulas.proposition",
                         "values" : {
                           "index" : 2
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 15
+    },
+    "fitness" : [ -15.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 6,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.globally",
+        "values" : {
+          "operand" : {
+            "type" : "formulas.globally",
+            "values" : {
+              "operand" : {
+                "type" : "formulas.proposition",
+                "values" : {
+                  "index" : 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 3
+    },
+    "fitness" : [ -3.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 7,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.until",
+        "values" : {
+          "left" : {
+            "type" : "formulas.globally",
+            "values" : {
+              "operand" : {
+                "type" : "formulas.proposition",
+                "values" : {
+                  "index" : 0
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.globally",
+            "values" : {
+              "operand" : {
+                "type" : "formulas.proposition",
+                "values" : {
+                  "index" : 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 5
+    },
+    "fitness" : [ -5.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 8,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.until",
+            "values" : {
+              "left" : {
+                "type" : "formulas.negation",
+                "values" : {
+                  "operand" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 2
                     }
                   }
                 }
@@ -323,25 +415,52 @@
                 }
               }
             }
+          },
+          "right" : {
+            "type" : "formulas.globally",
+            "values" : {
+              "operand" : {
+                "type" : "formulas.globally",
+                "values" : {
+                  "operand" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 2
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
     "output" : {
-      "size" : 15
+      "size" : 10
     },
-    "fitness" : [ -15.0 ],
+    "fitness" : [ -10.0 ],
     "relationships" : [ ]
   }, {
-    "id" : 6,
+    "id" : 9,
     "input" : {
       "formula" : {
-        "type" : "formulas.until",
+        "type" : "formulas.conjunction",
         "values" : {
           "left" : {
-            "type" : "formulas.globally",
+            "type" : "formulas.conjunction",
             "values" : {
-              "operand" : {
+              "left" : {
+                "type" : "formulas.globally",
+                "values" : {
+                  "operand" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
+                }
+              },
+              "right" : {
                 "type" : "formulas.proposition",
                 "values" : {
                   "index" : 2
@@ -350,15 +469,115 @@
             }
           },
           "right" : {
-            "type" : "formulas.conjunction",
+            "type" : "formulas.until",
             "values" : {
               "left" : {
-                "type" : "formulas.proposition",
+                "type" : "formulas.negation",
                 "values" : {
-                  "index" : 2
+                  "operand" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
                 }
               },
               "right" : {
+                "type" : "formulas.globally",
+                "values" : {
+                  "operand" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "output" : {
+      "size" : 10
+    },
+    "fitness" : [ -10.0 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 10,
+    "input" : {
+      "formula" : {
+        "type" : "formulas.conjunction",
+        "values" : {
+          "left" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.until",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.globally",
+                    "values" : {
+                      "operand" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 2
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.globally",
+                    "values" : {
+                      "operand" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.until",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 1
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.negation",
+                    "values" : {
+                      "operand" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.globally",
+            "values" : {
+              "operand" : {
                 "type" : "formulas.proposition",
                 "values" : {
                   "index" : 0
@@ -370,76 +589,146 @@
       }
     },
     "output" : {
-      "size" : 6
+      "size" : 15
     },
-    "fitness" : [ -6.0 ],
+    "fitness" : [ -15.0 ],
     "relationships" : [ ]
   }, {
-    "id" : 7,
+    "id" : 11,
     "input" : {
       "formula" : {
-        "type" : "formulas.globally",
+        "type" : "formulas.conjunction",
         "values" : {
-          "operand" : {
-            "type" : "formulas.proposition",
+          "left" : {
+            "type" : "formulas.negation",
             "values" : {
-              "index" : 0
+              "operand" : {
+                "type" : "formulas.negation",
+                "values" : {
+                  "operand" : {
+                    "type" : "formulas.until",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 2
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right" : {
+            "type" : "formulas.conjunction",
+            "values" : {
+              "left" : {
+                "type" : "formulas.until",
+                "values" : {
+                  "left" : {
+                    "type" : "formulas.conjunction",
+                    "values" : {
+                      "left" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 0
+                        }
+                      },
+                      "right" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 1
+                        }
+                      }
+                    }
+                  },
+                  "right" : {
+                    "type" : "formulas.negation",
+                    "values" : {
+                      "operand" : {
+                        "type" : "formulas.proposition",
+                        "values" : {
+                          "index" : 2
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right" : {
+                "type" : "formulas.negation",
+                "values" : {
+                  "operand" : {
+                    "type" : "formulas.proposition",
+                    "values" : {
+                      "index" : 0
+                    }
+                  }
+                }
+              }
             }
           }
         }
       }
     },
     "output" : {
-      "size" : 2
+      "size" : 15
     },
-    "fitness" : [ -2.0 ],
+    "fitness" : [ -15.0 ],
     "relationships" : [ ]
   } ],
   "steps" : [ {
     "kind" : "unordered",
-    "description" : "Initialization: sample 8 candidates",
-    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7 ]
+    "description" : "Initialization: sample 12 candidates",
+    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
   }, {
     "kind" : "unordered",
-    "description" : "Check: maximum-depth (repair): 0 of 8 candidates failed, maximum-nesting (repair): 0 of 8 candidates failed",
-    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7 ]
+    "description" : "Check: maximum-depth (repair): 0 of 12 candidates failed, maximum-nesting (repair): 0 of 12 candidates failed",
+    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
   }, {
     "kind" : "unordered",
     "description" : "FitnessCalculation: evaluate the candidates",
-    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7 ]
+    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
   }, {
     "kind" : "unordered",
     "description" : "Acceptance: replace the population by the candidates",
-    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7 ]
+    "individuals" : [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
   } ],
   "ranks" : [ {
     "number" : 0,
-    "members" : [ 5 ]
+    "members" : [ 5, 10, 11 ]
   }, {
     "number" : 1,
-    "members" : [ 4 ]
-  }, {
-    "number" : 2,
     "members" : [ 3 ]
   }, {
+    "number" : 2,
+    "members" : [ 8, 9 ]
+  }, {
     "number" : 3,
-    "members" : [ 0 ]
+    "members" : [ 4 ]
   }, {
     "number" : 4,
-    "members" : [ 6 ]
+    "members" : [ 0 ]
   }, {
     "number" : 5,
-    "members" : [ 2 ]
-  }, {
-    "number" : 6,
     "members" : [ 7 ]
   }, {
+    "number" : 6,
+    "members" : [ 2 ]
+  }, {
     "number" : 7,
-    "members" : [ 1 ]
+    "members" : [ 1, 6 ]
   } ],
   "bestSoFar" : 5,
   "metrics" : {
-    "evaluations.real" : 8,
+    "evaluations.real" : 12,
     "evaluations.surrogate" : 0
   }
 }

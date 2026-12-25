@@ -46,19 +46,19 @@ With `EVOAL_SEED=42`, `output/measures.csv` is:
 
 ```
 iteration,individual,size,calculated-size,calculated-depth
-0,0,6,6,2
-1,6,6,6,2
-1,18,6,6,2
-2,37,6,6,2
-2,22,6,6,2
-2,29,6,6,2
-2,36,6,6,2
-3,54,9,9,3
-4,69,11,11,4
-5,86,13,13,4
+0,1,5,5,2
+0,2,5,5,2
+0,4,5,5,2
+1,17,9,9,4
+2,37,9,9,4
+3,54,11,11,4
+3,55,11,11,4
+4,62,13,13,4
+5,82,15,15,4
+5,84,15,15,5
 ```
 
 The search maximises `size` with `'model-measures'`, so `calculated-size` is the same as the objective of the
 run. The depth is new: the search did not calculate it. Several candidates of one iteration can be in the first
 rank. An evolutionary algorithm gives a candidate that survives a new number in every iteration, e.g. individual
-0 is individual 6 in iteration 1.
+17 is individual 37 in iteration 2.

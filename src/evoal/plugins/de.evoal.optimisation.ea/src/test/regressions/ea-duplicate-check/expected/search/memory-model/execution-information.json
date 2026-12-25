@@ -180,7 +180,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "koza1992genetic", "poli2008field", "mauldin1984maintaining", "ronald1998duplicate", "raidl1999importance", "montana1995strongly", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "schwefel1977numerische" ],
+  "citations" : [ "berger2024evoal", "koza1990genetic", "koza1992genetic", "poli2008field", "mauldin1984maintaining", "ronald1998duplicate", "raidl1999importance", "montana1995strongly", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "schwefel1977numerische" ],
   "searchSpace" : [ {
     "name" : "term",
     "type" : "model",

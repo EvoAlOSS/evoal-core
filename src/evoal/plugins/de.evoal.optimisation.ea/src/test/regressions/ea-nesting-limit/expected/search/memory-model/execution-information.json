@@ -130,8 +130,8 @@
         "type" : "de.evoal.optimisation.core.single-evaluation",
         "attributes" : { }
       },
-      "size-of-population" : 8,
-      "number-of-offspring" : 8,
+      "size-of-population" : 12,
+      "number-of-offspring" : 12,
       "genotype" : {
         "type" : "de.evoal.optimisation.ea.optimisation.genotype",
         "attributes" : {
@@ -194,7 +194,7 @@
           "selection" : {
             "type" : "de.evoal.optimisation.ea.optimisation.elite-selection",
             "attributes" : {
-              "count" : 8,
+              "count" : 12,
               "rest" : {
                 "type" : "de.evoal.optimisation.ea.optimisation.random-selection",
                 "attributes" : { }
@@ -213,7 +213,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "koza1992genetic", "poli2008field", "demri2002complexity", "pigozzi2025bustle", "montana1995strongly", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "schwefel1977numerische" ],
+  "citations" : [ "berger2024evoal", "koza1990genetic", "koza1992genetic", "poli2008field", "demri2002complexity", "pigozzi2025bustle", "montana1995strongly", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "schwefel1977numerische" ],
   "searchSpace" : [ {
     "name" : "formula",
     "type" : "model",

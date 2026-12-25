@@ -7,6 +7,7 @@ import java.util.random.RandomGenerator;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -29,11 +30,13 @@ import de.evoal.optimisation.ea.api.operators.NodeSelection;
  *   2.1, where the second subtree returns the same type as the first). Models have subtypes, so
  *   the rule here is symmetric: a node a of the first child is drawn among the nodes that have a
  *   partner in the second child (Montana draws it among all nodes and returns the parents
- *   without partner), then its partner b among those; b fits the place of a and a the place of
- *   b (the class is a subtype of the type of the containment). The roots
- *   are not exchanged, which would only swap the children. The subtrees take the positions of
- *   each other, so every element count stays. If no pair fits, the model stays unchanged. Both
- *   nodes are chosen by the {@link NodeSelection}.
+ *   without partner), then its partner b among those. b fits the place of a and a the place of
+ *   b: the class is a subtype of the type of the containment, or of the root type of the model for
+ *   a root. Every node may be exchanged, the roots included (Koza 1990, sec. 3.5.2, p. 13), and the
+ *   exchange of the two roots gives copies of the parents. The subtrees take the positions of each
+ *   other, so every element count stays. If no pair fits, the model stays unchanged. Both nodes are
+ *   chosen by the {@link NodeSelection}, which counts a root with children as an inner node and a
+ *   single-node root as a leaf.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.subtree-crossover")
@@ -62,6 +65,17 @@ public class SubtreeCrossover extends AbstractRecombination {
         }
     }
 
+    /**
+     * @return The node chosen by the {@link NodeSelection} among the candidates, not empty.
+     */
+    private Node choose(final List<Node> candidates, final RandomGenerator random) {
+        final List<EObject> objects = objectsOf(candidates);
+        final EObject chosen = selection.choose(objects, random);
+        final int index = objects.indexOf(chosen);
+
+        return candidates.get(index);
+    }
+
     @Override
     protected void configure(final EObject configuration, final AttributeEvaluator attributes) {
         final EStructuralFeature feature = configuration.eClass().getEStructuralFeature("internal-node-probability");
@@ -73,8 +87,21 @@ public class SubtreeCrossover extends AbstractRecombination {
     /**
      * @return Whether each node fits the place of the other.
      */
-    private static boolean fit(final EObject a, final EObject b) {
-        return ModelTrees.typeOfPlace(a).isSuperTypeOf(b.eClass()) && ModelTrees.typeOfPlace(b).isSuperTypeOf(a.eClass());
+    private static boolean fit(final Node a, final Node b) {
+        final EClass classOfA = a.object().eClass();
+        final EClass classOfB = b.object().eClass();
+        final boolean bFitsPlaceOfA = a.place().isSuperTypeOf(classOfB);
+        final boolean aFitsPlaceOfB = b.place().isSuperTypeOf(classOfA);
+
+        return bFitsPlaceOfA && aFitsPlaceOfB;
+    }
+
+    /**
+     * @return Whether a node of the other model fits the node.
+     */
+    private static boolean hasPartner(final Node node, final List<Node> others) {
+        return others.stream()
+                     .anyMatch(other -> fit(node, other));
     }
 
     @Override
@@ -83,12 +110,22 @@ public class SubtreeCrossover extends AbstractRecombination {
     }
 
     /**
-     * @return The nodes of the model without its root, in pre-order.
+     * @return The nodes of the model with their places, the root first, then in pre-order.
      */
-    private static List<EObject> nodesBelowRoot(final EObject root) {
-        final List<EObject> nodes = ModelTrees.objects(root);
+    private static List<Node> nodesOf(final EObject root, final EClass rootType) {
+        return ModelTrees.objects(root)
+                         .stream()
+                         .map(object -> Node.of(object, root, rootType))
+                         .toList();
+    }
 
-        return nodes.subList(1, nodes.size());
+    /**
+     * @return The objects of the nodes, in their order.
+     */
+    private static List<EObject> objectsOf(final List<Node> nodes) {
+        return nodes.stream()
+                    .map(Node::object)
+                    .toList();
     }
 
     @Override
@@ -97,30 +134,65 @@ public class SubtreeCrossover extends AbstractRecombination {
         final ModelGenes b = (ModelGenes) second;
         first.requireCompatible(second);
 
+        final List<EClass> rootTypes = a.context().rootTypes();
         for(int model = 0; model < a.size(); ++model) {
-            final List<EObject> nodesOfB = nodesBelowRoot(b.root(model));
-            final List<EObject> candidates = nodesBelowRoot(a.root(model)).stream()
-                                                                          .filter(node -> nodesOfB.stream().anyMatch(other -> fit(node, other)))
-                                                                          .toList();
+            final EClass rootType = rootTypes.get(model);
+            final EObject rootOfA = a.root(model);
+            final EObject rootOfB = b.root(model);
+            final List<Node> nodesOfA = nodesOf(rootOfA, rootType);
+            final List<Node> nodesOfB = nodesOf(rootOfB, rootType);
+            final List<Node> candidates = nodesOfA.stream()
+                                                  .filter(node -> hasPartner(node, nodesOfB))
+                                                  .toList();
             if(candidates.isEmpty()) {
                 continue;
             }
 
-            final EObject nodeOfA = selection.choose(candidates, random);
-            final List<EObject> partners = nodesOfB.stream()
-                                                   .filter(other -> fit(nodeOfA, other))
-                                                   .toList();
-            final EObject nodeOfB = selection.choose(partners, random);
+            final Node nodeOfA = choose(candidates, random);
+            final List<Node> partners = nodesOfB.stream()
+                                                .filter(other -> fit(nodeOfA, other))
+                                                .toList();
+            final Node nodeOfB = choose(partners, random);
 
-            final EObject copyOfA = EcoreUtil.copy(nodeOfA);
-            final EObject copyOfB = EcoreUtil.copy(nodeOfB);
-            ModelTrees.replace(nodeOfA, copyOfB);
-            ModelTrees.replace(nodeOfB, copyOfA);
+            final EObject objectOfA = nodeOfA.object();
+            final EObject objectOfB = nodeOfB.object();
+            final EObject copyOfA = EcoreUtil.copy(objectOfA);
+            final EObject copyOfB = EcoreUtil.copy(objectOfB);
+            replace(a, model, nodeOfA, copyOfB);
+            replace(b, model, nodeOfB, copyOfA);
+        }
+    }
+
+    /**
+     * Puts the replacement into the place of the node, as the new root of the model for a root.
+     */
+    private static void replace(final ModelGenes models, final int model, final Node node, final EObject replacement) {
+        if(node.isRoot()) {
+            models.setRoot(model, replacement);
+        } else {
+            final EObject object = node.object();
+            ModelTrees.replace(object, replacement);
         }
     }
 
     @Override
     public String toString() {
         return name() + "(probability " + probability() + ", " + selection + ")";
+    }
+
+    /**
+     * A node of a model and the type of its place.
+     *
+     * @param object The object of the node.
+     * @param place The type of the containment that holds it, the root type of the model for the root.
+     * @param isRoot Whether the node is the root of its model.
+     */
+    private record Node(EObject object, EClass place, boolean isRoot) {
+        private static Node of(final EObject object, final EObject root, final EClass rootType) {
+            final boolean isRoot = object == root;
+            final EClass place = isRoot ? rootType : ModelTrees.typeOfPlace(object);
+
+            return new Node(object, place, isRoot);
+        }
     }
 }

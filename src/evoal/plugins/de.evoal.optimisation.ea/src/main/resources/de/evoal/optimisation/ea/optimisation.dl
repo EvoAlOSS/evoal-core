@@ -440,26 +440,28 @@ module de.evoal.optimisation.ea.optimisation {
     }
 
     /**
-     * Subtree crossover: the two children exchange a subtree of every model (Koza 1992; Poli,
+     * Subtree crossover: the two children exchange a subtree of every model (Koza 1992, and Poli,
      *   Langdon and McPhee 2008, sec. 2.4, in the variant with two offspring), restricted to
      *   subtrees of fitting types as in strongly typed genetic programming (Montana 1995, sec.
-     *   2.1). Montana's second subtree returns the same type as the first; a model has subtypes,
+     *   2.1). Montana's second subtree returns the same type as the first. A model has subtypes,
      *   so here each node fits the place of the other, i.e. its type is the type of the other's
-     *   attribute or one of its subtypes. A node of the first child is drawn among the nodes that
-     *   have such a partner in the second child (Montana draws it among all nodes and returns
-     *   the parents if it has none), then its partner. The roots are not exchanged. The subtrees
-     *   take each other's positions, so the number of elements of every array stays; a model
-     *   without a fitting pair stays unchanged. The crossover keeps no limit: it can make a model
-     *   deeper or larger, or move a subtree below another object that counts for a 'nesting-limit'.
-     *   The checks 'maximum-depth', 'maximum-size' and 'maximum-nesting' find such models.
+     *   attribute or one of its subtypes, for a root the root type of the model. A node of the
+     *   first child is drawn among the nodes that have such a partner in the second child (Montana
+     *   draws it among all nodes and returns the parents if it has none), then its partner. Every
+     *   node may be exchanged, the roots included (Koza 1990, sec. 3.5.2, p. 13), and the exchange
+     *   of the two roots gives copies of the parents. The subtrees take each other's positions, so
+     *   the number of elements of every array stays. A model without a fitting pair stays
+     *   unchanged. The crossover keeps no limit: it can make a model deeper or larger, or move a
+     *   subtree below another object that counts for a 'nesting-limit'. The checks 'maximum-depth',
+     *   'maximum-size' and 'maximum-nesting' find such models.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
-    @Literature { keys := ["koza1992genetic", "poli2008field", "montana1995strongly"]; }
+    @Literature { keys := ["koza1990genetic", "koza1992genetic", "poli2008field", "montana1995strongly"]; }
     type 'subtree-crossover' extends recombination {
         /**
          * The probability that a node is drawn among the inner nodes (objects that contain
-         *   objects) instead of the leaves; uniform among all nodes if it is not set. Koza
-         *   (1992) used 0.9.
+         *   objects) instead of the leaves, uniform among all nodes if it is not set. A root with
+         *   children is an inner node, a single-node root a leaf. Koza (1992) used 0.9.
          */
         @LowerBoundary { boundary := 0.0; }
         @UpperBoundary { boundary := 1.0; }
@@ -470,21 +472,22 @@ module de.evoal.optimisation.ea.optimisation {
      * Subtree mutation: a node of every model, the root included, is replaced by a new random
      *   tree of the type of its place, built with 'method' (Poli, Langdon and McPhee 2008,
      *   sec. 2.4, typed as in Montana 1995, sec. 2.1). The depth limit of the method counts from
-     *   the root of the model, its 'maximum-size' limits the whole model. Its 'nesting-limits' also
-     *   count the objects above the new tree, and the node is drawn among the nodes whose place can
-     *   take a tree within them. The mutation changes every model once, so it has no
-     *   'gene-probability'.
+     *   the root of the model, its 'maximum-size' limits the whole model. A node deeper than the
+     *   depth limit gets a single object of a class of the smallest minimal depth, drawn by the
+     *   'subtype-weights' of the method. Its 'nesting-limits' also count the objects above the new
+     *   tree, and the node is drawn among the nodes whose place can take a tree within them. The
+     *   mutation changes every model once, so it has no 'gene-probability'.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
-    @Literature { keys := ["koza1992genetic", "poli2008field", "montana1995strongly"]; }
+    @Literature { keys := ["koza1990genetic", "koza1992genetic", "poli2008field", "montana1995strongly"]; }
     type 'subtree-mutation' extends mutation {
         /**
-         * How the new subtrees are built; its plans are used in turn, one per subtree.
+         * How the new subtrees are built. Its plans are used in turn, one per subtree.
          */
         method : instance 'tree-method';
 
         /**
-         * The probability that the node is drawn among the inner nodes instead of the leaves;
+         * The probability that the node is drawn among the inner nodes instead of the leaves,
          *   uniform among all nodes if it is not set.
          */
         @LowerBoundary { boundary := 0.0; }
@@ -497,15 +500,18 @@ module de.evoal.optimisation.ea.optimisation {
      *   chosen uniformly and gets one element more or less: at its @MinimumNumberOfElements one
      *   more, at its @MaximumNumberOfElements one less, otherwise each with probability 1/2. A
      *   new element is inserted at a uniformly drawn position, as a value drawn as by
-     *   'random-population' or as a new tree built with 'method'; a uniformly drawn element is
-     *   removed. The 'nesting-limits' of the method also count the objects above the new tree. If
-     *   they leave no tree for an array, the array only loses an element, and it is not chosen at its
-     *   minimum. The mutation changes every model once, so it has no 'gene-probability'.
+     *   'random-population' or as a new tree built with 'method'. A uniformly drawn element is
+     *   removed. The depth limit of the method counts from the root of the model, so a new element
+     *   deeper than the limit is a single object of a class of the smallest minimal depth, drawn by
+     *   the 'subtype-weights' of the method. The 'nesting-limits' of the method also count the
+     *   objects above the new tree. If they leave no tree for an array, the array only loses an
+     *   element, and it is not chosen at its minimum. The mutation changes every model once, so it
+     *   has no 'gene-probability'.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     type 'array-size-mutation' extends mutation {
         /**
-         * How new elements of arrays of objects are built; required if the models have such
+         * How new elements of arrays of objects are built. Required if the models have such
          *   arrays whose size can change.
          */
         method : optional instance 'tree-method';

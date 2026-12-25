@@ -731,6 +731,23 @@ with `@WithinBoundariesOf`), so other sources of classes than the DL can use it:
   Koza 1992 and Poli, Langdon and McPhee 2008, section 2.2) within the depth limit of its plan
   and the size limit of the `BuildSettings`. `build(type, depth, plan, sizeLimit)` builds a
   subtree at a depth of an existing model.
+  - The root of a model that grow builds (`build(rootType, index)`, the random population and the
+    replacement sources) is, with a depth limit of at least 1, drawn among the fitting classes whose
+    minimal tree has a depth of at least 1, the functions of genetic programming, as in Koza 1990,
+    sec. 3.3, p. 10. If none of them fits the size limit, all fitting classes are candidates. The
+    Field Guide's Algorithm 2.1 (p. 14) lets grow choose a terminal root, EvoAl follows Koza 1990.
+    The rule holds only for the root of a model: a new subtree of a mutation and a minimal subtree
+    of a repair may be a single terminal, also at the root.
+  - If no class of a place fits both the depth and the size limit, the depth limit wins: the class
+    is drawn among those of the smallest minimal size that fit the depth limit, or, if none fits it,
+    among those of the smallest minimal depth, by the weights as any other draw. A single smallest
+    class takes no random number. This fallback serves a new subtree of `'subtree-mutation'` and a
+    new element of `'array-size-mutation'` at a place deeper than the depth limit of their `method`,
+    the depth repair of `'maximum-depth'` (`buildMinimal`) and a random model whose size limit no
+    fitting class meets.
+  - The size budget is spent depth first from left to right, so a full tree that the size limit
+    cuts has a deep first branch and short later ones. A size limit of at least 2^(d+1) - 1 keeps
+    the full binary trees of depth d complete (63 for depth 5).
 - `SubtypeWeights` are the `'subtype-weights'` of a `'tree-method'` (#369): the builder draws the
   concrete class of a place with probabilities proportional to the weights (one `nextDouble`),
   uniformly without weights (one `nextInt` as before, so runs without weights are unchanged). The
