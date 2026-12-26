@@ -18,6 +18,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.builder.BuildSettings;
 import de.evoal.optimisation.api.builder.ModelFeatures;
 import de.evoal.optimisation.api.builder.ModelTypes;
+import de.evoal.optimisation.api.builder.ValueDrawer;
 import de.evoal.optimisation.api.models.ModelCandidates;
 import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.ModelChromosome;
@@ -31,7 +32,10 @@ import de.evoal.optimisation.ea.api.operators.AbstractModelMutation;
  *   minimum one more, at the maximum one less, otherwise each with probability 1/2. A new
  *   element is inserted at a uniformly drawn position. It is a value drawn as by the random
  *   population, or a new tree built with the {@code method}, whose limits count from the new tree.
- *   A uniformly drawn element is removed. A model without such an array stays unchanged.
+ *   A unique array (only in a class of an Ecore metamodel) gets a value that it does not hold yet
+ *   ({@link ValueDrawer#drawAbsent}), and one that holds every value of its type only loses an
+ *   element, as an array at its maximum. A uniformly drawn element is removed. A model without such
+ *   an array stays unchanged.
  * <p>
  * The {@code 'nesting-limits'} of the method may leave no tree for a new element. Such an array only
  *   loses an element, as an array at its maximum, and it is not chosen at its minimum.
@@ -69,13 +73,20 @@ public class ArraySizeMutation extends AbstractModelMutation {
     }
 
     /**
-     * @return Whether there is a new element for the array: always a value, and a tree if the nesting
-     *   limits of the method leave one for the place.
+     * @return Whether there is a new element for the array: a value that a unique array does not hold yet
+     *   and every value for another array, and a tree if the nesting limits of the method leave one for the
+     *   place.
      */
     private boolean canTakeElement(final ModelArray array, final EObject root, final ModelGenes.Context context) {
-        if(!(array.feature() instanceof EReference containment)) {
-            return true;
+        if(array.feature() instanceof EAttribute attribute) {
+            final boolean isUnique = attribute.isUnique();
+            final EObject object = array.object();
+            final List<Object> elements = array.elements();
+
+            return !isUnique || context.values().hasAbsent(object, attribute, elements);
         }
+
+        final EReference containment = (EReference) array.feature();
 
         final EClass type = containment.getEReferenceType();
         final EObject container = array.object();
@@ -156,8 +167,8 @@ public class ArraySizeMutation extends AbstractModelMutation {
         final int position = random.nextInt(count + 1);
         if(array.feature() instanceof EAttribute attribute) {
             final EObject object = array.object();
-            final Object element = context.values()
-                                          .draw(object, attribute, random);
+            final ValueDrawer values = context.values();
+            final Object element = newValue(values, object, attribute, elements, random);
             elements.add(position, element);
         } else {
             final EClass type = ((EReference) array.feature()).getEReferenceType();
@@ -170,5 +181,19 @@ public class ArraySizeMutation extends AbstractModelMutation {
     @Override
     public String name() {
         return "array-size-mutation";
+    }
+
+    /**
+     * @return A value drawn as by the random population, for a unique array one that it does not hold yet.
+     */
+    private static Object newValue(final ValueDrawer values, final EObject object, final EAttribute attribute,
+                                   final List<Object> elements, final RandomGenerator random) {
+        if(!attribute.isUnique()) {
+            return values.draw(object, attribute, random);
+        }
+
+        return values.drawAbsent(object, attribute, elements, random)
+                     .orElseThrow(() -> new IllegalStateException("The unique array '" + attribute.getName()
+                                                                  + "' holds every value of its type."));
     }
 }

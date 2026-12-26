@@ -2,6 +2,7 @@ package de.evoal.optimisation.api.builder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import lombok.NonNull;
@@ -69,14 +70,43 @@ public final class AttributeSlots {
         }
 
         /**
-         * Replaces the value.
+         * @param value A value of the attribute.
+         * @return Whether the slot is an element of a unique array and another element of the array holds
+         *   the value.
+         */
+        public boolean isHeldByAnother(final Object value) {
+            if(index < 0 || !attribute.isUnique()) {
+                return false;
+            }
+
+            final List<Object> elements = values();
+            for(int other = 0; other < elements.size(); ++other) {
+                final Object element = elements.get(other);
+                final boolean holdsValue = Objects.equals(element, value);
+                if(other != index && holdsValue) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /**
+         * Replaces the value. In a unique array (only in a class of an Ecore metamodel) the element stays
+         *   unchanged if another element holds the value already ({@link #isHeldByAnother}), so a value
+         *   mutation onto such a value has no effect.
          */
         public void set(final Object value) {
             if(index < 0) {
                 object.eSet(attribute, value);
-            } else {
-                values().set(index, value);
+                return;
             }
+
+            if(isHeldByAnother(value)) {
+                return;
+            }
+
+            values().set(index, value);
         }
 
         @SuppressWarnings("unchecked")

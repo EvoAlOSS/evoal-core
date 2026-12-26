@@ -1,7 +1,10 @@
 package de.evoal.optimisation.api.builder;
 
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.random.RandomGenerator;
 
 import lombok.NonNull;
@@ -39,6 +42,11 @@ import de.evoal.core.api.ecore.misc.EClassifierHelper;
  *   before models were supported, so the same seed gives the same tabular candidates.
  */
 public final class ValueDrawer {
+    /**
+     * How often {@link #drawAbsent} draws a real before it gives up.
+     */
+    private static final int MAXIMUM_DRAWS_OF_ABSENT_REAL = 1000;
+
     /**
      * The boundaries of the numeric attributes.
      */
@@ -176,6 +184,90 @@ public final class ValueDrawer {
         final FeatureBoundaries.Boundaries bounds = references.boundariesOf(object, attribute);
 
         return drawNumber(type, bounds, randomness);
+    }
+
+    /**
+     * Draws a value for a new element of a unique array of an object of a model
+     *   ({@link EAttribute#isUnique()}, only an array of a class of an Ecore metamodel) that no element of
+     *   the array holds yet. A boolean, an enum literal, a name and a whole number are drawn uniformly
+     *   among the absent values within the boundaries in the object, with one random number, and a single
+     *   absent value without one. A real is drawn as by {@link #draw(EObject, EStructuralFeature,
+     *   RandomGenerator)} and drawn again while the array holds it, which practically never happens, up to
+     *   {@value #MAXIMUM_DRAWS_OF_ABSENT_REAL} draws.
+     *
+     * @param object The object.
+     * @param attribute A multi-valued attribute of its class that passes {@link #problemOf}.
+     * @param present The values that the array holds.
+     * @param randomness The source of the random numbers.
+     * @return The value, of the Java type of the attribute, empty if the array holds every value.
+     * @throws IllegalStateException naming the attribute, its boundaries in the object and the number of values
+     *   that the array holds if no draw of a real gives an absent value, e.g. since the boundaries allow only a
+     *   few doubles.
+     */
+    public Optional<Object> drawAbsent(final @NonNull EObject object,
+                                       final @NonNull EAttribute attribute,
+                                       final @NonNull Collection<?> present,
+                                       final @NonNull RandomGenerator randomness) {
+        final Optional<List<Object>> finite = finiteValuesOf(object, attribute);
+        if(finite.isPresent()) {
+            final List<Object> absent = finite.get()
+                                              .stream()
+                                              .filter(value -> !present.contains(value))
+                                              .toList();
+
+            if(absent.isEmpty()) {
+                return Optional.empty();
+            }
+
+            final Object drawn = drawOne(absent, randomness);
+
+            return Optional.of(drawn);
+        }
+
+        final EClassifier type = attribute.getEType();
+        if(EClassifierHelper.isInteger(type)) {
+            final FeatureBoundaries.Boundaries bounds = boundariesOf(object, attribute);
+
+            return drawAbsentWhole(bounds, present, randomness);
+        }
+
+        for(int i = 0; i < MAXIMUM_DRAWS_OF_ABSENT_REAL; ++i) {
+            final Object drawn = draw(object, attribute, randomness);
+            if(!present.contains(drawn)) {
+                return Optional.of(drawn);
+            }
+        }
+
+        throw noAbsentReal(object, attribute, present);
+    }
+
+    /**
+     * @return An int drawn uniformly among the whole numbers within the boundaries that are not present,
+     *   empty if all are.
+     */
+    private static Optional<Object> drawAbsentWhole(final FeatureBoundaries.Boundaries bounds,
+                                                    final Collection<?> present,
+                                                    final RandomGenerator randomness) {
+        final long lowest = bounds.lowestWhole();
+        final long highest = bounds.highestWhole();
+        final List<Long> held = heldWholeNumbers(present, lowest, highest);
+        final long numberOfAbsent = highest - lowest + 1 - held.size();
+        if(numberOfAbsent <= 0) {
+            return Optional.empty();
+        }
+
+        final long position = numberOfAbsent == 1 ? 0 : randomness.nextLong(numberOfAbsent);
+        // the position counts the absent numbers, so every held number up to the value shifts it
+        long value = lowest + position;
+        for(final long number : held) {
+            if(number > value) {
+                break;
+            }
+
+            ++value;
+        }
+
+        return Optional.of((int) value);
     }
 
     private static Object drawLiteral(final EEnum eEnum, final RandomGenerator randomness) {
@@ -366,6 +458,95 @@ public final class ValueDrawer {
     }
 
     /**
+     * @param object An object of a model.
+     * @param attribute An attribute of its class that passes {@link #problemOf}.
+     * @return The values that the attribute can take in the object if they are few enough to list: the
+     *   names of a marked attribute, both booleans, the literals of an enum and the single real of
+     *   boundaries that allow only one, empty for other numbers.
+     */
+    private Optional<List<Object>> finiteValuesOf(final EObject object, final EAttribute attribute) {
+        if(isName(attribute)) {
+            final List<String> namesOfAttribute = names.namesOf(attribute);
+            final List<Object> attributeNames = List.copyOf(namesOfAttribute);
+
+            return Optional.of(attributeNames);
+        }
+
+        final EClassifier type = attribute.getEType();
+        if(EClassifierHelper.isBoolean(type)) {
+            final List<Object> booleans = List.of(false, true);
+
+            return Optional.of(booleans);
+        }
+
+        if(type instanceof EEnum eEnum) {
+            final List<Object> literals = eEnum.getELiterals()
+                                               .stream()
+                                               .map(literal -> (Object) literal.getInstance())
+                                               .toList();
+
+            return Optional.of(literals);
+        }
+
+        if(EClassifierHelper.isDouble(type)) {
+            final FeatureBoundaries.Boundaries bounds = boundariesOf(object, attribute);
+            final double lowest = bounds.lowest();
+            final boolean isSingle = lowest == bounds.highest();
+            if(!isSingle) {
+                return Optional.empty();
+            }
+
+            final List<Object> single = List.of(lowest);
+
+            return Optional.of(single);
+        }
+
+        return Optional.empty();
+    }
+
+    /**
+     * @param object An object of a model.
+     * @param attribute A multi-valued attribute of its class that passes {@link #problemOf}.
+     * @param present The values that the array holds.
+     * @return Whether {@link #drawAbsent} finds a value that the array does not hold.
+     */
+    public boolean hasAbsent(final @NonNull EObject object,
+                             final @NonNull EAttribute attribute,
+                             final @NonNull Collection<?> present) {
+        final Optional<List<Object>> finite = finiteValuesOf(object, attribute);
+        if(finite.isPresent()) {
+            return finite.get()
+                         .stream()
+                         .anyMatch(value -> !present.contains(value));
+        }
+
+        final EClassifier type = attribute.getEType();
+        if(!EClassifierHelper.isInteger(type)) {
+            return true;
+        }
+
+        final FeatureBoundaries.Boundaries bounds = boundariesOf(object, attribute);
+        final long lowest = bounds.lowestWhole();
+        final long highest = bounds.highestWhole();
+        final List<Long> held = heldWholeNumbers(present, lowest, highest);
+
+        return highest - lowest + 1 > held.size();
+    }
+
+    /**
+     * @return The distinct whole numbers of the values between the lowest and the highest one, in
+     *   ascending order.
+     */
+    private static List<Long> heldWholeNumbers(final Collection<?> present, final long lowest, final long highest) {
+        return present.stream()
+                      .map(value -> ((Number) value).longValue())
+                      .filter(number -> lowest <= number && number <= highest)
+                      .distinct()
+                      .sorted()
+                      .toList();
+    }
+
+    /**
      * @param feature A feature of a model class.
      * @return {@code true} if the boundaries of the feature come from data of the problem.
      */
@@ -399,6 +580,84 @@ public final class ValueDrawer {
         }
 
         return names.namesOf(attribute);
+    }
+
+    /**
+     * @return The failure of {@link #drawAbsent} to draw a real that the array does not hold.
+     */
+    private IllegalStateException noAbsentReal(final EObject object, final EAttribute attribute,
+                                               final Collection<?> present) {
+        final String className = attribute.getEContainingClass()
+                                          .getName();
+        final String name = attribute.getName();
+        final FeatureBoundaries.Boundaries bounds = boundariesOf(object, attribute);
+        final double lowest = bounds.lowest();
+        final double highest = bounds.highest();
+        final int numberOfHeld = present.size();
+
+        return new IllegalStateException("'" + className + "." + name + "' is a unique array, but "
+                                         + MAXIMUM_DRAWS_OF_ABSENT_REAL + " draws within [" + lowest + ", "
+                                         + highest + "] gave only values of the " + numberOfHeld
+                                         + " values that it holds.");
+    }
+
+    /**
+     * @param attribute An attribute that passes {@link #problemOf}.
+     * @return How many different values the attribute can take with its own boundaries: the number of
+     *   names of a marked attribute, 2 for a boolean, the number of literals of an enum, the number of
+     *   whole numbers within the boundaries of an integer, 1 for a real whose boundaries allow a single
+     *   value and {@link Long#MAX_VALUE} for every other real.
+     */
+    public long numberOfValues(final @NonNull EAttribute attribute) {
+        if(isName(attribute)) {
+            return names.namesOf(attribute)
+                        .size();
+        }
+
+        final EClassifier type = attribute.getEType();
+        if(EClassifierHelper.isBoolean(type)) {
+            return 2;
+        }
+
+        if(type instanceof EEnum eEnum) {
+            return eEnum.getELiterals()
+                        .size();
+        }
+
+        final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
+
+        return numberOfNumbers(type, bounds);
+    }
+
+    /**
+     * @param attribute A dependent attribute ({@link #isDependent}) that passes {@link #problemOf}.
+     * @return For every data that the attribute can take its boundaries from
+     *   ({@link DataReferenceSource#boundariesByData}), how many different values the attribute can take within
+     *   these boundaries, counted as by {@link #numberOfValues}, in the order of the data.
+     */
+    public SequencedMap<EStructuralFeature, Long> numberOfValuesByData(final @NonNull EAttribute attribute) {
+        final EClassifier type = attribute.getEType();
+        final SequencedMap<EStructuralFeature, FeatureBoundaries.Boundaries> boundariesByData =
+                references.boundariesByData(attribute);
+        final SequencedMap<EStructuralFeature, Long> numbersByData = new LinkedHashMap<>();
+        boundariesByData.forEach((data, bounds) -> numbersByData.put(data, numberOfNumbers(type, bounds)));
+
+        return numbersByData;
+    }
+
+    /**
+     * @param type The type of a number, int or double.
+     * @return The number of whole numbers within the boundaries for an int, 1 for a double whose boundaries
+     *   allow a single value and {@link Long#MAX_VALUE} for every other double.
+     */
+    private static long numberOfNumbers(final EClassifier type, final FeatureBoundaries.Boundaries bounds) {
+        if(EClassifierHelper.isInteger(type)) {
+            return bounds.highestWhole() - bounds.lowestWhole() + 1;
+        }
+
+        final boolean isSingle = bounds.lowest() == bounds.highest();
+
+        return isSingle ? 1 : Long.MAX_VALUE;
     }
 
     private static int positionOf(final Object literal, final List<EEnumLiteral> literals) {

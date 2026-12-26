@@ -2,9 +2,11 @@ package de.evoal.optimisation.api.models;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -112,11 +114,35 @@ public class DataReferences implements DataReferenceSource {
     }
 
     @Override
+    public SequencedMap<EStructuralFeature, Boundaries> boundariesByData(final @NonNull EAttribute attribute) {
+        final Target target = marks.boundariesOf(attribute)
+                                   .orElseThrow();
+        final List<EStructuralFeature> data = target.isOwn() ? dataOfOwnReference(attribute, target)
+                                                             : givenDataOf(attribute, target).subList(0, 1);
+        final SequencedMap<EStructuralFeature, Boundaries> boundariesByData = new LinkedHashMap<>();
+        for(final EStructuralFeature current : data) {
+            final Boundaries within = boundariesWithin(attribute, target, current);
+            boundariesByData.put(current, within);
+        }
+
+        return boundariesByData;
+    }
+
+    @Override
     public Boundaries boundariesOf(final @NonNull EObject object, final @NonNull EAttribute attribute) {
         final Target target = marks.boundariesOf(attribute)
                                    .orElseThrow();
         final EStructuralFeature data = target.isOwn() ? ownDataOf(object, attribute, target)
                                                        : givenDataOf(attribute, target).getFirst();
+
+        return boundariesWithin(attribute, target, data);
+    }
+
+    /**
+     * @return The boundaries of the attribute in an object with the data ({@link #computeRange}).
+     * @throws IllegalStateException with the reason if there are none.
+     */
+    private Boundaries boundariesWithin(final EAttribute attribute, final Target target, final EStructuralFeature data) {
         final Range range = rangeOf(attribute, data);
         final String reason = range.reason();
         if(reason != null) {
@@ -182,6 +208,18 @@ public class DataReferences implements DataReferenceSource {
                                    .orElseThrow();
 
         return givenDataOf(reference, target);
+    }
+
+    /**
+     * @return The data that the reference of the same class can take, which the annotation of the attribute names.
+     * @throws IllegalStateException if the problem does not give them.
+     */
+    private List<EStructuralFeature> dataOfOwnReference(final EAttribute attribute, final Target target) {
+        final String name = target.name();
+        final EStructuralFeature reference = attribute.getEContainingClass()
+                                                      .getEStructuralFeature(name);
+
+        return dataOf(reference);
     }
 
     @Override

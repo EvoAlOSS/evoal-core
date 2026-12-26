@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -46,8 +47,10 @@ import de.evoal.core.api.dynamic.DynamicArrays;
  *   marked with {@code @AttributeName} that gets no names in the run, and a marked attribute
  *   that is no string, see {@link ValueDrawer#problemOf}), features of the type {@code data} without
  *   {@code @OneOf} and arrays of them, multi-valued features without upper
- *   bound, multi-dimensional arrays, other non-containment references, abstract types without
- *   concrete subtype and classes that cannot terminate.
+ *   bound, unique arrays that need more different values than their type has (only in classes of
+ *   Ecore metamodels, the arrays of DL types are never unique), multi-dimensional arrays, other
+ *   non-containment references, abstract types without concrete subtype and classes that cannot
+ *   terminate.
  * <p>
  * {@link #withWeights} gives the tables without the classes that the {@link SubtypeWeights}
  *   exclude, so the minimal depths and sizes only count the classes a builder may create.
@@ -656,7 +659,12 @@ public final class ModelTypes {
         }
 
         if(hasValues) {
-            return values.problemOf(feature, subject);
+            final Optional<String> problem = values.problemOf(feature, subject);
+            if(problem.isPresent()) {
+                return problem;
+            }
+
+            return problemOfUniqueArray(feature, subject);
         }
 
         if(!isContainment(feature)) {
@@ -669,6 +677,54 @@ public final class ModelTypes {
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * @return Why a unique array whose boundaries follow data of the problem cannot reach its minimum size
+     *   within the boundaries of one of the data, naming the first such data.
+     */
+    private Optional<String> problemOfDependentUniqueArray(final EAttribute attribute, final String subject,
+                                                           final int minimum) {
+        final SequencedMap<EStructuralFeature, Long> numbersByData = values.numberOfValuesByData(attribute);
+        for(final Map.Entry<EStructuralFeature, Long> entry : numbersByData.entrySet()) {
+            final long numberOfValues = entry.getValue();
+            if(minimum > numberOfValues) {
+                final String data = entry.getKey()
+                                         .getName();
+
+                return Optional.of(subject + " is a unique array that needs at least " + minimum
+                                   + " different values, but its type has only " + numberOfValues
+                                   + " within its boundaries and those of the data '" + data + "'");
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    /**
+     * @return Why a unique array cannot reach its minimum size: it needs more different values than its
+     *   type has within the boundaries ({@link ValueDrawer#numberOfValues}), for an attribute marked with
+     *   {@code @WithinBoundariesOf} within the boundaries of one of the data that it takes them from
+     *   ({@link ValueDrawer#numberOfValuesByData}), which the message names. Only a multi-valued attribute
+     *   of a class of an Ecore metamodel can be unique, the arrays of DL types never are.
+     */
+    private Optional<String> problemOfUniqueArray(final EStructuralFeature feature, final String subject) {
+        if(!(feature instanceof EAttribute attribute) || !attribute.isMany() || !attribute.isUnique()) {
+            return Optional.empty();
+        }
+
+        final int minimum = minimumCount(attribute);
+        if(values.isDependent(attribute)) {
+            return problemOfDependentUniqueArray(attribute, subject, minimum);
+        }
+
+        final long numberOfValues = values.numberOfValues(attribute);
+        if(minimum <= numberOfValues) {
+            return Optional.empty();
+        }
+
+        return Optional.of(subject + " is a unique array that needs at least " + minimum
+                           + " different values, but its type has only " + numberOfValues + " within its boundaries");
     }
 
     /**

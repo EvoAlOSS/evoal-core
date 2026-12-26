@@ -1,13 +1,18 @@
 package de.evoal.optimisation.api.builder;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -19,8 +24,8 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.optimisation.EnumSpaces;
 
 /**
- * Values that differ from the current one ({@link ValueDrawer#drawOther}), and real values within
- *   excluded boundaries.
+ * Values that differ from the current one ({@link ValueDrawer#drawOther}), real values within
+ *   excluded boundaries, and values that a unique array does not hold yet ({@link ValueDrawer#drawAbsent}).
  */
 public class ValueDrawerTest {
     private static final int DRAWS = 200;
@@ -143,6 +148,113 @@ public class ValueDrawerTest {
                 // then
                 Assertions.assertTrue(drawn > 0.0 && drawn < 1.0, "drawn " + drawn);
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given an object with a unique int array with the values 0 to 4")
+    class UniqueArray {
+        private final EAttribute numbers = EcoreFactory.eINSTANCE.createEAttribute();
+
+        private final EObject object = object();
+
+        private EObject object() {
+            numbers.setName("numbers");
+            numbers.setEType(EcorePackage.Literals.EINT);
+            numbers.setUpperBound(5);
+            boundaries.add(numbers, new FeatureBoundaries.Boundaries(0, true, 4, true));
+
+            final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+            eClass.getEStructuralFeatures().add(numbers);
+            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+
+            return EcoreUtil.create(eClass);
+        }
+
+        @Test
+        public void everyAbsentValueIsDrawnAndNoPresentOne() {
+            // given
+            final List<Integer> present = List.of(3, 0, 1);
+            final Set<Object> drawn = new HashSet<>();
+
+            // when
+            for(int i = 0; i < DRAWS; ++i) {
+                final Optional<Object> value = drawer.drawAbsent(object, numbers, present, random);
+                value.ifPresent(drawn::add);
+            }
+
+            // then
+            Assertions.assertEquals(Set.of(2, 4), drawn);
+            Assertions.assertTrue(drawer.hasAbsent(object, numbers, present));
+        }
+
+        @Test
+        public void aSingleAbsentValueTakesNoRandomNumber() {
+            // given
+            final List<Integer> present = List.of(0, 1, 3, 4);
+            final RandomGenerator noRandomNumbers = () -> {
+                throw new AssertionError("a random number was drawn");
+            };
+
+            // when
+            final Optional<Object> value = drawer.drawAbsent(object, numbers, present, noRandomNumbers);
+
+            // then
+            Assertions.assertEquals(Optional.of(2), value);
+        }
+
+        @Test
+        public void nothingIsDrawnIfEveryValueIsPresent() {
+            // given
+            final List<Integer> present = List.of(0, 1, 2, 3, 4);
+
+            // when
+            final Optional<Object> value = drawer.drawAbsent(object, numbers, present, random);
+
+            // then
+            Assertions.assertEquals(Optional.empty(), value);
+            Assertions.assertFalse(drawer.hasAbsent(object, numbers, present));
+            Assertions.assertEquals(5, drawer.numberOfValues(numbers));
+        }
+    }
+
+    @Nested
+    @DisplayName("given an object with a unique double array that holds the three doubles of its boundaries")
+    class UniqueArrayOfFewDoubles {
+        private final EAttribute reals = EcoreFactory.eINSTANCE.createEAttribute();
+
+        private final EObject object = object();
+
+        private EObject object() {
+            reals.setName("reals");
+            reals.setEType(EcorePackage.Literals.EDOUBLE);
+            reals.setUpperBound(5);
+            final double upper = Math.nextUp(Math.nextUp(1.0));
+            boundaries.add(reals, new FeatureBoundaries.Boundaries(1.0, true, upper, true));
+
+            final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+            eClass.setName("Sets");
+            eClass.getEStructuralFeatures().add(reals);
+            EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+
+            return EcoreUtil.create(eClass);
+        }
+
+        @Test
+        public void theDrawOfAnAbsentValueStopsWithTheAttributeItsBoundariesAndItsValues() {
+            // given
+            final double middle = Math.nextUp(1.0);
+            final double upper = Math.nextUp(middle);
+            final List<Double> present = List.of(1.0, middle, upper);
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                    () -> drawer.drawAbsent(object, reals, present, random));
+
+            // then
+            Assertions.assertEquals("'Sets.reals' is a unique array, but 1000 draws within [1.0, " + upper
+                                    + "] gave only values of the 3 values that it holds.", e.getMessage());
+            Assertions.assertTrue(drawer.hasAbsent(object, reals, present));
         }
     }
 

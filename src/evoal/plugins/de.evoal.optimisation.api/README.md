@@ -891,6 +891,17 @@ module policy {
   bound 0 is optional, an attribute and a reference to data of the problem only with lower bound 0 and
   `unsettable` (Ecore's default lower bound is 0, so the bound alone would make almost every attribute
   optional).
+- A multi-valued attribute is unique by Ecore's default (`unique="true"`), and EvoAl keeps its values
+  distinct. The start of a search reports a unique array whose minimum size exceeds the number of
+  different values of its type (two booleans, the literals of an enum, the whole numbers within the
+  boundaries). For an array marked with `@WithinBoundariesOf`, it counts within the boundaries of every
+  data that the array can take them from and names the data whose boundaries are too narrow. The random
+  population and `'array-size-mutation'` add only values that the array does not hold yet
+  (`ValueDrawer.drawAbsent`), and an array that holds every value of its type only loses elements. A
+  real array whose boundaries allow only a few doubles stops the run after 1000 draws that the array
+  holds already, with the attribute, its boundaries and the number of its values named. A value mutation onto a value that another element holds leaves the element unchanged
+  (`AttributeSlots.Slot.set`), and the boundary handling of the model chromosome moves such a value to
+  the nearest free value inside the boundaries. The arrays of DL types are never unique.
 - Number boundaries come from the `ExtendedMetaData` facets `minInclusive`, `maxInclusive`,
   `minExclusive` and `maxExclusive` of the attribute's data type, along its base types for a side
   without facet. Data types count by their instance class (`EClassifierHelper`), so a restricted

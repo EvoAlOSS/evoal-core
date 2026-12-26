@@ -362,4 +362,76 @@ public class EcoreModelTypesTest {
             loadTypes();
         }
     }
+
+    @Nested
+    @DisplayName("given the unique arrays of unique.ecore")
+    class UniqueArrays {
+        private EClass sets;
+
+        private EClass tooManyFlags;
+
+        private ModelTypes uniqueTypes(final EClass root) {
+            final List<EClass> roots = List.of(root);
+
+            return new ModelTypes(new EcoreModelTypes(models), new ValueDrawer(boundaries), roots);
+        }
+
+        @BeforeEach
+        public void setUp() throws URISyntaxException {
+            models = new EcoreModels(List.of());
+
+            final List<String> files = List.of("unique.ecore");
+            final URI folder = folder();
+            sets = models.classOf(files, "unique.ecore#//Sets", folder, "the test");
+            tooManyFlags = models.classOf(files, "unique.ecore#//TooManyFlags", folder, "the test");
+        }
+
+        @Test
+        public void anArrayThatNeedsMoreValuesThanItsTypeHasIsAProblem() {
+            // when
+            final List<String> problems = uniqueTypes(tooManyFlags).problems();
+
+            // then
+            final String expected = "'TooManyFlags.flags' is a unique array that needs at least 3 different values, "
+                                    + "but its type has only 2 within its boundaries";
+            Assertions.assertEquals(List.of(expected), problems);
+        }
+
+        @Test
+        public void arraysWhoseMinimumTheTypesReachAreNoProblem() {
+            // when
+            final List<String> problems = uniqueTypes(sets).problems();
+
+            // then
+            Assertions.assertEquals(List.of(), problems);
+        }
+
+        @Test
+        public void theBuilderFillsEveryArrayWithDifferentValues() {
+            // given
+            final ModelTypes setTypes = uniqueTypes(sets);
+            final BuildSettings settings = new BuildSettings(new TreeMethod.Grow(1), BuildSettings.NO_SIZE_LIMIT, null);
+            final RandomGenerator random = RandomService.withSeed(12)
+                                                        .random("de.evoal.optimisation.test.unique");
+            final ModelBuilder builder = new ModelBuilder(setTypes, new ValueDrawer(boundaries), settings, random);
+            final List<EStructuralFeature> arrays = sets.getEStructuralFeatures();
+
+            for(int i = 0; i < MODELS; i++) {
+                // when
+                final EObject model = builder.build(sets, i);
+
+                // then
+                for(final EStructuralFeature array : arrays) {
+                    final List<?> values = (List<?>) model.eGet(array);
+                    final int size = values.size();
+                    final long distinct = values.stream()
+                                                .distinct()
+                                                .count();
+                    final boolean withinMultiplicity = array.getLowerBound() <= size && size <= array.getUpperBound();
+                    Assertions.assertTrue(withinMultiplicity, array.getName() + " " + values);
+                    Assertions.assertEquals(size, distinct, array.getName() + " " + values);
+                }
+            }
+        }
+    }
 }

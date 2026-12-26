@@ -2,6 +2,7 @@ package de.evoal.optimisation.api.builder;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.SequencedMap;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -27,6 +28,16 @@ public interface DataReferenceSource {
      * @throws IllegalStateException with the reason if the data gives no boundaries.
      */
     Boundaries boundariesOf(EObject object, EAttribute attribute);
+
+    /**
+     * @param attribute A dependent attribute ({@link #isDependent}) of a class.
+     * @return Every data that the attribute can take its boundaries from, with the boundaries that
+     *   {@link #boundariesOf} gives in an object with that data, in their order: the data that the reference of
+     *   the same class can take, or the single data that the annotation names.
+     * @throws IllegalStateException with the reason if the problem does not give the data or a data gives no
+     *   boundaries.
+     */
+    SequencedMap<EStructuralFeature, Boundaries> boundariesByData(EAttribute attribute);
 
     /**
      * @param reference A reference ({@link #isReference}).

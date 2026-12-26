@@ -1,10 +1,12 @@
 package de.evoal.optimisation.api.builder;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 import lombok.NonNull;
 
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
@@ -27,7 +29,8 @@ import de.evoal.optimisation.api.builder.TreeMethod.Shape;
  * <ul>
  *   <li>a reference gets one of its data drawn uniformly, a single one without a random number,</li>
  *   <li>an attribute gets a value of the {@link ValueDrawer}, a multi-valued one a number of
- *     values drawn uniformly within its multiplicity,</li>
+ *     values drawn uniformly within its multiplicity, a unique one (only in a class of an Ecore
+ *     metamodel) different values,</li>
  *   <li>an optional feature gets a value with the optional probability (grow), an optional
  *     containment always (full),</li>
  *   <li>a containment first gets its required elements, then a number of further ones drawn
@@ -120,6 +123,22 @@ public final class ModelBuilder {
     }
 
     /**
+     * Adds up to the number of values that the unique array does not hold yet.
+     */
+    private void addAbsentValues(final EObject object, final EAttribute attribute, final List<Object> elements,
+                                 final int count) {
+        for(int i = 0; i < count; i++) {
+            final Optional<Object> value = values.drawAbsent(object, attribute, elements, randomness);
+            if(value.isEmpty()) {
+                return;
+            }
+
+            final Object absent = value.get();
+            elements.add(absent);
+        }
+    }
+
+    /**
      * Builds the model of a candidate. With grow and a depth limit of at least 1, the root is a
      *   class whose minimal tree has a depth of at least 1 if one fits the size limit (Koza 1990,
      *   sec. 3.3, p. 10).
@@ -177,7 +196,10 @@ public final class ModelBuilder {
     }
 
     /**
-     * Fills the attribute with a value, a multi-valued one with a number of values.
+     * Fills the attribute with a value, a multi-valued one with a number of values. A unique array
+     *   (only in a class of an Ecore metamodel) gets different values ({@link ValueDrawer#drawAbsent}),
+     *   which {@link ModelTypes} guarantees for its minimum. It stays smaller than the drawn number only if
+     *   the boundaries of its object leave fewer values.
      */
     private void buildAttribute(final EObject object, final EStructuralFeature attribute) {
         if(attribute.isMany()) {
@@ -186,6 +208,11 @@ public final class ModelBuilder {
             final int count = drawCount(minimumCount, maximumCount);
             @SuppressWarnings("unchecked")
             final List<Object> elements = (List<Object>) object.eGet(attribute);
+            if(attribute instanceof EAttribute unique && unique.isUnique()) {
+                addAbsentValues(object, unique, elements, count);
+                return;
+            }
+
             for(int i = 0; i < count; i++) {
                 final Object value = values.draw(object, attribute, randomness);
                 elements.add(value);

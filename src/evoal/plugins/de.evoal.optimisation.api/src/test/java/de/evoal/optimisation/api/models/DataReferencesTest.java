@@ -262,6 +262,60 @@ public class DataReferencesTest {
     }
 
     @Nested
+    @DisplayName("given a unique array of at least 3 integers whose boundaries follow its signal")
+    class UniqueArrayWithinTheSignal {
+        private final ReferenceTypes types = new ReferenceTypes(Route.ECORE);
+
+        private final EAttribute speed = ReferenceTypes.realData("speed", 0.0, 30.0);
+
+        private List<String> problemsOf(final String type, final EAttribute... signals) {
+            final Problem problem = types.problem(List.of(signals), null);
+            final ValueDrawer values = types.values(problem);
+
+            return types.tables(values, type)
+                        .problems();
+        }
+
+        @Test
+        public void aSignalWithTooFewValuesStopsTheSearchAndIsNamed() {
+            // given
+            final EAttribute tiny = ReferenceTypes.integerData("tiny", 0, 1);
+
+            // when
+            final List<String> problems = problemsOf("UniqueLevels", speed, tiny);
+
+            // then
+            final String expected = "'UniqueLevels.levels' is a unique array that needs at least 3 different values, "
+                                    + "but its type has only 2 within its boundaries and those of the data 'tiny'";
+            Assertions.assertEquals(List.of(expected), problems);
+        }
+
+        @Test
+        public void signalsWithEnoughValuesAreNoProblem() {
+            // given
+            final EAttribute load = ReferenceTypes.integerData("load", 100, 102);
+
+            // when
+            final List<String> problems = problemsOf("UniqueLevels", speed, load);
+
+            // then
+            Assertions.assertEquals(List.of(), problems);
+        }
+
+        @Test
+        public void narrowOwnBoundariesCountWithinEveryWideSignal() {
+            // when: the drawer takes the tighter side of the attribute and the data
+            final List<String> problems = problemsOf("NarrowUniqueLevels", speed);
+
+            // then
+            final String expected = "'NarrowUniqueLevels.levels' is a unique array that needs at least 3 different "
+                                    + "values, but its type has only 2 within its boundaries and those of the data "
+                                    + "'speed'";
+            Assertions.assertEquals(List.of(expected), problems);
+        }
+    }
+
+    @Nested
     @DisplayName("given real data that spans the whole range of double")
     class LargeRealData {
         @ParameterizedTest

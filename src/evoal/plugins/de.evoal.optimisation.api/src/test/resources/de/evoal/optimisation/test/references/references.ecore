@@ -239,4 +239,38 @@
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="UniqueLevels">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="levels" lowerBound="3" upperBound="4"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="NarrowUniqueLevels">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="signal" lowerBound="1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EStructuralFeature">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/one-of">
+        <details key="values" value="de.evoal.optimisation.test.references.references.signal-problem.signals"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="levels" lowerBound="3" upperBound="4"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="https://evoal.de/v202704/models/optimisation/within-boundaries-of">
+        <details key="feature" value="self.signal"/>
+      </eAnnotations>
+      <eAnnotations source="https://evoal.de/v202704/models/core/boundaries">
+        <details key="lower" value="0"/>
+        <details key="lowerInclusive" value="true"/>
+        <details key="upper" value="1"/>
+        <details key="upperInclusive" value="true"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
 </ecore:EPackage>
