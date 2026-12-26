@@ -28,16 +28,16 @@ import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
  *   EA:
  * <ul>
  *   <li>a recombination is applied to a pair with its probability, one draw per pair and
- *     use, and then changes the chromosome of the use;</li>
+ *     use, and then changes the chromosome of the use,</li>
  *   <li>a mutation is applied to a child with its probability, one draw per child and use,
  *     and then changes every gene of the chromosome of the use with the gene probability
  *     (default 1 / n, n the number of genes of the chromosome, for a model the number of
- *     attribute values the mutation applies to, see {@link MutationOperator#geneCount});</li>
- *   <li>the uses are applied in the order of the {@link OperatorPlan}; after every use, the
+ *     attribute values the mutation applies to, see {@link MutationOperator#geneCount}),</li>
+ *   <li>the uses are applied in the order of the {@link OperatorPlan}. After every use, the
  *     boundary handling brings the genes back into their boundaries.</li>
  *   <li>before the first use, the boundary handling also brings the genes of both parents into
  *     their boundaries, so that every operator gets genes within them, also from a given
- *     candidate outside them; no operator is noted for this step.</li>
+ *     candidate outside them. No operator is noted for this step.</li>
  * </ul>
  * Every use draws from its own named stream of the {@link RandomService}, so the variation
  *   does not depend on the number of threads.
@@ -49,10 +49,10 @@ import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
  *   a copy of its parent and keeps the evaluation.
  * <p>
  * A mutation that fires first chooses the mutation to apply
- *   ({@link MutationOperator#choose}); the property {@code operators} names the chosen one.
+ *   ({@link MutationOperator#choose}). The property {@code operators} names the chosen one.
  * <p>
  * A {@link CorrelationAwareMutation} propagates its change to correlated features after the
- *   use (properties {@code primary-features} and {@code propagated-features}); a
+ *   use (properties {@code primary-features} and {@code propagated-features}). A
  *   {@link LinkageCrossover} keeps the features of building blocks and correlated pairs of both
  *   children together after the use (property {@code linked-features}).
  * <p>
@@ -64,7 +64,7 @@ import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
  * If the run records {@link LinkageStatistics}, every kept child of a recombination that fired
  *   is counted with its state before the first linkage step of the pair and after the
  *   recombinations (decoded only then), not the dropped second child of the last pair of an
- *   odd lambda; the statistics draw no random numbers.
+ *   odd lambda. The statistics draw no random numbers.
  */
 final class Variation {
     /**
@@ -104,7 +104,7 @@ final class Variation {
     private final List<RandomGenerator> recombinationRandom = new ArrayList<>();
 
     /**
-     * Counts how often the recombinations preserve building blocks and correlated pairs;
+     * Counts how often the recombinations preserve building blocks and correlated pairs,
      *   {@code null} if nothing is counted.
      */
     private final LinkageStatistics statistics;
@@ -128,7 +128,7 @@ final class Variation {
      * @param boundaryHandling Brings the genes back into their boundaries.
      * @param random Gives the random streams of the current run.
      * @param statistics Counts how often the recombinations preserve building blocks and
-     *   correlated pairs; {@code null} or not recording if nothing is counted.
+     *   correlated pairs, {@code null} or not recording if nothing is counted.
      */
     Variation(final Genotype genotype, final OperatorPlan plan, final BoundaryHandling boundaryHandling,
               final RandomService random, final LinkageStatistics statistics) {
@@ -167,7 +167,7 @@ final class Variation {
         TypedEObject unlinkedA = null;
         TypedEObject unlinkedB = null;
 
-        // the parents as the genotype represents them, e.g. rounded to the precision of a bit chromosome;
+        // the parents as the genotype represents them, e.g. rounded to the precision of a bit chromosome,
         // created when needed
         TypedEObject parentA = null;
         TypedEObject parentB = null;
@@ -259,7 +259,7 @@ final class Variation {
      * Redoes the variation of a child: recombines its parents again and keeps the child in
      *   the place of the same parent, then mutates it. The draws continue the streams.
      *
-     * @return The new child; its sibling is not recreated.
+     * @return The new child. Its sibling is not recreated.
      */
     Offspring revary(final Offspring child) {
         final Offspring again = recombine(child.parents.get(0), child.parents.get(1), false).getFirst();
@@ -392,7 +392,7 @@ final class Variation {
 
     /**
      * The candidate of a child after its mutation ({@link #mutate}). Its lineage relates it to
-     *   the parents as {@link #toCandidate}; if the mutation changed it, its step lineage is the
+     *   the parents as {@link #toCandidate}. If the mutation changed it, its step lineage is the
      *   mutation of the recombined child, with the operators and changed features of the
      *   mutation. A child that the mutation left unchanged is the recombined child itself, and a
      *   child equal to its first parent is an unchanged copy of it, as in {@link #toCandidate}.

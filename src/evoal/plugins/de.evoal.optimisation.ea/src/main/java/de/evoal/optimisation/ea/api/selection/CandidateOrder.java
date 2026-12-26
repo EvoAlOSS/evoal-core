@@ -7,7 +7,7 @@ import de.evoal.optimisation.api.run.Candidate;
 
 /**
  * The order in which the selections compare candidates. By default, the candidates are
- *   compared by their optimisation values ({@link #BY_VALUE}); with
+ *   compared by their optimisation values ({@link #BY_VALUE}). With
  *   {@code 'crowded-comparator'}, they are compared by their front and crowding distance
  *   ({@link CrowdedOrder}).
  */
@@ -32,7 +32,7 @@ public interface CandidateOrder {
     }
 
     /**
-     * @return The candidates from the best to the worst; equally good candidates keep their
+     * @return The candidates from the best to the worst, and equally good candidates keep their
      *   order.
      */
     default List<Candidate> bestFirst(final List<Candidate> candidates) {

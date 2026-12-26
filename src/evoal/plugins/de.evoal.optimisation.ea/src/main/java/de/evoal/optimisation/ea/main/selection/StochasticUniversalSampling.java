@@ -60,7 +60,7 @@ public class StochasticUniversalSampling implements SelectionMethod {
         }
 
         // the pointers follow the order of the candidates, so the copies of a candidate are
-        // adjacent; consecutive parents form a pair, so the result is shuffled
+        // adjacent. Consecutive parents form a pair, so the result is shuffled
         Collections.shuffle(selected, random);
 
         return selected;

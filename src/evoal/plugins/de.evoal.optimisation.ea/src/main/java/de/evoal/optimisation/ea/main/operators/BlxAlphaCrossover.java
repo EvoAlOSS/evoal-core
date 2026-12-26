@@ -14,7 +14,7 @@ import de.evoal.optimisation.ea.api.genotype.RealGenes;
 import de.evoal.optimisation.ea.api.operators.AbstractRecombination;
 
 /**
- * Blend crossover BLX-alpha (DL type {@code 'blx-alpha-crossover'}; Eshelman and Schaffer
+ * Blend crossover BLX-alpha (DL type {@code 'blx-alpha-crossover'}, Eshelman and Schaffer
  *   1993): every gene of every child is drawn uniformly from [min - alpha I, max + alpha I],
  *   where min and max are the parent values and I = max - min. The algorithm brings values
  *   outside the boundaries back with its boundary handling.

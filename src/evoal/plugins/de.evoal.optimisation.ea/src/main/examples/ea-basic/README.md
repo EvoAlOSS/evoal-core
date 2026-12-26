@@ -14,7 +14,7 @@ The problem is the Rastrigin function of five variables `x:0`, ..., `x:4` in
 [-5.12, 5.12]. It has a local minimum at every integer point and its global
 minimum 0 at the origin. A search that only moves to better neighbours gets
 stuck in one of the many local minima (see the example
-`local-search-hill-climbing`); the population and the recombination let the EA
+`local-search-hill-climbing`). The population and the recombination let the EA
 jump between them.
 
 The `genotype` puts the five real variables into one double chromosome with
@@ -56,7 +56,7 @@ EVOAL_SEED=42 ./01-run-search.sh
 ## What to look at
 
 - `output/search/best-candidate-per-iteration.csv`: the best candidate of every
-  generation; a generation has several rows if candidates are equally good,
+  generation. A generation has several rows if candidates are equally good,
   e.g. a parent and its unchanged copy. With the seed 42, `y:0` falls from about 58 to about 0.001 within
   the 100 generations, and all variables approach 0.
 - `output/search/candidates-per-iteration.csv`: all 40 candidates of every

@@ -73,7 +73,7 @@ public abstract class AbstractModelMutation extends AbstractMutation {
     /**
      * Changes the tree of one model.
      *
-     * @param models The genes; {@link ModelGenes#setRoot} replaces the whole model.
+     * @param models The genes. {@link ModelGenes#setRoot} replaces the whole model.
      * @param model The index of the model.
      * @param random The random numbers of the mutation.
      */

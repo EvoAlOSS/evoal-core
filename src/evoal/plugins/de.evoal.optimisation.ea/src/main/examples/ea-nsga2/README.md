@@ -17,7 +17,7 @@ NSGA-II (Deb et al. 2002) searches for the whole front at once:
   has: the distance between its two neighbours in every goal. The candidates at
   the ends of the front get an infinite distance.
 - Parents are chosen by binary tournaments with the **crowded comparison**: the
-  lower front wins; in the same front, the larger crowding distance wins.
+  lower front wins, and in the same front, the larger crowding distance wins.
 - Parents and children together are sorted into fronts, and the best fronts
   survive. The last front that does not fit completely keeps the candidates with
   the largest crowding distance, so the front stays spread out.
@@ -76,7 +76,7 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
 - Record the memory model (`'memory-model' {}` in `document`): every individual
   has the properties `front` and `crowding-distance`, and the ranks of an
   iteration are its fronts. With 250 generations of 200 individuals, the output
-  is large; reduce `'maximum-iterations'` first.
+  is large, so reduce `'maximum-iterations'` first.
 - Combine the goals into one with `'fitness-pipeline' := [ 'weighted-sum' {
   weights := [ 'variable' { var := data 'f:1'; val := 1.0; }, 'variable' { var :=
   data 'f:2'; val := 1.0; } ]; } ]` and a single-objective configuration (see the

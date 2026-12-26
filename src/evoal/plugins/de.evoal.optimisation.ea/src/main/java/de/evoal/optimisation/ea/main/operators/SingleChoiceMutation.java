@@ -25,7 +25,7 @@ import de.evoal.optimisation.ea.api.selection.Rankings;
  * Single-choice mutation (DL type {@code 'single-choice-mutation'}, specific to EvoAl): if it
  *   fires ({@code probability}, one draw per child), exactly one of its {@code children} is
  *   chosen with the given {@code weights} (one per child) and applied to the child with its
- *   own gene probability; the {@code probability} of the chosen mutation is not used. It
+ *   own gene probability. The {@code probability} of the chosen mutation is not used. It
  *   applies to a chromosome all its children apply to.
  */
 @Dependent

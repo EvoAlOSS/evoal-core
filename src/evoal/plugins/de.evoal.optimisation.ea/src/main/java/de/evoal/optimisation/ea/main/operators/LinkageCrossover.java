@@ -28,16 +28,16 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
 
 /**
  * Linkage crossover (DL type {@code 'linkage-crossover'}, specific to EvoAl): the wrapped
- *   {@code crossover} exchanges the genes; its probability and applicability are used.
+ *   {@code crossover} exchanges the genes, and its probability and applicability are used.
  *   Afterwards, the features of every building block and of every correlated pair of the DDL
  *   are inherited from the same parent, regardless of their chromosome and representation
  *   ({@link Linkage#link}). The linkage of a group of genes is the probability that the
  *   crossover conserves it (G. R. Harik, D. E. Goldberg: Learning linkage. Foundations of
- *   Genetic Algorithms 4, 1997, pp. 247-262, section 2); the operator conserves every group
+ *   Genetic Algorithms 4, 1997, pp. 247-262, section 2). The operator conserves every group
  *   whose anchor comes from one parent. Correlations are used if their absolute coefficient
  *   is at least {@code 'minimum-correlation'} (see {@link CorrelationTransfer} for the other
- *   conditions); building blocks are always used. Only recombinations that exchange genes
- *   ({@link GeneExchange}) can be wrapped; the DL states it with the attribute type
+ *   conditions). Building blocks are always used. Only recombinations that exchange genes
+ *   ({@link GeneExchange}) can be wrapped. The DL states it with the attribute type
  *   {@code instance 'gene-exchange'}, which is checked when the configuration is loaded.
  *   The wrapped crossover's check is applied, and model chromosomes are rejected by the DL
  *   ({@code @Requires} of the type).
@@ -115,8 +115,8 @@ public class LinkageCrossover implements RecombinationOperator {
      *
      * @param parentA The parent whose place the first child takes.
      * @param parentB The other parent.
-     * @param childA The first child after the crossover; its values are changed.
-     * @param childB The second child after the crossover; its values are changed.
+     * @param childA The first child after the crossover, whose values are changed.
+     * @param childB The second child after the crossover, whose values are changed.
      * @return The set features with their anchor, e.g. {@code x:2 with x:1} or
      *   {@code x:7, x:12 with x:0}.
      */

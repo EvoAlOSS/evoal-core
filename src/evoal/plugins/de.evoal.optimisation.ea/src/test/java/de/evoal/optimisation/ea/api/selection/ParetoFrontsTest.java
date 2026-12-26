@@ -58,7 +58,7 @@ class ParetoFrontsTest {
     void crowdingDistance() {
         final double[] distances = ParetoFronts.crowdingDistances(POINTS, List.of(0, 1, 2, 5));
 
-        // f1 sorted: 0 (1), 1 (2), 5 (2), 2 (4), range 3; f2 sorted: 2 (1), 1 (3), 5 (3), 0 (5), range 4
+        // f1 sorted: 0 (1), 1 (2), 5 (2), 2 (4), range 3, and f2 sorted: 2 (1), 1 (3), 5 (3), 0 (5), range 4
         Assertions.assertEquals(Double.POSITIVE_INFINITY, distances[0]);
         Assertions.assertEquals((2.0 - 1.0) / 3.0 + (3.0 - 1.0) / 4.0, distances[1], 1e-12);
         Assertions.assertEquals(Double.POSITIVE_INFINITY, distances[2]);

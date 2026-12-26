@@ -21,7 +21,7 @@ constraint(data 'x:0' + data 'x:1' < data 'x:2', "vague");
   rarely selected.
 
 The writer `'constraint-statistics'` shows per iteration and group the number of
-infeasible candidates of the population and the sum of their violations; the
+infeasible candidates of the population and the sum of their violations, and the
 memory model records the degree of violation of every constraint
 (`violation-1`, `violation-2`) and the repairs.
 
@@ -50,7 +50,7 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
   remain, since the penalty makes infeasible candidates worse.
 - `output/search/memory-model/iteration-*.json`: repaired individuals have the
   properties `repair` (`projection-repair`) and `attempts` on their
-  relationship; repaired initial individuals, which have no relationship, have
+  relationship. Repaired initial individuals, which have no relationship, have
   them on themselves. With the seed 42, every repair succeeds in one attempt. The metric
   `constraint-evaluations` counts every measurement of a constraint.
 

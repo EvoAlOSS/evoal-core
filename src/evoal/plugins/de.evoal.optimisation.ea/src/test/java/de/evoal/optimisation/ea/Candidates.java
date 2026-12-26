@@ -71,7 +71,7 @@ public final class Candidates {
     }
 
     /**
-     * @return An evaluated candidate with the fitness {@code f}; smaller is better.
+     * @return An evaluated candidate with the fitness {@code f}. Smaller is better.
      */
     public static Candidate withFitness(final double f) {
         final Evaluation evaluation = new Evaluation(Mockito.mock(TypedEObject.class),

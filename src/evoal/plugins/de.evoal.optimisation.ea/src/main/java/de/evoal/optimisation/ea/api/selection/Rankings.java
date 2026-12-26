@@ -16,7 +16,7 @@ public final class Rankings {
     /**
      * Draws one index with probabilities proportional to the weights.
      *
-     * @param weights The non-negative weights; if their sum is 0, every index is equally
+     * @param weights The non-negative weights. If their sum is 0, every index is equally
      *   likely.
      * @return The drawn index.
      */
@@ -81,9 +81,9 @@ public final class Rankings {
      * Computes the weights of a fitness-proportional selection from the single fitness of
      *   the candidates, which is canonical (smaller is better):
      *   <ul>
-     *     <li>NaN is rejected;</li>
+     *     <li>NaN is rejected,</li>
      *     <li>if a fitness is -Infinity, the candidates with -Infinity get weight 1 and all
-     *       others 0;</li>
+     *       others 0,</li>
      *     <li>otherwise +Infinity gets weight 0, and a finite fitness gets the weight of
      *       {@code finiteWeight}, with the best and worst fitness taken over the finite
      *       values only.</li>

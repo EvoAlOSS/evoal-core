@@ -11,7 +11,7 @@ import de.evoal.optimisation.ea.api.genotype.Genes;
 
 /**
  * A mutation (DL type {@code mutation}): changes the genes of a child. Whether it is applied
- *   to a child is drawn by the algorithm with {@link #probability()}; which genes change is
+ *   to a child is drawn by the algorithm with {@link #probability()}. Which genes change is
  *   drawn by the mutation with the gene probability.
  */
 public interface MutationOperator extends EvoalComponent<MutationOperator> {
@@ -35,7 +35,7 @@ public interface MutationOperator extends EvoalComponent<MutationOperator> {
     }
 
     /**
-     * @return The configured probability that a gene is changed; empty for the default 1 / n,
+     * @return The configured probability that a gene is changed, empty for the default 1 / n,
      *   n the {@link #geneCount gene count} of the chromosome.
      */
     OptionalDouble geneProbability();
@@ -63,7 +63,7 @@ public interface MutationOperator extends EvoalComponent<MutationOperator> {
 
     /**
      * Chooses the mutation that changes a child once the mutation fires. A mutation that
-     *   combines others (e.g. {@code 'single-choice-mutation'}) chooses one of them; all
+     *   combines others (e.g. {@code 'single-choice-mutation'}) chooses one of them. All
      *   others are themselves.
      *
      * @param random The random numbers of the mutation.

@@ -21,7 +21,7 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 /**
  * The steps of a generation of the evolutionary algorithm. The children between the
  *   recombination and the mutation are kept in the strategy state. The recombined children
- *   are the outputs of the recombination; the mutated ones, which the mutation relates to them,
+ *   are the outputs of the recombination. The mutated ones, which the mutation relates to them,
  *   are the outputs of the mutation.
  */
 final class GenerationSteps {
@@ -31,7 +31,7 @@ final class GenerationSteps {
     private static final StateKey<OffspringList> OFFSPRING = new StateKey<>("offspring", OffspringList.class);
 
     /**
-     * A list of children with their candidates after the recombination; a class, so it can be a
+     * A list of children with their candidates after the recombination, a class, so it can be a
      *   value of the strategy state.
      *
      * @param children The children.
@@ -102,7 +102,7 @@ final class GenerationSteps {
 
     /**
      * The mutation: mutates the children, which become the current candidates. A mutated child
-     *   is a mutation of its recombined child; one that the mutation left unchanged is the
+     *   is a mutation of its recombined child. One that the mutation left unchanged is the
      *   recombined child itself.
      */
     static Adaption mutate(final Variation variation, final int offspring) {
@@ -136,7 +136,7 @@ final class GenerationSteps {
 
     /**
      * @return Redoes the variation of the child at an index of the current candidates for
-     *   the check reaction {@code resample}; the children are kept in the strategy state until
+     *   the check reaction {@code resample}. The children are kept in the strategy state until
      *   the replacement.
      */
     static Resampler resampler(final Variation variation) {

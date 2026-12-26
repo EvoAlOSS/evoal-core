@@ -4,7 +4,7 @@
 
 The genotype is how the EA represents a candidate: a list of chromosomes, each
 holding the genes of some variables. Every chromosome has a representation and
-lists its own operators; an operator must support the representation of its
+lists its own operators, and an operator must support the representation of its
 chromosome. This example combines two representations:
 
 | Chromosome | Variables | Genes | Operators |

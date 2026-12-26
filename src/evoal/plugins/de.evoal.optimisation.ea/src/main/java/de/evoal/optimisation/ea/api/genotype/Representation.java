@@ -27,7 +27,7 @@ public enum Representation {
     BIT("bit"),
 
     /**
-     * Bits; real and integer features in Gray code ({@link BitGenes}).
+     * Bits, with real and integer features in Gray code ({@link BitGenes}).
      */
     GRAY("gray"),
 

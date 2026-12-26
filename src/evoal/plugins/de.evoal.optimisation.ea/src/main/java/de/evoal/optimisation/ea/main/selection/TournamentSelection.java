@@ -17,7 +17,7 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 
 /**
  * Tournament selection (DL type {@code 'tournament-selection'}): every selected candidate is
- *   the best of {@code size} candidates drawn uniformly with replacement; on equal values the
+ *   the best of {@code size} candidates drawn uniformly with replacement. On equal values the
  *   first drawn one wins.
  */
 @Dependent

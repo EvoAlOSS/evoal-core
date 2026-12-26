@@ -15,7 +15,7 @@ import de.evoal.optimisation.api.builder.ModelTrees;
  *   uniform choice mostly picks leaves (Poli, Langdon and McPhee 2008, sec. 2.4). If the
  *   candidates have no node of the drawn kind, a node of the other kind is chosen.
  *
- * @param internalNodeProbability The probability of an inner node; empty for uniform choice.
+ * @param internalNodeProbability The probability of an inner node, empty for uniform choice.
  */
 public record NodeSelection(OptionalDouble internalNodeProbability) {
     /**

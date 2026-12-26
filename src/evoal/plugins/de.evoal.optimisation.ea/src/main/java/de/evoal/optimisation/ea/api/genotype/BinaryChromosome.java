@@ -9,7 +9,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 /**
  * Features as {@link BitGenes bits}, most significant bit first: a boolean feature is one
  *   bit, a real or integer feature {@code precision} bits. The bits k of a feature with the
- *   boundaries l and u stand for l + k (u - l) / (2^precision - 1); integers are rounded.
+ *   boundaries l and u stand for l + k (u - l) / (2^precision - 1). Integers are rounded.
  *   With Gray code, k is stored as its reflected binary code, so neighbouring values differ
  *   in one bit.
  * <p>

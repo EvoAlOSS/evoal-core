@@ -23,7 +23,7 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
  *   correlated pairs of the DDL, and records the counts as iteration metrics. The linkage of a
  *   building block is the probability that crossover preserves it (G. R. Harik, D. E.
  *   Goldberg: Learning linkage. Foundations of Genetic Algorithms 4, 1997, pp. 247-262,
- *   section 2); the counts estimate it.
+ *   section 2), which the counts estimate.
  * <p>
  * Every kept child that a recombination created is counted for every group that applies to
  *   its parents (a ranged correlation only if both parents lie in its ranges), not the dropped
@@ -37,9 +37,9 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
  * The metrics, per group g ({@code building-block-<n>}, {@code correlation-<n>}):
  *   {@code linkage-children-<g>}, {@code linkage-preserved-<g>} and
  *   {@code linkage-preserved-before-<g>}. The evolutionary algorithm defines them
- *   ({@link #define}) when the DDL declares groups; otherwise the bean records nothing. The
+ *   ({@link #define}) when the DDL declares groups. Otherwise the bean records nothing. The
  *   recombinations, including those of resampled children in the candidate checks, run on
- *   the algorithm thread before the evaluation, so today every call comes from that thread;
+ *   the algorithm thread before the evaluation, so today every call comes from that thread, and
  *   the methods are synchronised so that the run-scoped bean stays consistent if
  *   recombinations ever run in parallel.
  */
@@ -67,7 +67,7 @@ public class LinkageStatistics implements MetricContributor {
     private long[] children = new long[0];
 
     /**
-     * The groups of the current run, in the order of the DDL; empty if the run records nothing.
+     * The groups of the current run, in the order of the DDL, empty if the run records nothing.
      */
     private List<LinkageGroup> groups = List.of();
 

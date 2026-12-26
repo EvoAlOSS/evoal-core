@@ -14,7 +14,7 @@ import de.evoal.optimisation.ea.api.genotype.RealGenes;
 import de.evoal.optimisation.ea.api.operators.AbstractRecombination;
 
 /**
- * Simulated binary crossover with boundaries (DL type {@code 'sbx-crossover'}; Deb and
+ * Simulated binary crossover with boundaries (DL type {@code 'sbx-crossover'}, Deb and
  *   Agrawal 1995, Complex Systems 9), in the bounded form of the NSGA-II reference
  *   implementation, revision 1.1.6 (Deb, Pratap, Agarwal and Meyarivan 2002). Every gene is
  *   recombined with probability 0.5 (a draw of at most 0.5, as in {@code realcross}) if the

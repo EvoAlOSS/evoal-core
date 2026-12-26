@@ -10,7 +10,7 @@ public final class BitGenes implements Genes {
     private final boolean[] bits;
 
     /**
-     * @param bits The bits; the array is used, not copied.
+     * @param bits The bits. The array is used, not copied.
      */
     public BitGenes(final boolean[] bits) {
         this.bits = bits;

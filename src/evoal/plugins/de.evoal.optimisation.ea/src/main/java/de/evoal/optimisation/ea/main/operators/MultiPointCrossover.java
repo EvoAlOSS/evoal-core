@@ -72,7 +72,7 @@ public class MultiPointCrossover extends AbstractRecombination implements GeneEx
     }
 
     /**
-     * @return {@code count} different cut points between 1 and {@code size - 1}, sorted; a
+     * @return {@code count} different cut points between 1 and {@code size - 1}, sorted. A
      *   partial Fisher-Yates shuffle draws them uniformly.
      */
     private static int[] cutPoints(final int size, final int count, final RandomGenerator random) {

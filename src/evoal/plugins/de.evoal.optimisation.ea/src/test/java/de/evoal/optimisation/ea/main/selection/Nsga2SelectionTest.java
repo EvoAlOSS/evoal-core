@@ -43,7 +43,7 @@ class Nsga2SelectionTest {
         final List<Candidate> candidates = candidates();
         final List<Candidate> selected = new Nsga2Selection().select(candidates, 3, CandidateOrder.BY_VALUE, random);
 
-        // infinite (0), infinite (2), 7/6 (5); 5/6 (1) is left out
+        // infinite (0), infinite (2), 7/6 (5), and 5/6 (1) is left out
         Assertions.assertEquals(List.of(candidates.get(0), candidates.get(2), candidates.get(5)), selected);
     }
 

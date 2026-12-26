@@ -17,7 +17,7 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 
 /**
  * Exponential ranking selection (DL type {@code 'exponential-ranking-selection'}): the
- *   candidates are ranked from the worst (rank 1) to the best (rank n); a candidate of rank i
+ *   candidates are ranked from the worst (rank 1) to the best (rank n), and a candidate of rank i
  *   is selected with a probability proportional to c^(n - i). Equal candidates get
  *   consecutive ranks in their order.
  */

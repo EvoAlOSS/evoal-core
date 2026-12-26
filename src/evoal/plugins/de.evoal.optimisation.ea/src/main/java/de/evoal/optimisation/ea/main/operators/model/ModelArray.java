@@ -34,7 +34,7 @@ record ModelArray(EObject object, EStructuralFeature feature) {
     }
 
     /**
-     * @return The elements; changes change the model.
+     * @return The elements. Changes change the model.
      */
     @SuppressWarnings("unchecked")
     List<Object> elements() {

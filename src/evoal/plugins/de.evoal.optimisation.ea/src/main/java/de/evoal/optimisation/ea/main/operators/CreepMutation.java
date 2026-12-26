@@ -30,7 +30,7 @@ import de.evoal.optimisation.ea.api.operators.AbstractMutation;
  * Creep mutation (DL type {@code 'creep-mutation'}): a mutated gene changes by a value drawn
  *   uniformly from -step, ..., -1, 1, ..., step. The algorithm brings values outside the
  *   boundaries back with its boundary handling. On a model it changes the integer and the enum
- *   attributes of at least ordinal scale; an enum value moves by the change in the order of
+ *   attributes of at least ordinal scale. An enum value moves by the change in the order of
  *   the literals, and the boundary handling keeps it among the literals.
  */
 @Dependent

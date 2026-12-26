@@ -20,14 +20,14 @@ import de.evoal.optimisation.ea.api.selection.CrowdedOrder;
 import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 
 /**
- * The survivor selection of NSGA-II (DL type {@code 'nsga2-selection'}; K. Deb, A. Pratap,
+ * The survivor selection of NSGA-II (DL type {@code 'nsga2-selection'}, K. Deb, A. Pratap,
  *   S. Agarwal, T. Meyarivan: A fast and elitist multiobjective genetic algorithm: NSGA-II.
  *   IEEE Transactions on Evolutionary Computation 6(2), 2002, pp. 182-197, section III-C).
  * <p>
  * It sorts the candidates into non-dominated fronts on their canonical fitness, computes the
  *   crowding distance in every front and sets both as the properties
  *   {@value CrowdedOrder#FRONT} and {@value CrowdedOrder#CROWDING_DISTANCE} of every
- *   candidate. The selected candidates are the fronts in their order; of the first front that
+ *   candidate. The selected candidates are the fronts in their order. Of the first front that
  *   does not fit completely, the candidates with the largest crowding distance are taken
  *   (equal distances keep their order). Unlike the other selections, it selects without
  *   replacement, so it can select at most all candidates. It does not use the random numbers
@@ -41,7 +41,7 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 @Named("de.evoal.optimisation.ea.optimisation.nsga2-selection")
 public class Nsga2Selection implements SelectionMethod {
     /**
-     * The constraint group of the constrained domination; {@code null} for plain Pareto
+     * The constraint group of the constrained domination, {@code null} for plain Pareto
      *   dominance.
      */
     private String group;
@@ -56,7 +56,7 @@ public class Nsga2Selection implements SelectionMethod {
     }
 
     /**
-     * @param group The constraint group of the constrained domination; {@code null} for plain
+     * @param group The constraint group of the constrained domination, {@code null} for plain
      *   Pareto dominance.
      */
     public Nsga2Selection(final String group) {

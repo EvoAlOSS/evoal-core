@@ -101,7 +101,7 @@ public final class ModelGenes implements Genes {
     private final EObject[] roots;
 
     /**
-     * @param roots The roots of the models; the array is used, not copied, and the trees belong
+     * @param roots The roots of the models. The array is used, not copied, and the trees belong
      *   to the genes.
      * @param context The shared context of the chromosome.
      */

@@ -22,9 +22,9 @@ public final class RealGenes implements Genes {
     private final double[] values;
 
     /**
-     * @param values The gene values; the array is used, not copied.
-     * @param lower The lower boundary of every gene; shared by all candidates.
-     * @param upper The upper boundary of every gene; shared by all candidates.
+     * @param values The gene values. The array is used, not copied.
+     * @param lower The lower boundary of every gene, shared by all candidates.
+     * @param upper The upper boundary of every gene, shared by all candidates.
      */
     public RealGenes(final double[] values, final double[] lower, final double[] upper) {
         if(values.length != lower.length || values.length != upper.length) {
@@ -73,7 +73,7 @@ public final class RealGenes implements Genes {
     }
 
     /**
-     * Sets the value of the gene; the caller keeps it within the boundaries.
+     * Sets the value of the gene. The caller keeps it within the boundaries.
      */
     public void set(final int index, final double value) {
         values[index] = value;

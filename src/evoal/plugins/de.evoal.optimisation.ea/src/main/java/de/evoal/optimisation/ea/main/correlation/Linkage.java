@@ -87,7 +87,7 @@ public final class Linkage {
      *     ranges.</li>
      *   <li>The anchor is the first feature of the group that an earlier group already set.
      *     If there is none, it is the first feature that child A inherited from one parent (its
-     *     value equals the value of this parent); a feature whose value comes from neither
+     *     value equals the value of this parent). A feature whose value comes from neither
      *     parent (e.g., its bits come from both) is no anchor. A group without an anchor is
      *     skipped.</li>
      *   <li>Child A gets every feature of the group that is not set yet from the parent of the
@@ -102,10 +102,10 @@ public final class Linkage {
      *
      * @param parentA The parent whose place the first child takes.
      * @param parentB The other parent.
-     * @param childA The first child; its values are changed.
-     * @param childB The second child; its values are changed.
+     * @param childA The first child, whose values are changed.
+     * @param childB The second child, whose values are changed.
      * @return For every group, the features that changed with the anchor, e.g.
-     *   {@code x:7, x:12 with x:0}, in the order of the groups; empty if nothing changed.
+     *   {@code x:7, x:12 with x:0}, in the order of the groups, empty if nothing changed.
      */
     public List<String> link(final TypedEObject parentA, final TypedEObject parentB, final TypedEObject childA,
                              final TypedEObject childB) {

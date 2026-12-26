@@ -29,7 +29,7 @@ class StochasticRankingSelectionTest {
 
     @Test
     void itSelectsTheFirstCandidatesOfTheRankingAndRecordsEveryPlace() {
-        // feasible: f 3 and f 1; infeasible: violation 1 and 2
+        // feasible: f 3 and f 1, and infeasible: violation 1 and 2
         final Candidate feasibleWorse = Candidates.withViolation(3.0, 0.0);
         final Candidate feasibleBetter = Candidates.withViolation(1.0, 0.0);
         final Candidate slightlyInfeasible = Candidates.withViolation(0.0, 1.0);

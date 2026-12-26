@@ -50,7 +50,7 @@ import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
 
 /**
  * The correlation-aware operators in the {@link Variation}: x lives in a double chromosome,
- *   y in a Gray chromosome; x and y are correlated with rho = 1 or form a building block.
+ *   y in a Gray chromosome, and x and y are correlated with rho = 1 or form a building block.
  */
 public class CorrelationVariationTest {
     private final EAttribute x = bounded(Candidates.real("x"), -1.0, 1.0);

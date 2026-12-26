@@ -33,7 +33,7 @@ class StochasticUniversalSamplingPairsTest {
             }
         }
 
-        // in population order the first pair is always the best with itself; in random order
+        // in population order the first pair is always the best with itself, but in random order
         // with 3 or 4 copies of 8 at most 4/8 * 3/7 of the spins
         Assertions.assertTrue(firstPairIsTheBest < spins / 3, "first pair is the best twice in " + firstPairIsTheBest
                                                               + " of " + spins + " spins");

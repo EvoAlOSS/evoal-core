@@ -14,7 +14,7 @@ import de.evoal.optimisation.ea.api.genotype.RealGenes;
 import de.evoal.optimisation.ea.api.operators.AbstractRecombination;
 
 /**
- * Line recombination (DL type {@code 'line-crossover'}; the extended line recombination of the
+ * Line recombination (DL type {@code 'line-crossover'}, the extended line recombination of the
  *   breeder genetic algorithm, Muehlenbein and Schlierkamp-Voosen 1993): every child lies on
  *   the line through its parents, z = x + a (y - x) with x the parent whose place it takes,
  *   y the other parent, and one factor a per child and chromosome drawn uniformly from

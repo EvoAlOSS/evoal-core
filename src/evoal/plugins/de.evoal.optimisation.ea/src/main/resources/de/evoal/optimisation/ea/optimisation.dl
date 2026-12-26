@@ -34,12 +34,12 @@ module de.evoal.optimisation.ea.optimisation {
      *
      * <ol>
      *   <li>the 'parent-selection' selects 2 * ceil(n / 2) parents of the population
-     *     ('number-of-offspring' n); consecutive parents form a pair,</li>
-     *   <li>the recombinations of the chromosomes recombine every pair into two children; a
+     *     ('number-of-offspring' n), and consecutive parents form a pair,</li>
+     *   <li>the recombinations of the chromosomes recombine every pair into two children, and a
      *     pair that is not recombined passes on two copies,</li>
      *   <li>the mutations of the chromosomes mutate the first n children,</li>
      *   <li>the 'candidate-checks' of new candidates test the children,</li>
-     *   <li>the children are evaluated; unchanged copies keep the evaluation of their
+     *   <li>the children are evaluated, and unchanged copies keep the evaluation of their
      *     parent,</li>
      *   <li>the 'replacement' forms the next population of 'size-of-population'
      *     candidates,</li>
@@ -64,7 +64,7 @@ module de.evoal.optimisation.ea.optimisation {
         'number-of-offspring' : integer;
 
         /**
-         * How the features are mapped to chromosomes; every chromosome lists its
+         * How the features are mapped to chromosomes. Every chromosome lists its
          *   recombinations and mutations.
          */
         genotype : instance genotype;
@@ -116,13 +116,13 @@ module de.evoal.optimisation.ea.optimisation {
         features : array data;
 
         /**
-         * The recombinations of the chromosome, in their order; empty if the chromosome is
+         * The recombinations of the chromosome, in their order, empty if the chromosome is
          *   not recombined.
          */
         recombination : array instance recombination;
 
         /**
-         * The mutations of the chromosome, in their order; empty if the chromosome is not
+         * The mutations of the chromosome, in their order, empty if the chromosome is not
          *   mutated.
          */
         mutation : array instance mutation;
@@ -155,7 +155,7 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Features as bits in standard binary code: a boolean feature is one bit, a real or
      *   integer feature 'precision' bits. The bits k of a feature with the boundaries l
-     *   and u stand for l + k * (u - l) / (2^precision - 1); integers are rounded, and
+     *   and u stand for l + k * (u - l) / (2^precision - 1). Integers are rounded, and
      *   every integer of the range must be reachable.
      *   It is final: the genotype knows the chromosome types by their names.
      */
@@ -199,7 +199,7 @@ module de.evoal.optimisation.ea.optimisation {
      *   types and scales it applies to (an attribute without @Scale is nominal), and the default
      *   'gene-probability' 1 / n counts these values of the child. The structural operators
      *   ('subtree-crossover', 'subtree-mutation', 'array-size-mutation',
-     *   'array-reorder-mutation') change the trees; plugins can add their own. The gene-exchange
+     *   'array-reorder-mutation') change the trees, and plugins can add their own. The gene-exchange
      *   recombinations exchange whole models if the chromosome has several features.
      *
      * The models must be buildable as for 'random-population', and every integer and real attribute
@@ -244,7 +244,7 @@ module de.evoal.optimisation.ea.optimisation {
         /**
          * The probability that a gene is changed. If it is not set, it is 1 / n, where n
          *   is the number of genes of the chromosome, the usual rate of one changed gene
-         *   per mutation (Muehlenbein 1992; Baeck 1993).
+         *   per mutation (Muehlenbein 1992, Baeck 1993).
          */
         @LowerBoundary { boundary := 0.0; }
         @UpperBoundary { boundary := 1.0; }
@@ -271,7 +271,8 @@ module de.evoal.optimisation.ea.optimisation {
      */
     type 'multi-point-crossover' extends 'gene-exchange' {
         /**
-         * The number of cut points; at most the number of genes minus 1.
+         * The number of cut points. A chromosome with fewer than points + 1 genes gets one
+         *   cut between every two genes.
          */
         @LowerBoundary { boundary := 1; }
         points : integer := 2;
@@ -292,10 +293,10 @@ module de.evoal.optimisation.ea.optimisation {
     }
 
     /**
-     * Simulated binary crossover (SBX; Deb and Agrawal 1995) in the bounded form of the
+     * Simulated binary crossover (SBX, Deb and Agrawal 1995) in the bounded form of the
      *   NSGA-II reference implementation, revision 1.1.6 (Deb et al. 2002): the
      *   children of two parent values are spread around them with the spread factor of
-     *   the polynomial distribution with 'distribution-index'; a larger index keeps the
+     *   the polynomial distribution with 'distribution-index'. A larger index keeps the
      *   children closer to the parents. Every gene is recombined with probability 0.5.
      *   The formulas need parent genes within the boundaries, which the 'boundary-handling'
      *   of the algorithm ensures before the first operator.
@@ -332,7 +333,7 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Arithmetic crossover: the children are the weighted means alpha x + (1 - alpha) y
-     *   and (1 - alpha) x + alpha y of the parents x and y, gene by gene; x is the parent
+     *   and (1 - alpha) x + alpha y of the parents x and y, gene by gene, where x is the parent
      *   whose place the first child takes. With alpha = 0.5 both children are the mean of
      *   the parents.
      */
@@ -417,7 +418,7 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Polynomial mutation in the bounded form of the NSGA-II reference implementation,
      *   revision 1.1.6 (Deb et al. 2002): a mutated gene is moved
-     *   by a perturbation of the polynomial distribution with 'distribution-index'; a
+     *   by a perturbation of the polynomial distribution with 'distribution-index'. A
      *   larger index gives smaller changes. On a 'model-chromosome' it changes the real
      *   attributes of at least cardinal scale. The formulas need genes within the boundaries,
      *   which the 'boundary-handling' of the algorithm ensures before the first operator.
@@ -542,7 +543,7 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Single-choice mutation (specific to EvoAl): if it fires ('probability', one draw per
      *   child), exactly one of its 'children' is chosen with the given 'weights' and
-     *   applied with its own 'gene-probability'; the 'probability' of the chosen mutation is
+     *   applied with its own 'gene-probability'. The 'probability' of the chosen mutation is
      *   not used. Its own 'gene-probability' is not used either. It applies to a
      *   chromosome that all its children apply to.
      */
@@ -563,7 +564,7 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Correlation-aware mutation (specific to EvoAl): the wrapped 'mutation' makes the
-     *   primary change; its 'probability', 'gene-probability' and applicability are used, the
+     *   primary change. Its 'probability', 'gene-probability' and applicability are used, the
      *   own ones are not. Afterwards, the change of every feature f is propagated to the
      *   features g correlated with it in the DDL ('correlation', 'ranged-correlation'),
      *   regardless of their chromosome and representation:
@@ -577,7 +578,7 @@ module de.evoal.optimisation.ea.optimisation {
      *
      * The propagation is deterministic: the correlations are visited in the order of the
      *   DDL, a feature with several changed partners takes the change of the first one, and
-     *   every feature changes at most once per mutation; the features the wrapped mutation
+     *   every feature changes at most once per mutation. The features the wrapped mutation
      *   changed are not changed again. If at least one correlation of the DDL is used
      *   ('minimum-correlation' and the conditions above), the relationship of the child
      *   records the properties 'primary-features' and 'propagated-features'. Otherwise the
@@ -611,8 +612,8 @@ module de.evoal.optimisation.ea.optimisation {
     }
 
     /**
-     * Linkage crossover (specific to EvoAl): the wrapped 'crossover' exchanges the genes;
-     *   its 'probability' and applicability are used, the own ones are not. Afterwards,
+     * Linkage crossover (specific to EvoAl): the wrapped 'crossover' exchanges the genes,
+     *   and its 'probability' and applicability are used, the own ones are not. Afterwards,
      *   the features of every building block and of every correlated pair of the DDL are
      *   inherited from the same parent, regardless of their chromosome and representation:
      *   for every building block and correlation, in the order of the DDL, a feature that a
@@ -622,7 +623,7 @@ module de.evoal.optimisation.ea.optimisation {
      *   as the anchor, so every feature is set at most once and overlapping building blocks
      *   are possible. A ranged correlation applies if the values of both parents lie in its
      *   ranges. The linkage of a group of genes is the probability that the crossover
-     *   conserves it (Harik and Goldberg 1997, section 2); the operator conserves every group
+     *   conserves it (Harik and Goldberg 1997, section 2). The operator conserves every group
      *   whose anchor comes from one parent. The relationships of the children record the
      *   property 'linked-features'.
      *
@@ -639,8 +640,8 @@ module de.evoal.optimisation.ea.optimisation {
         crossover : instance 'gene-exchange';
 
         /**
-         * The smallest absolute correlation coefficient whose features are kept together;
-         *   building blocks are always kept together.
+         * The smallest absolute correlation coefficient whose features are kept together.
+         *   Building blocks are always kept together.
          */
         @LowerBoundary { boundary := 0.0; inclusive := true; }
         @UpperBoundary { boundary := 1.0; inclusive := true; }
@@ -650,15 +651,16 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Writes how often the recombinations of every iteration preserve the building blocks
      *   and correlated pairs of the DDL. The linkage of a building block is the probability
-     *   that crossover preserves it (Harik and Goldberg 1997, section 2); the rates estimate
-     *   it.
+     *   that crossover preserves it (Harik and Goldberg 1997, section 2), which the rates
+     *   estimate.
      *
-     * Every child that a recombination created is counted for every building block and
+     * Every kept child that a recombination created is counted for every building block and
      *   correlation that applies to its parents (a ranged correlation only if both parents
-     *   lie in its ranges). A group is preserved in a child if all its features have the
+     *   lie in its ranges), not the dropped second child of the last pair of an odd
+     *   'number-of-offspring'. A group is preserved in a child if all its features have the
      *   values of one parent. It is checked at the end of the recombinations, before the
      *   mutation, and right before the first linkage step of the pair: with a single
-     *   'linkage-crossover', the latter is the wrapped crossover alone; with several
+     *   'linkage-crossover', the latter is the wrapped crossover alone. With several
      *   recombinations, later ones only show in the first value. Without a linkage step,
      *   both are the same.
      *
@@ -678,7 +680,7 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Abstract base type of the selections. A selection chooses a number of candidates
-     *   from a list; a candidate can be chosen more than once. The selections compare by
+     *   from a list, and a candidate can be chosen more than once. The selections compare by
      *   the 'comparator' of the algorithm, except the ones that use the fitness itself.
      */
     abstract type selection extends configuration {}
@@ -739,7 +741,7 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Linear ranking selection (ranking selection: Baker 1985): the candidates are ranked
      *   from the worst
-     *   (rank 1) to the best (rank n); a candidate of rank i is selected with probability
+     *   (rank 1) to the best (rank n), and a candidate of rank i is selected with probability
      *   (eta- + (eta+ - eta-) (i - 1) / (n - 1)) / n with eta+ = 2 - eta-.
      */
     @Literature { keys := ["baker1985adaptive"]; }
@@ -754,7 +756,7 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Exponential ranking selection (analysed by Blickle and Thiele 1996): the candidates are
-     *   ranked from the worst (rank 1) to the best (rank n); a candidate of rank i is selected
+     *   ranked from the worst (rank 1) to the best (rank n), and a candidate of rank i is selected
      *   with a probability proportional to c^(n - i). c = 1 selects uniformly.
      */
     @Literature { keys := ["blickle1996comparison"]; }
@@ -772,8 +774,8 @@ module de.evoal.optimisation.ea.optimisation {
      *   with windowing: a candidate with fitness f is selected with a probability
      *   proportional to f_max - f, where f_max is the largest finite fitness of the
      *   candidates. If all have the same fitness, it selects uniformly. A fitness of
-     *   Infinity (worst) is not selected while another candidate has a finite fitness; if a
-     *   fitness is -Infinity (best), only the candidates with -Infinity are selected; NaN is
+     *   Infinity (worst) is not selected while another candidate has a finite fitness. If a
+     *   fitness is -Infinity (best), only the candidates with -Infinity are selected. NaN is
      *   an error. Needs a fitness with one component.
      */
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
@@ -800,7 +802,7 @@ module de.evoal.optimisation.ea.optimisation {
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
     type 'boltzmann-selection' extends selection {
         /**
-         * The temperature; a larger temperature selects more uniformly.
+         * The temperature. A larger temperature selects more uniformly.
          */
         @LowerBoundary { boundary := 0.0; inclusive := false; }
         temperature : real;
@@ -809,8 +811,8 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * The survivor selection of NSGA-II (Deb et al. 2002): the candidates are sorted into
      *   non-dominated fronts on the canonical fitness (all components minimised), and the
-     *   crowding distance is computed in every front. The fronts are selected in their order;
-     *   of the first front that does not fit completely, the candidates with the largest
+     *   crowding distance is computed in every front. The fronts are selected in their order.
+     *   Of the first front that does not fit completely, the candidates with the largest
      *   crowding distance are selected. Unlike the other selections, it selects without
      *   replacement. Every candidate gets the properties 'front' and 'crowding-distance'.
      *   Needs 'crowded-comparator', a fitness with at least two components, and
@@ -843,21 +845,21 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Stochastic ranking (Runarsson and Yao 2000, Fig. 1): ranks the candidates by sweeps over neighbouring pairs, as in a
      *   bubble sort, and selects the first ones of the ranking, without replacement. The
-     *   candidates start in a random order. For every pair, u is drawn from U(0, 1); if both
+     *   candidates start in a random order. For every pair, u is drawn from U(0, 1). If both
      *   are feasible in the group or u < 'fitness-probability', the pair is swapped if the
      *   first one has the larger canonical fitness, otherwise if it has the larger penalty.
      *   The ranking stops after a sweep without swap or after 'sweeps' sweeps. The method
-     *   balances objective and penalty with one probability instead of a penalty weight; its
+     *   balances objective and penalty with one probability instead of a penalty weight. Its
      *   comparisons are random, so it cannot be a comparator.
      *
      * In the paper, a (mu, lambda) evolution strategy keeps the first mu of lambda children:
      *   'comma-replacement' { selection := 'stochastic-ranking-selection' { group := "g"; }; }.
      *   The selection does not use the 'comparator' of the algorithm and needs a fitness with
      *   one component. Every ranked candidate gets the property 'stochastic-rank' (its place,
-     *   0 for the first; a later ranking in the same iteration overwrites it), and every
+     *   0 for the first, a later ranking in the same iteration overwrites it), and every
      *   iteration the metrics 'stochastic-ranking-sweeps', 'stochastic-ranking-fitness-comparisons'
      *   and 'stochastic-ranking-penalty-comparisons' (comparisons of pairs with at least one
-     *   infeasible candidate that the fitness or the penalty decided; summed over the rankings
+     *   infeasible candidate that the fitness or the penalty decided, summed over the rankings
      *   of the iteration).
      */
     @Literature { keys := ["runarsson2000stochastic"]; }
@@ -871,7 +873,7 @@ module de.evoal.optimisation.ea.optimisation {
         /**
          * The probability P_f that two neighbours, at least one of them infeasible, are
          *   compared by their fitness. 0 ranks by feasibility first, 1 ignores the
-         *   constraints; the paper recommends a value below 0.5 and uses 0.45.
+         *   constraints. The paper recommends a value below 0.5 and uses 0.45.
          */
         @LowerBoundary { boundary := 0.0; inclusive := true; }
         @UpperBoundary { boundary := 1.0; inclusive := true; }
@@ -930,7 +932,7 @@ module de.evoal.optimisation.ea.optimisation {
      *   same front a larger crowding distance. Front and crowding distance are computed by
      *   'nsga2-selection', which must be the selection of the replacement. With
      *   'tournament-selection' { size := 2; } as 'parent-selection', it gives the parent
-     *   selection of NSGA-II; on equal front and crowding distance the first drawn candidate
+     *   selection of NSGA-II. On equal front and crowding distance the first drawn candidate
      *   wins, while the reference implementation chooses at random. Elsewhere (e.g. for the
      *   best candidate so far), candidates are compared by Pareto dominance. Only the
      *   evolutionary algorithm can use it.

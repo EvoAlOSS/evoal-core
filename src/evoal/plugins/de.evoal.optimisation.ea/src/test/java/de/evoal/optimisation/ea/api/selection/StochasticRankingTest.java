@@ -18,7 +18,7 @@ class StochasticRankingTest {
 
     @Test
     void withoutFitnessProbabilityFeasibleCandidatesComeFirstByFitnessThenInfeasibleOnesByPenalty() {
-        // candidates 0..4: fitness and penalty; 1 and 3 are feasible
+        // candidates 0..4: fitness and penalty, of which 1 and 3 are feasible
         final double[] fitness = {1.0, 5.0, 0.5, 3.0, 2.0};
         final double[] penalty = {2.0, 0.0, 1.0, 0.0, 3.0};
 
@@ -62,7 +62,7 @@ class StochasticRankingTest {
 
     @Test
     void theRankingStopsAfterTheMaximumNumberOfSweeps() {
-        // ten distinct values in a random order need more than two sweeps; two are allowed
+        // ten distinct values in a random order need more than two sweeps, but only two are allowed
         final double[] fitness = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0};
 
         final StochasticRanking.Result result = StochasticRanking.rank(fitness, new double[10], 0.45, 2, random);

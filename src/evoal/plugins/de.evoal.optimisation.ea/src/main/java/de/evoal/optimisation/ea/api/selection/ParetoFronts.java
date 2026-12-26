@@ -13,8 +13,8 @@ import java.util.List;
  * <p>
  * With constraints, the sorting uses constrained domination (ibid., section VI-A,
  *   Definition 1): a feasible solution (violation 0) constrained-dominates an infeasible
- *   one; of two infeasible solutions, the one with the smaller overall violation
- *   constrained-dominates the other; two feasible solutions are compared by Pareto
+ *   one. Of two infeasible solutions, the one with the smaller overall violation
+ *   constrained-dominates the other. Two feasible solutions are compared by Pareto
  *   dominance.
  * <p>
  * The fitness components and the violations have to be numbers: NaN is not allowed, since it
@@ -82,7 +82,7 @@ public final class ParetoFronts {
      *   earlier fronts dominate.
      *
      * @param fitness The fitness vectors.
-     * @return The indices of every front, the first front first; within a front, the indices
+     * @return The indices of every front, the first front first. Within a front, the indices
      *   are ascending.
      */
     public static List<List<Integer>> fronts(final List<double[]> fitness) {
@@ -99,7 +99,7 @@ public final class ParetoFronts {
      *
      * @param fitness The fitness vectors.
      * @param violations The overall constraint violation of every solution, 0 if it is feasible.
-     * @return The indices of every front, the first front first; within a front, the indices
+     * @return The indices of every front, the first front first. Within a front, the indices
      *   are ascending.
      * @throws IllegalArgumentException if the number of violations differs from the number of
      *   fitness vectors.
@@ -158,7 +158,7 @@ public final class ParetoFronts {
 
     /**
      * Crowding distance (Deb et al. 2002, section III-B): for every component, the members of
-     *   the front are sorted by it; the first and the last member get an infinite distance, every
+     *   the front are sorted by it. The first and the last member get an infinite distance, every
      *   other member the distance of its two neighbours in this component, divided by the
      *   range of the component in the front. The distances of all components are summed. A
      *   component whose range is not a finite positive number adds nothing to the inner members:
@@ -185,7 +185,7 @@ public final class ParetoFronts {
         final int components = fitness.get(front.getFirst()).length;
         for(int m = 0; m < components; ++m) {
             final int component = m;
-            // positions within the front, sorted by the component; the sort is stable
+            // positions within the front, sorted by the component with a stable sort
             final List<Integer> order = new ArrayList<>(size);
             for(int i = 0; i < size; ++i) {
                 order.add(i);

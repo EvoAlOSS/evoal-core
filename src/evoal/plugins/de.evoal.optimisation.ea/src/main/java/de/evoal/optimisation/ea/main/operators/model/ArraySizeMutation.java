@@ -44,7 +44,7 @@ import de.evoal.optimisation.ea.api.operators.AbstractModelMutation;
 @Named("de.evoal.optimisation.ea.optimisation.array-size-mutation")
 public class ArraySizeMutation extends AbstractModelMutation {
     /**
-     * Builds the new trees; {@code null} without {@code method}.
+     * Builds the new trees, {@code null} without {@code method}.
      */
     private SubtreeFactory subtrees;
 

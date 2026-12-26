@@ -10,7 +10,7 @@ import de.evoal.optimisation.api.run.Lineage;
 
 /**
  * The crowded-comparison operator of NSGA-II (Deb et al. 2002, section III-B): a candidate in
- *   a lower front is better; in the same front, the one with the larger crowding distance is
+ *   a lower front is better. In the same front, the one with the larger crowding distance is
  *   better. Front and crowding distance are the candidate properties {@value #FRONT} and
  *   {@value #CROWDING_DISTANCE}, which {@code 'nsga2-selection'} and the sorting of the
  *   population ({@link #assign}) set.

@@ -10,7 +10,7 @@ import java.util.random.RandomGenerator;
  *   <li>The initial order is random (Fisher-Yates shuffle).</li>
  *   <li>A sweep visits the neighbours j and j + 1 from the front to the back and draws u from
  *     U(0, 1) for every pair. If both have the penalty 0 (feasible) or u &lt; P_f, they are
- *     swapped if the fitness of j is greater than the one of j + 1; otherwise they are swapped
+ *     swapped if the fitness of j is greater than the one of j + 1. Otherwise they are swapped
  *     if the penalty of j is greater than the one of j + 1.</li>
  *   <li>The ranking stops after a sweep without swap, or after the given number of sweeps.</li>
  * </ol>

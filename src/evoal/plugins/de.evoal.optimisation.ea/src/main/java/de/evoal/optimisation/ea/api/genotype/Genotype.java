@@ -132,13 +132,13 @@ public final class Genotype {
     /**
      * Writes the values of features into a genome, in place. Only the genes of the given
      *   features whose decoded value differs from the value in {@code values} are replaced by
-     *   their encoding; the genes of all other features stay as they are. An encoding that
+     *   their encoding. The genes of all other features stay as they are. An encoding that
      *   represents a value by several gene patterns (a bit chromosome with fewer integer
      *   values than patterns) therefore keeps the pattern of an unchanged value. The model of a
      *   structured feature is compared with {@link EcoreUtil#equals(EObject, EObject)}, as the
      *   linkage compares it, since the decoded model is always a copy.
      *
-     * @param genome The genome; its genes are changed.
+     * @param genome The genome, whose genes are changed.
      * @param values A candidate with the values of the features.
      * @param features The features whose values may have changed.
      */

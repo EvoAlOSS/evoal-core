@@ -27,7 +27,7 @@ import de.evoal.optimisation.ea.api.genotype.ModelGenes;
  *   {@link #mutate}.
  * <p>
  * A value mutation that also changes models names the attributes it applies to
- *   ({@link #modelAttributes}); the genes of a model are then its attribute values of these
+ *   ({@link #modelAttributes}). The genes of a model are then its attribute values of these
  *   attributes ({@link ModelGenes#slots}), each changed with the gene probability
  *   ({@link #mutateModel}), and the default gene probability counts them.
  */
@@ -113,7 +113,7 @@ public abstract class AbstractMutation implements MutationOperator {
 
     /**
      * @param context The context of the models.
-     * @return The attributes of a model whose values the mutation changes; empty if the mutation
+     * @return The attributes of a model whose values the mutation changes, empty if the mutation
      *   does not change models. They include the references to data of the problem, which are attributes
      *   in a class of a DL type and references in a class of an Ecore metamodel
      *   ({@link ModelFeatures#valuesOf}).

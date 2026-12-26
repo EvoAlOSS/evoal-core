@@ -29,7 +29,7 @@ import de.evoal.optimisation.api.model.OptimisationValueComparator;
  *   instead ({@link de.evoal.optimisation.ea.api.selection.CrowdedOrder}), with the front and
  *   crowding distance that {@code 'nsga2-selection'} computes.
  * <p>
- * Only the evolutionary algorithm can use it; its configuration checks that
+ * Only the evolutionary algorithm can use it. Its configuration checks that
  *   {@code 'nsga2-selection'} is configured as well. If the selection has a constraint
  *   {@code group}, the values compare by constrained domination on the violation of the group,
  *   as the selection does.
@@ -54,7 +54,7 @@ public class CrowdedComparator implements OptimisationValueComparator {
     private Blackboard board;
 
     /**
-     * The constraint group of {@code 'nsga2-selection'}; {@code null} if there is none.
+     * The constraint group of {@code 'nsga2-selection'}, {@code null} if there is none.
      */
     private String group;
 
@@ -62,7 +62,7 @@ public class CrowdedComparator implements OptimisationValueComparator {
     private AttributeHelper helper;
 
     /**
-     * @return The constraint group of the selection of the replacement, if it is set;
+     * @return The constraint group of the selection of the replacement, if it is set,
      *   otherwise {@code null}.
      */
     private String groupOfSelection(final EObject algorithm) {

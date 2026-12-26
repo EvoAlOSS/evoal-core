@@ -22,7 +22,7 @@ import de.evoal.optimisation.ea.api.selection.StochasticRanking;
 import de.evoal.optimisation.ea.main.statistics.StochasticRankingStatistics;
 
 /**
- * Stochastic ranking selection (DL type {@code 'stochastic-ranking-selection'}; T. P.
+ * Stochastic ranking selection (DL type {@code 'stochastic-ranking-selection'}, T. P.
  *   Runarsson, X. Yao: Stochastic ranking for constrained evolutionary optimization. IEEE
  *   Transactions on Evolutionary Computation 4(3), 2000, pp. 284-294): ranks the candidates
  *   by {@link StochasticRanking} on their canonical fitness and the penalty of a constraint
@@ -30,7 +30,7 @@ import de.evoal.optimisation.ea.main.statistics.StochasticRankingStatistics;
  *   selects without replacement.
  * <p>
  * Every ranked candidate gets the property {@value #RANK}, its place in the ranking (0 for the
- *   first); a later ranking in the same iteration overwrites it. The rankings are counted in
+ *   first). A later ranking in the same iteration overwrites it. The rankings are counted in
  *   the {@link StochasticRankingStatistics}. The selection does not use the order of the
  *   comparator.
  */
@@ -93,7 +93,7 @@ public class StochasticRankingSelection implements SelectionMethod {
     private double fitnessProbability;
 
     /**
-     * The maximum number of sweeps; empty for the number of ranked candidates.
+     * The maximum number of sweeps, empty for the number of ranked candidates.
      */
     private OptionalInt sweeps = OptionalInt.empty();
 
@@ -108,7 +108,7 @@ public class StochasticRankingSelection implements SelectionMethod {
     /**
      * @param group The constraint group.
      * @param fitnessProbability The probability P_f, in [0, 1].
-     * @param sweeps The maximum number of sweeps, at least 1; empty for the number of ranked
+     * @param sweeps The maximum number of sweeps, at least 1, empty for the number of ranked
      *   candidates.
      * @param penalty How the violation of the group is measured.
      */

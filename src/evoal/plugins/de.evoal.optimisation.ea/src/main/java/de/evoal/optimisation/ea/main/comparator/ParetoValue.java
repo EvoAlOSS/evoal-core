@@ -14,7 +14,7 @@ import de.evoal.optimisation.ea.api.selection.ParetoFronts;
 
 /**
  * The optimisation value of {@code 'crowded-comparator'}: the canonical fitness, compared by
- *   Pareto dominance. A value that dominates another is better; two values of which neither
+ *   Pareto dominance. A value that dominates another is better. Two values of which neither
  *   dominates the other compare as equal. The order is therefore only partial: it is used
  *   pairwise (e.g. for the best candidate so far), never for sorting.
  * <p>
@@ -38,7 +38,7 @@ public final class ParetoValue extends OptimisationValueWithDistanceImpl {
     private final List<EStructuralFeature> statisticsFeatures;
 
     /**
-     * The violation of the constraint group of the constrained domination; 0 without a group.
+     * The violation of the constraint group of the constrained domination, 0 without a group.
      */
     private final double violation;
 
@@ -100,7 +100,7 @@ public final class ParetoValue extends OptimisationValueWithDistanceImpl {
     }
 
     /**
-     * @return The violation of the constraint group; 0 without a group.
+     * @return The violation of the constraint group, 0 without a group.
      */
     public double getViolation() {
         return violation;

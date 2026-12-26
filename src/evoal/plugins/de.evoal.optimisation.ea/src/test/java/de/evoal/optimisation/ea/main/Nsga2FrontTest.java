@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
  *   above it. Single sparse points can lie above the front for many generations, since
  *   their large crowding distance keeps them until a better neighbour appears.
  * <p>
- * The test reads the stored reference, so it does not run the algorithm; the regression
+ * The test reads the stored reference, so it does not run the algorithm. The regression
  *   runner keeps the reference up to date.
  */
 class Nsga2FrontTest {

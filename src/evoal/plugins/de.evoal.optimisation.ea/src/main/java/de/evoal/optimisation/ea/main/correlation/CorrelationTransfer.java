@@ -29,7 +29,7 @@ import de.evoal.optimisation.api.correlations.CorrelationKind;
  * <p>
  * A correlation is used if its absolute coefficient is at least the minimum, its features
  *   have an order (not nominal, not boolean) and both have a finite range: the bounds of the
- *   DDL; an integer feature without bounds uses the range of its type (reported as a
+ *   DDL. An integer feature without bounds uses the range of its type (reported as a
  *   warning), an ordinal enum the positions of its literals, a pair with an unbounded real
  *   feature is skipped (reported as a warning).
  * <p>
@@ -122,17 +122,17 @@ public final class CorrelationTransfer {
      * <p>
      * The primary changes are the features of the used correlations whose values differ
      *   between {@code before} and {@code after}. In every step, the correlations are visited in
-     *   the order of the DDL; a correlation with a feature changed in the previous step
+     *   the order of the DDL. A correlation with a feature changed in the previous step
      *   transfers its change to the other feature, unless that one already changed in this
      *   operation. A feature with several changed partners therefore takes the change of the
-     *   first correlation. Step 1 transfers the primary changes; step n the changes of step
+     *   first correlation. Step 1 transfers the primary changes, step n the changes of step
      *   n - 1. A ranged correlation applies if the source (before its change) and the target
      *   (before the transfer) lie in its ranges.
      *
      * @param before The candidate before the mutation.
-     * @param after The candidate after the mutation; the propagated values are written into it.
+     * @param after The candidate after the mutation, into which the propagated values are written.
      * @param depth The number of steps, at least 1.
-     * @return The propagated changes, e.g. {@code x:2 from x:1 (0.9)}, in their order; empty if
+     * @return The propagated changes, e.g. {@code x:2 from x:1 (0.9)}, in their order, empty if
      *   nothing was propagated.
      */
     public List<String> propagate(final TypedEObject before, final TypedEObject after, final int depth) {

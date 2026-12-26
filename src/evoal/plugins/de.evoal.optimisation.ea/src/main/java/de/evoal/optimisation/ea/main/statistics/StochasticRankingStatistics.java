@@ -22,7 +22,7 @@ import de.evoal.optimisation.ea.api.selection.StochasticRanking;
  *   parent and the survivor selection, are summed.
  * <p>
  * The evolutionary algorithm defines the metrics ({@link #define}) when its configuration
- *   uses the selection; otherwise the bean records nothing.
+ *   uses the selection. Otherwise the bean records nothing.
  */
 @RunScoped
 public class StochasticRankingStatistics implements MetricContributor {

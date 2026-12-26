@@ -50,7 +50,7 @@ public abstract sealed class Chromosome permits DoubleChromosome, IntegerChromos
     }
 
     /**
-     * Brings the genes back into the boundaries of their features; nothing to do for bits.
+     * Brings the genes back into the boundaries of their features. Nothing to do for bits.
      */
     public abstract void handleBoundaries(Genes genes, BoundaryHandling handling);
 

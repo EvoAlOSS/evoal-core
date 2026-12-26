@@ -21,8 +21,8 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
  * Boltzmann selection (DL type {@code 'boltzmann-selection'}): a candidate with fitness f is
  *   selected with a probability proportional to exp(-(f - f_min) / temperature), where f_min
  *   is the smallest finite fitness of the candidates. A fitness of +Infinity is never
- *   selected while a candidate has another fitness; if a fitness is -Infinity, only the
- *   candidates with -Infinity are selected; NaN is an error.
+ *   selected while a candidate has another fitness. If a fitness is -Infinity, only the
+ *   candidates with -Infinity are selected. NaN is an error.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.boltzmann-selection")
@@ -58,7 +58,7 @@ public class BoltzmannSelection implements SelectionMethod {
 
     /**
      * @return The weights exp(-(f - f_min) / temperature) of the candidates, with f_min the
-     *   smallest finite fitness; non-finite fitness as in {@link Rankings#proportionalWeights}.
+     *   smallest finite fitness, non-finite fitness as in {@link Rankings#proportionalWeights}.
      */
     double[] weights(final List<Candidate> candidates) {
         return Rankings.proportionalWeights(candidates, name(),

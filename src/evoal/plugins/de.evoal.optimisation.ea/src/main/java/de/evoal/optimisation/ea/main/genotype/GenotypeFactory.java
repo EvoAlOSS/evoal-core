@@ -70,7 +70,7 @@ public class GenotypeFactory {
 
     /**
      * @param genotype The configured {@code genotype}.
-     * @param handling The boundary handling of the algorithm; a model chromosome keeps it for
+     * @param handling The boundary handling of the algorithm. A model chromosome keeps it for
      *   the values its mutations move.
      * @return The chromosomes.
      * @throws InitializationException if a chromosome cannot represent its features. That the
@@ -240,7 +240,7 @@ public class GenotypeFactory {
     }
 
     /**
-     * @return The inclusive boundaries of a real feature; an exclusive boundary is replaced by
+     * @return The inclusive boundaries of a real feature. An exclusive boundary is replaced by
      *   the nearest value within.
      */
     private double[] realBounds(final EStructuralFeature feature) throws InitializationException {

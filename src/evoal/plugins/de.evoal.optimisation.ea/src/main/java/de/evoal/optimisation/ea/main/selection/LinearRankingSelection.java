@@ -17,7 +17,7 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 
 /**
  * Linear ranking selection (DL type {@code 'linear-ranking-selection'}): the candidates are
- *   ranked from the worst (rank 1) to the best (rank n); a candidate of rank i is selected
+ *   ranked from the worst (rank 1) to the best (rank n), and a candidate of rank i is selected
  *   with probability (eta- + (eta+ - eta-) (i - 1) / (n - 1)) / n with eta+ = 2 - eta-.
  *   Equal candidates get consecutive ranks in their order.
  */

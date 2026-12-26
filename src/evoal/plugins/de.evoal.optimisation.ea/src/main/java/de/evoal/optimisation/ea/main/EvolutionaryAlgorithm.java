@@ -59,8 +59,8 @@ import de.evoal.optimisation.ea.main.statistics.StochasticRankingStatistics;
  * Initialisation:
  * <ol>
  *   <li>Initialization: take N candidates of the {@code 'initialisation'},</li>
- *   <li>Check: the checks of new candidates, if any are configured; {@code resample} takes
- *     the next candidate of the {@code 'initialisation'},</li>
+ *   <li>Check: the checks of new candidates, if any are configured ({@code resample} takes
+ *     the next candidate of the {@code 'initialisation'}),</li>
  *   <li>FitnessCalculation: evaluate them,</li>
  *   <li>Acceptance: they become the population.</li>
  * </ol>
@@ -69,9 +69,9 @@ import de.evoal.optimisation.ea.main.statistics.StochasticRankingStatistics;
  *   <li>Selection: the {@code 'parent-selection'} selects 2 * ceil(lambda / 2) parents,</li>
  *   <li>Adaption: the recombinations recombine every pair into two children,</li>
  *   <li>Adaption: the mutations mutate the first lambda children (see {@link Variation}),</li>
- *   <li>Check: the checks of new candidates, if any are configured; {@code resample} varies
- *     a failed child again,</li>
- *   <li>FitnessCalculation: evaluate the children; unchanged copies keep their evaluation,</li>
+ *   <li>Check: the checks of new candidates, if any are configured ({@code resample} varies
+ *     a failed child again),</li>
+ *   <li>FitnessCalculation: evaluate the children (unchanged copies keep their evaluation),</li>
  *   <li>Acceptance: the {@code replacement} forms the next population,</li>
  *   <li>Check: the population checks, if any are configured.</li>
  * </ol>
@@ -117,7 +117,7 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     private String parentSelectionStream;
 
     /**
-     * The correlations of the DDL; their properties are defined if there are any.
+     * The correlations of the DDL. Their properties are defined if there are any.
      */
     @Inject
     private LinkageStatistics linkageStatistics;
@@ -342,7 +342,7 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     }
 
     /**
-     * @return The constraint group of the constrained domination of {@code 'nsga2-selection'};
+     * @return The constraint group of the constrained domination of {@code 'nsga2-selection'},
      *   {@code null} without NSGA-II or without a group.
      */
     private String constraintGroup() {

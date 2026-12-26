@@ -162,7 +162,7 @@ public class LinkageStatisticsTest {
         // when
         final Object[] record = new LinkageStatisticsWriter(groups).toRecord(iteration);
 
-        // then: block 1 is preserved by both children after, by one before; block 2 has no count
+        // then: block 1 is preserved by both children after, by one before, and block 2 has no count
         Assertions.assertEquals(Arrays.asList(1, 2L, 2L, 1.0, 1L, 0.5, null, 2L, null, 2L, null), Arrays.asList(record));
     }
 }

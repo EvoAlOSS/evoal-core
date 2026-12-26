@@ -27,7 +27,7 @@ import de.evoal.optimisation.ea.main.correlation.CorrelationTransfer;
 
 /**
  * Correlation-aware mutation (DL type {@code 'correlation-aware-mutation'}, specific to
- *   EvoAl): the wrapped {@code mutation} makes the primary change; its probability, gene
+ *   EvoAl): the wrapped {@code mutation} makes the primary change. Its probability, gene
  *   probability and applicability are used. Afterwards, the change of every feature is
  *   propagated to the features correlated with it in the DDL ({@link CorrelationTransfer}),
  *   regardless of their chromosome and representation, up to {@code 'propagation-depth'}
@@ -159,7 +159,7 @@ public class CorrelationAwareMutation implements MutationOperator {
      * Propagates the changes of the wrapped mutation.
      *
      * @param before The candidate before the mutation.
-     * @param after The candidate after the mutation; the propagated values are written into it.
+     * @param after The candidate after the mutation, into which the propagated values are written.
      * @return The propagated changes, e.g. {@code x:2 from x:1 (0.9)}.
      */
     public List<String> propagate(final TypedEObject before, final TypedEObject after) {

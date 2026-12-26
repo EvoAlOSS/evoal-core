@@ -17,7 +17,7 @@ chromosome and representation of the variables (here `x:0` and `x:2` are real
 genes, `x:1` is Gray-coded):
 
 - `'correlation-aware-mutation'` wraps a mutation. The wrapped mutation makes the
-  primary change; the change of a variable f is then propagated to every variable
+  primary change. The change of a variable f is then propagated to every variable
   g correlated with it: change(g) = rho * change(f) / range(f) * range(g), where
   the range is given by the bounds of the DDL.
 - `'linkage-crossover'` wraps a crossover that exchanges genes. Afterwards, a
@@ -25,7 +25,7 @@ genes, `x:1` is Gray-coded):
 
 Both use only correlations whose absolute coefficient is at least
 `'minimum-correlation'`. `'propagation-depth' := 1` propagates only to the
-variables correlated with a changed one; a larger depth follows chains of
+variables correlated with a changed one, and a larger depth follows chains of
 correlations.
 
 ## Files
@@ -33,7 +33,7 @@ correlations.
 - `search.ddl`: the variables `x:0`, `x:1`, `x:2` with their bounds, the function
   value `y:0` and the correlations.
 - `search.ol`: the problem and the evolutionary algorithm. Each chromosome wraps
-  its mutation in `'correlation-aware-mutation'`; the double chromosome also wraps
+  its mutation in `'correlation-aware-mutation'`, and the double chromosome also wraps
   its uniform crossover in `'linkage-crossover'`.
 
 ## Run
@@ -52,7 +52,7 @@ example `EVOAL_SEED=42 ./01-run-search.sh`.
   `correlation-<n>` (their empirical Pearson correlation), `deviation-<n>`
   (empirical minus declared coefficient) and `covariance-difference-<n>` (the
   covariance of the two variables minus the one in the initial population). A
-  value is empty if fewer than two members lie in the ranges; the ranges of this
+  value is empty if fewer than two members lie in the ranges. The ranges of this
   example are narrow, so with the seed 42 most values are empty. Without ranges
   (see below), every row has values.
 - `output/search/memory-model/iteration-*.json`: the relationships of the children

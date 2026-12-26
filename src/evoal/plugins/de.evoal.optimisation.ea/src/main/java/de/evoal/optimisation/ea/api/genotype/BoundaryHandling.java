@@ -51,7 +51,7 @@ public enum BoundaryHandling {
      *   feature. An infinite value goes to the nearest boundary.
      * @param lower The lower boundary.
      * @param upper The upper boundary, not smaller than the lower one.
-     * @return The value within the boundaries; a value within them is returned unchanged.
+     * @return The value within the boundaries. A value within them is returned unchanged.
      */
     public double apply(final double value, final double lower, final double upper) {
         if(value >= lower && value <= upper) {
@@ -80,7 +80,7 @@ public enum BoundaryHandling {
      * @param value An integer value.
      * @param lower The lower boundary.
      * @param upper The upper boundary, not smaller than the lower one.
-     * @return The value within the boundaries; a value within them is returned unchanged.
+     * @return The value within the boundaries. A value within them is returned unchanged.
      */
     public long apply(final long value, final long lower, final long upper) {
         if(value >= lower && value <= upper) {
