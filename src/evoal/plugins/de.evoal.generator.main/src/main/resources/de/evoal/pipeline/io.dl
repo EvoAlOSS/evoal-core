@@ -20,17 +20,21 @@ module 'de.evoal.pipeline.io' {
     }
     
     /**
-     * Producer of empty instances, the source of write ... with n samples.
+     * Producer of empty instances, the source with which every write statement starts. Only the
+     *   statement adds it to the pipeline, so it is @Internal and evoal-lang rejects it in a file.
      */
+    @Internal {}
     type empty extends Source {
     }
 
     /**
      * Writes the features of the step's reads to a file, in the order of reads. The file
      *   extension selects the format (json, csv, arff). A step without reads is an error.
-     *   Structured data (models) cannot be written.
+     *   Structured data (models) cannot be written. The step writes each row and closes the
+     *   file when the stream ends. If the run fails, the file keeps the rows written before,
+     *   and a warning names the file and their number.
      */
-    type writer extends configuration {
+    type writer extends Sink {
         /**
          * Name of the file to write, possibly with variables, e.g. "data-${i:2}.csv" (see
          *   generate in 'de.evoal.pipeline.base').

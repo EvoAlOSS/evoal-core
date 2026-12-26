@@ -100,18 +100,20 @@ module de.evoal.optimisation.cma_es.optimisation {
     /**
      * A full covariance matrix; it is decomposed every max(1, floor(1 / (10 n (c_1 + c_mu))))
      *   iterations (appendix B.2 of the tutorial).
+     *   It is final: CMA-ES knows the covariance models by their names.
      */
     @Literature { keys := ["hansen2016cma"]; }
-    type 'full-covariance' extends 'covariance-model' {}
+    final type 'full-covariance' extends 'covariance-model' {}
 
     /**
      * A diagonal covariance matrix, sep-CMA-ES: only the variances are adapted, with c_1 and
      *   c_mu multiplied by (n + 2) / 3, so an iteration takes linear time and space per
      *   candidate (Ros and Hansen 2008). For many search features, e.g. the 1000 of CEC 2013
      *   LSGO.
+     *   It is final: CMA-ES knows the covariance models by their names.
      */
     @Literature { keys := ["ros2008simple"]; }
-    type 'diagonal-covariance' extends 'covariance-model' {}
+    final type 'diagonal-covariance' extends 'covariance-model' {}
 
     /**
      * What CMA-ES does when a termination criterion ends a run. Every restart takes the next

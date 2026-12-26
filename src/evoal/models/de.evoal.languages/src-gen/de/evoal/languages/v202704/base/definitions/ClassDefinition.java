@@ -21,6 +21,7 @@ import org.eclipse.emf.common.util.EList;
  *   <li>{@link de.evoal.languages.v202704.base.definitions.ClassDefinition#getAttributes <em>Attributes</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.definitions.ClassDefinition#getSuperType <em>Super Type</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.definitions.ClassDefinition#isAbstract <em>Abstract</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.definitions.ClassDefinition#isFinal <em>Final</em>}</li>
  * </ul>
  *
  * @see de.evoal.languages.v202704.base.definitions.DefinitionsPackage#getClassDefinition()
@@ -94,6 +95,32 @@ public interface ClassDefinition extends TypeDefinition
 	 * @generated
 	 */
 	void setAbstract(boolean value);
+
+	/**
+	 * Returns the value of the '<em><b>Final</b></em>' attribute.
+	 * The default value is <code>"false"</code>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Declares this type as final: no type may extend it.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Final</em>' attribute.
+	 * @see #setFinal(boolean)
+	 * @see de.evoal.languages.v202704.base.definitions.DefinitionsPackage#getClassDefinition_Final()
+	 * @model default="false" required="true"
+	 * @generated
+	 */
+	boolean isFinal();
+
+	/**
+	 * Sets the value of the '{@link de.evoal.languages.v202704.base.definitions.ClassDefinition#isFinal <em>Final</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Final</em>' attribute.
+	 * @see #isFinal()
+	 * @generated
+	 */
+	void setFinal(boolean value);
 
 	/**
 	 * <!-- begin-user-doc -->

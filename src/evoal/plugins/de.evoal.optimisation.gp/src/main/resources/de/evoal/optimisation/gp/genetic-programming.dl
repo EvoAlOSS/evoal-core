@@ -44,8 +44,10 @@ module de.evoal.optimisation.gp.'genetic-programming' {
 
     /**
      * The sum of two expressions.
+     *   It is final: the evaluator of 'symbolic-regression-fitness' knows the functions by their
+     *   names.
      */
-    type plus extends 'expression' {
+    final type plus extends 'expression' {
         /**
          * The first summand.
          */
@@ -59,8 +61,10 @@ module de.evoal.optimisation.gp.'genetic-programming' {
 
     /**
      * The difference of two expressions.
+     *   It is final: the evaluator of 'symbolic-regression-fitness' knows the functions by their
+     *   names.
      */
-    type minus extends 'expression' {
+    final type minus extends 'expression' {
         /**
          * The minuend.
          */
@@ -74,8 +78,10 @@ module de.evoal.optimisation.gp.'genetic-programming' {
 
     /**
      * The product of two expressions.
+     *   It is final: the evaluator of 'symbolic-regression-fitness' knows the functions by their
+     *   names.
      */
-    type multiply extends 'expression' {
+    final type multiply extends 'expression' {
         /**
          * The first factor.
          */
@@ -90,9 +96,11 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     /**
      * The quotient of two expressions, and 1 if the denominator is 0 (protected division, Poli,
      *   Langdon and McPhee 2008, sec. 3.2.1, p. 22).
+     *   It is final: the evaluator of 'symbolic-regression-fitness' knows the functions by their
+     *   names.
      */
     @Literature { keys := ["poli2008field"]; }
-    type 'protected-division' extends 'expression' {
+    final type 'protected-division' extends 'expression' {
         /**
          * The numerator.
          */
@@ -108,9 +116,11 @@ module de.evoal.optimisation.gp.'genetic-programming' {
      * The square root of the absolute value of an expression, the protected square root of Koza
      *   (1990, sec. 4.8, p. 56, the function SRT, and sec. 5.2, p. 90). Poli, Langdon and McPhee
      *   (2008, sec. 3.2.1, p. 22) name protected square roots as well.
+     *   It is final: the evaluator of 'symbolic-regression-fitness' knows the functions by their
+     *   names.
      */
     @Literature { keys := ["koza1990genetic", "poli2008field"]; }
-    type 'protected-square-root' extends 'expression' {
+    final type 'protected-square-root' extends 'expression' {
         /**
          * The radicand.
          */
@@ -120,8 +130,10 @@ module de.evoal.optimisation.gp.'genetic-programming' {
     /**
      * The absolute value of the base raised to the exponent, |left|^right, and 1 if the result
      *   is not finite (EvoAl's own, after protected division).
+     *   It is final: the evaluator of 'symbolic-regression-fitness' knows the functions by their
+     *   names.
      */
-    type 'protected-power' extends 'expression' {
+    final type 'protected-power' extends 'expression' {
         /**
          * The base.
          */
@@ -137,11 +149,11 @@ module de.evoal.optimisation.gp.'genetic-programming' {
      * An input variable of an expression, a terminal ("named variables", Poli, Langdon and
      *   McPhee 2008, sec. 3.1). Its 'input' names an attribute of the type of the 'inputs' of
      *   the problem data 'symbolic-regression', and the variable takes the value of that
-     *   attribute in a fitness case. The builder draws the name among the attributes. There are
-     *   no subtypes of 'variable': the inputs are the attributes of the type of the 'inputs'. The
-     *   language reports a subtype.
+     *   attribute in a fitness case. The builder draws the name among the attributes. It is
+     *   final, since the inputs are the attributes of the type of the 'inputs', not subtypes of
+     *   'variable'.
      */
-    type variable extends 'expression' {
+    final type variable extends 'expression' {
         /**
          * The name of the input, an attribute of the type of the 'inputs' of the problem data,
          *   e.g. "x0". The name is a string, since it names an attribute of a type. A model refers

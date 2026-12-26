@@ -489,15 +489,15 @@ describe('given the types of genetic programming', () => {
         expect(diagnostics).toEqual([]);
     });
 
-    test('a subtype of variable is reported once, not its subtype', async () => {
+    test('a subtype of the final type variable is reported once, not its subtype, with the reason', async () => {
         // when
         const diagnostics = await typeDiagnostics('type x0 extends variable {} type x1 extends x0 {}');
 
         // then
         expect(diagnostics).toEqual([
-            "error: The type 'x0' extends variable, but the inputs are no subtypes of variable any more: declare them "
-            + "as attributes of the type of the 'inputs' of the problem data 'symbolic-regression' ('given' in the OL "
-            + "file), and the variable names its input by its 'input'."
+            "error: The type 'x0' extends 'variable', which is final: no type can extend it. The inputs are no "
+            + "subtypes of variable any more: declare them as attributes of the type of the 'inputs' of the problem "
+            + "data 'symbolic-regression' ('given' in the OL file), and the variable names its input by its 'input'."
         ]);
     });
 

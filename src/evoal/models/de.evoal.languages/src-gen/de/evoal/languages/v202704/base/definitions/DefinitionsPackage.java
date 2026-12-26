@@ -363,13 +363,22 @@ public interface DefinitionsPackage extends EPackage
 	int CLASS_DEFINITION__ABSTRACT = TYPE_DEFINITION_FEATURE_COUNT + 2;
 
 	/**
+	 * The feature id for the '<em><b>Final</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_DEFINITION__FINAL = TYPE_DEFINITION_FEATURE_COUNT + 3;
+
+	/**
 	 * The number of structural features of the '<em>Class Definition</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_DEFINITION_FEATURE_COUNT = TYPE_DEFINITION_FEATURE_COUNT + 3;
+	int CLASS_DEFINITION_FEATURE_COUNT = TYPE_DEFINITION_FEATURE_COUNT + 4;
 
 	/**
 	 * The meta object id for the '{@link de.evoal.languages.v202704.base.definitions.impl.AttributeDefinitionImpl <em>Attribute Definition</em>}' class.
@@ -1355,6 +1364,17 @@ public interface DefinitionsPackage extends EPackage
 	EAttribute getClassDefinition_Abstract();
 
 	/**
+	 * Returns the meta object for the attribute '{@link de.evoal.languages.v202704.base.definitions.ClassDefinition#isFinal <em>Final</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Final</em>'.
+	 * @see de.evoal.languages.v202704.base.definitions.ClassDefinition#isFinal()
+	 * @see #getClassDefinition()
+	 * @generated
+	 */
+	EAttribute getClassDefinition_Final();
+
+	/**
 	 * Returns the meta object for class '{@link de.evoal.languages.v202704.base.definitions.AttributeDefinition <em>Attribute Definition</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1805,6 +1825,14 @@ public interface DefinitionsPackage extends EPackage
 		 * @generated
 		 */
 		EAttribute CLASS_DEFINITION__ABSTRACT = eINSTANCE.getClassDefinition_Abstract();
+
+		/**
+		 * The meta object literal for the '<em><b>Final</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_DEFINITION__FINAL = eINSTANCE.getClassDefinition_Final();
 
 		/**
 		 * The meta object literal for the '{@link de.evoal.languages.v202704.base.definitions.impl.AttributeDefinitionImpl <em>Attribute Definition</em>}' class.

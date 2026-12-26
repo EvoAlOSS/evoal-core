@@ -378,4 +378,13 @@ module 'de.evoal.core.constraints' {
         @MinimumNumberOfElements { bound := 1; }
         keys : array string;
     }
+
+    /**
+     * Marks a type whose instances only EvoAl creates, e.g. 'limit' (de.evoal.pipeline.misc), which the
+     *   statement <code>write ... with n samples</code> adds. evoal-lang rejects every instance in a file
+     *   of the type or of a type that extends it, also the problem of <code>specify</code> and the
+     *   algorithm of <code>configure</code> in an OL file. Its counterpart is the keyword final before
+     *   a type, which forbids types that extend it.
+     */
+    type Internal extends Constraint {}
 }

@@ -58,9 +58,10 @@ the `inputs`, and `'subtree-mutation'` changes it with the subtree. In its defau
 builder counts `variable` once per input, so a terminal is a variable with the probability
 n/(n+k) for n inputs and k constant types, as in Koza (1990, sec. 3.3) and Poli, Langdon and
 McPhee (2008, Algorithm 2.1). The name is a string, since it names an attribute of a type. A model
-refers to data itself with `@OneOf`. The language reports a subtype of `variable`
-(`type x extends variable {}`, the declaration of an input before #412) in the DL file that
-declares it, with the hint to declare the inputs as attributes.
+refers to data itself with `@OneOf`. `variable` is a `final type`, so the language reports a
+subtype (`type x extends variable {}`, the declaration of an input before #412) in the DL file
+that declares it, with the hint to declare the inputs as attributes. The functions are final as
+well, since the evaluator knows them by their names.
 
 The `'subtype-weights'` of a `'tree-method'` replace the default weights. They restrict the
 function set without changing the DL module and set the share of the terminals: a weight of 0 for
@@ -162,7 +163,8 @@ the function of the problem (`map with 'symbolic-regression-fitness' { ... }`) w
 Before the run, the language checks that the `function` is structured data whose type extends
 `'expression'` and that the `error` is real data (`@RequiresRepresentation`), since an integer
 error stopped the run at the first error that is not a whole number. It also checks the types of
-the trees: every constant type has exactly one real `'value'`, and no type extends `variable`.
+the trees: every constant type has exactly one real `'value'`, and no type extends `variable` or
+a function, which are final.
 When the function is loaded, it checks that the problem gives `'symbolic-regression'`, that the
 `function` is structured search data of type `'expression'`, that every concrete subtype of
 `'expression'` is a function, `variable` or a constant with exactly one real `'value'` and that

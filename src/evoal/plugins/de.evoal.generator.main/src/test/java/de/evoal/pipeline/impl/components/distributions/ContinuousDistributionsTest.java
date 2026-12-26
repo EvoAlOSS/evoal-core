@@ -157,6 +157,21 @@ public class ContinuousDistributionsTest {
     }
 
     @Nested
+    @DisplayName("given a uniform distribution, whose bounds the DL also checks before the run")
+    class Uniform {
+        @Test
+        public void boundsInTheWrongOrderAreRejectedAtStartUp() {
+            // when
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new UniformDistribution(1.0, 1.0, seeded(1)));
+
+            // then
+            Assertions.assertEquals("The lower bound of the uniform distribution (1.0) has to be less than its upper "
+                                    + "bound (1.0).", e.getMessage());
+        }
+    }
+
+    @Nested
     @DisplayName("given a Weibull distribution")
     class Weibull {
         @Test

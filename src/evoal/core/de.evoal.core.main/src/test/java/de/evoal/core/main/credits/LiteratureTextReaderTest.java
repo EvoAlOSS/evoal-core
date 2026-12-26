@@ -34,6 +34,9 @@ public class LiteratureTextReaderTest {
                         @Literature { keys := ["b"]; }
                         type derived extends de.example.base { 'value' : integer := 2 * (3 + 4); }
 
+                        @Literature { keys := ["e"]; }
+                        final type leaf extends de.example.derived {}
+
                         const instance base 'constant' := base { 'value' := [1, 2.5 k]; };
 
                         @Literature { keys := ["c"]; }
@@ -52,6 +55,7 @@ public class LiteratureTextReaderTest {
             // then
             final List<LiteratureTextReader.Citation> expected = List.of(citation("de.example.base", "a"),
                                                                          citation("de.example.derived", "b"),
+                                                                         citation("de.example.leaf", "e"),
                                                                          citation("de.example.size", "c"),
                                                                          citation("de.example.create", "d"));
             Assertions.assertEquals(expected, citations);

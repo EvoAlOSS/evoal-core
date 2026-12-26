@@ -23,8 +23,9 @@ module 'de.evoal.surrogate.pipeline' {
      * the same files and features again. In an MLL file, a step without <code>writes</code>
      * writes the input and output features of the learning task, and left-out attributes are
      * derived from the learning task.
+     * It is final: EvoAl fills in the missing parts of a standard step by the name of its type.
      */
-    type 'training-data-loader' extends configuration {
+    final type 'training-data-loader' extends configuration {
         /**
          * The files to read, relative to the working folder, derived from
          * <code>learning from [...]</code> if left out. A missing file stops a training before
@@ -50,8 +51,9 @@ module 'de.evoal.surrogate.pipeline' {
      * reads the input and output features of the learning task, and left-out attributes are
      * derived from the module. An input or an output of a row that is not a finite number
      * stops the training with an error that names the model, the feature and the value.
+     * It is final: EvoAl fills in the missing parts of a standard step by the name of its type.
      */
-    type 'model-learner' extends Processor {
+    final type 'model-learner' extends Processor {
         /**
          * The model (and the hyper parameters) to learn, derived from
          * <code>specify model</code> if left out.
@@ -83,8 +85,9 @@ module 'de.evoal.surrogate.pipeline' {
      * <code>writes</code> writes the output features of the learning task. An input that is not
      * a finite number stops the prediction with an error that names the model, the input and the
      * value.
+     * It is final: EvoAl fills in the missing parts of a standard step by the name of its type.
      */
-    type 'model-prediction' extends Processor {}
+    final type 'model-prediction' extends Processor {}
 
     /**
      * A step that is not an <code>'invertible-preparation-step'</code> must not transform an
@@ -187,8 +190,9 @@ module 'de.evoal.surrogate.pipeline' {
      * Source of the testing use case: reads the test data. In an MLL file, a step without
      * <code>writes</code> writes the input and output features of the learning task, and
      * left-out attributes are derived from the learning task.
+     * It is final: EvoAl fills in the missing parts of a standard step by the name of its type.
      */
-    type 'test-data-loader' extends configuration {
+    final type 'test-data-loader' extends configuration {
         /**
          * The files to read, relative to the working folder, derived from
          * <code>testing with [...]</code> if left out. A missing file stops a training before
@@ -224,8 +228,9 @@ module 'de.evoal.surrogate.pipeline' {
      * testing use case that calls it the step with another data set. No preparation step runs
      * before the step in the same <code>'execute'</code>, since the prediction prepares the rows
      * itself.
+     * It is final: EvoAl fills in the missing parts of a standard step by the name of its type.
      */
-    type 'assessment-data' extends Processor {
+    final type 'assessment-data' extends Processor {
         /**
          * The name of the data set, the key of its values, e.g. "test".
          */
@@ -294,9 +299,10 @@ module 'de.evoal.surrogate.pipeline' {
      * k-fold cross-validation (Geisser 1975, called V-fold by Arlot and Celisse 2010): shuffles
      * the rows and splits them into <code>'k'</code> folds whose sizes differ by at most one.
      * Each fold is held out once.
+     * It is final: 'resample' knows the resampling schemes by their names.
      */
     @Literature { keys := ["geisser1975predictive", "arlot2010survey"]; }
-    type 'k-fold-cross-validation' extends 'resampling-scheme' {
+    final type 'k-fold-cross-validation' extends 'resampling-scheme' {
         /**
          * The number of folds, at most the number of rows.
          */
@@ -311,18 +317,20 @@ module 'de.evoal.surrogate.pipeline' {
      * pooled value (R² of the pooled values is also called Q²).
      * <code>rrse('reference-mean.training')</code> has a value per part, and its pooled value is
      * (n - 1) / n times the one of <code>rrse('reference-mean.assessment')</code> for n rows.
+     * It is final: 'resample' knows the resampling schemes by their names.
      */
     @Literature { keys := ["stone1974crossvalidatory", "arlot2010survey", "allen1974relationship"]; }
-    type 'leave-one-out-cross-validation' extends 'resampling-scheme' {}
+    final type 'leave-one-out-cross-validation' extends 'resampling-scheme' {}
 
     /**
      * Bootstrap (Efron 1979) with the error on the rows that were not drawn (Efron 1983): each
      * repetition draws as many rows as there are with replacement, learns on the drawn rows and
      * assesses the rows that were not drawn (out of bag). A repetition without out-of-bag rows
      * is skipped with a warning.
+     * It is final: 'resample' knows the resampling schemes by their names.
      */
     @Literature { keys := ["efron1979bootstrap", "efron1983estimating"]; }
-    type 'bootstrap' extends 'resampling-scheme' {
+    final type 'bootstrap' extends 'resampling-scheme' {
         /**
          * The number of repetitions.
          */
@@ -336,9 +344,10 @@ module 'de.evoal.surrogate.pipeline' {
      * space (<code>'k-means-blocks'</code> and <code>'grid-blocks'</code>), the surrogate predicts
      * rows outside the region it learned from, so it is the extrapolation error. With
      * <code>'given-blocks'</code>, it is the error on the rows of a new block.
+     * It is final: 'resample' knows the resampling schemes by their names.
      */
     @Literature { keys := ["roberts2017crossvalidation"]; }
-    type 'block-cross-validation' extends 'resampling-scheme' {
+    final type 'block-cross-validation' extends 'resampling-scheme' {
         /**
          * How the rows are divided into blocks. At least two blocks are needed.
          */
@@ -356,9 +365,10 @@ module 'de.evoal.surrogate.pipeline' {
      * 2007) chooses the initial centres, and Lloyd iterations move them until no row changes its
      * cluster. Each non-empty cluster is a block. The seeding uses the random stream
      * <code>de.evoal.surrogate.pipeline.resample/block-cross-validation/k-means-blocks@&lt;path of the instance&gt;</code>.
+     * It is final: 'block-cross-validation' knows the block definitions by their names.
      */
     @Literature { keys := ["lloyd1982least", "arthur2007kmeans"]; }
-    type 'k-means-blocks' extends 'block-definition' {
+    final type 'k-means-blocks' extends 'block-definition' {
         /**
          * The number of clusters, at most the number of rows.
          */
@@ -371,8 +381,9 @@ module 'de.evoal.surrogate.pipeline' {
      * <code>intervals</code> equal intervals. Each non-empty cell of the grid is a block.
      * The number of cells grows with the number of inputs, so many cells hold few rows. A
      * warning is logged if there are more blocks than half the rows.
+     * It is final: 'block-cross-validation' knows the block definitions by their names.
      */
-    type 'grid-blocks' extends 'block-definition' {
+    final type 'grid-blocks' extends 'block-definition' {
         /**
          * The number of intervals per input feature.
          */
@@ -386,11 +397,12 @@ module 'de.evoal.surrogate.pipeline' {
      * addition to the features of the learning task, in <code>assessing with</code> and in a
      * call of <code>'resample'</code> in a written-out resampling use case. It must not be an
      * input or output feature, and it can be neither an enum nor structured data.
+     * It is final: 'block-cross-validation' knows the block definitions by their names.
      */
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer',
                                                   'representation.boolean', 'representation.string'];
                               features := path "feature"; }
-    type 'given-blocks' extends 'block-definition' {
+    final type 'given-blocks' extends 'block-definition' {
         /**
          * The feature whose value names the block of a row.
          */

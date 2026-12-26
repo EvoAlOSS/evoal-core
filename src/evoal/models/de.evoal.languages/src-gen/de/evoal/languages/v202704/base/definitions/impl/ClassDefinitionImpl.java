@@ -34,6 +34,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link de.evoal.languages.v202704.base.definitions.impl.ClassDefinitionImpl#getAttributes <em>Attributes</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.definitions.impl.ClassDefinitionImpl#getSuperType <em>Super Type</em>}</li>
  *   <li>{@link de.evoal.languages.v202704.base.definitions.impl.ClassDefinitionImpl#isAbstract <em>Abstract</em>}</li>
+ *   <li>{@link de.evoal.languages.v202704.base.definitions.impl.ClassDefinitionImpl#isFinal <em>Final</em>}</li>
  * </ul>
  *
  * @generated
@@ -79,6 +80,26 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @ordered
 	 */
 	protected boolean abstract_ = ABSTRACT_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #isFinal() <em>Final</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isFinal()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final boolean FINAL_EDEFAULT = false;
+
+	/**
+	 * The cached value of the '{@link #isFinal() <em>Final</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isFinal()
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean final_ = FINAL_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -192,6 +213,31 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 	 * @generated
 	 */
 	@Override
+	public boolean isFinal()
+	{
+		return final_;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setFinal(boolean newFinal)
+	{
+		boolean oldFinal = final_;
+		final_ = newFinal;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, DefinitionsPackage.CLASS_DEFINITION__FINAL, oldFinal, final_));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public AttributeDefinition findAttribute(final String name)
 	{
 		AttributeDefinition attribute =  getAttributes().stream()
@@ -261,6 +307,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 				return basicGetSuperType();
 			case DefinitionsPackage.CLASS_DEFINITION__ABSTRACT:
 				return isAbstract();
+			case DefinitionsPackage.CLASS_DEFINITION__FINAL:
+				return isFinal();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -286,6 +334,9 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 			case DefinitionsPackage.CLASS_DEFINITION__ABSTRACT:
 				setAbstract((Boolean)newValue);
 				return;
+			case DefinitionsPackage.CLASS_DEFINITION__FINAL:
+				setFinal((Boolean)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -309,6 +360,9 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 			case DefinitionsPackage.CLASS_DEFINITION__ABSTRACT:
 				setAbstract(ABSTRACT_EDEFAULT);
 				return;
+			case DefinitionsPackage.CLASS_DEFINITION__FINAL:
+				setFinal(FINAL_EDEFAULT);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -329,6 +383,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 				return superType != null;
 			case DefinitionsPackage.CLASS_DEFINITION__ABSTRACT:
 				return abstract_ != ABSTRACT_EDEFAULT;
+			case DefinitionsPackage.CLASS_DEFINITION__FINAL:
+				return final_ != FINAL_EDEFAULT;
 		}
 		return super.eIsSet(featureID);
 	}
@@ -346,6 +402,8 @@ public class ClassDefinitionImpl extends TypeDefinitionImpl implements ClassDefi
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (abstract: ");
 		result.append(abstract_);
+		result.append(", final: ");
+		result.append(final_);
 		result.append(')');
 		return result.toString();
 	}

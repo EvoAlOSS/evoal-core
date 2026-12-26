@@ -25,8 +25,6 @@ public class StructuredDataFilesTest {
             import "data" from 'de.evoal.pipeline.test.tree-data';
 
             module test {
-                %s
-
                 begin
                     %s
                 end
@@ -36,8 +34,8 @@ public class StructuredDataFilesTest {
     @TempDir
     private Path folder;
 
-    private void run(final String pipelines, final String statements) {
-        final String text = MODULE.formatted(pipelines, statements)
+    private void run(final String statements) {
+        final String text = MODULE.formatted(statements)
                                   .replace("FOLDER", folder.toString());
         GeneratorProgram.run(text);
     }
@@ -49,7 +47,6 @@ public class StructuredDataFilesTest {
         public void theFileIsWritten() throws IOException {
             // given
             Files.writeString(folder.resolve("in.csv"), "2.5\n");
-            final String pipelines = "pipeline 'models' [ step { component 'empty' {} writes [data 'f']; } ]";
             final String statement = """
                     execute([
                         step { component 'reader' { filename := "FOLDER/in.csv"; } writes [data 'error']; },
@@ -58,7 +55,7 @@ public class StructuredDataFilesTest {
                     """;
 
             // when
-            run(pipelines, statement);
+            run(statement);
 
             // then
             final List<String> lines = Files.readAllLines(folder.resolve("out.csv"));

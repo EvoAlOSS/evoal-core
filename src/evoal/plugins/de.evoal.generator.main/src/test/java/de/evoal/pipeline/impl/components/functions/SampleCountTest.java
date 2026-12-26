@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -45,7 +46,7 @@ public class SampleCountTest {
                 ]
 
                 pipeline 'limit-count' [
-                    step { component 'limit' { count := 2; } }
+                    step { component 'constants' { constants := [2.0]; } }
                 ]
 
                 begin
@@ -64,6 +65,11 @@ public class SampleCountTest {
      * The number of rows that the pipelines deliver.
      */
     private int rows = Integer.MAX_VALUE;
+
+    /**
+     * The DL types of the steps that a file is written with, in the order of the pipelines.
+     */
+    private final Map<String, List<String>> stepsOfFiles = new TreeMap<>();
 
     private static Integer countOf(final EObject limit) {
         final EStructuralFeature feature = limit.eClass()
@@ -97,6 +103,17 @@ public class SampleCountTest {
         };
 
         interpreter.doSwitch(converted.getProgram());
+    }
+
+    private static List<String> stepsOf(final List<PipelineDefinition> pipelines) {
+        return pipelines.stream()
+                        .map(PipelineDefinition::getSteps)
+                        .flatMap(List::stream)
+                        .map(ConcreteStep.class::cast)
+                        .map(ConcreteStep::getConfiguration)
+                        .map(EObject::eClass)
+                        .map(EClass::getName)
+                        .toList();
     }
 
     private void write(final String count) {
@@ -253,12 +270,13 @@ public class SampleCountTest {
     @DisplayName("given a pipeline with the name of the limit")
     public class GivenThePipelineLimitCount {
         @Test
-        public void itKeepsItsOwnCount() {
+        public void itKeepsItsOwnSteps() {
             // when
             run("write \"data.csv\" with 5 samples from executing ['limit-count', 'main'];");
 
             // then
-            Assertions.assertEquals(Map.of("data.csv", List.of(2, 5)), limitsOfFiles);
+            Assertions.assertEquals(Map.of("data.csv", List.of("empty", "constants", "limit", "writer")), stepsOfFiles);
+            Assertions.assertEquals(Map.of("data.csv", List.of(5)), limitsOfFiles);
         }
     }
 
@@ -293,6 +311,8 @@ public class SampleCountTest {
             final String filename = FileNameVariables.resolve(configuredName, context);
             final List<Integer> limits = limitsOf(pipelines);
             limitsOfFiles.put(filename, limits);
+            final List<String> steps = stepsOf(pipelines);
+            stepsOfFiles.put(filename, steps);
 
             final int written = Math.min(rows, limits.getLast());
 

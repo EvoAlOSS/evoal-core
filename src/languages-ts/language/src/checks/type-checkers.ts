@@ -12,8 +12,7 @@ import {
     CONSTANT_BOUNDARIES,
     CONSTANT_VALUE,
     SYMBOLIC_REGRESSION_FITNESS,
-    USES_VARIABLE,
-    VARIABLE_SUBTYPE
+    USES_VARIABLE
 } from './types/genetic-programming.js';
 import { GIVEN_BLOCKS } from './types/given-blocks.js';
 import {
@@ -67,8 +66,7 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
  */
 export const DEFINITION_CHECKERS: readonly DefinitionChecker[] = [
     CONSTANT_BOUNDARIES,
-    CONSTANT_VALUE,
-    VARIABLE_SUBTYPE
+    CONSTANT_VALUE
 ];
 
 /**

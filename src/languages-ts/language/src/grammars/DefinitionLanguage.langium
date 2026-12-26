@@ -17,9 +17,13 @@ entry DefinitionModelRule returns DefinitionModule:
     '}'
 ;
 
+/*
+ * A type. An abstract type has no instances, and no type extends a final one. A check rejects a type that is both.
+ */
 ClassDefinitionRule returns ClassDefinition:
     (constraints += ConstraintRule)*
-    (abstract ?= 'abstract')? 'type' name = StringOrId ('extends' superType = [ClassDefinition:QualifiedName])? '{'
+    (abstract ?= 'abstract')? (final ?= 'final')?
+        'type' name = StringOrId ('extends' superType = [ClassDefinition:QualifiedName])? '{'
         attributes += AttributeDefinitionRule*
     '}'
 ;

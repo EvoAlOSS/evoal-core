@@ -36,6 +36,7 @@ const IMPORTS = `
     import "definitions" from 'de.evoal.pipeline.base';
     import "definitions" from 'de.evoal.pipeline.distributions';
     import "definitions" from 'de.evoal.pipeline.io';
+    import "definitions" from 'de.evoal.pipeline.misc';
     import "definitions" from 'de.evoal.pipeline.optimisation';
     import "definitions" from 'de.evoal.pipeline.sequences';
     import "definitions" from 'de.evoal.pipeline.split';
@@ -768,8 +769,9 @@ describe('given a learning task with structured data', () => {
 describe("given a 'write' in a module with structured data", () => {
     const problem = `error: 'write "a.csv"' writes all data of the module, but cannot write the structured data `
                     + `[tree], ${NO_MODELS} Use 'execute' with a step 'writer' that reads only the other data.`;
-    const numbers = "pipeline 'numbers' [ step { component empty {} writes [data 'x']; } ]";
-    const step = "step { component empty {} writes [data 'tree']; }";
+    const numbers = "pipeline 'numbers' [ step { component constants { constants := [1.0]; } writes [data 'x']; } ]";
+    const step = "step { component 'memory-model-reader' { folder := \"memory-model\"; "
+                 + "candidates := 'model-candidates'.'all'; } writes [data 'tree']; }";
     const write = 'write "a.csv" with 1 samples from executing [\'numbers\'];';
 
     test.each([
@@ -816,7 +818,7 @@ function loop(variable: string, statement: string): string {
 }
 
 describe("given the file name of a 'write'", () => {
-    const pipeline = "pipeline 'p' [ step { component empty {} writes [data 'x']; } ]";
+    const pipeline = "pipeline 'p' [ step { component constants { constants := [1.0]; } writes [data 'x']; } ]";
 
     /**
      * @returns The statement.
@@ -890,7 +892,7 @@ describe("given the file name of a 'write'", () => {
 
     test.each([
         ['data', "data 'x', data 'y'"],
-        ['instances', 'empty {}, empty {}'],
+        ['instances', "'ordered-split' {}, 'ordered-split' {}"],
         ['arrays', '[1, 2], [3, 4]']
     ])('a variable over %s is an error with and without digits', async (_, values) => {
         // given
@@ -931,7 +933,7 @@ describe("given the file name of a 'write'", () => {
 });
 
 describe('given the file names of a split', () => {
-    const pipeline = "pipeline 'p' [ step { component empty {} writes [data 'x']; } ]";
+    const pipeline = "pipeline 'p' [ step { component constants { constants := [1.0]; } writes [data 'x']; } ]";
 
     /**
      * @returns A split of all rows of the pipeline into the files.
@@ -988,7 +990,9 @@ describe('given the file names of a split', () => {
 
     test('a split in a module with structured data is an error', async () => {
         // given
-        const pipelines = `${pipeline} pipeline 'models' [ step { component empty {} writes [data 'tree']; } ]`;
+        const models = "step { component 'memory-model-reader' { folder := \"memory-model\"; "
+                       + "candidates := 'model-candidates'.'all'; } writes [data 'tree']; }";
+        const pipelines = `${pipeline} pipeline 'models' [ ${models} ]`;
 
         // when
         const diagnostics = await generatorDiagnostics(pipelines, split('a.csv', 'b.csv'));
@@ -1092,7 +1096,8 @@ describe.each([
         const recording = "execute([step { component 'assessment-data' { 'data-set' := \"training\"; } }]);";
 
         return moduleDiagnostics({
-            sections: "specify validation steps [ step { component empty {} writes [data 'x']; } ]",
+            sections: "specify validation steps [ step { component constants { constants := [1.0]; } "
+                      + "writes [data 'x']; } ]",
             goodnessOfFit,
             useCases: learning(`${recording} ${calling}`)
         });
@@ -1157,6 +1162,91 @@ describe("given a call of 'rrse' of ml.dl in 'specify gof'", () => {
 
         // then
         expect(diagnostics).toEqual([message]);
+    });
+});
+
+describe.each(PLACES)("given a step with 'limit' in %s", (_, diagnosticsOf) => {
+    test("'limit' is an error, since it is internal: only 'write ... with n samples' adds it", async () => {
+        // when
+        const diagnostics = await diagnosticsOf("step { component 'limit' { count := 5; } reads [data 'x']; }");
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: The type 'limit' is internal: only EvoAl creates its instances, and a file cannot write one."
+        ]);
+    });
+});
+
+describe('given the bounds that the DL files of the pipeline check before the run', () => {
+    /**
+     * @returns The diagnostics of a generator module with the step in a pipeline.
+     */
+    async function diagnosticsOf(step: string): Promise<string[]> {
+        workspace.write({
+            'de/evoal/pipeline/statistics.dl': coreDefinitions(GENERATOR, 'de/evoal/pipeline/statistics.dl'),
+            'bounds.generator': `
+                import "definitions" from 'de.evoal.pipeline.base';
+                import "definitions" from 'de.evoal.pipeline.distributions';
+                import "definitions" from 'de.evoal.pipeline.misc';
+                import "definitions" from 'de.evoal.pipeline.sequences';
+                import "definitions" from 'de.evoal.pipeline.statistics';
+                import "data" from 'data';
+                module 'bounds' { pipeline 'p' [ ${step} ] begin end }`
+        });
+        const diagnostics = await workspace.validate('bounds.generator');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    /**
+     * @returns A step that writes `x` with the distribution.
+     */
+    function data(distribution: string): string {
+        return `step { component 'distribution-based-data' { distributions := [${distribution}]; } writes [data 'x']; }`;
+    }
+
+    test.each([
+        ['σ of a normal distribution', data("'normal-distribution' { 'μ' := 0.0; 'σ' := 0.0; }"), "'σ' is 0.0, but must be > 0.0."],
+        ['σ of a log-normal distribution', data("'log-normal-distribution' { 'μ' := 0.0; 'σ' := -1.0; }"), "'σ' is -1.0, but must be > 0.0."],
+        ['the bounds of a uniform distribution', data("'uniform-distribution' { 'lower' := 1.0; 'upper' := 1.0; }"),
+         "'uniform-distribution' violates 'self.'lower' < self.'upper''."],
+        ['a weight of a Gaussian mixture', data("'gaussian-mixture-distribution' { 'weights' := [1.5, -0.5]; "
+                                               + "'μ' := [0.0, 1.0]; 'σ' := [1.0, 1.0]; }"), "'weights' has the element [1] = -0.5, but must be >= 0.0."],
+        ['a σ of a Gaussian mixture', data("'gaussian-mixture-distribution' { 'weights' := [0.5, 0.5]; "
+                                          + "'μ' := [0.0, 1.0]; 'σ' := [1.0, 0.0]; }"), "'σ' has the element [1] = 0.0, but must be > 0.0."],
+        ['a probability of a categorical distribution',
+         "step { component 'distribution-based-data' { distributions := ['categorical-distribution' { "
+         + "'values' := [1, 2]; 'probabilities' := [1.5, -0.5]; }]; } writes [data 'i']; }", "'probabilities' has the element [1] = -0.5, but must be >= 0.0."],
+        ['the confidence level of correlation-estimation',
+         "step { component 'correlation-estimation' { result := \"r\"; 'confidence-level' := 1.0; } "
+         + "reads [data 'x', data 'y']; }", "'confidence-level' is 1.0, but must be < 1.0."],
+        ['the rejections in a row of a filter',
+         "step { component 'condition-filter' { 'condition' := data 'x' < 1.0; "
+         + "'maximum-consecutive-rejections' := 0; } reads [data 'x']; }",
+         "'maximum-consecutive-rejections' is 0, but must be >= 1."],
+        ['the representation of the variable of a sequence',
+         "step { component 'sequence-generator' { sequences := ['expression-based-sequence' { "
+         + "variable := data 'tree'; 'expression' := 1; }]; } writes [data 'tree']; }", "'expression-based-sequence' needs real or integer data, but 'tree' is structured data."]
+    ])('%s is checked', async (_, step, problem) => {
+        // when
+        const diagnostics = await diagnosticsOf(step);
+
+        // then
+        expect(diagnostics).toEqual([`error: ${problem}`]);
+    });
+
+    test.each([
+        ['a normal distribution', data("'normal-distribution' { 'μ' := 0.0; 'σ' := 1.0; }")],
+        ['a uniform distribution', data("'uniform-distribution' { 'lower' := 0.0; 'upper' := 1.0; }")],
+        ['a filter that may drop one row in a row',
+         "step { component 'condition-filter' { 'condition' := data 'x' < 1.0; "
+         + "'maximum-consecutive-rejections' := 1; } reads [data 'x']; }"]
+    ])('%s within the bounds has no error', async (_, step) => {
+        // when
+        const diagnostics = await diagnosticsOf(step);
+
+        // then
+        expect(diagnostics).toEqual([]);
     });
 });
 

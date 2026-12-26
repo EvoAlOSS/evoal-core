@@ -140,7 +140,7 @@ public class ExecuteConversionTest {
             // when
             final IllegalArgumentException e = assertRejected("""
                     for i in [1] begin
-                        execute([step { component 'limit' { count := i; } }]);
+                        execute([step { component 'constants' { constants := [i]; } }]);
                     end
                     """);
 
@@ -153,7 +153,7 @@ public class ExecuteConversionTest {
         public void theDataOfTheStepsBelongsToTheSpace() {
             // when
             final PipelineModule module = convertStatements(
-                    "execute([step { component 'limit' { count := 5; } reads [data 'y']; }]);");
+                    "execute([step { component 'constants' { constants := [5.0]; } reads [data 'y']; }]);");
 
             // then
             final ArrayExpression steps = (ArrayExpression) argumentOf(module);
@@ -174,7 +174,7 @@ public class ExecuteConversionTest {
                     module test {
                         pipeline 'main' [
                             step {
-                                component 'limit' { count := 5; }
+                                component 'constants' { constants := [5.0]; }
                                 reads [data 'f', data 'error'];
                                 writes [data 'f'];
                             }
@@ -207,7 +207,7 @@ public class ExecuteConversionTest {
         public void theStepsAreConverted() {
             // when
             final PipelineModule module = convertStatements(
-                    "execute([pipeline 'main', step { component 'limit' { count := 5; } }]);");
+                    "execute([pipeline 'main', step { component 'constants' { constants := [5.0]; } }]);");
 
             // then
             final ArrayExpression steps = Assertions.assertInstanceOf(ArrayExpression.class, argumentOf(module));
@@ -217,7 +217,7 @@ public class ExecuteConversionTest {
             Assertions.assertEquals("main", pipeline.getDefinition().getName());
 
             final ConcreteStep step = Assertions.assertInstanceOf(ConcreteStep.class, steps.getValues().get(1));
-            Assertions.assertEquals("limit", step.getConfiguration().eClass().getName());
+            Assertions.assertEquals("constants", step.getConfiguration().eClass().getName());
         }
     }
 

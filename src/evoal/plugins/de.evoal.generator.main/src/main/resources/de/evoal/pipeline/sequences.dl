@@ -23,6 +23,8 @@ module 'de.evoal.pipeline.sequences' {
     /**
      * Base type for all sequence providers.
      */
+    @RequiresRepresentation { representations := ['representation.real', 'representation.integer'];
+                              features := path "variable"; }
     abstract type 'sequence-provider' extends configuration {
         /**
          * The data to generate from this sequence.

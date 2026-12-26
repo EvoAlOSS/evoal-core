@@ -46,22 +46,25 @@ module 'de.evoal.pipeline.distributions' {
         'μ' : real;
 
         /**
-         * The distribution's standard deviation.
+         * The distribution's standard deviation, positive.
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
         'σ' : real;
     }
 
     /**
-     * Specification for uniform distribution.
+     * Specification for uniform distribution on [lower, upper).
      */
+    @MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }
     type 'uniform-distribution' extends 'univariate-distribution' {
         /**
-        * parameter for lower bound
-        */
-        'lower' :real;
+         * The lower bound of the values.
+         */
+        'lower' : real;
+
         /**
-        * parameter for upper bound
-        */
+         * The upper bound of the values, greater than the lower bound.
+         */
         'upper' : real;
     }
 
@@ -78,6 +81,7 @@ module 'de.evoal.pipeline.distributions' {
         /**
          * The standard deviation of ln X, positive.
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
         'σ' : real;
     }
 
@@ -230,16 +234,17 @@ module 'de.evoal.pipeline.distributions' {
      *   F(x) = Σ wᵢ·Φ((x − μᵢ)/σᵢ). Its quantile has no closed form and is found numerically
      *   (Brent's method).
      *
-     * The three arrays have one entry per component. EvoAl checks at start-up that they have
-     *   the same length, that the weights are not negative and sum to 1, and that every σᵢ is
-     *   positive.
+     * The three arrays have one entry per component. The weights are not negative and every σᵢ
+     *   is positive, which is checked before the run. EvoAl checks at start-up that the arrays
+     *   have the same length and that the weights sum to 1.
      */
     @Literature { keys := ["mclachlan2000finite"]; }
     type 'gaussian-mixture-distribution' extends 'univariate-distribution' {
         /**
-         * The weights wᵢ of the components.
+         * The weights wᵢ of the components, not negative.
          */
         @MinimumNumberOfElements { bound := 1; }
+        @LowerBoundary { boundary := 0.0; }
         'weights' : array real;
 
         /**
@@ -249,9 +254,10 @@ module 'de.evoal.pipeline.distributions' {
         'μ' : array real;
 
         /**
-         * The standard deviations σᵢ of the components.
+         * The standard deviations σᵢ of the components, positive.
          */
         @MinimumNumberOfElements { bound := 1; }
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
         'σ' : array real;
     }
 
@@ -328,6 +334,7 @@ module 'de.evoal.pipeline.distributions' {
          * The probability of each value: one per value, not negative, with the sum 1.
          */
         @MinimumNumberOfElements { bound := 1; }
+        @LowerBoundary { boundary := 0.0; }
         'probabilities' : array real;
     }
 

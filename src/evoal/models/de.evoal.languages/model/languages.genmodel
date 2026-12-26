@@ -57,6 +57,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference definitions.ecore#//ClassDefinition/attributes"/>
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference definitions.ecore#//ClassDefinition/superType"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//ClassDefinition/abstract"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute definitions.ecore#//ClassDefinition/final"/>
       <genOperations ecoreOperation="definitions.ecore#//ClassDefinition/findAttribute"
           body="AttributeDefinition attribute =  getAttributes().stream()&#xA;&#x9;.filter(a -> a.getName().equals(name))&#xA;&#x9;.findFirst()&#xA;&#x9;.orElse(null);&#xA;&#xA;if(attribute == null &amp;&amp; getSuperType() != null) {&#xA;&#x9;attribute = getSuperType().findAttribute(name);&#xA;}&#xA;&#xA;return attribute;">
         <genParameters ecoreParameter="definitions.ecore#//ClassDefinition/findAttribute/name"/>

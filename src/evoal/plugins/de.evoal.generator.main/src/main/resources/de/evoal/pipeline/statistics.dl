@@ -39,6 +39,8 @@ module 'de.evoal.pipeline.statistics' {
         /**
          * The confidence level of the intervals, in (0, 1).
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0; inclusive := false; }
         'confidence-level' : real := 0.95;
 
         /**

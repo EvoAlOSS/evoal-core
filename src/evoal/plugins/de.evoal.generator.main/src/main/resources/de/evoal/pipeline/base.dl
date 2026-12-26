@@ -42,7 +42,8 @@ module 'de.evoal.pipeline.base' {
 
     /**
      * A component that acts when the stream of rows has ended, e.g., to estimate values from
-     *   all rows or to write a file. It passes the rows on unchanged.
+     *   all rows or to close a file. It may also act on each row, as 'writer' writes each row
+     *   to its file. It passes the rows on unchanged.
      */
     abstract type Sink extends Step {}
 
@@ -75,7 +76,8 @@ module 'de.evoal.pipeline.base' {
      *   filters. If a component with @Finite has no more rows before, the run stops.
      * @param pipelines The pipelines to execute for data generation.
      */
-    def void generate(string filename, @LowerBoundary { boundary := 0; inclusive := true; } integer count, array literal pipelines);
+    def void generate(string filename, @LowerBoundary { boundary := 0; inclusive := true; } integer count,
+                      array literal pipelines);
 
     /**
      * Function for calling the pipeline-based generator: <code>write ... with all samples</code>.

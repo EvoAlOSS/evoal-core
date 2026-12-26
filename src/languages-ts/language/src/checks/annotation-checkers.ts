@@ -14,6 +14,7 @@ import { REQUIRES_REPRESENTATION } from './annotations/requires-representation.j
 import { REQUIRES_SCALE } from './annotations/requires-scale.js';
 import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
 import { ECORE_TYPE } from './ecore-type-checks.js';
+import { INTERNAL } from './type-restriction-checks.js';
 
 /**
  * The checkers of the annotations, one line for each. Each annotation has a named checker in Java as well.
@@ -36,14 +37,16 @@ export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
 
 /**
  * The annotation types that have no check of the configuration by design: they document something, or the run
- *   reads them. `@EcoreType` is checked together with its data, and `@OneOf` and `@WithinBoundariesOf` together with
- *   their attribute and the data of the problem. An annotation of any other type without a checker gets a hint.
+ *   reads them. `@EcoreType` is checked together with its data, `@OneOf` and `@WithinBoundariesOf` together with
+ *   their attribute and the data of the problem, and `@Internal` at the instances of its types
+ *   (`type-restriction-checks.ts`). An annotation of any other type without a checker gets a hint.
  */
 export const ANNOTATIONS_WITHOUT_CHECK: ReadonlySet<string> = new Set([
     `${CONSTRAINTS_MODULE}.Literature`,
     `${CONSTRAINTS_MODULE}.RequiresFitnessComponents`,
     `${CONSTRAINTS_MODULE}.Scale`,
     ECORE_TYPE,
+    INTERNAL,
     ONE_OF,
     WITHIN_BOUNDARIES_OF,
     'de.evoal.optimisation.core.AttributeName',

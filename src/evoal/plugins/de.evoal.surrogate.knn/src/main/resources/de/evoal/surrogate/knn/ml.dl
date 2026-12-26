@@ -56,9 +56,10 @@ module de.evoal.surrogate.knn.ml {
      *   than the k-th distance get the weight 1/k each, and the rows at the k-th distance share
      *   the remaining weight equally, so more than k rows may count. The prediction does not
      *   depend on the order of the training rows.
+     *   It is final: the k-nearest neighbours know the rules of tie-breaking by their names.
      */
     @Literature { keys := ["stone1977consistent", "devroye1994strong"]; }
-    type 'stone' extends 'tie-breaking' {
+    final type 'stone' extends 'tie-breaking' {
     }
 
     /**
@@ -67,9 +68,10 @@ module de.evoal.surrogate.knn.ml {
      *   prediction does not depend on the order of the training rows. The rule is not from the
      *   regression literature. R's class::knn includes every candidate tied for the k-th
      *   nearest vector in its classification vote.
+     *   It is final: the k-nearest neighbours know the rules of tie-breaking by their names.
      */
     @Literature { keys := ["ripley2026class"]; }
-    type 'all-tied' extends 'tie-breaking' {
+    final type 'all-tied' extends 'tie-breaking' {
     }
 
     /**
@@ -77,9 +79,10 @@ module de.evoal.surrogate.knn.ml {
      *   that come first in the training data fill the remaining places, so exactly k rows
      *   count. Devroye et al. call the rule unstable: after a shuffled resampling, the
      *   prediction depends on the random order of the rows.
+     *   It is final: the k-nearest neighbours know the rules of tie-breaking by their names.
      */
     @Literature { keys := ["devroye1981almost", "devroye1994strong"]; }
-    type 'by-indices' extends 'tie-breaking' {
+    final type 'by-indices' extends 'tie-breaking' {
     }
 
     /**
@@ -91,8 +94,9 @@ module de.evoal.surrogate.knn.ml {
      *   loaded model predicts as the trained one. Unlike Devroye et al., who draw a new z for
      *   every query, EvoAl uses one z for all queries, so the rule equals a fixed random order
      *   of the tied rows.
+     *   It is final: the k-nearest neighbours know the rules of tie-breaking by their names.
      */
     @Literature { keys := ["devroye1994strong"]; }
-    type 'randomisation' extends 'tie-breaking' {
+    final type 'randomisation' extends 'tie-breaking' {
     }
 }

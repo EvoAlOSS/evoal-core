@@ -127,34 +127,38 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Real features, one gene each.
+     *   It is final: the genotype knows the chromosome types by their names.
      */
     @RequiresRepresentation { representations := ['representation.real']; features := path "features"; }
-    type 'double-chromosome' extends chromosome {}
+    final type 'double-chromosome' extends chromosome {}
 
     /**
      * Integer features, one gene each.
+     *   It is final: the genotype knows the chromosome types by their names.
      */
     @RequiresRepresentation { representations := ['representation.integer']; features := path "features"; }
-    type 'integer-chromosome' extends chromosome {}
+    final type 'integer-chromosome' extends chromosome {}
 
     /**
      * Enum features, nominal or ordinal ({@code data 'c' of enum 'colour';}), one gene each. A
      *   recombination exchanges the literals, 'random-reset-mutation' draws one of the literals,
      *   and 'creep-mutation' moves along the order of an ordinal enum. All enums of a chromosome
      *   with 'creep-mutation' have to be ordinal, so a nominal one needs a chromosome of its own.
+     *   It is final: the genotype knows the chromosome types by their names.
      */
     @RequiresRepresentation { representations := ['representation.enum']; features := path "features"; }
-    type 'categorical-chromosome' extends chromosome {}
+    final type 'categorical-chromosome' extends chromosome {}
 
     /**
      * Features as bits in standard binary code: a boolean feature is one bit, a real or
      *   integer feature 'precision' bits. The bits k of a feature with the boundaries l
      *   and u stand for l + k * (u - l) / (2^precision - 1); integers are rounded, and
      *   every integer of the range must be reachable.
+     *   It is final: the genotype knows the chromosome types by their names.
      */
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer', 'representation.boolean'];
                               features := path "features"; }
-    type 'bit-chromosome' extends chromosome {
+    final type 'bit-chromosome' extends chromosome {
         /**
          * The number of bits of a real or integer feature.
          */
@@ -166,11 +170,12 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Like 'bit-chromosome', but real and integer features are in Gray code, so
      *   neighbouring values differ in one bit (reflected binary code, Gray 1953).
+     *   It is final: the genotype knows the chromosome types by their names.
      */
     @Literature { keys := ["gray1953pulse"]; }
     @RequiresRepresentation { representations := ['representation.real', 'representation.integer', 'representation.boolean'];
                               features := path "features"; }
-    type 'gray-chromosome' extends chromosome {
+    final type 'gray-chromosome' extends chromosome {
         /**
          * The number of bits of a real or integer feature.
          */
@@ -201,8 +206,9 @@ module de.evoal.optimisation.ea.optimisation {
      *   'maximum-depth' check the candidates. 'subtree-mutation' and 'array-size-mutation' keep the
      *   'nesting-limits' of their 'method' for the objects they add, but 'subtree-crossover' can
      *   exceed them, which 'maximum-nesting' checks.
+     *   It is final: the genotype knows the chromosome types by their names.
      */
-    type 'model-chromosome' extends chromosome {}
+    final type 'model-chromosome' extends chromosome {}
 
     /**
      * Abstract base type of the recombinations. A recombination of a chromosome is applied
@@ -920,7 +926,9 @@ module de.evoal.optimisation.ea.optimisation {
      *   wins, while the reference implementation chooses at random. Elsewhere (e.g. for the
      *   best candidate so far), candidates are compared by Pareto dominance. Only the
      *   evolutionary algorithm can use it.
+     *   It is final: the evolutionary algorithm knows it by its name for the crowded order of
+     *   NSGA-II.
      */
     @Literature { keys := ["deb2002fast"]; }
-    type 'crowded-comparator' extends comparator {}
+    final type 'crowded-comparator' extends comparator {}
 }

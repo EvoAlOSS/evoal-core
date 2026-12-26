@@ -160,8 +160,9 @@ prediction pipeline stored with a surrogate model.
 after the other. If the `init` of a component fails, it closes the components created before it, so
 that a file that an earlier `writer` opened is closed. `write` and `execute` close their components
 when the run ends, also when it fails: an exception of `close()` is then added to the failure as
-suppressed. A composite closes every child, also after one threw. A `writer` whose run failed leaves
-the rows it has written in its file.
+suppressed. A composite closes every child, also after one threw. A `writer` is a sink: it writes
+each row and closes its file in `streamEnded()`. If the run fails, `close()` closes the file, which
+keeps the rows written before, and logs a warning with the file and their number.
 
 ### Filters
 
@@ -236,10 +237,10 @@ set once per execution (`write` or `execute`), and a later execution replaces it
 | `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'` (processor), distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`, point sets `'random-points'`, `'sobol-sequence'`, randomisations `'no-randomisation'`, `'random-shift'`, copulas `'independence-copula'`, `'gaussian-copula'` |
 | `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1`, `zdt2` |
 | `de.evoal.pipeline.sequences` | `'sequence-generator'` (processor) with `'expression-based-sequence'` |
-| `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `'split-writer'`, `template` and `'csv-writer'` |
+| `de.evoal.pipeline.io` | `reader` (source), sinks `writer`, `'split-writer'`, `template` and `'csv-writer'`. `empty` is the internal source with which every `write` starts (`@Internal`) and evoal-lang rejects it in a file |
 | `de.evoal.pipeline.split` | split schemes `'random-split'`, `'ordered-split'` and `'kennard-stone-split'` of `'split-writer'` and of `write ... split with`, and the distances between rows `'euclidean-distance'`, `'standardised-euclidean-distance'`, `'range-scaled-euclidean-distance'` and `'mahalanobis-distance'` (`RowDistance`) |
 | `de.evoal.pipeline.statistics` | sink `'correlation-estimation'` |
-| `de.evoal.pipeline.misc` | `constants`, `limit`, filters `'condition-filter'`, `'constraint-validation'` and `'rejection-sampling'` |
+| `de.evoal.pipeline.misc` | `constants` (processor), filters `'condition-filter'`, `'constraint-validation'` and `'rejection-sampling'`. `'limit'` is the internal step of `write ... with n samples` (`@Internal`) and evoal-lang rejects it in a file |
 | `de.evoal.pipeline.optimisation` | `'benchmark-function'`: the benchmarks as optimisation function of a search. `'memory-model-reader'` (source) and `'tree-measures'` (processor) for the candidates of finished runs |
 
 ### Univariate distributions
@@ -264,19 +265,26 @@ quantile function F⁻¹ (`quantile`), which copulas use for their marginals.
 - `'gaussian-mixture-distribution'` (`GaussianMixtureDistribution`, McLachlan and Peel 2000):
   F(x) = Σ wᵢ·Φ((x − μᵢ)/σᵢ). Brent's method (Commons Math, absolute accuracy 1e-12 of the
   largest σᵢ) solves F(x) = p below the median and S(x) = 1 − p with S(x) = Σ wᵢ·Φ((μᵢ − x)/σᵢ)
-  above it, in [min(μᵢ − 40σᵢ), max(μᵢ + 40σᵢ)], and both tails keep their precision. It checks at
-  start-up what the DL cannot: equal lengths, non-negative weights with the sum 1 (± 1e-9), and
-  positive σᵢ.
+  above it, in [min(μᵢ − 40σᵢ), max(μᵢ + 40σᵢ)], and both tails keep their precision. The DL checks
+  the non-negative weights and the positive σᵢ, and the class checks at start-up the equal lengths
+  and the sum 1 of the weights (± 1e-9), and the weights and σᵢ once more.
 - `DiscreteDistribution` (`'discrete-distribution'`, Johnson, Kemp and Kotz 2005) marks its
   value as discrete (`isDiscrete`), and its quantile is the smallest k with F(k) ≥ p.
   - `'bernoulli-distribution'` compares p with 1 − `p`, and `'binomial-distribution'` and
     `'poisson-distribution'` use the quantiles of Commons Math (Poisson: +∞ at p = 1).
   - `'categorical-distribution'` (`isCategorical`) searches the cumulative probabilities in the order
-    of the list. It checks at start-up what the DL cannot: values that are whole numbers or literals
-    of one enum, one probability per value, none negative, and the sum 1 (± 1e-9). It divides by the
-    sum. A sample contains the position of a literal in its enum.
-- The DL checks the parameters (`@LowerBoundary`, `@UpperBoundary`, `@MultiVariateConstraint`),
-  so the classes do not repeat these checks.
+    of the list. The DL checks that no probability is negative, and the class checks at start-up
+    values that are whole numbers or literals of one enum, one probability per value and the sum 1
+    (± 1e-9), and the probabilities once more. It divides by the sum. A sample contains the position
+    of a literal in its enum.
+- The DL checks the parameters before the run (`@LowerBoundary`, `@UpperBoundary`,
+  `@MultiVariateConstraint`), e.g. σ > 0 of the normal and log-normal distributions and
+  `lower` < `upper` of the uniform distribution. The classes check σ and the bounds once more at
+  start-up, for the Java API and for a value that a call computes, which evoal-lang does not
+  check.
+- `StandardNormal` gives Φ (Commons Math, from erfc) and Φ⁻¹ (Wichura's AS 241,
+  doi:10.2307/2347330, relative error about 1e-16). Commons Math's own Φ⁻¹ computes
+  erf⁻¹(2p − 1), which loses the digits of a small p.
 
 ### `'distribution-based-data'`
 
@@ -300,10 +308,6 @@ evoal-lang checks this before the run (values per sample as `Distribution.dimens
 univariate distribution, the length of `means`, the number of `marginals`, the length of `lower`),
 `init` once more for the Java API. A distribution type of a plugin directly under `distribution`
 has unknown values per sample, evoal-lang then leaves the count to `init`.
-
-- `StandardNormal` gives Φ (Commons Math, from erfc) and Φ⁻¹ (Wichura's AS 241,
-  doi:10.2307/2347330, relative error about 1e-16). Commons Math's own Φ⁻¹ computes
-  erf⁻¹(2p − 1), which loses the digits of a small p.
 
 ### Steps that calculate
 

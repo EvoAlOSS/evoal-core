@@ -131,7 +131,7 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the DDL',
         fileName: 'test.ddl',
         module: 'module test { data: quotient real data %s; }',
-        accepted: ['x', "'data'", "'cardinal'", 'value', 'tree', 'with', 'k', 'c'],
+        accepted: ['x', "'data'", "'cardinal'", 'value', 'tree', 'with', 'k', 'c', 'final'],
         rejected: ['data', '^data', '^x', 'cardinal']
     },
     {
@@ -139,7 +139,7 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the OL',
         fileName: 'test.ol',
         module: "module test { configure 'a' for 'p' { %s := %s; } }",
-        accepted: ['ordinal', 'nominal', 'type', 'abstract', 'def', 'int'],
+        accepted: ['ordinal', 'nominal', 'type', 'abstract', 'final', 'def', 'int'],
         rejected: ['specify']
     },
     {
@@ -147,7 +147,7 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the generator language',
         fileName: 'test.generator',
         module: 'module test { pipeline %s [ ] begin end }',
-        accepted: ['ordinal', 'nominal', 'type', 'abstract', 'def', 'int'],
+        accepted: ['ordinal', 'nominal', 'type', 'abstract', 'final', 'def', 'int'],
         rejected: ['pipeline']
     },
     {
@@ -155,8 +155,16 @@ const CASES: SyntaxCase[] = [
         situation: 'a name in the DL',
         fileName: 'test.dl',
         module: 'module test { type %s { %s : real; } }',
-        accepted: ['value', 'tree', 'with', 'constraints', 'cardinal', 'quotient'],
-        rejected: ['type']
+        accepted: ['value', 'tree', 'with', 'constraints', 'cardinal', 'quotient', "'final'"],
+        rejected: ['type', 'final']
+    },
+    {
+        // #404: 'abstract' and 'final' stand before 'type' in this order
+        situation: 'the modifiers of a type of the DL',
+        fileName: 'test.dl',
+        module: 'module test { %s type t {} }',
+        accepted: ['', 'abstract', 'final', 'abstract final'],
+        rejected: ['final abstract', 'final final', 'sealed']
     },
     {
         // #409: 'integer' is a keyword, as the old name 'int' of the type

@@ -224,8 +224,8 @@ final class LiteratureTextReader {
             }
 
             // the words before the keyword of a definition belong to it
-            final boolean isModifier = peek().isKeyword("abstract") || peek().isKeyword("nominal")
-                                       || peek().isKeyword("ordinal");
+            final boolean isModifier = peek().isKeyword("abstract") || peek().isKeyword("final")
+                                       || peek().isKeyword("nominal") || peek().isKeyword("ordinal");
             if(isModifier) {
                 next();
                 continue;

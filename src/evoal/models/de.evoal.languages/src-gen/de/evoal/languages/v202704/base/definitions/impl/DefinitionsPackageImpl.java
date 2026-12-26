@@ -503,6 +503,17 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 	 * @generated
 	 */
 	@Override
+	public EAttribute getClassDefinition_Final()
+	{
+		return (EAttribute)classDefinitionEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getAttributeDefinition()
 	{
 		return attributeDefinitionEClass;
@@ -867,6 +878,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		createEReference(classDefinitionEClass, CLASS_DEFINITION__ATTRIBUTES);
 		createEReference(classDefinitionEClass, CLASS_DEFINITION__SUPER_TYPE);
 		createEAttribute(classDefinitionEClass, CLASS_DEFINITION__ABSTRACT);
+		createEAttribute(classDefinitionEClass, CLASS_DEFINITION__FINAL);
 
 		attributeDefinitionEClass = createEClass(ATTRIBUTE_DEFINITION);
 		createEReference(attributeDefinitionEClass, ATTRIBUTE_DEFINITION__TYPE);
@@ -992,6 +1004,7 @@ public class DefinitionsPackageImpl extends EPackageImpl implements DefinitionsP
 		initEReference(getClassDefinition_Attributes(), this.getAttributeDefinition(), null, "attributes", null, 0, -1, ClassDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, !IS_ORDERED);
 		initEReference(getClassDefinition_SuperType(), this.getClassDefinition(), null, "superType", null, 0, 1, ClassDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassDefinition_Abstract(), ecorePackage.getEBoolean(), "abstract", "false", 1, 1, ClassDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassDefinition_Final(), ecorePackage.getEBoolean(), "final", "false", 1, 1, ClassDefinition.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		EOperation op = addEOperation(classDefinitionEClass, this.getAttributeDefinition(), "findAttribute", 0, 1, IS_UNIQUE, IS_ORDERED);
 		addEParameter(op, ecorePackage.getEString(), "name", 1, 1, IS_UNIQUE, IS_ORDERED);

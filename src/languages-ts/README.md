@@ -108,7 +108,7 @@ in the body of its loop. Five mistakes leave a constant without a name and are e
 - Two imported modules have constants with the same full name. The error is at the second import.
 
 The words `const`, `integer`, `real`, `string`, `boolean`, `void`, `array`, `enum`, `literal` and `expression` are
-keywords in all five languages, so such a name needs quotes. `int` is a keyword only in the DL.
+keywords in all five languages, so such a name needs quotes. `int` and `final` are keywords only in the DL.
 
 ### Imports and the search path
 
@@ -270,10 +270,17 @@ name can be the misspelled one of the attribute.
   `de.evoal.optimisation.gp.genetic-programming.constant`, has exactly one attribute, a real
   `'value'`, declared or inherited, and its `'value'` has `@LowerBoundary` and `@UpperBoundary`.
   Each type is reported for the attributes that it declares, and a concrete type without a
-  `'value'` for that, so that a subtype is not reported again for an inherited attribute. No type
-  extends `de.evoal.optimisation.gp.genetic-programming.variable`, since the inputs are the
-  attributes of the type of the problem data: only a direct subtype is reported
+  `'value'` for that, so that a subtype is not reported again for an inherited attribute
   (`src/checks/types/genetic-programming.ts`).
+- Internal and final types (`src/checks/type-restriction-checks.ts`). Only EvoAl creates the
+  instances of a type with `@Internal {}` (`de.evoal.core.constraints`), e.g. `'limit'`, the step
+  that `write ... with n samples` adds, and `empty`, the source of every `write`: an instance in a
+  file of such a type, or of a type that extends it, is an error, also the problem of `specify` and
+  the algorithm of `configure` in an OL file. No type extends a `final type`, e.g. the
+  `variable` of genetic programming or a type that Java knows by its name: the direct subtype is
+  reported at the `extends` of the subtype, with the reason for `variable` (the inputs are the
+  attributes of the type of the problem data). A type that is `abstract final` is an error, since
+  it could have no instance.
 - The name of a model file has an extension, since it names the format: in `serialise to` of an MLL
   file and in the `'model-file'` of `surrogate`, `'trained-model'` and `'model-learner'`
   (`src/checks/model-file-checks.ts`). A dot in the name of a folder starts no extension. An unknown
@@ -494,7 +501,7 @@ Java checks only the values of a run. Each has a named Java checker, which check
 or makes a run reject the annotation where it cannot be checked during the run. An annotation
 of a type without a checker gets one hint where it is written, except in a jar: "The language
 packages have no check for @X." `ANNOTATIONS_WITHOUT_CHECK` lists the types that have none by design
-and get no hint, e.g. `@Literature`.
+and get no hint, e.g. `@Literature`, and `@Internal`, which the check of internal types uses.
 
 Annotations that check the data that a path selects:
 

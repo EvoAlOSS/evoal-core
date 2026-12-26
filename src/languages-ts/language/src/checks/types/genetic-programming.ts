@@ -27,8 +27,8 @@ const EXPRESSION = `${GENETIC_PROGRAMMING_MODULE}.expression`;
 /** The name of the attribute of a constant type. */
 const VALUE = 'value';
 
-/** The type of the variables, which has no subtypes. */
-const VARIABLE = `${GENETIC_PROGRAMMING_MODULE}.variable`;
+/** The type of the variables, which is final. */
+export const VARIABLE = `${GENETIC_PROGRAMMING_MODULE}.variable`;
 
 /** The annotations that the `'value'` of a constant type needs, by their names in the messages. */
 const BOUNDARIES: ReadonlyMap<string, string> = new Map([
@@ -159,22 +159,10 @@ export const CONSTANT_VALUE: DefinitionChecker = {
 };
 
 /**
- * No type extends `variable`, the declaration of an input before the inputs were the attributes of the type of the
- *   problem data, as `ExpressionEvaluator` of Java requires. Only a direct subtype is reported, so that its subtypes
- *   are not reported again.
+ * Why no type extends the final type `variable`, for the message of the check of final types: a subtype was the
+ *   declaration of an input before the inputs were the attributes of the type of the problem data, as
+ *   `ExpressionEvaluator` of Java requires.
  */
-export const VARIABLE_SUBTYPE: DefinitionChecker = {
-    type: VARIABLE,
-    check: (definition, accept) => {
-        const supertype = definition.superType?.ref;
-        if(supertype === undefined || qualifiedNameOf(supertype) !== VARIABLE) {
-            return;
-        }
-
-        accept('error',
-               `The type '${definition.name}' extends variable, but the inputs are no subtypes of variable any more: `
-               + "declare them as attributes of the type of the 'inputs' of the problem data 'symbolic-regression' "
-               + "('given' in the OL file), and the variable names its input by its 'input'.",
-               { node: definition, property: 'superType' });
-    }
-};
+export const WHY_VARIABLE_IS_FINAL =
+    "The inputs are no subtypes of variable any more: declare them as attributes of the type of the 'inputs' of the "
+    + "problem data 'symbolic-regression' ('given' in the OL file), and the variable names its input by its 'input'.";

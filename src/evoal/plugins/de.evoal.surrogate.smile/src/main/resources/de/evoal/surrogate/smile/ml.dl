@@ -25,8 +25,10 @@ module de.evoal.surrogate.smile.ml {
      *     <msup><mi>u</mi><mi>T</mi></msup><mi>v</mi>
      *   </mrow>
      * </math>
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
-    type linear extends kernel {
+    final type linear extends kernel {
     }
 
     /**
@@ -46,6 +48,8 @@ module de.evoal.surrogate.smile.ml {
      * </math>
      * where γ is the 'scale', λ the 'offset' and d the 'degree' (Smola and Schölkopf 2004,
      *   eqs. 29 to 31, with the parameter names of LIBSVM).
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @Literature { keys := ["smola2004tutorial", "chang2011libsvm", "hsu2003practical"]; }
     @MultiVariateConstraint {
@@ -56,7 +60,7 @@ module de.evoal.surrogate.smile.ml {
         message := "the fit of the 'gaussian-process' moves 'scale' into [0.01, 100] and 'offset' into [1e-5, 1e5]";
         severity := Severity.warning;
     }
-    type polynomial extends kernel {
+    final type polynomial extends kernel {
         /**
          * The degree d of the polynomial. A 'gaussian-process' does not fit it.
          */
@@ -98,6 +102,8 @@ module de.evoal.surrogate.smile.ml {
      * </math>
      * where σ > 0 is the length scale of the kernel (Rasmussen and Williams 2006, eq. 4.9). The
      *   Gaussian kernel suits many applications, although it is sometimes called overused.
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @MultiVariateConstraint {
         'expression' := !exists(path "(..)+[gaussian-process]")
@@ -106,7 +112,7 @@ module de.evoal.surrogate.smile.ml {
         message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
         severity := Severity.warning;
     }
-    type 'gaussian' extends kernel {
+    final type 'gaussian' extends kernel {
         /**
          * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
          *   starting value of the fit, which keeps it in [1e-5, 1e5].
@@ -150,6 +156,8 @@ module de.evoal.surrogate.smile.ml {
      * The smaller ν, the less smooth the modelled function: ν = 1/2 is the 'laplacian' kernel,
      *   3/2 gives once and 5/2 twice differentiable functions, and as ν grows the kernel
      *   approaches the 'gaussian' kernel.
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @MultiVariateConstraint { 'expression' := self.'ν' = 0.5 OR self.'ν' = 1.5 OR self.'ν' = 2.5; }
     @MultiVariateConstraint {
@@ -159,7 +167,7 @@ module de.evoal.surrogate.smile.ml {
         message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
         severity := Severity.warning;
     }
-    type 'matérn' extends kernel {
+    final type 'matérn' extends kernel {
         /**
          * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
          *   starting value of the fit, which keeps it in [1e-5, 1e5].
@@ -190,6 +198,8 @@ module de.evoal.surrogate.smile.ml {
      * </math>
      * where σ > 0 is the length scale of the kernel. It equals the 'matérn' kernel with ν = 1/2,
      *   the exponential covariance function of Rasmussen and Williams (2006, eq. 4.18).
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @MultiVariateConstraint {
         'expression' := !exists(path "(..)+[gaussian-process]")
@@ -198,7 +208,7 @@ module de.evoal.surrogate.smile.ml {
         message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
         severity := Severity.warning;
     }
-    type laplacian extends kernel {
+    final type laplacian extends kernel {
         /**
          * The length scale of the kernel. In a 'gaussian-process' with 'iterations' > 0 it is the
          *   starting value of the fit, which keeps it in [1e-5, 1e5].
@@ -226,6 +236,8 @@ module de.evoal.surrogate.smile.ml {
      *   'gaussian-process' needs a positive definite kernel, and the kernel is positive definite
      *   only if γ ≥ 0 and λ ≥ 0 (Burges 1999, cited by Lin and Lin 2003), so a negative offset
      *   gives a warning there. A positive offset is no guarantee either.
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @Literature { keys := ["smola2004tutorial", "chang2011libsvm", "lin2003sigmoid", "burges1998tutorial"]; }
     @MultiVariateConstraint {
@@ -241,7 +253,7 @@ module de.evoal.surrogate.smile.ml {
         message := "with a negative 'offset' the kernel matrix of the 'gaussian-process' is likely indefinite";
         severity := Severity.warning;
     }
-    type 'hyperbolic-tangent' extends kernel {
+    final type 'hyperbolic-tangent' extends kernel {
         /**
          * The scale γ of the inner product. In a 'gaussian-process' with 'iterations' > 0 it is
          *   the starting value of the fit, which keeps it in [0.01, 100].
@@ -287,6 +299,8 @@ module de.evoal.surrogate.smile.ml {
      * </math>
      * where σ is the width and ω the tailing factor. The Pearson VII function is often used to
      *   fit X-ray diffraction scans and single bands in infrared spectra.
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @Literature { keys := ["uestuen2006facilitating"]; }
     @MultiVariateConstraint {
@@ -296,7 +310,7 @@ module de.evoal.surrogate.smile.ml {
         message := "the fit of the 'gaussian-process' moves 'σ' into [1e-5, 1e5]";
         severity := Severity.warning;
     }
-    type 'pearson' extends kernel {
+    final type 'pearson' extends kernel {
         /**
          * The width σ. In a 'gaussian-process' with 'iterations' > 0 it is the starting value of
          *   the fit, which keeps it in [1e-5, 1e5].
@@ -331,9 +345,11 @@ module de.evoal.surrogate.smile.ml {
      *   through the bounds of its search space and the preparation steps of the model. A
      *   'z-score-normalisation' makes some inputs negative, a 'min-max-normalisation' to [0, 1]
      *   keeps them non-negative.
+     *   It is final: the support vector regression and the Gaussian process know the kernels by
+     *   their names.
      */
     @Literature { keys := ["vedaldi2012efficient"]; }
-    type hellinger extends kernel {
+    final type hellinger extends kernel {
     }
 
     /**
@@ -349,8 +365,10 @@ module de.evoal.surrogate.smile.ml {
      *   </mrow>
      * </math>
      * The sum of two kernels is a kernel (Rasmussen and Williams 2006, section 4.2.4).
+     * It is final: the support vector regression and the Gaussian process know the kernels by their
+     * names.
      */
-    type sum extends kernel {
+    final type sum extends kernel {
         /**
          * The first kernel k1.
          */
@@ -375,8 +393,10 @@ module de.evoal.surrogate.smile.ml {
      *   </mrow>
      * </math>
      * The product of two kernels is a kernel (Rasmussen and Williams 2006, section 4.2.4).
+     * It is final: the support vector regression and the Gaussian process know the kernels by their
+     * names.
      */
-    type product extends kernel {
+    final type product extends kernel {
         /**
          * The first kernel k1.
          */

@@ -39,6 +39,7 @@ import { registerPipelineValueChecks } from './checks/pipeline-value-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
+import { registerTypeRestrictionChecks } from './checks/type-restriction-checks.js';
 import { registerStepDataChecks } from './checks/types/learning-task-features.js';
 import { registerUseCaseChecks } from './checks/use-case-checks.js';
 import { registerWriteChecks } from './checks/write-checks.js';
@@ -212,6 +213,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerSectionChecks(language);
         registerStepDataChecks(language);
         registerTypeCheckers(language);
+        registerTypeRestrictionChecks(language);
         registerUseCaseChecks(language);
         registerWriteChecks(language, evaluator);
         shared.ServiceRegistry.register(language);

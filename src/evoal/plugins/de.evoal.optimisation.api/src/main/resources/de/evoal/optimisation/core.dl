@@ -1302,9 +1302,10 @@ module de.evoal.optimisation.core {
      *   least 1 the root of the model is a class whose minimal tree has a depth of at least 1, a
      *   function in genetic programming, as in Koza (1990, sec. 3.3, p. 10), if one fits the size
      *   limit. A new subtree of a mutation may still be a single terminal.
+     *   It is final: the builder of model candidates knows the tree methods by their names.
      */
     @Literature { keys := ["koza1990genetic"]; }
-    type grow extends 'tree-method' {
+    final type grow extends 'tree-method' {
         /**
          * The depth limit of the models.
          */
@@ -1319,8 +1320,9 @@ module de.evoal.optimisation.core {
      *   becomes as deep as possible. For the expressions of genetic programming, all leaves
      *   are at the limit. The size limit is spent depth first from left to right, so a full
      *   tree that 'maximum-size' cuts has a deep first branch and short later ones.
+     *   It is final: the builder of model candidates knows the tree methods by their names.
      */
-    type full extends 'tree-method' {
+    final type full extends 'tree-method' {
         /**
          * The depth limit of the models.
          */
@@ -1333,10 +1335,11 @@ module de.evoal.optimisation.core {
      *   in turn, and for each one half of the models are built with full and half with grow
      *   (Koza 1992). The root of a grow model follows the rule of grow (Koza 1990, sec. 3.3,
      *   p. 10).
+     *   It is final: the builder of model candidates knows the tree methods by their names.
      */
     @Literature { keys := ["koza1990genetic"]; }
     @MultiVariateConstraint { 'expression' := self.'minimum-depth' <= self.'maximum-depth'; }
-    type 'ramped-half-and-half' extends 'tree-method' {
+    final type 'ramped-half-and-half' extends 'tree-method' {
         /**
          * The smallest depth limit. A grow tree can stay below its depth limit, so this is no
          *   smallest depth of the trees. With a depth limit of at least 1 the root of the model

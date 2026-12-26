@@ -7,7 +7,7 @@ module 'de.evoal.pipeline.misc' {
     /**
      * Adds constant values for the specified data.
      */
-    type constants extends configuration {
+    type constants extends Processor {
         /**
          * The constant values to append.
          */
@@ -99,7 +99,16 @@ module 'de.evoal.pipeline.misc' {
         'acceptance-probability' : expression;
     }
 
-    type 'limit' extends configuration {
+    /**
+     * Passes on the first count rows. It is the internal step of write ... with n samples,
+     *   which adds it to the pipeline, so it is @Internal and evoal-lang rejects it in a file.
+     */
+    @Internal {}
+    type 'limit' extends Step {
+        /**
+         * The number of rows passed on.
+         */
+        @LowerBoundary { boundary := 0; }
         count : integer;
     }
 }
