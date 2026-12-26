@@ -8,7 +8,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -92,7 +95,10 @@ public final class Linkage {
      *     afterwards, so every feature is set at most once. If two features of a group were
      *     already set from different parents, the group is not preserved completely.</li>
      * </ol>
-     * Values are compared as numbers if both are numbers, otherwise with {@code equals}.
+     * Values are compared as numbers if both are numbers, as models with
+     *   {@link EcoreUtil#equals(EObject, EObject)} if both are objects (a structured feature),
+     *   otherwise with {@code equals}. A child gets a copy of the model of a parent, so the parent
+     *   keeps its model.
      *
      * @param parentA The parent whose place the first child takes.
      * @param parentB The other parent.
@@ -134,8 +140,12 @@ public final class Linkage {
                 final boolean changesA = !sameValue(childA.eGet(target), source.eGet(target));
                 final boolean changesB = !sameValue(childB.eGet(target), other.eGet(target));
                 if(changesA || changesB) {
-                    childA.eSet(target, source.eGet(target));
-                    childB.eSet(target, other.eGet(target));
+                    final Object sourceValue = source.eGet(target);
+                    final Object otherValue = other.eGet(target);
+                    final Object valueA = copyOf(target, sourceValue);
+                    final Object valueB = copyOf(target, otherValue);
+                    childA.eSet(target, valueA);
+                    childB.eSet(target, valueB);
                     changed.add(target.getName());
                 }
             }
@@ -165,6 +175,18 @@ public final class Linkage {
         final double second = valueOf(candidate, correlation.second());
 
         return correlation.appliesTo(first, second);
+    }
+
+    /**
+     * @return A copy of the value of a structured feature (a containment), which would otherwise move
+     *   from the parent to the child, else the value itself.
+     */
+    private static Object copyOf(final EStructuralFeature feature, final Object value) {
+        if(feature instanceof EReference reference && reference.isContainment() && value instanceof EObject model) {
+            return EcoreUtil.copy(model);
+        }
+
+        return value;
     }
 
     /**
@@ -205,6 +227,10 @@ public final class Linkage {
     private static boolean sameValue(final Object first, final Object second) {
         if(first instanceof Number a && second instanceof Number b) {
             return a.doubleValue() == b.doubleValue();
+        }
+
+        if(first instanceof EObject a && second instanceof EObject b) {
+            return EcoreUtil.equals(a, b);
         }
 
         return Objects.equals(first, second);

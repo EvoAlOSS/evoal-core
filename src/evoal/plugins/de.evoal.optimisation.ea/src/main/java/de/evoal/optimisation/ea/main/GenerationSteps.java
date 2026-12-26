@@ -66,7 +66,8 @@ final class GenerationSteps {
 
     /**
      * The recombination: recombines every pair of parents into two children and keeps the
-     *   first lambda of them, which become the current candidates.
+     *   first lambda of them, which become the current candidates. With an odd lambda, the
+     *   linkage statistics do not count the dropped second child of the last pair.
      */
     static Adaption recombine(final Variation variation, final int offspring) {
         return new Adaption() {
@@ -81,7 +82,11 @@ final class GenerationSteps {
                 final List<Offspring> children = new ArrayList<>(parents.size());
 
                 for(int i = 0; i + 1 < parents.size(); i += 2) {
-                    children.addAll(variation.recombine(parents.get(i), parents.get(i + 1)));
+                    final boolean siblingKept = i + 1 < offspring;
+                    final Candidate first = parents.get(i);
+                    final Candidate second = parents.get(i + 1);
+                    final List<Offspring> pair = variation.recombine(first, second, siblingKept);
+                    children.addAll(pair);
                 }
 
                 final List<Offspring> kept = List.copyOf(children.subList(0, offspring));

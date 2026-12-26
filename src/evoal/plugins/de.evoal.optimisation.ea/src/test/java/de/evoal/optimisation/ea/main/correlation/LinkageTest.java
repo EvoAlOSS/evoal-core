@@ -5,8 +5,13 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.ecore.info.BoundaryExtractor;
@@ -14,6 +19,7 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.optimisation.api.builder.TreeMethod;
 import de.evoal.optimisation.api.correlations.BuildingBlock;
 import de.evoal.optimisation.api.correlations.Correlation;
 import de.evoal.optimisation.api.correlations.CorrelationKind;
@@ -21,6 +27,7 @@ import de.evoal.optimisation.api.correlations.CorrelationRange;
 import de.evoal.optimisation.api.correlations.Correlations;
 import de.evoal.optimisation.api.correlations.LinkageGroup;
 import de.evoal.optimisation.ea.Candidates;
+import de.evoal.optimisation.ea.ModelSpace;
 
 /**
  * The {@link Linkage} of building blocks and correlated pairs after a crossover. Features: x
@@ -266,5 +273,83 @@ public class LinkageTest {
         // then
         Assertions.assertEquals(List.of(block(1, x, z)), linkage.groups());
         Assertions.assertEquals(Set.of(x, z), linkage.features());
+    }
+
+    @Nested
+    @DisplayName("given a building block of a structured feature and a real one")
+    class StructuredFeature {
+        private final EAttribute w = bounded(Candidates.real("w"), -1.0, 1.0);
+
+        private final ModelSpace models = new ModelSpace("de/evoal/optimisation/ea/test/models/policy.dl", "policy",
+                                                         false, w);
+
+        private final EReference model = models.model();
+
+        private final List<EObject> policies = models.models(new TreeMethod.Grow(5), null, 2, 1);
+
+        private final TypedEObject modelParentA = input(0, 0.5);
+
+        private final TypedEObject modelParentB = input(1, -0.5);
+
+        private TypedEObject input(final int policy, final double wValue) {
+            final EObject root = policies.get(policy);
+            final EObject copy = EcoreUtil.copy(root);
+            final TypedEObject input = models.input(copy);
+            input.eSet(w, wValue);
+
+            return input;
+        }
+
+        private EObject modelOf(final TypedEObject candidate) {
+            return (EObject) candidate.eGet(model);
+        }
+
+        private TypedEObject child(final TypedEObject modelSource, final double wValue) {
+            final EObject root = EcoreUtil.copy(modelOf(modelSource));
+            final TypedEObject child = models.input(root);
+            child.eSet(w, wValue);
+
+            return child;
+        }
+
+        @Test
+        public void anEqualCopyOfTheModelOfAParentIsAnAnchor() {
+            // given: the crossover exchanged w, the models are copies of the parents' models
+            final TypedEObject childA = child(modelParentA, -0.5);
+            final TypedEObject childB = child(modelParentB, 0.5);
+            final BuildingBlock block = new BuildingBlock(1, List.of(model, w));
+
+            // when
+            final List<String> linked = link(List.of(block), modelParentA, modelParentB, childA, childB);
+
+            // then
+            Assertions.assertFalse(EcoreUtil.equals(modelOf(modelParentA), modelOf(modelParentB)), "different models");
+            Assertions.assertEquals(List.of("w with model"), linked);
+            Assertions.assertEquals(0.5, childA.eGet(w));
+            Assertions.assertEquals(-0.5, childB.eGet(w));
+        }
+
+        @Test
+        public void aChildGetsACopyOfTheModelOfAParentWhichKeepsItsModel() {
+            // given: the crossover exchanged w, so w is the anchor and the model follows it
+            final EObject modelA = modelOf(modelParentA);
+            final EObject modelB = modelOf(modelParentB);
+            final TypedEObject childA = child(modelParentA, -0.5);
+            final TypedEObject childB = child(modelParentB, 0.5);
+            final BuildingBlock block = new BuildingBlock(1, List.of(w, model));
+
+            // when
+            final List<String> linked = link(List.of(block), modelParentA, modelParentB, childA, childB);
+
+            // then
+            Assertions.assertEquals(List.of("model with w"), linked);
+            Assertions.assertSame(modelA, modelOf(modelParentA));
+            Assertions.assertSame(modelB, modelOf(modelParentB));
+            Assertions.assertTrue(EcoreUtil.equals(modelB, modelOf(childA)));
+            Assertions.assertNotSame(modelB, modelOf(childA));
+            Assertions.assertTrue(EcoreUtil.equals(modelA, modelOf(childB)));
+            Assertions.assertTrue(Linkage.isPreserved(block, childA, modelParentA, modelParentB));
+            Assertions.assertTrue(Linkage.isPreserved(block, childB, modelParentA, modelParentB));
+        }
     }
 }

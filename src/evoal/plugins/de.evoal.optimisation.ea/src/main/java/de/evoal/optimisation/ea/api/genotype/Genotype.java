@@ -7,7 +7,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -132,7 +134,9 @@ public final class Genotype {
      *   features whose decoded value differs from the value in {@code values} are replaced by
      *   their encoding; the genes of all other features stay as they are. An encoding that
      *   represents a value by several gene patterns (a bit chromosome with fewer integer
-     *   values than patterns) therefore keeps the pattern of an unchanged value.
+     *   values than patterns) therefore keeps the pattern of an unchanged value. The model of a
+     *   structured feature is compared with {@link EcoreUtil#equals(EObject, EObject)}, as the
+     *   linkage compares it, since the decoded model is always a copy.
      *
      * @param genome The genome; its genes are changed.
      * @param values A candidate with the values of the features.
@@ -152,7 +156,13 @@ public final class Genotype {
             final Set<Integer> changed = new TreeSet<>();
             for(int f = 0; f < chromosome.features().size(); ++f) {
                 final EStructuralFeature feature = chromosome.features().get(f);
-                if(features.contains(feature) && !Objects.equals(current.eGet(feature), values.eGet(feature))) {
+                if(!features.contains(feature)) {
+                    continue;
+                }
+
+                final Object currentValue = current.eGet(feature);
+                final Object value = values.eGet(feature);
+                if(!isSameValue(currentValue, value)) {
                     changed.add(f);
                 }
             }
@@ -168,6 +178,18 @@ public final class Genotype {
                 }
             }
         }
+    }
+
+    /**
+     * @return Whether the values are equal: models with {@link EcoreUtil#equals(EObject, EObject)},
+     *   other values with {@code equals}.
+     */
+    private static boolean isSameValue(final Object first, final Object second) {
+        if(first instanceof EObject a && second instanceof EObject b) {
+            return EcoreUtil.equals(a, b);
+        }
+
+        return Objects.equals(first, second);
     }
 
     /**

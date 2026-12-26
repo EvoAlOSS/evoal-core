@@ -221,7 +221,8 @@ The DDL also declares building blocks, groups of search features that interact
 `'correlation-aware-mutation'` ignores it, and `'minimum-correlation'` does not apply to it. A
 feature may belong to several building blocks (overlapping building blocks, as in the CEC 2013
 LSGO functions f13 and f14). Building blocks may contain features of every type, since the
-crossover only copies values.
+crossover only copies values. The model of a structured feature is compared as a whole
+(`EcoreUtil.equals`), and a child gets a copy of it.
 
 The `'linkage-crossover'` takes the building blocks and the correlations together in DDL
 order. The anchor of a group is the first feature that an earlier group already set, or else
@@ -247,7 +248,7 @@ compares the declared correlations with the population.
 Linkage statistics (`main.statistics.LinkageStatistics`): when the DDL declares building
 blocks or correlations, the EA counts per iteration how often the recombinations preserve
 each of them, i.e. all its features have the values of one parent (the linkage of Harik and
-Goldberg is this probability). Every child of a recombination that fired is counted for every
+Goldberg is this probability). Every kept child of a recombination that fired is counted for every
 group that applies to its parents (a ranged correlation only if both parents lie in its
 ranges), for every recombination, not only `'linkage-crossover'`. A group is checked at the
 end of the recombinations, before the mutation, and right before the first linkage step of
@@ -256,8 +257,9 @@ recombinations only show in the first value). The iteration metrics are
 `linkage-children-<g>`, `linkage-preserved-<g>` and `linkage-preserved-before-<g>` for
 `g = building-block-<n>` or `correlation-<n>`. The statistics writer `'linkage-statistics'`
 writes them with the rates into `linkage-statistics.csv`. The statistics draw no random
-numbers. If a check creates a child again (`resample`), every attempt is counted, also one that is
-not kept, but not its unused sibling.
+numbers. With an odd lambda, the dropped second child of the last pair is not counted. If a check
+creates a child again (`resample`), every attempt is counted, also one that is not kept, but not its
+unused sibling.
 
 ## Selections and replacements
 

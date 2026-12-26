@@ -61,9 +61,10 @@ import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
  *   chromosome is rounded to its grid and the initial population is not created by the
  *   genotype.
  * <p>
- * If the run records {@link LinkageStatistics}, every child of a recombination that fired is
- *   counted with its state before the first linkage step of the pair and after the
- *   recombinations (decoded only then); the statistics draw no random numbers.
+ * If the run records {@link LinkageStatistics}, every kept child of a recombination that fired
+ *   is counted with its state before the first linkage step of the pair and after the
+ *   recombinations (decoded only then), not the dropped second child of the last pair of an
+ *   odd lambda; the statistics draw no random numbers.
  */
 final class Variation {
     /**
@@ -152,9 +153,10 @@ final class Variation {
      * Recombines a pair of parents into two children.
      *
      * @param countSibling Whether the linkage statistics count the second child, which is not
-     *   used when a child is varied again.
+     *   used when a child is varied again or when it is the dropped child of the last pair of an
+     *   odd lambda.
      */
-    private List<Offspring> recombine(final Candidate first, final Candidate second, final boolean countSibling) {
+    List<Offspring> recombine(final Candidate first, final Candidate second, final boolean countSibling) {
         final Object pair = new Object();
         final Genome genomeA = encoded(first);
         final Genome genomeB = encoded(second);
