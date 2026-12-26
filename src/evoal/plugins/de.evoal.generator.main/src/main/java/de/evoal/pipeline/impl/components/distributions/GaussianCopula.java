@@ -1,5 +1,7 @@
 package de.evoal.pipeline.impl.components.distributions;
 
+import java.util.Arrays;
+
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -59,11 +61,22 @@ public class GaussianCopula implements Copula {
         this.correlation = correlation;
     }
 
+    /**
+     * @throws IllegalStateException if a coordinate of the point is 0 or 1, whose normal score is infinite, e.g. the
+     *   first point of a Sobol' sequence with {@code 'no-randomisation'}. The message counts the coordinates from 1.
+     */
     @Override
     public double [] apply(final double [] point) {
         final double [] scores = new double[point.length];
 
         for(int j = 0; j < point.length; ++j) {
+            if(point[j] <= 0.0 || point[j] >= 1.0) {
+                throw new IllegalStateException("The Gaussian copula cannot map the point " + Arrays.toString(point)
+                                                + ", since its coordinate " + (j + 1) + " is " + point[j] + " and has an "
+                                                + "infinite normal score. Randomise the points, e.g. with "
+                                                + "'random-shift' for a 'sobol-sequence'.");
+            }
+
             scores[j] = StandardNormal.quantile(point[j]);
         }
 

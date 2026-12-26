@@ -249,21 +249,23 @@ name can be the misspelled one of the attribute.
   sequence names only the data of the sequences of the step, since Java knows only their values
   (`src/checks/types/sequence-generator.ts`). A step with `'noise-data'` reads as many data as it
   writes, all of them real, its distributions give one value per written data and none draws the
-  literals of an enum (`src/checks/types/noise-data.ts`). The values per sample of a distribution
-  are those of `Distribution.dimension()` of Java (`src/checks/types/values-per-sample.ts`, pinned
-  to Java by the table `values-per-sample.txt` of the tests of generator.main), unknown for a
-  distribution type of a plugin directly under `distribution`. The attributes of a step with written
-  data name different data. The steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'`
-  and `'test-data-loader'` use no structured data, a `writer` reads data, and `'csv-writer'` and
-  `template` have no `reads` and `writes`. The targets of a `'split-writer'` are different files
-  whose known shares add up to 1, and `groups`, `strata` and the elements of `features` of a split
-  scheme name different data that the rows have, `features` each data once: the data of the steps of
-  the module for a `write`, the `reads` of the step for a `'split-writer'`
-  (`src/checks/types/split.ts`). Each `constraint` of the DDL modules of the data that a step with
-  `'constraint-validation'` reads compares only read data and is no equality, since generated data
-  almost never satisfies one exactly. The `model` of `'uses-variable'` and the `function` of
-  `'symbolic-regression-fitness'` are data of instance `'expression'` or of a subtype
-  (`src/checks/types/genetic-programming.ts`).
+  literals of an enum (`src/checks/types/noise-data.ts`). A `'copula-distribution'` with a
+  `'gaussian-copula'` takes no `'sobol-sequence'` with `'no-randomisation'`, whose first point, the
+  origin, has infinite normal scores (`src/checks/types/copula.ts`). The values per sample of a
+  distribution are those of `Distribution.dimension()` of Java
+  (`src/checks/types/values-per-sample.ts`, pinned to Java by the table `values-per-sample.txt` of
+  the tests of generator.main), unknown for a distribution type of a plugin directly under
+  `distribution`. The attributes of a step with written data name different data. The steps
+  `reader`, `writer`, `'split-writer'`, `'training-data-loader'` and `'test-data-loader'` use no
+  structured data, a `writer` reads data, and `'csv-writer'` and `template` have no `reads` and
+  `writes`. The targets of a `'split-writer'` are different files whose known shares add up to 1,
+  and `groups`, `strata` and the elements of `features` of a split scheme name different data that
+  the rows have, `features` each data once: the data of the steps of the module for a `write`, the
+  `reads` of the step for a `'split-writer'` (`src/checks/types/split.ts`). Each `constraint` of the
+  DDL modules of the data that a step with `'constraint-validation'` reads compares only read data
+  and is no equality, since generated data almost never satisfies one exactly. The `model` of
+  `'uses-variable'` and the `function` of `'symbolic-regression-fitness'` are data of instance
+  `'expression'` or of a subtype (`src/checks/types/genetic-programming.ts`).
 - The rules for the subtypes of one DL type that no annotation can express (`DEFINITION_CHECKERS`,
   also in `src/checks/type-checkers.ts`), reported in the DL file that declares the subtype. A
   constant type of genetic programming, a subtype of

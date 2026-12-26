@@ -405,8 +405,13 @@ three attributes has a default.
   Pearson correlation R. For any continuous marginals, Spearman ρ_S = (6/π)·arcsin(ρ/2) and
   Kendall τ = (2/π)·arcsin ρ (Kruskal 1958). A discrete marginal maps a range of normal scores
   to one value, and these ties lower the measured correlations, which the copula does not correct.
-- A non-finite value stops the run with an error: a coordinate 0 maps to −∞ for a marginal
-  without lower bound, e.g. for the first point of a Sobol' sequence with `'no-randomisation'`.
+- A point with a coordinate 0 or 1 stops the run in two cases, e.g. the first point of a Sobol'
+  sequence with `'no-randomisation'`, which is the origin. A `'gaussian-copula'` stops with its own
+  error, since the normal score of such a coordinate is infinite. evoal-lang reports a
+  `'gaussian-copula'` over a `'sobol-sequence'` with `'no-randomisation'` before the run. With the
+  `'independence-copula'`, a coordinate 0 maps to the lower bound of a marginal, and to −∞ for a
+  marginal without lower bound, whose non-finite value stops the run with an error. Use
+  `'random-shift'` in both cases.
 - Every marginal takes a stream of its type, so a later distribution of the same type in the
   configuration gets the next stream.
 - `'multivariate-normal-distribution'` gives the same data as a Gaussian copula with normal

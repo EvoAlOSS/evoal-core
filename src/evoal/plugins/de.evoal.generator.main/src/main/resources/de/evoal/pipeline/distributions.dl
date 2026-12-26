@@ -449,9 +449,12 @@ module 'de.evoal.pipeline.distributions' {
      *   point of 'points', applies the copula, and maps the j-th value u_j to F_j⁻¹(u_j) of the
      *   j-th marginal.
      *
-     * A coordinate 0 maps to −∞ for a marginal without a lower bound, e.g. for the first point
-     *   of a Sobol' sequence with 'no-randomisation', and the run then stops with an error. Use
-     *   'random-shift' in this case.
+     * A point with a coordinate 0 or 1 stops the run in two cases, e.g. the first point of a
+     *   Sobol' sequence with 'no-randomisation', which is the origin. A 'gaussian-copula' rejects
+     *   it, since the normal score of such a coordinate is infinite, and evoal-lang reports a
+     *   'gaussian-copula' over a 'sobol-sequence' with 'no-randomisation' before the run. With the
+     *   'independence-copula', a coordinate 0 maps to −∞ for a marginal without a lower bound, and
+     *   the run then stops with an error. Use 'random-shift' in both cases.
      *
      * Every marginal draws from its own random stream, so a later distribution of the same type
      *   in the configuration gets the next stream.

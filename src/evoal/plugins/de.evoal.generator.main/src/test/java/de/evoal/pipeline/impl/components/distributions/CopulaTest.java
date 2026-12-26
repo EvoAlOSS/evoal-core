@@ -29,6 +29,14 @@ public class CopulaTest {
         return new NormalDistribution(0.0, 1.0, seeded(1));
     }
 
+    private static UniformDistribution uniform(final double lower, final double upper) {
+        return new UniformDistribution(lower, upper, seeded(1));
+    }
+
+    private static SobolSequence unrandomisedSobol() {
+        return new SobolSequence(UNIT_LOWER, UNIT_UPPER, new NoRandomisation(), seeded(1));
+    }
+
     @Nested
     @DisplayName("given univariate distributions")
     class Marginals {
@@ -143,6 +151,32 @@ public class CopulaTest {
         }
 
         @Test
+        public void aCoordinateZeroOrOneIsRejectedWithAHint() {
+            final GaussianCopula copula = prepared(new double[][] {{1.0, 0.0}, {0.0, 1.0}});
+
+            final IllegalStateException atZero =
+                    Assertions.assertThrows(IllegalStateException.class, () -> copula.apply(new double[] {0.0, 0.5}));
+            final IllegalStateException atOne =
+                    Assertions.assertThrows(IllegalStateException.class, () -> copula.apply(new double[] {0.5, 1.0}));
+
+            Assertions.assertEquals("The Gaussian copula cannot map the point [0.0, 0.5], since its coordinate 1 is "
+                                    + "0.0 and has an infinite normal score. Randomise the points, e.g. with "
+                                    + "'random-shift' for a 'sobol-sequence'.", atZero.getMessage());
+            Assertions.assertTrue(atOne.getMessage().contains("coordinate 2 is 1.0"));
+        }
+
+        @Test
+        public void anUnrandomisedSobolSequenceStopsTheFirstSampleWithTheMessageOfTheCopula() {
+            final GaussianCopula copula = prepared(new double[][] {{1.0, 0.0}, {0.0, 1.0}});
+            final CopulaDistribution distribution =
+                    new CopulaDistribution(copula, List.of(uniform(0.0, 1.0), uniform(0.0, 1.0)), unrandomisedSobol());
+
+            final IllegalStateException error =
+                    Assertions.assertThrows(IllegalStateException.class, distribution::sample);
+            Assertions.assertTrue(error.getMessage().startsWith("The Gaussian copula cannot map the point [0.0, 0.0]"));
+        }
+
+        @Test
         public void aSingularCorrelationMatrixIsAcceptedAndGivesEqualValues() {
             final GaussianCopula copula = prepared(new double[][] {{1.0, 1.0}, {1.0, 1.0}});
 
@@ -181,6 +215,14 @@ public class CopulaTest {
     @Nested
     @DisplayName("given a copula distribution")
     class Distribution {
+        @Test
+        public void independenceWithUniformMarginalsMapsTheOriginToTheLowerBounds() {
+            final CopulaDistribution distribution = new CopulaDistribution(new IndependenceCopula(),
+                    List.of(uniform(-1.0, 1.0), uniform(2.0, 3.0)), unrandomisedSobol());
+
+            Assertions.assertArrayEquals(new double[] {-1.0, 2.0}, distribution.sample());
+        }
+
         @Test
         public void independenceWithNormalMarginalsGivesTheNormalQuantilesOfThePoints() {
             final List<UnivariateDistribution> marginals =

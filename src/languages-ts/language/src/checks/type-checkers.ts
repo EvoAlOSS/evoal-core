@@ -6,6 +6,7 @@ import { supertypesOf } from '../scope-provider.js';
 import type { DefinitionChecker, TypeChecker } from './type-checker.js';
 import { ALGORITHM } from './types/algorithm.js';
 import { CONSTRAINT_VALIDATION } from './types/constraint-validation.js';
+import { COPULA_DISTRIBUTION } from './types/copula.js';
 import { CSV_WRITER, READER, SPLIT_WRITER_DATA, TEMPLATE, WRITER } from './types/data-files.js';
 import { TEST_DATA_LOADER, TRAINING_DATA_LOADER } from './types/data-loaders.js';
 import {
@@ -37,6 +38,7 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     ALGORITHM,
     ASSESSMENT_DATA,
     CONSTRAINT_VALIDATION,
+    COPULA_DISTRIBUTION,
     CSV_WRITER,
     GIVEN_BLOCKS,
     MEMORY_MODEL_READER,

@@ -526,6 +526,59 @@ describe.each(PLACES)("given a step with 'noise-data' in %s", (_, diagnosticsOf)
     });
 });
 
+describe.each(PLACES)("given a step with a 'copula-distribution' in %s", (_, diagnosticsOf) => {
+    /** The Gaussian copula of two independent marginals. */
+    const GAUSSIAN = "'gaussian-copula' { correlation := [[1.0, 0.0], [0.0, 1.0]]; }";
+
+    /**
+     * @returns The step that draws `x` and `y` with the copula over a Sobol' sequence with the randomisation.
+     */
+    function copula(copulaValue: string, randomisation: string): string {
+        return `step {
+            component 'distribution-based-data' {
+                distributions := [
+                    'copula-distribution' {
+                        copula := ${copulaValue};
+                        marginals := [
+                            'uniform-distribution' { 'lower' := 0.0; 'upper' := 1.0; },
+                            'uniform-distribution' { 'lower' := 0.0; 'upper' := 1.0; }
+                        ];
+                        points := 'sobol-sequence' {
+                            'lower' := [0.0, 0.0];
+                            'upper' := [1.0, 1.0];
+                            'randomisation' := ${randomisation};
+                        };
+                    }
+                ];
+            }
+            writes [data 'x', data 'y'];
+        }`;
+    }
+
+    test("a 'gaussian-copula' over a 'sobol-sequence' with 'no-randomisation' is an error", async () => {
+        // when
+        const diagnostics = await diagnosticsOf(copula(GAUSSIAN, "'no-randomisation' {}"));
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: A 'gaussian-copula' cannot take the points of a 'sobol-sequence' with 'no-randomisation': the "
+            + 'first point is the origin, whose normal scores are infinite, and the run would stop at the first '
+            + "sample. Use 'random-shift'."
+        ]);
+    });
+
+    test.each([
+        ["a 'gaussian-copula' with 'random-shift'", GAUSSIAN, "'random-shift' {}"],
+        ["an 'independence-copula' with 'no-randomisation'", "'independence-copula' {}", "'no-randomisation' {}"]
+    ])('%s has no error', async (_, copulaValue, randomisation) => {
+        // when
+        const diagnostics = await diagnosticsOf(copula(copulaValue, randomisation));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});
+
 describe("given a step with 'noise-data' and distributions of other modules", () => {
     beforeEach(() => {
         workspace.write({
