@@ -286,7 +286,7 @@ public class MemoryModelWriterTest {
         final AttributeEvaluator evaluator = Mockito.mock(AttributeEvaluator.class);
         final Problem goalProblem = MemoryModels.problem();
         final Goals goals = MemoryModels.goals(goalProblem);
-        final List<String> keys = List.of("berger2024evoal", "harik1996learning");
+        final List<String> keys = List.of("berger2024evoal", "harik1997learning");
         final RunLiterature literature = literature(keys);
         final RunParameters parameters = new RunParameters(0, output, position, null);
         final CurrentRun currentRun = CurrentRun.of(parameters);
@@ -519,7 +519,7 @@ public class MemoryModelWriterTest {
             final JsonNode information = readJson(file);
             final String citations = information.get("citations")
                                                 .toString();
-            Assertions.assertEquals("[\"berger2024evoal\",\"harik1996learning\"]", citations);
+            Assertions.assertEquals("[\"berger2024evoal\",\"harik1997learning\"]", citations);
         }
 
         @Test

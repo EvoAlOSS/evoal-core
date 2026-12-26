@@ -347,6 +347,12 @@ final class Variation {
         child.propagatedFeatures.addAll(propagated);
     }
 
+    /**
+     * Notes the operator for the child if it changed the genome of the child, and whether it was
+     *   a recombination.
+     *
+     * @param before The genome of the child before the operator.
+     */
     private void noteChange(final Offspring child, final Genome before, final String operator, final boolean recombination) {
         if(!genotype.isUnchanged(before, child.genome)) {
             child.operators.add(operator);

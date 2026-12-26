@@ -33,7 +33,7 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
  *   are inherited from the same parent, regardless of their chromosome and representation
  *   ({@link Linkage#link}). The linkage of a group of genes is the probability that the
  *   crossover conserves it (G. R. Harik, D. E. Goldberg: Learning linkage. Foundations of
- *   Genetic Algorithms 4, 1996, pp. 247-262, section 2); the operator conserves every group
+ *   Genetic Algorithms 4, 1997, pp. 247-262, section 2); the operator conserves every group
  *   whose anchor comes from one parent. Correlations are used if their absolute coefficient
  *   is at least {@code 'minimum-correlation'} (see {@link CorrelationTransfer} for the other
  *   conditions); building blocks are always used. Only recombinations that exchange genes

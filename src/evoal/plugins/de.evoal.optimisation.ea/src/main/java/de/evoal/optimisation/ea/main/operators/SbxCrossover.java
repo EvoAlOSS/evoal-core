@@ -17,11 +17,12 @@ import de.evoal.optimisation.ea.api.operators.AbstractRecombination;
  * Simulated binary crossover with boundaries (DL type {@code 'sbx-crossover'}; Deb and
  *   Agrawal 1995, Complex Systems 9), in the bounded form of the NSGA-II reference
  *   implementation, revision 1.1.6 (Deb, Pratap, Agarwal and Meyarivan 2002). Every gene is
- *   recombined with probability 0.5 if the parent values differ: the spread factor beta_q of
+ *   recombined with probability 0.5 (a draw of at most 0.5, as in {@code realcross}) if the
+ *   parent values differ: the spread factor beta_q of
  *   the polynomial distribution with the distribution index eta_c is drawn so that both
  *   children stay within the boundaries, and the children are
- *   0.5 ((y1 + y2) -/+ beta_q (y2 - y1)). With probability 0.5 the children exchange the
- *   values.
+ *   0.5 ((y1 + y2) -/+ beta_q (y2 - y1)). With probability 0.5 (again a draw of at most 0.5)
+ *   the children exchange the values.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.sbx-crossover")
@@ -32,9 +33,10 @@ public class SbxCrossover extends AbstractRecombination {
     private static final double EPSILON = 1.0e-14;
 
     /**
-     * The distribution index (eta_c).
+     * The distribution index (eta_c), set by the configuration (DL default 20) or the
+     *   constructor.
      */
-    private double distributionIndex = 15.0;
+    private double distributionIndex;
 
     public SbxCrossover() {
     }
@@ -76,7 +78,7 @@ public class SbxCrossover extends AbstractRecombination {
         final RealGenes b = (RealGenes) second;
 
         for(int gene = 0; gene < a.size(); ++gene) {
-            if(random.nextDouble() >= 0.5) {
+            if(random.nextDouble() > 0.5) {
                 continue;
             }
 
@@ -99,7 +101,7 @@ public class SbxCrossover extends AbstractRecombination {
             final double child1 = Math.min(upper, Math.max(lower, c1));
             final double child2 = Math.min(upper, Math.max(lower, c2));
 
-            if(random.nextDouble() < 0.5) {
+            if(random.nextDouble() <= 0.5) {
                 a.set(gene, child2);
                 b.set(gene, child1);
             } else {

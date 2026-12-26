@@ -1,7 +1,9 @@
 package de.evoal.optimisation.ea.api.genotype;
 
 /**
- * The representations of the genes of a chromosome (DL enumeration {@code representation}).
+ * The representation of the genes of a chromosome, which the log line of the genotype names
+ *   ({@link Chromosome#toString()}). It is no DL enumeration: the chromosome types of the DL
+ *   give the representation.
  */
 public enum Representation {
     /**
@@ -35,27 +37,12 @@ public enum Representation {
     MODEL("model");
 
     /**
-     * The name of the literal in the DL.
+     * The name of the representation in the log.
      */
     private final String literal;
 
     Representation(final String literal) {
         this.literal = literal;
-    }
-
-    /**
-     * @param literal The name of a literal of the DL enumeration {@code representation}.
-     * @return The representation.
-     * @throws IllegalArgumentException if the literal is unknown.
-     */
-    public static Representation of(final String literal) {
-        for(final Representation representation : values()) {
-            if(representation.literal.equals(literal)) {
-                return representation;
-            }
-        }
-
-        throw new IllegalArgumentException("Unknown representation '" + literal + "'.");
     }
 
     @Override

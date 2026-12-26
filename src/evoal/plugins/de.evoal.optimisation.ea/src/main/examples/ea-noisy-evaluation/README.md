@@ -68,11 +68,11 @@ without noise of the same individual. With the seed 42:
 
 | Run | Generations | Best value seen | Its value without noise |
 |---|---|---|---|
-| single evaluation | 142 | -3.07 (from generation 103 on) | 3.96 |
-| re-evaluation | 54 | 0.98 | 3.48 |
+| single evaluation | 141 | 0.21 (from generation 88 on) | 4.80 |
+| re-evaluation | 53 | -0.17 | 2.18 |
 
-With a single evaluation, one lucky evaluation of -3.07 stays the best value from generation
-103 to the end. With re-evaluation, the values
+With a single evaluation, one lucky evaluation of 0.21 stays the best value from generation
+88 to the end. With re-evaluation, the values
 seen are still too optimistic, since the selection prefers lucky samples, but the best
 candidate is better without noise, although the run had fewer generations.
 
@@ -81,15 +81,16 @@ after the last generation, with the seed 42:
 
 | Run | Best candidate so far | Its value seen | Its value without noise |
 |---|---|---|---|
-| re-evaluation (`'best-record'`) | individual 3226 | -0.94 | 4.39 |
-| confidence bound (`'best-confidence-bound'`) | individual 7229 | 1.06 | 3.48 |
+| re-evaluation (`'best-record'`) | individual 7196 | -2.36 | 2.25 |
+| confidence bound (`'best-confidence-bound'`) | individual 7118 | -0.15 | 2.18 |
 
-With `'best-record'`, the best candidate so far keeps the lucky mean of -0.94 that it had once,
+With `'best-record'`, the best candidate so far keeps the lucky mean of -2.36 that it had once,
 although later samples corrected it. With the confidence bound, the best candidate so far
 shows its latest mean, which is much closer to its value without noise, and it is a
-better candidate. The first two generations have no best candidate so far, since a new
-candidate gets its third sample in its third generation. Individual 7229 is a member of the
+slightly better candidate. The first two generations have no best candidate so far, since a new
+candidate gets its third sample in its third generation. Individual 7118 is a member of the
 last generation, so its value without noise is in `reference-values-per-individual.csv`.
+Individual 7196 is not, its value without noise is the Rastrigin function of its genes.
 
 ## Try next
 

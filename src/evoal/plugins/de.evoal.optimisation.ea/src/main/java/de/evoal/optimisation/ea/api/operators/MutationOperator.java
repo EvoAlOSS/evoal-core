@@ -42,7 +42,8 @@ public interface MutationOperator extends EvoalComponent<MutationOperator> {
 
     /**
      * Mutates the genes of one chromosome in place: every gene changes with the gene
-     *   probability, one draw per gene ({@code nextDouble() < p}).
+     *   probability, one draw per gene ({@code nextDouble() < p}, or
+     *   {@code <= p} in polynomial mutation as in its reference code).
      *
      * @param genes The genes.
      * @param geneProbability The probability that a gene is changed.
@@ -66,7 +67,7 @@ public interface MutationOperator extends EvoalComponent<MutationOperator> {
      *   others are themselves.
      *
      * @param random The random numbers of the mutation.
-     * @return The mutation to apply to all chromosomes of the child.
+     * @return The mutation to apply to the chromosome of the use.
      */
     default MutationOperator choose(final RandomGenerator random) {
         return this;

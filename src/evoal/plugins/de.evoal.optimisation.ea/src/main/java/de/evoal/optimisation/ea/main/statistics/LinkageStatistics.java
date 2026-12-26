@@ -22,11 +22,12 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
  * Counts how often the recombinations of an iteration preserve the building blocks and the
  *   correlated pairs of the DDL, and records the counts as iteration metrics. The linkage of a
  *   building block is the probability that crossover preserves it (G. R. Harik, D. E.
- *   Goldberg: Learning linkage. Foundations of Genetic Algorithms 4, 1996, pp. 247-262,
+ *   Goldberg: Learning linkage. Foundations of Genetic Algorithms 4, 1997, pp. 247-262,
  *   section 2); the counts estimate it.
  * <p>
- * Every child that a recombination created is counted for every group that applies to its
- *   parents (a ranged correlation only if both parents lie in its ranges). A group is
+ * Every kept child that a recombination created is counted for every group that applies to
+ *   its parents (a ranged correlation only if both parents lie in its ranges), not the dropped
+ *   second child of the last pair of an odd lambda. A group is
  *   preserved in a child if all its features have the values of one parent
  *   ({@link Linkage#isPreserved}). It is checked twice: right before the first linkage step of
  *   the pair ({@code before}, the wrapped crossover alone if a single recombination fired)
@@ -39,7 +40,7 @@ import de.evoal.optimisation.ea.main.correlation.Linkage;
  *   ({@link #define}) when the DDL declares groups; otherwise the bean records nothing. The
  *   recombinations, including those of resampled children in the candidate checks, run on
  *   the algorithm thread before the evaluation, so today every call comes from that thread;
- *   the methods are synchronised so that the application-scoped bean stays consistent if
+ *   the methods are synchronised so that the run-scoped bean stays consistent if
  *   recombinations ever run in parallel.
  */
 @RunScoped

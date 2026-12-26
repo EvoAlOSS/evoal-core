@@ -305,10 +305,11 @@ module de.evoal.optimisation.ea.optimisation {
     @Literature { keys := ["deb1995simulated", "deb2002fast"]; }
     type 'sbx-crossover' extends recombination {
         /**
-         * The distribution index (eta_c).
+         * The distribution index (eta_c), by default 20 as in the experiments of Deb et al.
+         *   2002, section IV-A, p. 187.
          */
         @LowerBoundary { boundary := 0.0; }
-        'distribution-index' : real := 15.0;
+        'distribution-index' : real := 20.0;
     }
 
     /**
@@ -518,7 +519,7 @@ module de.evoal.optimisation.ea.optimisation {
      *   tree, as for 'subtree-mutation'. The 'nesting-limits' of the method also count the objects
      *   above the new tree. If they leave no tree for an array, the array only loses an
      *   element, and it is not chosen at its minimum. The mutation changes every model once, so it
-     *   has no 'gene-probability'.
+     *   has no 'gene-probability'. The operator is EvoAl's own, not from the literature.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     type 'array-size-mutation' extends mutation {
@@ -532,7 +533,8 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Array reorder mutation: an array of every model with at least two elements is chosen
      *   uniformly, and the elements at two different, uniformly drawn positions are exchanged.
-     *   The mutation changes every model once, so it has no 'gene-probability'.
+     *   The mutation changes every model once, so it has no 'gene-probability'. The operator is
+     *   EvoAl's own, not from the literature.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
     type 'array-reorder-mutation' extends mutation {}

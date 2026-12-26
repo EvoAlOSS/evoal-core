@@ -86,7 +86,7 @@
                 "type" : "de.evoal.optimisation.ea.optimisation.sbx-crossover",
                 "attributes" : {
                   "probability" : 0.9,
-                  "distribution-index" : 15.0
+                  "distribution-index" : 20.0
                 }
               } ],
               "mutation" : [ {

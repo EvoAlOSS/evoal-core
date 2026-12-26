@@ -23,7 +23,9 @@ import de.evoal.optimisation.ea.api.operators.AbstractMutation;
  *   Meyarivan 2002, IEEE Transactions on Evolutionary Computation 6(2)): a mutated gene y with
  *   the boundaries l and u is moved by delta_q (u - l), where delta_q is drawn from the
  *   polynomial distribution with the distribution index eta_m so that the result stays within
- *   the boundaries. On a model it changes the real attributes of at least cardinal scale.
+ *   the boundaries. As in {@code real_mutate_ind}, a gene is mutated for a draw of at most the
+ *   gene probability, and a draw u of at most 0.5 moves it down. On a model it changes the
+ *   real attributes of at least cardinal scale.
  */
 @Dependent
 @Named("de.evoal.optimisation.ea.optimisation.polynomial-mutation")
@@ -72,7 +74,7 @@ public class PolynomialMutation extends AbstractMutation {
         final RealGenes real = (RealGenes) genes;
 
         for(int gene = 0; gene < real.size(); ++gene) {
-            if(random.nextDouble() >= geneProbability) {
+            if(random.nextDouble() > geneProbability) {
                 continue;
             }
 
@@ -94,7 +96,7 @@ public class PolynomialMutation extends AbstractMutation {
         final double exponent = 1.0 / (distributionIndex + 1.0);
 
         final double deltaQ;
-        if(u < 0.5) {
+        if(u <= 0.5) {
             final double xy = 1.0 - (y - lower) / range;
             final double value = 2.0 * u + (1.0 - 2.0 * u) * EvoalMath.pow(xy, distributionIndex + 1.0);
             deltaQ = EvoalMath.pow(value, exponent) - 1.0;

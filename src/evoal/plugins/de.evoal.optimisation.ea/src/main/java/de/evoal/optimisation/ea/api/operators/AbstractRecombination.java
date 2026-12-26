@@ -9,7 +9,7 @@ import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * Base class of the recombinations: reads {@code probability}. Subclasses read their own
- *   attributes in {@link #configure(EObject)}.
+ *   attributes in {@link #configure(EObject, AttributeEvaluator)}.
  */
 public abstract class AbstractRecombination implements RecombinationOperator {
     @Inject

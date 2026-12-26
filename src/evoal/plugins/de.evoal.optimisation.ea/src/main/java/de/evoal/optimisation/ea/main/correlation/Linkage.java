@@ -26,7 +26,7 @@ import de.evoal.optimisation.api.correlations.LinkageGroup;
  *   features and independent of the representation of the genes. The groups are building
  *   blocks and correlated pairs of the DDL. The linkage of a building block is the
  *   probability that crossover preserves it (G. R. Harik, D. E. Goldberg: Learning linkage.
- *   Foundations of Genetic Algorithms 4, 1996, pp. 247-262, section 2).
+ *   Foundations of Genetic Algorithms 4, 1997, pp. 247-262, section 2).
  */
 public final class Linkage {
     /**

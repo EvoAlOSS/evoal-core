@@ -135,7 +135,9 @@ Every probability has one unit (`Variation`):
 - `probability` of a mutation: one draw per child; `'gene-probability'`: one draw per gene,
   default 1 / n with n the number of genes of the chromosome, the usual rate of one changed
   gene per mutation (Muehlenbein 1992, Baeck 1993).
-- Draws are `nextDouble() < p`. Operators are applied in list order.
+- Draws are `nextDouble() < p`. The gene draw of polynomial mutation and the draw of 0.5 per gene of
+  simulated binary crossover are `<= p`, as in the reference code of Deb. Operators are applied in
+  list order.
 - `'single-choice-mutation'`: if it fires, exactly one of its `children` is chosen by
   `weights`, one per child (`MutationOperator.choose`), and applied with its own gene
   probability; the property `operators` names the chosen one. It applies to a chromosome
@@ -435,43 +437,54 @@ The surrogate plugins have examples that search on a trained model with the EA
 
 ## References
 
+- J. R. Koza: Genetic programming: a paradigm for genetically breeding populations of
+  computer programs to solve problems. Technical Report STAN-CS-90-1314, Stanford University,
+  1990.
 - J. R. Koza: Genetic Programming: On the Programming of Computers by Means of Natural
-  Selection. MIT Press, 1992.
-- R. Poli, W. B. Langdon, N. F. McPhee: A Field Guide to Genetic Programming. lulu.com, 2008
-  (subtree crossover and mutation, sec. 2.4; size and depth limits, sec. 11.3.2).
+  Selection. MIT Press, 1992, ISBN 0-262-11170-5.
+- R. Poli, W. B. Langdon, N. F. McPhee: A Field Guide to Genetic Programming. lulu.com, 2008,
+  ISBN 978-1-4092-0073-4 (subtree crossover and mutation, sec. 2.4; size and depth limits,
+  sec. 11.3.2).
 - D. J. Montana: Strongly typed genetic programming. Evolutionary Computation 3(2), 1995,
-  pp. 199-230 (typed crossover and mutation, sec. 2.1).
+  pp. 199-230, https://doi.org/10.1162/evco.1995.3.2.199 (typed crossover and mutation,
+  sec. 2.1).
 - J. E. Baker: Adaptive selection methods for genetic algorithms. Proc. 1st International
   Conference on Genetic Algorithms, 1985, pp. 101-111.
 - J. E. Baker: Reducing bias and inefficiency in the selection algorithm. Proc. 2nd
   International Conference on Genetic Algorithms, 1987, pp. 14-21.
 - T. Blickle, L. Thiele: A comparison of selection schemes used in genetic algorithms.
-  TIK-Report 11, ETH Zurich, 1995.
+  Evolutionary Computation 4(4), 1996, pp. 361-394, https://doi.org/10.1162/evco.1996.4.4.361.
 - G. E. P. Box, M. E. Muller: A note on the generation of random normal deviates. Annals of
-  Mathematical Statistics 29(2), 1958, pp. 610-611.
+  Mathematical Statistics 29(2), 1958, pp. 610-611, https://doi.org/10.1214/aoms/1177706645.
 - K. Deb, R. B. Agrawal: Simulated binary crossover for continuous search space. Complex
   Systems 9, 1995, pp. 115-148.
 - K. Deb, A. Pratap, S. Agarwal, T. Meyarivan: A fast and elitist multiobjective genetic
-  algorithm: NSGA-II. IEEE Transactions on Evolutionary Computation 6(2), 2002, pp. 182-197;
-  reference implementation revision 1.1.6 (bounded SBX and polynomial mutation).
+  algorithm: NSGA-II. IEEE Transactions on Evolutionary Computation 6(2), 2002, pp. 182-197,
+  https://doi.org/10.1109/4235.996017, and the reference implementation revision 1.1.6
+  (bounded SBX and polynomial mutation, distribution index 20 of section IV-A).
 - L. J. Eshelman, J. D. Schaffer: Real-coded genetic algorithms and interval-schemata.
-  Foundations of Genetic Algorithms 2, 1993, pp. 187-202.
+  Foundations of Genetic Algorithms 2, 1993, pp. 187-202,
+  https://doi.org/10.1016/B978-0-08-094832-4.50018-0.
 - D. E. Goldberg, K. Deb: A comparative analysis of selection schemes used in genetic
-  algorithms. Foundations of Genetic Algorithms 1, 1991, pp. 69-93.
+  algorithms. Foundations of Genetic Algorithms 1, 1991, pp. 69-93,
+  https://doi.org/10.1016/B978-0-08-050684-5.50008-2.
 - F. Gray: Pulse code communication. US patent 2,632,058, 1953.
 - T. Baeck: Optimal mutation rates in genetic search. Proc. 5th International Conference on
   Genetic Algorithms, 1993, pp. 2-8.
 - H. Muehlenbein: How genetic algorithms really work: I. Mutation and hillclimbing. Parallel
   Problem Solving from Nature 2, 1992.
 - H. Muehlenbein, D. Schlierkamp-Voosen: Predictive models for the breeder genetic algorithm
-  I. Evolutionary Computation 1(1), 1993, pp. 25-49.
+  I. Evolutionary Computation 1(1), 1993, pp. 25-49, https://doi.org/10.1162/evco.1993.1.1.25.
 - T. P. Runarsson, X. Yao: Stochastic ranking for constrained evolutionary optimization. IEEE
-  Transactions on Evolutionary Computation 4(3), 2000, pp. 284-294.
+  Transactions on Evolutionary Computation 4(3), 2000, pp. 284-294,
+  https://doi.org/10.1109/4235.873238.
 - H.-P. Schwefel: Numerische Optimierung von Computer-Modellen mittels der
-  Evolutionsstrategie. Birkhaeuser, 1977.
-- G. R. Harik, D. E. Goldberg: Learning linkage. Foundations of Genetic Algorithms 4, 1996,
-  pp. 247-262, also IlliGAL Report 96006 (linkage, section 2).
+  Evolutionsstrategie. Birkhaeuser, 1977, https://doi.org/10.1007/978-3-0348-5927-1.
+- G. R. Harik, D. E. Goldberg: Learning linkage. Foundations of Genetic Algorithms 4, Morgan
+  Kaufmann, 1997, ISBN 978-1-55860-460-5, pp. 247-262 (linkage, section 2 in IlliGAL Report
+  96006, the version read).
 - G. Syswerda: Uniform crossover in genetic algorithms. Proc. 3rd International Conference
   on Genetic Algorithms, 1989, pp. 2-9.
 - E. Zitzler, K. Deb, L. Thiele: Comparison of multiobjective evolutionary algorithms:
-  empirical results. Evolutionary Computation 8(2), 2000, pp. 173-195 (ZDT1).
+  empirical results. Evolutionary Computation 8(2), 2000, pp. 173-195,
+  https://doi.org/10.1162/106365600568202 (ZDT1).
