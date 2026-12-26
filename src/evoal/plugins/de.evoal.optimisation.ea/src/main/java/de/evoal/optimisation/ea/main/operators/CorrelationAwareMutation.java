@@ -19,6 +19,7 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
+import de.evoal.optimisation.api.correlations.Correlation;
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
 import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genes;
@@ -50,7 +51,7 @@ public class CorrelationAwareMutation implements MutationOperator {
     /**
      * The number of propagation steps.
      */
-    private int depth = 1;
+    private int depth;
 
     @Inject
     private AttributeEvaluator evaluator;
@@ -81,10 +82,19 @@ public class CorrelationAwareMutation implements MutationOperator {
      * @param transfer Transfers the changes along the correlations.
      * @param depth The number of propagation steps, at least 1.
      */
-    public CorrelationAwareMutation(final MutationOperator mutation, final CorrelationTransfer transfer, final int depth) {
+    public CorrelationAwareMutation(final MutationOperator mutation, final CorrelationTransfer transfer,
+                                    final int depth) {
         this.mutation = mutation;
         this.transfer = transfer;
         this.depth = depth;
+    }
+
+    /**
+     * Checks the wrapped mutation against the chromosome.
+     */
+    @Override
+    public void check(final Chromosome chromosome) throws InitializationException {
+        mutation.check(chromosome);
     }
 
     /**
@@ -95,14 +105,6 @@ public class CorrelationAwareMutation implements MutationOperator {
         final MutationOperator chosen = mutation.choose(random);
 
         return chosen == mutation ? this : new CorrelationAwareMutation(chosen, transfer, depth);
-    }
-
-    /**
-     * Checks the wrapped mutation against the chromosome.
-     */
-    @Override
-    public void check(final Chromosome chromosome) throws InitializationException {
-        mutation.check(chromosome);
     }
 
     /**
@@ -124,7 +126,9 @@ public class CorrelationAwareMutation implements MutationOperator {
         depth = evaluator.attributeToInteger(configuration, "propagation-depth");
 
         final double minimum = evaluator.attributeToDouble(configuration, "minimum-correlation");
-        transfer = new CorrelationTransfer(correlations.correlations().all(), minimum, boundaries, "correlation-aware-mutation");
+        final List<Correlation> all = correlations.correlations()
+                                                  .all();
+        transfer = new CorrelationTransfer(all, minimum, boundaries, "correlation-aware-mutation");
         if(transfer.correlations().isEmpty()) {
             log.warn("The 'correlation-aware-mutation' around '{}' uses no correlation of the DDL; it only applies the "
                      + "wrapped mutation.", mutation.name());

@@ -64,7 +64,8 @@ public final class BinaryChromosome extends Chromosome {
         super(features);
 
         if(precision < 1 || precision > 52) {
-            throw new IllegalArgumentException("The precision must be between 1 and 52 bits, but is " + precision + ".");
+            throw new IllegalArgumentException("The precision must be between 1 and 52 bits, but is " + precision
+                                               + ".");
         }
 
         this.kinds = kinds.clone();
@@ -153,7 +154,8 @@ public final class BinaryChromosome extends Chromosome {
             }
         }
 
-        throw new IndexOutOfBoundsException("The chromosome has " + firstBit[kinds.length] + " bits, not " + (gene + 1) + ".");
+        throw new IndexOutOfBoundsException("The chromosome has " + firstBit[kinds.length] + " bits, not " + (gene + 1)
+                                            + ".");
     }
 
     private static long fromGray(final long code) {

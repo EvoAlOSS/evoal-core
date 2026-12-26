@@ -32,30 +32,22 @@ public final class Genotype {
     /**
      * @param chromosomes The chromosomes.
      * @param searchSpace The search space.
-     * @throws IllegalArgumentException if a feature of the search space belongs to no or to
-     *   several chromosomes, or a chromosome has a feature outside the search space.
+     * @throws IllegalArgumentException if a chromosome lists a feature twice. That every feature of the search
+     *   space belongs to exactly one chromosome and that a chromosome has no other feature is checked when the
+     *   configuration is loaded ({@code @RequiresOneEntryPerData} of {@code 'evolutionary-algorithm'}), which
+     *   counts a feature twice in one chromosome once.
      */
     public Genotype(final List<Chromosome> chromosomes, final Space searchSpace) {
         this.chromosomes = List.copyOf(chromosomes);
         this.searchSpace = searchSpace;
 
-        final List<String> mapped = new ArrayList<>();
         for(final Chromosome chromosome : chromosomes) {
+            final Set<String> names = new TreeSet<>();
             for(final EStructuralFeature feature : chromosome.features()) {
-                if(!searchSpace.contains(feature)) {
-                    throw new IllegalArgumentException("The feature '" + feature.getName() + "' of " + chromosome
-                                                       + " is not a search variable.");
+                final String name = feature.getName();
+                if(!names.add(name)) {
+                    throw new IllegalArgumentException("The feature '" + name + "' is twice in " + chromosome + ".");
                 }
-                if(mapped.contains(feature.getName())) {
-                    throw new IllegalArgumentException("The feature '" + feature.getName() + "' belongs to more than one chromosome.");
-                }
-                mapped.add(feature.getName());
-            }
-        }
-
-        for(final EStructuralFeature feature : searchSpace) {
-            if(!mapped.contains(feature.getName())) {
-                throw new IllegalArgumentException("The search variable '" + feature.getName() + "' belongs to no chromosome.");
             }
         }
     }

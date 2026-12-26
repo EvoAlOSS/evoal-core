@@ -67,11 +67,6 @@ public class EliteSelection implements SelectionMethod {
     }
 
     @Override
-    public boolean sortsIntoFronts() {
-        return rest.sortsIntoFronts();
-    }
-
-    @Override
     public boolean ranksStochastically() {
         return rest.ranksStochastically();
     }

@@ -13,6 +13,27 @@ import de.evoal.optimisation.ea.api.genotype.Genome;
  */
 final class Offspring {
     /**
+     * The genome of the child.
+     */
+    final Genome genome;
+
+    /**
+     * The features that a linkage crossover set, e.g. {@code x:2 with x:1} or
+     *   {@code x:7, x:12 with x:0}.
+     */
+    final List<String> linkedFeatures = new ArrayList<>();
+
+    /**
+     * The operators that changed the genome, in their order.
+     */
+    final List<String> operators = new ArrayList<>();
+
+    /**
+     * Shared with the sibling of the same recombination.
+     */
+    final Object pair;
+
+    /**
      * The genome of the parent whose place the child takes, unchanged.
      */
     final Genome parentGenome;
@@ -21,21 +42,6 @@ final class Offspring {
      * The parents, the parent whose place the child takes first.
      */
     final List<Candidate> parents;
-
-    /**
-     * Shared with the sibling of the same recombination.
-     */
-    final Object pair;
-
-    /**
-     * The genome of the child.
-     */
-    final Genome genome;
-
-    /**
-     * The operators that changed the genome, in their order.
-     */
-    final List<String> operators = new ArrayList<>();
 
     /**
      * The features that a correlation-aware mutation changed itself, in their order.
@@ -48,27 +54,21 @@ final class Offspring {
     final List<String> propagatedFeatures = new ArrayList<>();
 
     /**
-     * The features that a linkage crossover set, e.g. {@code x:2 with x:1} or
-     *   {@code x:7, x:12 with x:0}.
-     */
-    final List<String> linkedFeatures = new ArrayList<>();
-
-    /**
      * Whether a recombination changed the genome.
      */
     boolean recombined;
-
-    /**
-     * @return The genome of the child.
-     */
-    Genome genome() {
-        return genome;
-    }
 
     Offspring(final Genome parentGenome, final List<Candidate> parents, final Object pair) {
         this.parentGenome = parentGenome;
         this.parents = List.copyOf(parents);
         this.pair = pair;
         this.genome = parentGenome.copy();
+    }
+
+    /**
+     * @return The genome of the child.
+     */
+    Genome genome() {
+        return genome;
     }
 }

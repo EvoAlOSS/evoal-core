@@ -29,7 +29,7 @@ public class TournamentSelection implements SelectionMethod {
     /**
      * The number of candidates in a tournament.
      */
-    private int size = 2;
+    private int size;
 
     public TournamentSelection() {
     }

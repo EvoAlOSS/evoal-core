@@ -42,7 +42,8 @@ public final class ParetoValue extends OptimisationValueWithDistanceImpl {
      */
     private final double violation;
 
-    ParetoValue(final TypedEObject objectives, final Fitness fitness, final List<EStructuralFeature> statisticsFeatures) {
+    ParetoValue(final TypedEObject objectives, final Fitness fitness,
+                final List<EStructuralFeature> statisticsFeatures) {
         this(objectives, fitness, statisticsFeatures, 0.0);
     }
 

@@ -12,6 +12,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.math.EvoalMath;
+import de.evoal.optimisation.api.builder.AttributeSlots.Slot;
 import de.evoal.optimisation.ea.api.genotype.Genes;
 import de.evoal.optimisation.ea.api.genotype.ModelGenes;
 import de.evoal.optimisation.ea.api.genotype.RealGenes;
@@ -33,7 +34,7 @@ public class PolynomialMutation extends AbstractMutation {
     /**
      * The distribution index (eta_m).
      */
-    private double distributionIndex = 20.0;
+    private double distributionIndex;
 
     public PolynomialMutation() {
     }
@@ -46,6 +47,16 @@ public class PolynomialMutation extends AbstractMutation {
     public PolynomialMutation(final double probability, final double geneProbability, final double distributionIndex) {
         super(probability, geneProbability);
         this.distributionIndex = distributionIndex;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * As in {@code real_mutate_ind}, a gene is changed for a draw of at most the gene probability.
+     */
+    @Override
+    protected boolean changes(final double draw, final double geneProbability) {
+        return draw <= geneProbability;
     }
 
     @Override
@@ -61,20 +72,15 @@ public class PolynomialMutation extends AbstractMutation {
     @Override
     public void mutate(final Genes genes, final double geneProbability, final RandomGenerator random) {
         if(genes instanceof ModelGenes models) {
-            mutateModel(models, geneProbability, random, (slot, context, randomness) -> {
-                final double[] bounds = context.realBounds(slot);
-                final double value = ((Number) slot.get()).doubleValue();
-                if(bounds[1] - bounds[0] > 0.0) {
-                    slot.set(mutated(value, bounds[0], bounds[1], randomness.nextDouble()));
-                }
-            });
+            mutateModel(models, geneProbability, random, this::mutateSlot);
             return;
         }
 
         final RealGenes real = (RealGenes) genes;
 
         for(int gene = 0; gene < real.size(); ++gene) {
-            if(random.nextDouble() > geneProbability) {
+            final double draw = random.nextDouble();
+            if(!changes(draw, geneProbability)) {
                 continue;
             }
 
@@ -84,7 +90,10 @@ public class PolynomialMutation extends AbstractMutation {
                 continue;
             }
 
-            real.set(gene, mutated(real.get(gene), lower, upper, random.nextDouble()));
+            final double value = real.get(gene);
+            final double u = random.nextDouble();
+            final double mutatedValue = mutated(value, lower, upper, u);
+            real.set(gene, mutatedValue);
         }
     }
 
@@ -107,6 +116,21 @@ public class PolynomialMutation extends AbstractMutation {
         }
 
         return Math.min(upper, Math.max(lower, y + deltaQ * range));
+    }
+
+    /**
+     * Mutates the real value of a slot of a model within its boundaries.
+     */
+    private void mutateSlot(final Slot slot, final ModelGenes.Context context, final RandomGenerator random) {
+        final double[] bounds = context.realBounds(slot);
+        final double value = ((Number) slot.get()).doubleValue();
+        if(bounds[1] - bounds[0] <= 0.0) {
+            return;
+        }
+
+        final double u = random.nextDouble();
+        final double mutatedValue = mutated(value, bounds[0], bounds[1], u);
+        slot.set(mutatedValue);
     }
 
     @Override

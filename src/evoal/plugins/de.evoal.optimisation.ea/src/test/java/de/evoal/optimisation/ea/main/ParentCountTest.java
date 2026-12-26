@@ -2,7 +2,9 @@ package de.evoal.optimisation.ea.main;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.ea.main.selection.EliteSelection;
@@ -14,33 +16,62 @@ import de.evoal.optimisation.ea.main.selection.TournamentSelection;
  *   the mu candidates of the population.
  */
 class ParentCountTest {
-    @Test
-    @DisplayName("a selection with replacement chooses any number of parents")
-    void withReplacement() {
-        Assertions.assertDoesNotThrow(() -> EvolutionaryAlgorithm.checkParentCount(new TournamentSelection(2), 4, 101));
+    @Nested
+    @DisplayName("given a selection with replacement")
+    class WithReplacement {
+        @Test
+        public void aSelectionWithReplacementChoosesAnyNumberOfParents() {
+            // given
+            final TournamentSelection selection = new TournamentSelection(2);
+
+            // when
+            final Executable check = () -> EvolutionaryAlgorithm.checkParentCount(selection, 4, 101);
+
+            // then
+            Assertions.assertDoesNotThrow(check);
+        }
     }
 
-    @Test
-    @DisplayName("a selection without replacement chooses at most mu parents")
-    void withoutReplacement() {
-        Assertions.assertDoesNotThrow(() -> EvolutionaryAlgorithm.checkParentCount(new StochasticRankingSelection(), 10, 9));
+    @Nested
+    @DisplayName("given a selection without replacement")
+    class WithoutReplacement {
+        @Test
+        public void aSelectionWithoutReplacementChoosesAtMostMuParents() {
+            // given
+            final StochasticRankingSelection selection = new StochasticRankingSelection();
 
-        // 11 offspring need 12 parents
-        final InitializationException exception = Assertions.assertThrows(InitializationException.class,
-                () -> EvolutionaryAlgorithm.checkParentCount(new StochasticRankingSelection(), 10, 11));
-        Assertions.assertTrue(exception.getMessage().contains("'stochastic-ranking-selection' can choose at most 10"),
-                              exception.getMessage());
+            // when: 11 offspring need 12 parents
+            final Executable nineOffspring = () -> EvolutionaryAlgorithm.checkParentCount(selection, 10, 9);
+            final Executable elevenOffspring = () -> EvolutionaryAlgorithm.checkParentCount(selection, 10, 11);
+
+            // then
+            Assertions.assertDoesNotThrow(nineOffspring);
+            final InitializationException exception = Assertions.assertThrows(InitializationException.class,
+                                                                              elevenOffspring);
+            final String message = exception.getMessage();
+            Assertions.assertTrue(message.contains("'stochastic-ranking-selection' can choose at most 10"), message);
+        }
     }
 
-    @Test
-    @DisplayName("elitism adds its elite to what the nested selection can choose")
-    void elite() {
-        // 2 elite + at most 10 of the rest
-        Assertions.assertDoesNotThrow(
-                () -> EvolutionaryAlgorithm.checkParentCount(new EliteSelection(2, new StochasticRankingSelection()), 10, 12));
-        Assertions.assertThrows(InitializationException.class,
-                () -> EvolutionaryAlgorithm.checkParentCount(new EliteSelection(2, new StochasticRankingSelection()), 10, 13));
-        Assertions.assertDoesNotThrow(
-                () -> EvolutionaryAlgorithm.checkParentCount(new EliteSelection(2, new TournamentSelection(2)), 10, 99));
+    @Nested
+    @DisplayName("given elitism")
+    class Elitism {
+        @Test
+        public void elitismAddsItsEliteToWhatTheNestedSelectionCanChoose() {
+            // given: 2 elite + at most 10 of the rest
+            final EliteSelection withoutReplacement = new EliteSelection(2, new StochasticRankingSelection());
+            final EliteSelection withReplacement = new EliteSelection(2, new TournamentSelection(2));
+
+            // when
+            final Executable twelveOffspring = () -> EvolutionaryAlgorithm.checkParentCount(withoutReplacement, 10, 12);
+            final Executable thirteenOffspring =
+                    () -> EvolutionaryAlgorithm.checkParentCount(withoutReplacement, 10, 13);
+            final Executable manyOffspring = () -> EvolutionaryAlgorithm.checkParentCount(withReplacement, 10, 99);
+
+            // then
+            Assertions.assertDoesNotThrow(twelveOffspring);
+            Assertions.assertThrows(InitializationException.class, thirteenOffspring);
+            Assertions.assertDoesNotThrow(manyOffspring);
+        }
     }
 }

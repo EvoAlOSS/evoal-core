@@ -176,7 +176,8 @@ public final class CorrelationTransfer {
                     if(written != targetBefore) {
                         write(after, target, written);
                         next.put(target, written - targetBefore);
-                        propagated.add(target.getName() + " from " + source.getName() + " (" + correlation.coefficient() + ")");
+                        propagated.add(target.getName() + " from " + source.getName() + " ("
+                                       + correlation.coefficient() + ")");
                     }
                 }
             }
@@ -232,13 +233,13 @@ public final class CorrelationTransfer {
         final boolean integer = EClassifierHelper.isLongOrShorter(feature.getEType());
         if(!FeatureBoundaries.isBounded(feature)) {
             if(!integer) {
-                log.warn("The '{}' skips the {}: the real feature '{}' has no lower and upper bound in the DDL.", operator,
-                         correlation, feature.getName());
+                log.warn("The '{}' skips the {}: the real feature '{}' has no lower and upper bound in the DDL.",
+                         operator, correlation, feature.getName());
                 return Optional.empty();
             }
 
-            log.warn("The '{}' normalises the changes of '{}' by the range of its type, since it has no lower and upper "
-                     + "bound in the DDL.", operator, feature.getName());
+            log.warn("The '{}' normalises the changes of '{}' by the range of its type, since it has no lower and "
+                     + "upper bound in the DDL.", operator, feature.getName());
         }
 
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);

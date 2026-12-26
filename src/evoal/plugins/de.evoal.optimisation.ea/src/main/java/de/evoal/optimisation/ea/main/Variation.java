@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.random.RandomGenerator;
+
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.random.RandomService;
 
@@ -160,8 +163,8 @@ final class Variation {
         final Object pair = new Object();
         final Genome genomeA = encoded(first);
         final Genome genomeB = encoded(second);
-        final Offspring a = new Offspring(genomeA, List.of(first, second), pair);
-        final Offspring b = new Offspring(genomeB, List.of(second, first), pair);
+        final Offspring offspringA = new Offspring(genomeA, List.of(first, second), pair);
+        final Offspring offspringB = new Offspring(genomeB, List.of(second, first), pair);
 
         boolean fired = false;
         TypedEObject unlinkedA = null;
@@ -172,23 +175,23 @@ final class Variation {
         TypedEObject parentA = null;
         TypedEObject parentB = null;
 
-        for(int u = 0; u < recombinations.size(); ++u) {
-            final OperatorUse<RecombinationOperator> use = recombinations.get(u);
-            final RandomGenerator random = recombinationRandom.get(u);
+        for(int index = 0; index < recombinations.size(); ++index) {
+            final OperatorUse<RecombinationOperator> use = recombinations.get(index);
+            final RandomGenerator random = recombinationRandom.get(index);
 
             if(random.nextDouble() >= use.operator().probability()) {
                 continue;
             }
             fired = true;
 
-            final Genome beforeA = a.genome.copy();
-            final Genome beforeB = b.genome.copy();
-            final int c = use.chromosome();
-            final Genes genesA = a.genome.chromosomes().get(c);
-            final Genes genesB = b.genome.chromosomes().get(c);
+            final Genome beforeA = offspringA.genome.copy();
+            final Genome beforeB = offspringB.genome.copy();
+            final int chromosome = use.chromosome();
+            final Genes genesA = offspringA.genome.chromosomes().get(chromosome);
+            final Genes genesB = offspringB.genome.chromosomes().get(chromosome);
             use.operator().recombine(genesA, genesB, random);
-            genotype.chromosomes().get(c).handleBoundaries(genesA, boundaryHandling);
-            genotype.chromosomes().get(c).handleBoundaries(genesB, boundaryHandling);
+            genotype.chromosomes().get(chromosome).handleBoundaries(genesA, boundaryHandling);
+            genotype.chromosomes().get(chromosome).handleBoundaries(genesB, boundaryHandling);
 
             if(use.operator() instanceof LinkageCrossover crossover) {
                 if(parentA == null) {
@@ -196,14 +199,16 @@ final class Variation {
                     parentB = represented(second);
                 }
                 if(statistics != null && unlinkedA == null) {
-                    unlinkedA = genotype.decode(a.genome);
-                    unlinkedB = genotype.decode(b.genome);
+                    unlinkedA = genotype.decode(offspringA.genome);
+                    unlinkedB = genotype.decode(offspringB.genome);
                 }
-                link(crossover, a, b, parentA, parentB);
+                link(crossover, offspringA, offspringB, parentA, parentB);
             }
 
-            noteChange(a, beforeA, use.operator().name(), true);
-            noteChange(b, beforeB, use.operator().name(), true);
+            final String name = use.operator()
+                                   .name();
+            noteChange(offspringA, beforeA, name, true);
+            noteChange(offspringB, beforeB, name, true);
         }
 
         if(statistics != null && fired) {
@@ -212,16 +217,16 @@ final class Variation {
                 parentB = represented(second);
             }
 
-            final TypedEObject childA = genotype.decode(a.genome);
+            final TypedEObject childA = genotype.decode(offspringA.genome);
             statistics.count(parentA, parentB, unlinkedA == null ? childA : unlinkedA, childA);
 
             if(countSibling) {
-                final TypedEObject childB = genotype.decode(b.genome);
+                final TypedEObject childB = genotype.decode(offspringB.genome);
                 statistics.count(parentA, parentB, unlinkedB == null ? childB : unlinkedB, childB);
             }
         }
 
-        return List.of(a, b);
+        return List.of(offspringA, offspringB);
     }
 
     /**
@@ -282,13 +287,16 @@ final class Variation {
 
             final MutationOperator mutation = use.operator().choose(random);
 
-            final int c = use.chromosome();
-            final Genes chromosomeGenes = child.genome.chromosomes().get(c);
-            final double geneProbability = mutation.geneProbability().orElse(1.0 / Math.max(1, mutation.geneCount(chromosomeGenes)));
+            final int chromosomeIndex = use.chromosome();
+            final Genes chromosomeGenes = child.genome.chromosomes().get(chromosomeIndex);
+            final int genesOfMutation = mutation.geneCount(chromosomeGenes);
+            final int geneCount = Math.max(1, genesOfMutation);
+            final double geneProbability = mutation.geneProbability()
+                                                   .orElse(1.0 / geneCount);
 
             final Genome before = child.genome.copy();
             mutation.mutate(chromosomeGenes, geneProbability, random);
-            genotype.chromosomes().get(c).handleBoundaries(chromosomeGenes, boundaryHandling);
+            genotype.chromosomes().get(chromosomeIndex).handleBoundaries(chromosomeGenes, boundaryHandling);
 
             if(mutation instanceof CorrelationAwareMutation correlationAware) {
                 propagate(correlationAware, child, before);
@@ -305,19 +313,21 @@ final class Variation {
      * @param parentA The first parent as the genotype represents it.
      * @param parentB The second parent as the genotype represents it.
      */
-    private void link(final LinkageCrossover crossover, final Offspring a, final Offspring b, final TypedEObject parentA,
-                      final TypedEObject parentB) {
-        final TypedEObject childA = genotype.decode(a.genome);
-        final TypedEObject childB = genotype.decode(b.genome);
+    private void link(final LinkageCrossover crossover, final Offspring offspringA,
+                      final Offspring offspringB, final TypedEObject parentA, final TypedEObject parentB) {
+        final TypedEObject childA = genotype.decode(offspringA.genome);
+        final TypedEObject childB = genotype.decode(offspringB.genome);
         final List<String> linked = crossover.link(parentA, parentB, childA, childB);
         if(linked.isEmpty()) {
             return;
         }
 
-        genotype.write(a.genome, childA, crossover.linkage().features());
-        genotype.write(b.genome, childB, crossover.linkage().features());
-        a.linkedFeatures.addAll(linked);
-        b.linkedFeatures.addAll(linked);
+        final Set<EStructuralFeature> linkedFeatures = crossover.linkage()
+                                                                .features();
+        genotype.write(offspringA.genome, childA, linkedFeatures);
+        genotype.write(offspringB.genome, childB, linkedFeatures);
+        offspringA.linkedFeatures.addAll(linked);
+        offspringB.linkedFeatures.addAll(linked);
     }
 
     /**
@@ -348,12 +358,46 @@ final class Variation {
     }
 
     /**
+     * The properties of a step of the child: the operators and the changed features, and those of
+     *   the correlation-aware mutations and the linkage crossovers that are not empty.
+     *
+     * @param child The child.
+     * @param operators The operators of the step.
+     * @param changedFeatures The features that the step changed.
+     * @param withLinkage Whether the step includes the recombination, so that the linked features
+     *   belong to it.
+     * @return The properties in their order.
+     */
+    private static Map<String, Object> properties(final Offspring child, final List<String> operators,
+                                                  final List<String> changedFeatures, final boolean withLinkage) {
+        final Map<String, Object> properties = new LinkedHashMap<>();
+        final List<String> operatorNames = List.copyOf(operators);
+        properties.put(OPERATORS, operatorNames);
+        properties.put(CHANGED_FEATURES, changedFeatures);
+        if(!child.primaryFeatures.isEmpty()) {
+            final List<String> primaryFeatures = List.copyOf(child.primaryFeatures);
+            properties.put(PRIMARY_FEATURES, primaryFeatures);
+        }
+        if(!child.propagatedFeatures.isEmpty()) {
+            final List<String> propagatedFeatures = List.copyOf(child.propagatedFeatures);
+            properties.put(PROPAGATED_FEATURES, propagatedFeatures);
+        }
+        if(withLinkage && !child.linkedFeatures.isEmpty()) {
+            final List<String> linkedFeatures = List.copyOf(child.linkedFeatures);
+            properties.put(LINKED_FEATURES, linkedFeatures);
+        }
+
+        return properties;
+    }
+
+    /**
      * Notes the operator for the child if it changed the genome of the child, and whether it was
      *   a recombination.
      *
      * @param before The genome of the child before the operator.
      */
-    private void noteChange(final Offspring child, final Genome before, final String operator, final boolean recombination) {
+    private void noteChange(final Offspring child, final Genome before, final String operator,
+                            final boolean recombination) {
         if(!genotype.isUnchanged(before, child.genome)) {
             child.operators.add(operator);
             child.recombined |= recombination;
@@ -374,18 +418,8 @@ final class Variation {
         final Lineage origin = child.recombined
                 ? Lineage.recombination(child.parents, child.pair)
                 : Lineage.mutation(parent);
-        final Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put(OPERATORS, List.copyOf(child.operators));
-        properties.put(CHANGED_FEATURES, genotype.changedFeatures(child.parentGenome, child.genome));
-        if(!child.primaryFeatures.isEmpty()) {
-            properties.put(PRIMARY_FEATURES, List.copyOf(child.primaryFeatures));
-        }
-        if(!child.propagatedFeatures.isEmpty()) {
-            properties.put(PROPAGATED_FEATURES, List.copyOf(child.propagatedFeatures));
-        }
-        if(!child.linkedFeatures.isEmpty()) {
-            properties.put(LINKED_FEATURES, List.copyOf(child.linkedFeatures));
-        }
+        final List<String> changedFeatures = genotype.changedFeatures(child.parentGenome, child.genome);
+        final Map<String, Object> properties = properties(child, child.operators, changedFeatures, true);
 
         return new Candidate(genotype.decode(child.genome), origin.withProperties(properties));
     }
@@ -416,16 +450,11 @@ final class Variation {
         }
 
         final List<String> mutationOperators = child.operators.subList(operatorsBefore, child.operators.size());
-        final Map<String, Object> properties = new LinkedHashMap<>();
-        properties.put(OPERATORS, List.copyOf(mutationOperators));
-        properties.put(CHANGED_FEATURES, genotype.changedFeatures(beforeMutation, child.genome));
-        if(!child.primaryFeatures.isEmpty()) {
-            properties.put(PRIMARY_FEATURES, List.copyOf(child.primaryFeatures));
-        }
-        if(!child.propagatedFeatures.isEmpty()) {
-            properties.put(PROPAGATED_FEATURES, List.copyOf(child.propagatedFeatures));
-        }
+        final List<String> changedFeatures = genotype.changedFeatures(beforeMutation, child.genome);
+        final Map<String, Object> properties = properties(child, mutationOperators, changedFeatures, false);
+        final Lineage step = Lineage.mutation(recombined)
+                                    .withProperties(properties);
 
-        return new Candidate(candidate.input(), candidate.lineage(), Lineage.mutation(recombined).withProperties(properties));
+        return new Candidate(candidate.input(), candidate.lineage(), step);
     }
 }

@@ -47,9 +47,18 @@ module de.evoal.optimisation.ea.optimisation {
      * </ol>
      *
      * Every search variable that is not boolean, an enum or structured needs a lower and an
-     *   upper boundary.
+     *   upper boundary. Every search variable belongs to exactly one chromosome of the
+     *   'genotype', and a chromosome has no other feature. evoal-lang reports a search variable
+     *   in no chromosome or in two, and a feature of a chromosome that is no search variable, when
+     *   the configuration is loaded. A feature twice in one chromosome counts once there and
+     *   stops the algorithm at its start.
      */
     @RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
+    @RequiresOneEntryPerData {
+        features := path "/algorithm/problem/searchSpace";
+        entries := path "genotype/chromosomes";
+        'data' := path "features";
+    }
     type 'evolutionary-algorithm' extends algorithm {
         /**
          * The number of candidates in the population (N).
@@ -90,7 +99,7 @@ module de.evoal.optimisation.ea.optimisation {
 
     /**
      * Maps the features to chromosomes. Every search variable belongs to exactly one
-     *   chromosome.
+     *   chromosome (@RequiresOneEntryPerData of 'evolutionary-algorithm').
      */
     type genotype {
         @MinimumNumberOfElements { bound := 1; }
@@ -491,9 +500,10 @@ module de.evoal.optimisation.ea.optimisation {
      *   'maximum-depth' and 'maximum-size' limit the whole model. The 'nesting-limits' of the method
      *   also count the objects above the new tree, and the node is drawn among the nodes whose place
      *   can take a tree within them. The mutation changes every model once, so it has no
-     *   'gene-probability'.
+     *   'gene-probability', and evoal-lang rejects one when the configuration is loaded.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
+    @Excludes { selection := path "gene-probability"; }
     @Literature { keys := ["koza1990genetic", "koza1992genetic", "poli2008field", "montana1995strongly"]; }
     type 'subtree-mutation' extends mutation {
         /**
@@ -520,9 +530,11 @@ module de.evoal.optimisation.ea.optimisation {
      *   tree, as for 'subtree-mutation'. The 'nesting-limits' of the method also count the objects
      *   above the new tree. If they leave no tree for an array, the array only loses an
      *   element, and it is not chosen at its minimum. The mutation changes every model once, so it
-     *   has no 'gene-probability'. The operator is EvoAl's own, not from the literature.
+     *   has no 'gene-probability', and evoal-lang rejects one when the configuration is loaded. The
+     *   operator is EvoAl's own, not from the literature.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
+    @Excludes { selection := path "gene-probability"; }
     type 'array-size-mutation' extends mutation {
         /**
          * How new elements of arrays of objects are built. Required if the models have such
@@ -534,10 +546,12 @@ module de.evoal.optimisation.ea.optimisation {
     /**
      * Array reorder mutation: an array of every model with at least two elements is chosen
      *   uniformly, and the elements at two different, uniformly drawn positions are exchanged.
-     *   The mutation changes every model once, so it has no 'gene-probability'. The operator is
-     *   EvoAl's own, not from the literature.
+     *   The mutation changes every model once, so it has no 'gene-probability', and evoal-lang
+     *   rejects one when the configuration is loaded. The operator is EvoAl's own, not from the
+     *   literature.
      */
     @Requires { selection := path "(..)+[model-chromosome]"; }
+    @Excludes { selection := path "gene-probability"; }
     type 'array-reorder-mutation' extends mutation {}
 
     /**
@@ -815,8 +829,11 @@ module de.evoal.optimisation.ea.optimisation {
      *   Of the first front that does not fit completely, the candidates with the largest
      *   crowding distance are selected. Unlike the other selections, it selects without
      *   replacement. Every candidate gets the properties 'front' and 'crowding-distance'.
-     *   Needs 'crowded-comparator', a fitness with at least two components, and
-     *   'plus-replacement' (NSGA-II) or 'comma-replacement'.
+     *   Needs 'crowded-comparator' as the 'comparator' of the evolutionary algorithm, a
+     *   fitness with at least two components, and 'plus-replacement' (NSGA-II) or
+     *   'comma-replacement'. It must be the 'selection' of that replacement itself, not the
+     *   'parent-selection' and not nested in another selection, so that every member of the
+     *   next population has a front. Checked when the configuration is loaded.
      *
      *   With a constraint group, the sorting uses constrained domination (ibid., section
      *   VI-A, Definition 1): a feasible candidate dominates an infeasible one, of two
@@ -826,6 +843,8 @@ module de.evoal.optimisation.ea.optimisation {
      */
     @Literature { keys := ["deb2002fast"]; }
     @RequiresFitnessComponents { minimum := 2; }
+    @Requires { selection := path "..[plus-replacement] | ..[comma-replacement]"; }
+    @Requires { selection := path "../..[evolutionary-algorithm]/comparator[crowded-comparator]"; }
     type 'nsga2-selection' extends selection {
         /**
          * The constraint group of the constrained domination, as named in the DDL.
@@ -935,10 +954,12 @@ module de.evoal.optimisation.ea.optimisation {
      *   selection of NSGA-II. On equal front and crowding distance the first drawn candidate
      *   wins, while the reference implementation chooses at random. Elsewhere (e.g. for the
      *   best candidate so far), candidates are compared by Pareto dominance. Only the
-     *   evolutionary algorithm can use it.
+     *   evolutionary algorithm can use it, as its 'comparator' and with 'nsga2-selection' as
+     *   the 'selection' of its 'replacement'. Checked when the configuration is loaded.
      *   It is final: the evolutionary algorithm knows it by its name for the crowded order of
      *   NSGA-II.
      */
     @Literature { keys := ["deb2002fast"]; }
+    @Requires { selection := path "..[evolutionary-algorithm]/replacement/selection[nsga2-selection]"; }
     final type 'crowded-comparator' extends comparator {}
 }

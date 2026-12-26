@@ -22,7 +22,7 @@ public class UniformCrossover extends AbstractRecombination implements GeneExcha
     /**
      * The probability that a gene is exchanged.
      */
-    private double swapProbability = 0.5;
+    private double swapProbability;
 
     public UniformCrossover() {
     }

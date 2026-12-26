@@ -47,9 +47,12 @@ public abstract class AbstractModelMutation extends AbstractMutation {
     }
 
     @Override
-    protected final void configure(final EObject configuration, final AttributeEvaluator attributes) throws InitializationException {
+    protected final void configure(final EObject configuration, final AttributeEvaluator attributes)
+            throws InitializationException {
+        // evoal-lang rejects it for the model mutations of core (@Excludes in the DL), this guards those of plugins
         if(geneProbability().isPresent()) {
-            throw new InitializationException("The '" + name() + "' changes every model once, so it has no 'gene-probability'.");
+            throw new InitializationException("The '" + name() + "' changes every model once, so it has no "
+                                              + "'gene-probability'.");
         }
 
         configureModel(configuration, attributes);
@@ -58,7 +61,8 @@ public abstract class AbstractModelMutation extends AbstractMutation {
     /**
      * Reads the attributes of the mutation type.
      */
-    protected void configureModel(final EObject configuration, final AttributeEvaluator attributes) throws InitializationException {
+    protected void configureModel(final EObject configuration, final AttributeEvaluator attributes)
+            throws InitializationException {
     }
 
     @Override
@@ -82,7 +86,8 @@ public abstract class AbstractModelMutation extends AbstractMutation {
     /**
      * @return The value of the optional real attribute, empty if it is not set.
      */
-    protected static OptionalDouble optionalReal(final EObject configuration, final String name, final AttributeEvaluator attributes) {
+    protected static OptionalDouble optionalReal(final EObject configuration, final String name,
+                                                 final AttributeEvaluator attributes) {
         final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(name);
         if(feature == null || !configuration.eIsSet(feature)) {
             return OptionalDouble.empty();

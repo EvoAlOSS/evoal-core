@@ -115,7 +115,7 @@ final class GenerationSteps {
             @Override
             public void execute(final SearchState state) {
                 final OffspringList recombination = state.strategy(OFFSPRING)
-                                                         .orElseThrow(() -> new IllegalStateException("No children to mutate."));
+                                                         .orElseThrow(() -> noChildren("mutate"));
                 final List<Offspring> children = recombination.children();
 
                 final List<Candidate> candidates = new ArrayList<>(children.size());
@@ -125,8 +125,11 @@ final class GenerationSteps {
                     final int operatorsBefore = child.operators.size();
 
                     variation.mutate(child);
-                    candidates.add(variation.toMutatedCandidate(child, recombination.recombined().get(i), beforeMutation,
-                                                                operatorsBefore));
+                    final Candidate recombined = recombination.recombined()
+                                                              .get(i);
+                    final Candidate mutated = variation.toMutatedCandidate(child, recombined, beforeMutation,
+                                                                           operatorsBefore);
+                    candidates.add(mutated);
                 }
 
                 state.setCandidates(candidates);
@@ -142,7 +145,7 @@ final class GenerationSteps {
     static Resampler resampler(final Variation variation) {
         return (state, index) -> {
             final List<Offspring> children = state.strategy(OFFSPRING)
-                                                  .orElseThrow(() -> new IllegalStateException("No children to resample."))
+                                                  .orElseThrow(() -> noChildren("resample"))
                                                   .children();
 
             return variation.toCandidate(variation.revary(children.get(index)));
@@ -163,7 +166,10 @@ final class GenerationSteps {
 
             @Override
             public void execute(final SearchState state) {
-                state.setPopulation(replacement.replace(state.getPopulation(), state.getCandidates(), size, order, random));
+                final List<Candidate> population = state.getPopulation();
+                final List<Candidate> children = state.getCandidates();
+                final List<Candidate> next = replacement.replace(population, children, size, order, random);
+                state.setPopulation(next);
                 state.setCandidates(List.of());
                 state.setStrategy(OFFSPRING, new OffspringList(List.of(), List.of()));
             }
@@ -228,5 +234,13 @@ final class GenerationSteps {
                 }
             }
         };
+    }
+
+    /**
+     * @param step The step that needs the children, e.g. {@code mutate}.
+     * @return The error of a step that finds no children in the strategy state.
+     */
+    private static IllegalStateException noChildren(final String step) {
+        return new IllegalStateException("No children to " + step + ".");
     }
 }

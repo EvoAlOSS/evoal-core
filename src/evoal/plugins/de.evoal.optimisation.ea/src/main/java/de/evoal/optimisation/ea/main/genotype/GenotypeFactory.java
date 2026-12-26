@@ -69,10 +69,19 @@ public class GenotypeFactory {
     }
 
     /**
+     * The genotype of the algorithm with the configurations of its chromosomes.
+     *
+     * @param genotype The genotype.
+     * @param chromosomes The chromosomes of the genotype in their order, with their configurations.
+     */
+    public record ConfiguredGenotype(Genotype genotype, List<ConfiguredChromosome> chromosomes) {
+    }
+
+    /**
      * @param genotype The configured {@code genotype}.
      * @param handling The boundary handling of the algorithm. A model chromosome keeps it for
      *   the values its mutations move.
-     * @return The chromosomes.
+     * @return The genotype with its configured chromosomes.
      * @throws InitializationException if a chromosome cannot represent its features. That the
      *   search variables are bounded and that every chromosome has features of its
      *   representations is checked when the configuration is loaded ({@code @RequiresBoundaries}
@@ -81,19 +90,22 @@ public class GenotypeFactory {
      *   must be buildable, and every integer and real attribute of their types needs a lower
      *   and an upper boundary.
      */
-    public List<ConfiguredChromosome> create(final EObject genotype, final BoundaryHandling handling) throws InitializationException {
+    public ConfiguredGenotype create(final EObject genotype, final BoundaryHandling handling)
+            throws InitializationException {
         final List<ConfiguredChromosome> chromosomes = configured(genotype, handling);
+        final List<Chromosome> configured = chromosomes.stream()
+                                                       .map(ConfiguredChromosome::chromosome)
+                                                       .toList();
 
         try {
-            new Genotype(chromosomes.stream().map(ConfiguredChromosome::chromosome).toList(), searchSpace);
+            return new ConfiguredGenotype(new Genotype(configured, searchSpace), chromosomes);
         } catch(final IllegalArgumentException e) {
             throw new InitializationException(e.getMessage());
         }
-
-        return chromosomes;
     }
 
-    private List<ConfiguredChromosome> configured(final EObject genotype, final BoundaryHandling handling) throws InitializationException {
+    private List<ConfiguredChromosome> configured(final EObject genotype, final BoundaryHandling handling)
+            throws InitializationException {
         final List<EObject> configurations = helper.lookup(genotype, "chromosomes");
         final List<ConfiguredChromosome> chromosomes = new ArrayList<>();
 
@@ -101,9 +113,10 @@ public class GenotypeFactory {
             final List<EStructuralFeature> features = new ArrayList<>();
             final List<EStructuralFeature> referenced = helper.lookup(configuration, "features");
             for(final EStructuralFeature reference : referenced) {
-                features.add(searchSpace.find(reference.getName())
-                                        .orElseThrow(() -> new InitializationException("The chromosome feature '" + reference.getName()
-                                                                                        + "' is not a search variable.")));
+                final String name = reference.getName();
+                final EStructuralFeature feature = searchSpace.find(name)
+                                                              .orElseThrow(() -> notASearchVariable(name));
+                features.add(feature);
             }
 
             final String type = DynamicEClassProvider.dlTypeOf(configuration);
@@ -111,8 +124,8 @@ public class GenotypeFactory {
                 case "double-chromosome" -> doubleChromosome(features);
                 case "integer-chromosome" -> integerChromosome(features);
                 case "categorical-chromosome" -> new CategoricalChromosome(features);
-                case "bit-chromosome" -> binaryChromosome(features, attributes.attributeToInteger(configuration, "precision"), false);
-                case "gray-chromosome" -> binaryChromosome(features, attributes.attributeToInteger(configuration, "precision"), true);
+                case "bit-chromosome" -> binaryChromosome(features, configuration, false);
+                case "gray-chromosome" -> binaryChromosome(features, configuration, true);
                 case "model-chromosome" -> modelChromosome(features, handling);
                 default -> throw new InitializationException("Unknown chromosome type '" + type + "'.");
             };
@@ -123,8 +136,9 @@ public class GenotypeFactory {
         return chromosomes;
     }
 
-    private BinaryChromosome binaryChromosome(final List<EStructuralFeature> features, final int precision, final boolean gray)
-            throws InitializationException {
+    private BinaryChromosome binaryChromosome(final List<EStructuralFeature> features, final EObject configuration,
+                                              final boolean gray) throws InitializationException {
+        final int precision = precisionOf(configuration);
         final BinaryChromosome.Kind[] kinds = new BinaryChromosome.Kind[features.size()];
         final double[] lower = new double[features.size()];
         final double[] upper = new double[features.size()];
@@ -177,20 +191,28 @@ public class GenotypeFactory {
             problems.addAll(types.problems());
             for(final EClass eClass : types.classes()) {
                 for(final EAttribute attribute : ModelFeatures.attributesOf(eClass)) {
-                    final boolean isNumeric = EClassifierHelper.isInteger(attribute.getEType()) || EClassifierHelper.isDouble(attribute.getEType());
+                    final EClassifier attributeType = attribute.getEType();
+                    final boolean isNumeric = EClassifierHelper.isInteger(attributeType)
+                                              || EClassifierHelper.isDouble(attributeType);
                     // evoal-lang and the model types check the boundaries that come from data of the problem
                     final boolean isBounded = values.isDependent(attribute) || FeatureBoundaries.isBounded(attribute);
                     if(isNumeric && !isBounded) {
-                        problems.add("'" + eClass.getName() + "." + attribute.getName() + "' needs a lower and an upper boundary");
+                        problems.add("'" + eClass.getName() + "." + attribute.getName()
+                                     + "' needs a lower and an upper boundary");
                     }
                 }
             }
         }
 
         if(!problems.isEmpty()) {
-            throw new InitializationException("The 'model-chromosome' of " + features.stream().map(EStructuralFeature::getName).toList()
-                                              + " cannot represent its models: " + String.join("; ", problems.stream().distinct().toList())
-                                              + ".");
+            final List<String> names = features.stream()
+                                               .map(EStructuralFeature::getName)
+                                               .toList();
+            final List<String> distinct = problems.stream()
+                                                  .distinct()
+                                                  .toList();
+            throw new InitializationException("The 'model-chromosome' of " + names + " cannot represent its models: "
+                                              + String.join("; ", distinct) + ".");
         }
 
         final ModelGenes.Context context = new ModelGenes.Context(types, values, boundaries, handling, rootTypes);
@@ -211,7 +233,8 @@ public class GenotypeFactory {
         return new DoubleChromosome(features, lower, upper);
     }
 
-    private IntegerChromosome integerChromosome(final List<EStructuralFeature> features) throws InitializationException {
+    private IntegerChromosome integerChromosome(final List<EStructuralFeature> features)
+            throws InitializationException {
         final long[] lower = new long[features.size()];
         final long[] upper = new long[features.size()];
 
@@ -256,9 +279,18 @@ public class GenotypeFactory {
     }
 
     /**
-     * @return The search space.
+     * @param name The name of a feature of a chromosome.
+     * @return The error of a chromosome feature that is not a search variable.
      */
-    public Space searchSpace() {
-        return searchSpace;
+    private static InitializationException notASearchVariable(final String name) {
+        return new InitializationException("The chromosome feature '" + name + "' is not a search variable.");
+    }
+
+    /**
+     * @param configuration The configuration of a bit or Gray chromosome.
+     * @return Its number of bits per real feature.
+     */
+    private int precisionOf(final EObject configuration) {
+        return attributes.attributeToInteger(configuration, "precision");
     }
 }

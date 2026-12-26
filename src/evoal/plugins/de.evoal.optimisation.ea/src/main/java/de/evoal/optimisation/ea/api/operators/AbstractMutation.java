@@ -43,7 +43,7 @@ public abstract class AbstractMutation implements MutationOperator {
     /**
      * The probability that the mutation is applied to a child.
      */
-    private double probability = 1.0;
+    private double probability;
 
     /**
      * Creates a mutation that is configured by {@link #init(EObject)}.
@@ -64,9 +64,21 @@ public abstract class AbstractMutation implements MutationOperator {
     }
 
     /**
+     * @param draw A uniform draw from [0, 1) for one gene.
+     * @param geneProbability The probability that a gene is changed.
+     * @return Whether the gene is changed: for a draw below the gene probability. A mutation whose
+     *   source compares otherwise overrides it, e.g. polynomial mutation with a draw of at most the gene
+     *   probability.
+     */
+    protected boolean changes(final double draw, final double geneProbability) {
+        return draw < geneProbability;
+    }
+
+    /**
      * Reads the attributes of the mutation type.
      */
-    protected void configure(final EObject configuration, final AttributeEvaluator attributes) throws InitializationException {
+    protected void configure(final EObject configuration, final AttributeEvaluator attributes)
+            throws InitializationException {
     }
 
     /**
@@ -124,18 +136,20 @@ public abstract class AbstractMutation implements MutationOperator {
 
     /**
      * Changes the attribute values of the models that the mutation applies to, each with the
-     *   gene probability, one draw per value in the order of {@link ModelGenes#slots}.
+     *   gene probability ({@link #changes}), one draw per value in the order of {@link ModelGenes#slots}.
      *
      * @param models The genes of the models.
      * @param geneProbability The probability that a value is changed.
      * @param random The random numbers of the mutation.
      * @param change Changes one value.
      */
-    protected final void mutateModel(final ModelGenes models, final double geneProbability, final RandomGenerator random,
-                                     final SlotChange change) {
+    protected final void mutateModel(final ModelGenes models, final double geneProbability,
+                                     final RandomGenerator random, final SlotChange change) {
+        final ModelGenes.Context context = models.context();
         for(final Slot slot : modelSlots(models)) {
-            if(random.nextDouble() < geneProbability) {
-                change.apply(slot, models.context(), random);
+            final double draw = random.nextDouble();
+            if(changes(draw, geneProbability)) {
+                change.apply(slot, context, random);
             }
         }
     }

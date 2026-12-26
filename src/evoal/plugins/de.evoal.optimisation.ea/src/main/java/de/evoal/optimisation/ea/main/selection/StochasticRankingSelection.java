@@ -161,8 +161,8 @@ public class StochasticRankingSelection implements SelectionMethod {
     public List<Candidate> select(final List<Candidate> candidates, final int count, final CandidateOrder order,
                                   final RandomGenerator random) {
         if(count > candidates.size()) {
-            throw new IllegalArgumentException("'stochastic-ranking-selection' selects without replacement and cannot select "
-                                               + count + " of " + candidates.size() + " candidates.");
+            throw new IllegalArgumentException("'stochastic-ranking-selection' selects without replacement and cannot "
+                                               + "select " + count + " of " + candidates.size() + " candidates.");
         }
 
         final double[] fitness = new double[candidates.size()];

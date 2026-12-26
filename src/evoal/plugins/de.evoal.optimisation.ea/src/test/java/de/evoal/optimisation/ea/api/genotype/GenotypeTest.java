@@ -33,15 +33,19 @@ public class GenotypeTest {
 
     private BinaryChromosome binary(final int precision, final boolean gray) {
         return new BinaryChromosome(List.of(x, n, b),
-                                    new BinaryChromosome.Kind[] {BinaryChromosome.Kind.REAL, BinaryChromosome.Kind.INTEGER, BinaryChromosome.Kind.BOOLEAN},
+                                    new BinaryChromosome.Kind[] {BinaryChromosome.Kind.REAL,
+                                                                 BinaryChromosome.Kind.INTEGER,
+                                                                 BinaryChromosome.Kind.BOOLEAN},
                                     new double[] {-1.0, -3.0, 0.0}, new double[] {1.0, 4.0, 0.0}, precision, gray);
     }
 
     @Nested
     @DisplayName("given a genotype with a double, an integer and a bit chromosome")
     class Separate {
-        private final Genotype genotype = new Genotype(List.of(new DoubleChromosome(List.of(x), new double[] {-1.0}, new double[] {1.0}),
-                                                               new IntegerChromosome(List.of(n), new long[] {-3}, new long[] {4}),
+        private final Genotype genotype = new Genotype(List.of(new DoubleChromosome(List.of(x), new double[] {-1.0},
+                                                                                    new double[] {1.0}),
+                                                               new IntegerChromosome(List.of(n), new long[] {-3},
+                                                                                     new long[] {4}),
                                                                binaryOf(b)),
                                                        space);
 
@@ -79,11 +83,18 @@ public class GenotypeTest {
     }
 
     @Test
-    public void aFeatureMustBelongToExactlyOneChromosome() {
-        final DoubleChromosome xOnly = new DoubleChromosome(List.of(x), new double[] {-1.0}, new double[] {1.0});
+    public void aChromosomeThatListsAFeatureTwiceIsRejected() {
+        // given
+        final DoubleChromosome xTwice = new DoubleChromosome(List.of(x, x), new double[] {-1.0, -1.0},
+                                                             new double[] {1.0, 1.0});
+        final List<Chromosome> chromosomes = List.of(xTwice, binary(4, false));
 
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new Genotype(List.of(xOnly), space));
-        Assertions.assertThrows(IllegalArgumentException.class, () -> new Genotype(List.of(xOnly, xOnly, binary(4, false)), space));
+        // when
+        final IllegalArgumentException error = Assertions.assertThrows(IllegalArgumentException.class,
+                                                                       () -> new Genotype(chromosomes, space));
+
+        // then
+        Assertions.assertEquals("The feature 'x' is twice in " + xTwice + ".", error.getMessage());
     }
 
     @Nested
@@ -96,7 +107,10 @@ public class GenotypeTest {
 
             Assertions.assertEquals("111111111", bits.toString());
             Assertions.assertEquals(List.of(0, 0, 0, 0, 1, 1, 1, 1, 2),
-                                    java.util.stream.IntStream.range(0, 9).map(chromosome::featureOfGene).boxed().toList());
+                                    java.util.stream.IntStream.range(0, 9)
+                                                              .map(chromosome::featureOfGene)
+                                                              .boxed()
+                                                              .toList());
         }
 
         @Test
@@ -148,7 +162,8 @@ public class GenotypeTest {
          * @return A genome of the candidate whose bits of n are a pattern that is not the
          *   encoding of n's value, but decodes to it.
          */
-        private Genome nonCanonical(final Genotype genotype, final BinaryChromosome chromosome, final TypedEObject candidate) {
+        private Genome nonCanonical(final Genotype genotype, final BinaryChromosome chromosome,
+                                    final TypedEObject candidate) {
             final BitGenes canonical = chromosome.encode(candidate);
 
             for(int pattern = 0; pattern < 16; ++pattern) {
@@ -250,7 +265,8 @@ public class GenotypeTest {
                 genotype.write(genome, values, List.of(x, n, b));
 
                 // then
-                Assertions.assertEquals(bitsOfN(new Genome(List.of(chromosome.encode(candidate(0.5, 3, true))))), bitsOfN(genome),
+                Assertions.assertEquals(bitsOfN(new Genome(List.of(chromosome.encode(candidate(0.5, 3, true))))),
+                                        bitsOfN(genome),
                                         "gray = " + gray);
                 Assertions.assertEquals(List.of("n"), genotype.changedFeatures(before, genome), "gray = " + gray);
                 Assertions.assertEquals(3, genotype.decode(genome).eGet(n));
@@ -260,10 +276,13 @@ public class GenotypeTest {
         @Test
         public void separateChromosomesWriteTheirChangedValues() {
             // given
-            final Genotype genotype = new Genotype(List.of(new DoubleChromosome(List.of(x), new double[] {-1.0}, new double[] {1.0}),
-                                                           new IntegerChromosome(List.of(n), new long[] {-3}, new long[] {4}),
-                                                           new BinaryChromosome(List.of(b), new BinaryChromosome.Kind[] {BinaryChromosome.Kind.BOOLEAN},
-                                                                                new double[] {0.0}, new double[] {0.0}, 1, false)),
+            final BinaryChromosome.Kind[] kinds = {BinaryChromosome.Kind.BOOLEAN};
+            final Genotype genotype = new Genotype(List.of(new DoubleChromosome(List.of(x), new double[] {-1.0},
+                                                                                new double[] {1.0}),
+                                                           new IntegerChromosome(List.of(n), new long[] {-3},
+                                                                                 new long[] {4}),
+                                                           new BinaryChromosome(List.of(b), kinds, new double[] {0.0},
+                                                                                new double[] {0.0}, 1, false)),
                                                    space);
             final Genome genome = genotype.encode(candidate(0.25, -2, true));
             final Genome before = genome.copy();

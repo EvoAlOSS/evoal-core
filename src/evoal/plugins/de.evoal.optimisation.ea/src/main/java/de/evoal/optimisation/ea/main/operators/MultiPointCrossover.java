@@ -25,7 +25,7 @@ public class MultiPointCrossover extends AbstractRecombination implements GeneEx
     /**
      * The number of cut points.
      */
-    private int points = 2;
+    private int points;
 
     public MultiPointCrossover() {
     }

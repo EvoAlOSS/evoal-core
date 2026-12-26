@@ -61,7 +61,8 @@ public class SubtreeCrossover extends AbstractRecombination {
     @Override
     public void check(final Chromosome chromosome) throws InitializationException {
         if(!(chromosome instanceof ModelChromosome)) {
-            throw new InitializationException("The '" + name() + "' exchanges subtrees of models, but " + chromosome + " has none.");
+            throw new InitializationException("The '" + name() + "' exchanges subtrees of models, but " + chromosome
+                                              + " has none.");
         }
     }
 
@@ -80,7 +81,8 @@ public class SubtreeCrossover extends AbstractRecombination {
     protected void configure(final EObject configuration, final AttributeEvaluator attributes) {
         final EStructuralFeature feature = configuration.eClass().getEStructuralFeature("internal-node-probability");
         if(feature != null && configuration.eIsSet(feature)) {
-            selection = new NodeSelection(OptionalDouble.of(attributes.attributeToDouble(configuration, "internal-node-probability")));
+            final double probability = attributes.attributeToDouble(configuration, "internal-node-probability");
+            selection = new NodeSelection(OptionalDouble.of(probability));
         }
     }
 

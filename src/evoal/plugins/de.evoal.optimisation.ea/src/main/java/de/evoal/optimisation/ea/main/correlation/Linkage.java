@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
@@ -118,11 +119,13 @@ public final class Linkage {
             }
 
             final List<EStructuralFeature> members = group.features();
+            final Predicate<EStructuralFeature> isInherited = feature -> inheritedFrom(feature, parentA, parentB,
+                                                                                       childA) != null;
             final Optional<EStructuralFeature> anchor = members.stream()
                                                                .filter(set::contains)
                                                                .findFirst()
                                                                .or(() -> members.stream()
-                                                                                .filter(feature -> inheritedFrom(feature, parentA, parentB, childA) != null)
+                                                                                .filter(isInherited)
                                                                                 .findFirst());
             if(anchor.isEmpty()) {
                 continue;
@@ -166,8 +169,10 @@ public final class Linkage {
      * @return Whether the group applies to the parents: always for a building block and a
      *   correlation without ranges, otherwise if both parents lie in the ranges.
      */
-    public static boolean appliesTo(final LinkageGroup group, final TypedEObject parentA, final TypedEObject parentB) {
-        return !(group instanceof Correlation correlation) || appliesTo(correlation, parentA) && appliesTo(correlation, parentB);
+    public static boolean appliesTo(final LinkageGroup group, final TypedEObject parentA,
+                                    final TypedEObject parentB) {
+        return !(group instanceof Correlation correlation)
+               || appliesTo(correlation, parentA) && appliesTo(correlation, parentB);
     }
 
     private static boolean appliesTo(final Correlation correlation, final TypedEObject candidate) {

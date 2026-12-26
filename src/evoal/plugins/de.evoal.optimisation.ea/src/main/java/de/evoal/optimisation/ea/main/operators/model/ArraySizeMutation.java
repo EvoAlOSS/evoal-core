@@ -102,14 +102,14 @@ public class ArraySizeMutation extends AbstractModelMutation {
         super.check(chromosome);
         final ModelGenes.Context context = ((ModelChromosome) chromosome).context();
 
-        final boolean hasResizableContainment = context.types()
-                                                       .classes()
-                                                       .stream()
-                                                       .flatMap(eClass -> ModelFeatures.containmentsOf(eClass).stream())
-                                                       .anyMatch(containment -> isResizable(containment, context.types()));
+        final ModelTypes types = context.types();
+        final boolean hasResizableContainment = types.classes()
+                                                     .stream()
+                                                     .flatMap(eClass -> ModelFeatures.containmentsOf(eClass).stream())
+                                                     .anyMatch(containment -> isResizable(containment, types));
         if(hasResizableContainment && subtrees == null) {
-            throw new InitializationException("The models have arrays of objects whose size can change, so the '" + name()
-                                              + "' needs a 'method' for their new elements.");
+            throw new InitializationException("The models have arrays of objects whose size can change, so the '"
+                                              + name() + "' needs a 'method' for their new elements.");
         }
         if(subtrees != null) {
             subtrees.check(context, name());

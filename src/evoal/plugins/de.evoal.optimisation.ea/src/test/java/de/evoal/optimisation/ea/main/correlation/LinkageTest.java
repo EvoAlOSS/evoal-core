@@ -46,8 +46,10 @@ public class LinkageTest {
     private final TypedEObject parentB = point(-0.5, 9.0, 8.0, 4, true);
 
     private static EAttribute bounded(final EAttribute feature, final double lower, final double upper) {
-        FeatureBoundaries.annotate(feature, new BoundaryExtractor.Extracted(Optional.of(new BoundaryExtractor.Bound(lower, true)),
-                                                                            Optional.of(new BoundaryExtractor.Bound(upper, true))));
+        final Optional<BoundaryExtractor.Bound> lowerBound = Optional.of(new BoundaryExtractor.Bound(lower, true));
+        final Optional<BoundaryExtractor.Bound> upperBound = Optional.of(new BoundaryExtractor.Bound(upper, true));
+        FeatureBoundaries.annotate(feature, new BoundaryExtractor.Extracted(lowerBound, upperBound));
+
         return feature;
     }
 
@@ -55,7 +57,8 @@ public class LinkageTest {
         return new BuildingBlock(number, List.of(features));
     }
 
-    private static Correlation linear(final int number, final EAttribute first, final EAttribute second, final double rho) {
+    private static Correlation linear(final int number, final EAttribute first, final EAttribute second,
+                                      final double rho) {
         return new Correlation(number, first, second, rho, null, null, CorrelationKind.LINEAR);
     }
 
@@ -126,7 +129,8 @@ public class LinkageTest {
         final TypedEObject childA = point(0.5, 1.0, 8.0, 4, true);
         final TypedEObject childB = point(-0.5, 9.0, 2.0, 0, false);
 
-        final List<String> linked = link(List.of(linear(1, x, y, 0.9), block(1, x, y)), parentA, parentB, childA, childB);
+        final List<String> linked = link(List.of(linear(1, x, y, 0.9), block(1, x, y)), parentA, parentB, childA,
+                                         childB);
 
         Assertions.assertEquals(List.of(), linked);
         Assertions.assertEquals(8.0, childA.eGet(z));
@@ -210,11 +214,12 @@ public class LinkageTest {
         final TypedEObject childB = point(-0.5, 1.0, 2.0, 4, true);
 
         // when: x brings y from A, z brings n from B, and the last building block has both
-        final List<String> linked = link(List.of(block(1, x, y), block(2, z, n), block(3, y, z)), parentA, parentB, childA,
-                                         childB);
+        final List<String> linked = link(List.of(block(1, x, y), block(2, z, n), block(3, y, z)), parentA, parentB,
+                                         childA, childB);
 
         // then: every feature is set at most once, so the last building block is not preserved
-        Assertions.assertEquals(List.of(0.5, 1.0, 8.0, 4), List.of(childA.eGet(x), childA.eGet(y), childA.eGet(z), childA.eGet(n)));
+        Assertions.assertEquals(List.of(0.5, 1.0, 8.0, 4),
+                                List.of(childA.eGet(x), childA.eGet(y), childA.eGet(z), childA.eGet(n)));
         Assertions.assertEquals(List.of("y with x", "n with z"), linked);
     }
 
@@ -225,7 +230,8 @@ public class LinkageTest {
         final TypedEObject childB = point(0.5, 9.0, 8.0, 4, true);
 
         // when
-        final List<String> linked = link(List.of(linear(1, x, y, 0.9), block(1, y, z, n)), parentA, parentB, childA, childB);
+        final List<String> linked = link(List.of(linear(1, x, y, 0.9), block(1, y, z, n)), parentA, parentB, childA,
+                                         childB);
 
         // then: x brings y from B, and y brings z and n
         Assertions.assertEquals(List.of(9.0, 8.0, 4), List.of(childA.eGet(y), childA.eGet(z), childA.eGet(n)));
@@ -249,8 +255,8 @@ public class LinkageTest {
 
     @Test
     public void aRangedCorrelationAppliesOnlyIfBothParentsLieInItsRanges() {
-        final Correlation ranged = new Correlation(1, x, y, 0.9, new CorrelationRange(0.0, 1.0), new CorrelationRange(0.0, 10.0),
-                                                   CorrelationKind.LINEAR);
+        final Correlation ranged = new Correlation(1, x, y, 0.9, new CorrelationRange(0.0, 1.0),
+                                                   new CorrelationRange(0.0, 10.0), CorrelationKind.LINEAR);
         final TypedEObject childA = point(0.5, 9.0, 2.0, 0, false);
         final TypedEObject childB = point(-0.5, 1.0, 8.0, 4, true);
 
@@ -265,7 +271,8 @@ public class LinkageTest {
     public void theMinimumCorrelationDoesNotFilterBuildingBlocks() {
         // given
         final Correlations declared = new Correlations(List.of(linear(1, x, y, 0.3), block(1, x, z)));
-        final CorrelationTransfer transfer = new CorrelationTransfer(declared.all(), 0.5, new FeatureBoundaries(), "test");
+        final CorrelationTransfer transfer = new CorrelationTransfer(declared.all(), 0.5, new FeatureBoundaries(),
+                                                                     "test");
 
         // when
         final Linkage linkage = Linkage.of(declared, transfer);

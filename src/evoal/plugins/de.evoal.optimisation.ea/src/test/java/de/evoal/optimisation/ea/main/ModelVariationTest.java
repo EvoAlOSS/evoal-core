@@ -24,6 +24,7 @@ import de.evoal.optimisation.ea.api.genotype.ModelChromosome;
 import de.evoal.optimisation.ea.api.operators.MutationOperator;
 import de.evoal.optimisation.ea.api.operators.NodeSelection;
 import de.evoal.optimisation.ea.api.operators.RecombinationOperator;
+import de.evoal.optimisation.ea.main.operators.DependentValues;
 import de.evoal.optimisation.ea.main.operators.GaussianMutation;
 import de.evoal.optimisation.ea.main.operators.RandomResetMutation;
 import de.evoal.optimisation.ea.main.operators.model.SubtreeCrossover;
@@ -35,11 +36,14 @@ import de.evoal.optimisation.ea.main.operators.model.SubtreeCrossover;
 public class ModelVariationTest {
     private final EAttribute x = Candidates.real("x");
 
-    private final ModelSpace space = new ModelSpace("de/evoal/optimisation/ea/test/models/policy.dl", "policy", false, x);
+    private final ModelSpace space =
+            new ModelSpace("de/evoal/optimisation/ea/test/models/policy.dl", "policy", false, x);
 
     private final ModelChromosome models = space.chromosome(BoundaryHandling.STICK);
 
-    private final Genotype genotype = new Genotype(List.of(models, new DoubleChromosome(List.of(x), new double[] {-1.0}, new double[] {1.0})),
+    private final Genotype genotype = new Genotype(List.of(models,
+                                                           new DoubleChromosome(List.of(x), new double[] {-1.0},
+                                                                                new double[] {1.0})),
                                                    space.space());
 
     private final List<EObject> policies = space.models(new TreeMethod.Grow(5), null, 20, 1);
@@ -52,10 +56,14 @@ public class ModelVariationTest {
     }
 
     private Variation variation(final double crossover, final double modelMutation, final double realMutation) {
-        final OperatorPlan plan = new OperatorPlan(
-                List.<OperatorUse<RecombinationOperator>>of(new OperatorUse<>(new SubtreeCrossover(crossover, NodeSelection.UNIFORM), 0, "test/r")),
-                List.<OperatorUse<MutationOperator>>of(new OperatorUse<>(new RandomResetMutation(modelMutation, Double.NaN), 0, "test/m0"),
-                                                       new OperatorUse<>(new GaussianMutation(realMutation, 1.0, 0.1), 1, "test/m1")));
+        final SubtreeCrossover subtreeCrossover = new SubtreeCrossover(crossover, NodeSelection.UNIFORM);
+        final RandomResetMutation reset = new RandomResetMutation(modelMutation, Double.NaN, true,
+                                                                  DependentValues.REDRAW);
+        final GaussianMutation gaussian = new GaussianMutation(realMutation, 1.0, 0.1);
+        final OperatorUse<RecombinationOperator> recombinationUse = new OperatorUse<>(subtreeCrossover, 0, "test/r");
+        final OperatorUse<MutationOperator> modelUse = new OperatorUse<>(reset, 0, "test/m0");
+        final OperatorUse<MutationOperator> realUse = new OperatorUse<>(gaussian, 1, "test/m1");
+        final OperatorPlan plan = new OperatorPlan(List.of(recombinationUse), List.of(modelUse, realUse));
 
         return new Variation(genotype, plan, BoundaryHandling.STICK, RandomService.withSeed(5));
     }
@@ -75,7 +83,8 @@ public class ModelVariationTest {
         Assertions.assertEquals(Lineage.Kind.RECOMBINATION, child.lineage().kind());
         Assertions.assertEquals(List.of("model"), child.lineage().properties().get(Variation.CHANGED_FEATURES));
         Assertions.assertEquals(0.1, child.input().eGet(x));
-        Assertions.assertTrue(EcoreUtil.equals(firstPolicy, (EObject) first.input().eGet(space.model())), "the parent is unchanged");
+        Assertions.assertTrue(EcoreUtil.equals(firstPolicy, (EObject) first.input().eGet(space.model())),
+                              "the parent is unchanged");
         Assertions.assertNotSame(first.input().eGet(space.model()), child.input().eGet(space.model()));
     }
 
@@ -92,7 +101,8 @@ public class ModelVariationTest {
 
         // then: the real gene changes for sure, the model with one reset value on average
         Assertions.assertEquals(Lineage.Kind.MUTATION, candidate.lineage().kind());
-        Assertions.assertTrue(((List<?>) candidate.lineage().properties().get(Variation.CHANGED_FEATURES)).contains("x"));
+        final List<?> changedFeatures = (List<?>) candidate.lineage().properties().get(Variation.CHANGED_FEATURES);
+        Assertions.assertTrue(changedFeatures.contains("x"));
         Assertions.assertEquals(0.1, first.input().eGet(x));
     }
 

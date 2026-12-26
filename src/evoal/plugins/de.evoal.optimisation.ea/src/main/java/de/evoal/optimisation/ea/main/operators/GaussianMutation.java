@@ -32,7 +32,7 @@ public class GaussianMutation extends AbstractMutation {
     /**
      * The standard deviation relative to the range of the feature.
      */
-    private double sigma = 0.1;
+    private double sigma;
 
     public GaussianMutation() {
     }

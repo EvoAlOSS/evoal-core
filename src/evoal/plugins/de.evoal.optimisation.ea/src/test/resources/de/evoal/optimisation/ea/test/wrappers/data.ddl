@@ -21,6 +21,20 @@ module 'de.evoal.optimisation.ea.test.wrappers.data' {
         quotient integer data 'n';
 
         /**
+         * A real search variable of the bit chromosome.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := true; }
+        @UpperBoundary { boundary := 1.0; inclusive := true; }
+        quotient real data 'bits';
+
+        /**
+         * A real search variable of the Gray chromosome.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := true; }
+        @UpperBoundary { boundary := 1.0; inclusive := true; }
+        quotient real data 'gray';
+
+        /**
          * A policy of the 2048 example, a model.
          */
         data 'policy' of instance policy;

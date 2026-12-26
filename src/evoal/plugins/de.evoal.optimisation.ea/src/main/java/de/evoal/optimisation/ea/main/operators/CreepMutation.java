@@ -39,7 +39,7 @@ public class CreepMutation extends AbstractMutation {
     /**
      * The largest change of a gene.
      */
-    private int step = 1;
+    private int step;
 
     public CreepMutation() {
     }
@@ -62,7 +62,8 @@ public class CreepMutation extends AbstractMutation {
     @Override
     protected Optional<Predicate<EStructuralFeature>> modelAttributes(final ModelGenes.Context context) {
         return Optional.of(attribute -> {
-            final boolean isOrdered = EClassifierHelper.isInteger(attribute.getEType()) || attribute.getEType() instanceof EEnum;
+            final EClassifier type = attribute.getEType();
+            final boolean isOrdered = EClassifierHelper.isInteger(type) || type instanceof EEnum;
 
             return isOrdered && FeatureScales.scaleOf(attribute).getValue() >= ScaleType.ORDINAL.getValue();
         });

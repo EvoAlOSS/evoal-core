@@ -11,7 +11,8 @@ package de.evoal.optimisation.ea.main;
 public record OperatorUse<T>(T operator, int chromosome, String stream) {
     public OperatorUse {
         if(chromosome < 0) {
-            throw new IllegalArgumentException("The index of a chromosome must not be negative, but it is " + chromosome + ".");
+            throw new IllegalArgumentException("The index of a chromosome must not be negative, but it is " + chromosome
+                                               + ".");
         }
     }
 }

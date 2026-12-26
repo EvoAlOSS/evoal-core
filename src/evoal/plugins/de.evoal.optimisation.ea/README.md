@@ -40,13 +40,16 @@ A `Genotype` maps every search variable to exactly one chromosome
 | `'model-chromosome'` | `ModelGenes`, one model (the root of its tree) per feature | structured data (`data 'x' of instance T`) |
 
 `genotype` is required: the configuration states every chromosome, its features and its
-operators (#311). Every search variable that is not boolean, an enum or structured needs a lower
-and an upper boundary. After every operator, `'boundary-handling'` (`stick`, `bounce`, `wrap`) brings
-values outside the boundaries back. It is also applied to the genes of both parents before the first
-operator, so that every operator gets genes within the boundaries, also from a given candidate outside
-them (`Variation.encoded`). No operator is noted for this step. The boundaries of an enum are its
-first and its last literal, which `wrap` joins. A real gene that is not a number (NaN) stops the run
-with its feature named.
+operators (#311). evoal-lang reports a search variable in no chromosome or in two, and a feature of
+a chromosome that is no search variable, when the configuration is loaded (`@RequiresOneEntryPerData`
+of `'evolutionary-algorithm'`). A feature twice in one chromosome counts once there, `Genotype`
+stops the algorithm at its start for it. Every search variable that is not boolean, an enum or
+structured needs a lower and an upper boundary. After every operator, `'boundary-handling'`
+(`stick`, `bounce`, `wrap`) brings values outside the boundaries back. It is also applied to the
+genes of both parents before the first operator, so that every operator gets genes within the
+boundaries, also from a given candidate outside them (`Variation.encoded`). No operator is noted
+for this step. The boundaries of an enum are its first and its last literal, which `wrap` joins. A
+real gene that is not a number (NaN) stops the run with its feature named.
 
 ## Models
 
@@ -92,7 +95,9 @@ Koza's 90/10 rule, Poli, Langdon and McPhee 2008, sec. 2.4):
 
 The structural mutations change every model once and have no `'gene-probability'`
 (`AbstractModelMutation`, also the base class for domain operators of plugins, e.g. the
-`PolicyRotation` test component). The operators keep no size or depth limit: the candidate
+`PolicyRotation` test component). evoal-lang rejects one for the three structural mutations of
+core (`@Excludes` in the DL), and `AbstractModelMutation` stops the start of a run for the types of
+plugins. The operators keep no size or depth limit: the candidate
 checks `'maximum-size'` and `'maximum-depth'` of `de.evoal.optimisation.api` test the new
 candidates and can repair them. The trees that `'subtree-mutation'` and `'array-size-mutation'` build
 keep the `'nesting-limits'` of their `method` (`SubtreeFactory`, #420): the objects above the place
@@ -343,8 +348,9 @@ replacement := 'plus-replacement' { selection := 'nsga2-selection' {}; };
   the fronts and distances of the union of the last generation, as in canonical NSGA-II.
 - Configuration checks: `'crowded-comparator'` and `'nsga2-selection'` only together and only
   in the evolutionary algorithm. `'nsga2-selection'` directly in `'plus-replacement'` or
-  `'comma-replacement'`, not as parent selection and not nested. A fitness with at least two
-  components (no scalarisation step).
+  `'comma-replacement'`, not as parent selection and not nested. The `@Requires` of both types
+  in the DL check this when the configuration is loaded. A fitness with at least two
+  components (no scalarisation step), checked when the run builds its fitness pipeline.
 
 ## Memory model
 
@@ -398,8 +404,8 @@ The surrogate plugins have examples that search on a trained model with the EA
 - `ParetoFrontsTest`, `CrowdedOrderTest`, `Nsga2SelectionTest`, `ParetoValueTest`: fronts and
   crowding distances of a hand-calculated example, infinite fitness components without a NaN
   distance, the crowded comparison, the stop on a NaN fitness, the front of a
-  re-evaluated member and the dominance of the values. `Nsga2ConfigurationTest`: the
-  configuration checks.
+  re-evaluated member and the dominance of the values. The configuration checks are tested in
+  `annotation-checkers.test.ts` of the Langium packages.
 - `GenerationStepsTest`: the recombination with an odd lambda counts only the kept children in
   the linkage statistics, and NSGA-II with `'re-evaluation'` sorts the population into new
   fronts only if the re-evaluation changed a fitness or a violation of the constraint group.
@@ -410,9 +416,12 @@ The surrogate plugins have examples that search on a trained model with the EA
   parents from the population. `ReplacementTest`: the candidates that the survivor, plus and
   comma replacements choose from and the number of children they need. `OperatorPlanTest`: the
   plan of the operators of the chromosomes. `ExplicitConfigurationTest`: a configuration of the
-  algorithm without one of its required attributes is rejected at start.
+  algorithm without one of its required attributes is reported by evoal-lang before the run, with
+  the name of the attribute.
 - `GenotypeTest`: decoding of an encoded genome, the bits and the Gray code of a bit chromosome,
-  the writing of changed features into a genome and the three boundary handlings.
+  the writing of changed features into a genome, the three boundary handlings and the stop for a
+  feature twice in one chromosome. The other checks of the genotype are tested in
+  `annotation-checkers.test.ts` of the Langium packages.
   `DoubleChromosomeTest`: a NaN gene stops with its feature named, an infinite gene goes to the
   nearest boundary.
 - `NonFiniteFitnessTest`: the fitness-proportional selections with +Infinity as the worst

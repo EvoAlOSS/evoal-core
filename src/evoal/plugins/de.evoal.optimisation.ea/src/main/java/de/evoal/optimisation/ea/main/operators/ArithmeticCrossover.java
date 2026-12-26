@@ -24,7 +24,7 @@ public class ArithmeticCrossover extends AbstractRecombination {
     /**
      * The weight of the parent whose place a child takes.
      */
-    private double alpha = 0.5;
+    private double alpha;
 
     public ArithmeticCrossover() {
     }

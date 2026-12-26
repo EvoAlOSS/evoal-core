@@ -33,8 +33,9 @@ public class CommaReplacement extends AbstractReplacement {
     @Override
     public void check(final int size, final int offspring) throws InitializationException {
         if(offspring < size) {
-            throw new InitializationException("The 'comma-replacement' selects " + size + " candidates from the children, but there are only "
-                                              + offspring + "; set 'number-of-offspring' to at least 'size-of-population'.");
+            throw new InitializationException("The 'comma-replacement' selects " + size + " candidates from the "
+                                              + "children, but there are only " + offspring + "; set "
+                                              + "'number-of-offspring' to at least 'size-of-population'.");
         }
     }
 

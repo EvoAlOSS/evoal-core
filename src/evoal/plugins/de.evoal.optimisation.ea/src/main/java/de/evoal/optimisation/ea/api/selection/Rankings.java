@@ -108,8 +108,8 @@ public final class Rankings {
         for(int i = 0; i < fitness.length; ++i) {
             final double value = fitness[i];
             if(Double.isNaN(value)) {
-                throw new IllegalStateException("'" + selection + "' needs a fitness that is a number, but the fitness of "
-                                                + candidates.get(i) + " is NaN.");
+                throw new IllegalStateException("'" + selection + "' needs a fitness that is a number, but the "
+                                                + "fitness of " + candidates.get(i) + " is NaN.");
             }
             if(value == Double.NEGATIVE_INFINITY) {
                 negativeInfinity = true;

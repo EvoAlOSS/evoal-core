@@ -18,7 +18,6 @@ module de.evoal.optimisation.ea {
     exports de.evoal.optimisation.ea.api.operators;
     exports de.evoal.optimisation.ea.api.replacement;
     exports de.evoal.optimisation.ea.api.selection;
-    exports de.evoal.optimisation.ea.main;
 
     // Opening packages to CDI
     opens de.evoal.optimisation.ea;

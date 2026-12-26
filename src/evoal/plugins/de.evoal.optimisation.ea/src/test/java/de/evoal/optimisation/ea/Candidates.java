@@ -91,7 +91,8 @@ public final class Candidates {
     public static Candidate withTwoComponents(final double f1, final double f2) {
         final Fitness fitness = new Fitness(TWO_COMPONENTS, new double[] {f1, f2});
         final TypedEObject objectives = Mockito.mock(TypedEObject.class);
-        final Evaluation evaluation = new Evaluation(objectives, fitness, new CrowdedComparator().toValue(objectives, fitness));
+        final ParetoValue value = new CrowdedComparator().toValue(objectives, fitness);
+        final Evaluation evaluation = new Evaluation(objectives, fitness, value);
 
         return Candidate.evaluated(Mockito.mock(TypedEObject.class), evaluation, Lineage.NONE);
     }
@@ -105,8 +106,8 @@ public final class Candidates {
      * The single constraint of the group {@link #GROUP}.
      */
     private static final Constraints CONSTRAINTS = new Constraints(List.of(
-            new Constraint(1, GROUP, "c", ConstraintKind.INEQUALITY, false, List.of(), List.of(), Map.of(), values -> 0.0,
-                           null)));
+            new Constraint(1, GROUP, "c", ConstraintKind.INEQUALITY, false, List.of(), List.of(), Map.of(),
+                           values -> 0.0, null)));
 
     /**
      * @return An evaluated candidate like {@link #withTwoComponents(double, double)} whose

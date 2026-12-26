@@ -34,8 +34,9 @@ public class SurvivorReplacement extends AbstractReplacement {
     @Override
     public void check(final int size, final int offspring) throws InitializationException {
         if(offspring > size) {
-            throw new InitializationException("The 'survivor-replacement' keeps all " + offspring + " children, but the population has only "
-                                              + size + " candidates; use 'plus-replacement' or 'comma-replacement'.");
+            throw new InitializationException("The 'survivor-replacement' keeps all " + offspring + " children, but "
+                                              + "the population has only " + size + " candidates; use "
+                                              + "'plus-replacement' or 'comma-replacement'.");
         }
     }
 
@@ -47,7 +48,9 @@ public class SurvivorReplacement extends AbstractReplacement {
     @Override
     public List<Candidate> replace(final List<Candidate> parents, final List<Candidate> children, final int size,
                                    final CandidateOrder order, final RandomGenerator random) {
-        final List<Candidate> next = new ArrayList<>(selection().select(parents, size - children.size(), order, random));
+        final int numberOfSurvivors = size - children.size();
+        final List<Candidate> selected = selection().select(parents, numberOfSurvivors, order, random);
+        final List<Candidate> next = new ArrayList<>(selected);
         next.addAll(children);
 
         return next;

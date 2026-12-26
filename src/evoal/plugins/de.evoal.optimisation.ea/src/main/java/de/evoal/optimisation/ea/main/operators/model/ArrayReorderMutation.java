@@ -43,7 +43,7 @@ public class ArrayReorderMutation extends AbstractModelMutation {
         }
 
         final ModelArray array = arrays.get(random.nextInt(arrays.size()));
-        final EList<Object> elements = (EList<Object>) array.elements();
+        final EList<Object> elements = array.elements();
         final int count = elements.size();
 
         final int drawnFirst = random.nextInt(count);

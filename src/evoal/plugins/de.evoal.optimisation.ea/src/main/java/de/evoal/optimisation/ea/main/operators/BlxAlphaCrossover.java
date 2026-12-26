@@ -25,7 +25,7 @@ public class BlxAlphaCrossover extends AbstractRecombination {
     /**
      * How far the interval reaches beyond the parents, relative to their distance.
      */
-    private double alpha = 0.5;
+    private double alpha;
 
     public BlxAlphaCrossover() {
     }

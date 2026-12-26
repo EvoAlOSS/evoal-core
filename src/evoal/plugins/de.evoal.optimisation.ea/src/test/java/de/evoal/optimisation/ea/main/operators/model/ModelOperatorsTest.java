@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.core.Configuration;
 import de.evoal.models.v202704.core.CorePackage;
@@ -47,6 +48,7 @@ import de.evoal.optimisation.ea.api.operators.MutationOperator;
 import de.evoal.optimisation.ea.api.operators.NodeSelection;
 import de.evoal.optimisation.ea.main.operators.BitFlipMutation;
 import de.evoal.optimisation.ea.main.operators.CreepMutation;
+import de.evoal.optimisation.ea.main.operators.DependentValues;
 import de.evoal.optimisation.ea.main.operators.GaussianMutation;
 import de.evoal.optimisation.ea.main.operators.PolynomialMutation;
 import de.evoal.optimisation.ea.main.operators.RandomResetMutation;
@@ -77,7 +79,8 @@ public class ModelOperatorsTest {
         final double sigma = Math.sqrt(trials * p * (1.0 - p));
 
         Assertions.assertTrue(Math.abs(observed - expected) <= 4.0 * sigma,
-                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- " + 4.0 * sigma);
+                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- "
+                              + 4.0 * sigma);
     }
 
     /**
@@ -156,7 +159,8 @@ public class ModelOperatorsTest {
         @Test
         public void aPluginOperatorRotatesAllDirectionsTogether() {
             // given: the DL type of the plugin operator
-            final DefinitionModule rotation = LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation.dl");
+            final DefinitionModule rotation =
+                    LanguageHelper.loadFromClasspath("de/evoal/optimisation/ea/test/rotation.dl");
             Assertions.assertEquals("policy-rotation", rotation.getTypes().getFirst().getName());
 
             final MutationOperator mutation = new PolicyRotation(1.0, Set.of("direction", "action"));
@@ -164,10 +168,12 @@ public class ModelOperatorsTest {
 
             // when / then
             for(final ModelGenes genes : genes(chromosome, models)) {
-                final List<Slot> before = genes.slots(slot -> Set.of("direction", "action").contains(slot.attribute().getName()));
+                final List<Slot> before = genes.slots(slot -> Set.of("direction", "action")
+                                                                 .contains(slot.attribute().getName()));
                 final List<Integer> old = before.stream().map(slot -> (Integer) slot.get()).toList();
                 mutation.mutate(genes, 1.0, random);
-                final List<Integer> rotated = genes.slots(slot -> Set.of("direction", "action").contains(slot.attribute().getName()))
+                final List<Integer> rotated = genes.slots(slot -> Set.of("direction", "action")
+                                                                     .contains(slot.attribute().getName()))
                                                    .stream()
                                                    .map(slot -> (Integer) slot.get())
                                                    .toList();
@@ -195,7 +201,9 @@ public class ModelOperatorsTest {
 
                 Assertions.assertEquals(ModelTrees.size(before), ModelTrees.size(genes.root(0)));
                 Assertions.assertEquals(arrayElements(before), arrayElements(genes.root(0)));
-                final boolean hasLongArray = ModelArray.of(before).stream().anyMatch(array -> array.elements().size() >= 2);
+                final boolean hasLongArray = ModelArray.of(before)
+                                                       .stream()
+                                                       .anyMatch(array -> array.elements().size() >= 2);
                 final boolean isChanged = !EcoreUtil.equals(before, genes.root(0));
                 Assertions.assertTrue(isChanged || !hasLongArray || hasEqualElements(before));
                 changed += isChanged ? 1 : 0;
@@ -222,20 +230,25 @@ public class ModelOperatorsTest {
                 for(final ModelArray array : ModelArray.of(genes.root(0))) {
                     final EStructuralFeature feature = array.feature();
                     final int count = array.elements().size();
-                    Assertions.assertTrue(feature.getLowerBound() <= count && count <= feature.getUpperBound(), feature.getName() + " " + count);
+                    Assertions.assertTrue(feature.getLowerBound() <= count && count <= feature.getUpperBound(),
+                                          feature.getName() + " " + count);
                 }
             }
-            Assertions.assertThrows(InitializationException.class, () -> new ArraySizeMutation(1.0, null).check(chromosome));
+            Assertions.assertThrows(InitializationException.class,
+                                    () -> new ArraySizeMutation(1.0, null).check(chromosome));
         }
 
         @Test
         public void aValueMutationNeedsAnAttributeOfItsKind() {
             // then: the policy types have no real attribute, but booleans, ints and an ordinal enum
-            Assertions.assertThrows(InitializationException.class, () -> new GaussianMutation(1.0, Double.NaN, 0.1).check(chromosome));
-            Assertions.assertThrows(InitializationException.class, () -> new PolynomialMutation(1.0, Double.NaN, 20.0).check(chromosome));
+            Assertions.assertThrows(InitializationException.class,
+                                    () -> new GaussianMutation(1.0, Double.NaN, 0.1).check(chromosome));
+            Assertions.assertThrows(InitializationException.class,
+                                    () -> new PolynomialMutation(1.0, Double.NaN, 20.0).check(chromosome));
             Assertions.assertDoesNotThrow(() -> new CreepMutation(1.0, Double.NaN, 1).check(chromosome));
             Assertions.assertDoesNotThrow(() -> new BitFlipMutation(1.0, Double.NaN).check(chromosome));
-            Assertions.assertDoesNotThrow(() -> new RandomResetMutation(1.0, Double.NaN).check(chromosome));
+            Assertions.assertDoesNotThrow(() -> new RandomResetMutation(1.0, Double.NaN, true, DependentValues.REDRAW)
+                    .check(chromosome));
         }
 
         @Test
@@ -251,7 +264,8 @@ public class ModelOperatorsTest {
                 final EObject before = EcoreUtil.copy(genes.root(0));
                 final List<Slot> slotsBefore = AttributeSlots.of(before, chromosome.context().types()::isOptional);
                 mutation.mutate(genes, 0.3, random);
-                final List<Slot> slotsAfter = AttributeSlots.of(genes.root(0), chromosome.context().types()::isOptional);
+                final List<Slot> slotsAfter = AttributeSlots.of(genes.root(0),
+                                                                chromosome.context().types()::isOptional);
 
                 Assertions.assertEquals(slotsBefore.size(), slotsAfter.size());
                 for(int i = 0; i < slotsBefore.size(); ++i) {
@@ -261,7 +275,8 @@ public class ModelOperatorsTest {
                     booleans += isBoolean ? 1 : 0;
                     flipped += changed ? 1 : 0;
                 }
-                Assertions.assertEquals(genes.slots(slot -> slot.get() instanceof Boolean).size(), mutation.geneCount(genes));
+                Assertions.assertEquals(genes.slots(slot -> slot.get() instanceof Boolean).size(),
+                                        mutation.geneCount(genes));
             }
             assertBinomial(flipped, booleans, 0.3, "flipped booleans");
         }
@@ -279,7 +294,8 @@ public class ModelOperatorsTest {
                 chromosome.handleBoundaries(genes, BoundaryHandling.STICK);
 
                 final List<Slot> slotsBefore = AttributeSlots.of(before, chromosome.context().types()::isOptional);
-                final List<Slot> slotsAfter = AttributeSlots.of(genes.root(0), chromosome.context().types()::isOptional);
+                final List<Slot> slotsAfter = AttributeSlots.of(genes.root(0),
+                                                                chromosome.context().types()::isOptional);
                 for(int i = 0; i < slotsBefore.size(); ++i) {
                     final boolean isOperator = "operator".equals(slotsBefore.get(i).attribute().getName());
                     if(!isOperator) {
@@ -309,7 +325,9 @@ public class ModelOperatorsTest {
                     for(int j = i + 1; j < elements.size(); ++j) {
                         final Object first = elements.get(i);
                         final Object second = elements.get(j);
-                        final boolean equal = first instanceof EObject a && second instanceof EObject b ? EcoreUtil.equals(a, b) : first.equals(second);
+                        final boolean equal = first instanceof EObject a && second instanceof EObject b
+                                              ? EcoreUtil.equals(a, b)
+                                              : first.equals(second);
                         if(equal) {
                             return true;
                         }
@@ -323,7 +341,7 @@ public class ModelOperatorsTest {
         @Test
         public void randomResetKeepsTheBoundaries() {
             // given
-            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0);
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0, true, DependentValues.REDRAW);
             final RandomGenerator random = ModelSpace.random(4);
 
             // when / then
@@ -369,7 +387,8 @@ public class ModelOperatorsTest {
             Assertions.assertTrue(changed > 0);
             Assertions.assertDoesNotThrow(() -> crossover.check(chromosome));
             Assertions.assertThrows(InitializationException.class,
-                                    () -> crossover.check(new DoubleChromosome(List.of(Candidates.real("x")), new double[] {0.0},
+                                    () -> crossover.check(new DoubleChromosome(List.of(Candidates.real("x")),
+                                                                               new double[] {0.0},
                                                                                new double[] {1.0})));
         }
 
@@ -542,6 +561,64 @@ public class ModelOperatorsTest {
                     Assertions.assertTrue(0 <= weight && weight <= 5, "weight " + weight);
                 }
             }
+        }
+
+        @Test
+        public void aDrawEqualToTheGeneProbabilityChangesARealInPolynomialMutationOnly() {
+            // given: a model with reals, and draws that equal the gene probability 0.5 for every value
+            final ModelGenes polynomialGenes = genes(chromosome, models).stream()
+                                                                        .filter(genes -> !realsOf(genes).isEmpty())
+                                                                        .findFirst()
+                                                                        .orElseThrow();
+            final ModelGenes gaussianGenes = polynomialGenes.copy();
+            final List<Object> before = realsOf(polynomialGenes);
+            final PolynomialMutation polynomial = new PolynomialMutation(1.0, 0.5, 20.0);
+            final GaussianMutation gaussian = new GaussianMutation(1.0, 0.5, 0.1);
+            // polynomial mutation draws a value u of 0.25 after each draw of 0.5, which moves the value down
+            final RandomGenerator polynomialDraws = doublesInTurn(0.5, 0.25);
+            final RandomGenerator gaussianDraws = doublesInTurn(0.5);
+
+            // when
+            polynomial.mutate(polynomialGenes, 0.5, polynomialDraws);
+            gaussian.mutate(gaussianGenes, 0.5, gaussianDraws);
+
+            // then
+            final List<Object> afterPolynomial = realsOf(polynomialGenes);
+            final List<Object> afterGaussian = realsOf(gaussianGenes);
+            Assertions.assertNotEquals(before, afterPolynomial);
+            Assertions.assertEquals(before, afterGaussian);
+        }
+
+        /**
+         * @return Random numbers whose {@code nextDouble()} gives the values in turn.
+         */
+        private static RandomGenerator doublesInTurn(final double... values) {
+            return new RandomGenerator() {
+                private int next;
+
+                @Override
+                public double nextDouble() {
+                    final double value = values[next % values.length];
+                    ++next;
+
+                    return value;
+                }
+
+                @Override
+                public long nextLong() {
+                    throw new UnsupportedOperationException("only nextDouble() is drawn");
+                }
+            };
+        }
+
+        /**
+         * @return The values of the cardinal reals of the model, in slot order.
+         */
+        private static List<Object> realsOf(final ModelGenes genes) {
+            return genes.slots(slot -> "value".equals(slot.attribute().getName()))
+                        .stream()
+                        .map(Slot::get)
+                        .toList();
         }
 
         @Test
@@ -754,7 +831,7 @@ public class ModelOperatorsTest {
             new SubtreeMutation(1.0, NodeSelection.UNIFORM, new BuildSettings(new TreeMethod.Full(3), 20, null))
                     .mutate(genes, 1.0, ModelSpace.random(16));
             final List<EObject> decoded = new ArrayList<>();
-            final var target = space.space().newEObject();
+            final TypedEObject target = space.space().newEObject();
             chromosome.decode(genes, target);
             decoded.add((EObject) target.eGet(space.model()));
 
@@ -774,7 +851,8 @@ public class ModelOperatorsTest {
             long trials = 0;
             for(final EObject model : models) {
                 final List<EObject> nodes = ModelTrees.objects(model);
-                final boolean hasBoth = nodes.stream().anyMatch(ModelTrees::isInner) && nodes.stream().anyMatch(node -> !ModelTrees.isInner(node));
+                final boolean hasBoth = nodes.stream().anyMatch(ModelTrees::isInner)
+                                        && nodes.stream().anyMatch(node -> !ModelTrees.isInner(node));
                 if(!hasBoth) {
                     continue;
                 }
@@ -1151,13 +1229,14 @@ public class ModelOperatorsTest {
         @Test
         public void randomResetAppliesToTheMarkedAttribute() {
             // then
-            Assertions.assertDoesNotThrow(() -> new RandomResetMutation(1.0, Double.NaN).check(chromosome));
+            Assertions.assertDoesNotThrow(() -> new RandomResetMutation(1.0, Double.NaN, true, DependentValues.REDRAW)
+                    .check(chromosome));
         }
 
         @Test
         public void randomResetRedrawsTheNamesFromTheInputs() {
             // given
-            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0);
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0, true, DependentValues.REDRAW);
             final RandomGenerator random = ModelSpace.random(22);
 
             // when / then
@@ -1186,7 +1265,7 @@ public class ModelOperatorsTest {
         @Test
         public void randomResetWithoutTheSameValueChangesEveryName() {
             // given
-            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0, false);
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, 1.0, false, DependentValues.REDRAW);
             final RandomGenerator random = ModelSpace.random(23);
 
             // when / then

@@ -42,7 +42,8 @@ public class BitFlipMutation extends AbstractMutation {
     @Override
     public void mutate(final Genes genes, final double geneProbability, final RandomGenerator random) {
         if(genes instanceof ModelGenes models) {
-            mutateModel(models, geneProbability, random, (slot, context, randomness) -> slot.set(!((Boolean) slot.get())));
+            mutateModel(models, geneProbability, random,
+                        (slot, context, randomness) -> slot.set(!((Boolean) slot.get())));
             return;
         }
 

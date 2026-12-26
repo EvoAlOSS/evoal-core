@@ -22,6 +22,7 @@ public final class Statistics {
         final double sigma = Math.sqrt(trials * p * (1.0 - p));
 
         Assertions.assertTrue(Math.abs(observed - expected) <= 4.0 * sigma,
-                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- " + 4.0 * sigma);
+                              what + ": observed " + observed + " of " + trials + ", expected " + expected + " +- "
+                              + 4.0 * sigma);
     }
 }

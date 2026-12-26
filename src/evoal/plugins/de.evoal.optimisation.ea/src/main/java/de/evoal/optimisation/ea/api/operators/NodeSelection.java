@@ -49,6 +49,8 @@ public record NodeSelection(OptionalDouble internalNodeProbability) {
 
     @Override
     public String toString() {
-        return internalNodeProbability.isEmpty() ? "uniform" : "internal-node-probability " + internalNodeProbability.getAsDouble();
+        return internalNodeProbability.isEmpty()
+               ? "uniform"
+               : "internal-node-probability " + internalNodeProbability.getAsDouble();
     }
 }

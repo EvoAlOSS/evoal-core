@@ -46,32 +46,14 @@ public class RandomResetMutation extends AbstractMutation {
     /**
      * Whether a mutated gene may get the value it already has.
      */
-    private boolean allowSameValue = true;
+    private boolean allowSameValue;
 
     /**
      * What happens to the numbers whose boundaries follow a changed reference.
      */
-    private DependentValues dependentValues = DependentValues.REDRAW;
+    private DependentValues dependentValues;
 
     public RandomResetMutation() {
-    }
-
-    /**
-     * @param probability The probability that the mutation is applied to a child.
-     * @param geneProbability The probability that a gene is changed, {@code NaN} for 1 / n.
-     */
-    public RandomResetMutation(final double probability, final double geneProbability) {
-        super(probability, geneProbability);
-    }
-
-    /**
-     * @param probability The probability that the mutation is applied to a child.
-     * @param geneProbability The probability that a gene is changed, {@code NaN} for 1 / n.
-     * @param allowSameValue Whether a mutated gene may get the value it already has.
-     */
-    public RandomResetMutation(final double probability, final double geneProbability, final boolean allowSameValue) {
-        super(probability, geneProbability);
-        this.allowSameValue = allowSameValue;
     }
 
     /**
@@ -82,7 +64,8 @@ public class RandomResetMutation extends AbstractMutation {
      */
     public RandomResetMutation(final double probability, final double geneProbability, final boolean allowSameValue,
                                final DependentValues dependentValues) {
-        this(probability, geneProbability, allowSameValue);
+        super(probability, geneProbability);
+        this.allowSameValue = allowSameValue;
         this.dependentValues = dependentValues;
     }
 

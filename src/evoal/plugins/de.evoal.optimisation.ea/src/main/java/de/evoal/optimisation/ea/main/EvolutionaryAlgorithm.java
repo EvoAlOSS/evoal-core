@@ -37,7 +37,6 @@ import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
-import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genotype;
 import de.evoal.optimisation.ea.api.replacement.ReplacementStrategy;
 import de.evoal.optimisation.ea.api.selection.CandidateOrder;
@@ -47,6 +46,7 @@ import de.evoal.optimisation.ea.api.selection.SelectionMethod;
 import de.evoal.optimisation.ea.main.comparator.CrowdedComparator;
 import de.evoal.optimisation.ea.main.genotype.GenotypeFactory;
 import de.evoal.optimisation.ea.main.genotype.GenotypeFactory.ConfiguredChromosome;
+import de.evoal.optimisation.ea.main.genotype.GenotypeFactory.ConfiguredGenotype;
 import de.evoal.optimisation.ea.main.selection.Nsga2Selection;
 import de.evoal.optimisation.ea.main.selection.StochasticRankingSelection;
 import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
@@ -90,10 +90,17 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     private BoundaryHandling boundaryHandling;
 
     /**
+     * Whether the comparator is {@code 'crowded-comparator'} (NSGA-II).
+     */
+    private boolean crowded;
+
+    /**
      * Evaluates the candidates.
      */
     @Inject
     private Evaluator evaluator;
+
+    private Genotype genotype;
 
     @Inject
     private GenotypeFactory genotypes;
@@ -105,9 +112,20 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     private InitialCandidatesProvider initialisation;
 
     /**
+     * The correlations of the DDL. Their properties are defined if there are any.
+     */
+    @Inject
+    private LinkageStatistics linkageStatistics;
+
+    /**
      * The number of children per generation (lambda).
      */
     private int offspring;
+
+    /**
+     * The order in which the selections compare candidates.
+     */
+    private CandidateOrder order;
 
     private SelectionMethod parentSelection;
 
@@ -116,19 +134,10 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
      */
     private String parentSelectionStream;
 
-    /**
-     * The correlations of the DDL. Their properties are defined if there are any.
-     */
-    @Inject
-    private LinkageStatistics linkageStatistics;
-
-    @Inject
-    private StochasticRankingStatistics stochasticRankingStatistics;
+    private OperatorPlan plan;
 
     @Inject
     private ProblemCorrelations problemCorrelations;
-
-    private OperatorPlan plan;
 
     @Inject
     private RandomService randomService;
@@ -148,43 +157,35 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
      */
     private int size;
 
-    private Genotype genotype;
+    @Inject
+    private StochasticRankingStatistics stochasticRankingStatistics;
 
     /**
-     * Whether the comparator is {@code 'crowded-comparator'} (NSGA-II).
+     * Checks that the parent selection can choose the 2 * ceil(lambda / 2) parents from the
+     *   mu candidates of the population, i.e. a selection without replacement does not need
+     *   more parents than there are candidates.
+     *
+     * @param parentSelection The parent selection.
+     * @param size The size of the population, mu.
+     * @param offspring The number of offspring, lambda.
+     * @throws InitializationException if the selection cannot choose enough parents.
      */
-    private boolean crowded;
-
-    /**
-     * The order in which the selections compare candidates.
-     */
-    private CandidateOrder order;
-
-    private static final String PLUS = "plus-replacement";
-
-    private static final String COMMA = "comma-replacement";
-
-    /**
-     * @return {@code true}: the members of the population are carried over and evaluated once
-     *   more at the start of every generation with the strategy {@code 're-evaluation'}.
-     */
-    @Override
-    protected boolean supportsReEvaluation() {
-        return true;
+    static void checkParentCount(final SelectionMethod parentSelection, final int size, final int offspring)
+            throws InitializationException {
+        final int parents = 2 * ((offspring + 1) / 2);
+        final int maximum = parentSelection.maximumCount(size);
+        if(parents > maximum) {
+            throw new InitializationException("The 'parent-selection' '" + parentSelection.name()
+                                              + "' can choose at most "
+                                              + maximum + " of the " + size + " candidates, but " + offspring
+                                              + " offspring need " + parents + " parents; use a selection with "
+                                              + "replacement, e.g. 'tournament-selection', or fewer offspring.");
+        }
     }
 
     @Override
     protected Set<CheckPoint> checkPoints() {
         return Set.of(CheckPoint.NEW_CANDIDATES, CheckPoint.POPULATION);
-    }
-
-    /**
-     * @return {@code true}: a child can be varied again for the check reaction
-     *   {@code resample}.
-     */
-    @Override
-    protected boolean resamples() {
-        return true;
     }
 
     @Override
@@ -196,13 +197,11 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
         boundaryHandling = BoundaryHandling.of(handling.getName());
 
         final EObject genotypeConfiguration = helper.lookup(configuration, "genotype");
-        final List<ConfiguredChromosome> chromosomes = genotypes.create(genotypeConfiguration, boundaryHandling);
-        final List<Chromosome> configured = chromosomes.stream()
-                                                       .map(ConfiguredChromosome::chromosome)
-                                                       .toList();
-        genotype = new Genotype(configured, genotypes.searchSpace());
+        final ConfiguredGenotype configured = genotypes.create(genotypeConfiguration, boundaryHandling);
+        genotype = configured.genotype();
         log.info("Genotype: {}.", genotype);
 
+        final List<ConfiguredChromosome> chromosomes = configured.chromosomes();
         plan = OperatorPlan.create(chromosomes, helper);
 
         final EObject parentSelectionConfiguration = helper.lookup(configuration, "parent-selection");
@@ -215,7 +214,6 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
 
         final EObject comparator = helper.lookup(configuration, "comparator");
         crowded = CrowdedComparator.TYPE.equals(DynamicEClassProvider.dlTypeOf(comparator));
-        checkNsga2(parentSelection, replacement, crowded);
         checkParentCount(parentSelection, size, offspring);
         order = crowded ? new CrowdedOrder() : CandidateOrder.BY_VALUE;
 
@@ -238,6 +236,18 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
                                     + "the first.");
             stochasticRankingStatistics.define(recorder);
         }
+    }
+
+    /**
+     * @return The constraint group of the constrained domination of {@code 'nsga2-selection'},
+     *   {@code null} without NSGA-II or without a group.
+     */
+    private String constraintGroup() {
+        if(replacement.selection() instanceof Nsga2Selection nsga2) {
+            return nsga2.group().orElse(null);
+        }
+
+        return null;
     }
 
     /**
@@ -279,78 +289,21 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
     }
 
     /**
-     * Checks that the parent selection can choose the 2 * ceil(lambda / 2) parents from the
-     *   mu candidates of the population, i.e. a selection without replacement does not need
-     *   more parents than there are candidates.
-     *
-     * @param parentSelection The parent selection.
-     * @param size The size of the population, mu.
-     * @param offspring The number of offspring, lambda.
-     * @throws InitializationException if the selection cannot choose enough parents.
+     * @return {@code true}: a child can be varied again for the check reaction
+     *   {@code resample}.
      */
-    static void checkParentCount(final SelectionMethod parentSelection, final int size, final int offspring)
-            throws InitializationException {
-        final int parents = 2 * ((offspring + 1) / 2);
-        final int maximum = parentSelection.maximumCount(size);
-        if(parents > maximum) {
-            throw new InitializationException("The 'parent-selection' '" + parentSelection.name() + "' can choose at most "
-                                              + maximum + " of the " + size + " candidates, but " + offspring
-                                              + " offspring need " + parents + " parents; use a selection with "
-                                              + "replacement, e.g. 'tournament-selection', or fewer offspring.");
-        }
+    @Override
+    protected boolean resamples() {
+        return true;
     }
 
     /**
-     * Checks the parts of NSGA-II: {@code 'crowded-comparator'} and {@code 'nsga2-selection'}
-     *   only together, the selection only directly in {@code 'plus-replacement'} or
-     *   {@code 'comma-replacement'} (so that every member of the next population has a front).
-     *   That the fitness has at least two components is checked when the run builds its
-     *   fitness pipeline ({@code @RequiresFitnessComponents} of {@code 'nsga2-selection'}).
-     *
-     * @param parentSelection The parent selection.
-     * @param replacement The replacement.
-     * @param crowded Whether the comparator is {@code 'crowded-comparator'}.
-     * @throws InitializationException if a check fails.
+     * @return {@code true}: the members of the population are carried over and evaluated once
+     *   more at the start of every generation with the strategy {@code 're-evaluation'}.
      */
-    static void checkNsga2(final SelectionMethod parentSelection, final ReplacementStrategy replacement,
-                           final boolean crowded) throws InitializationException {
-        if(parentSelection.sortsIntoFronts()) {
-            throw new InitializationException("'nsga2-selection' is a survivor selection; use it as the selection of the "
-                                              + "replacement, not as 'parent-selection'.");
-        }
-
-        final SelectionMethod survivors = replacement.selection();
-        if(!survivors.sortsIntoFronts()) {
-            if(crowded) {
-                throw new InitializationException("'crowded-comparator' needs 'nsga2-selection' as the selection of the "
-                                                  + "replacement, which computes the fronts and crowding distances.");
-            }
-            return;
-        }
-
-        if(!(survivors instanceof Nsga2Selection)) {
-            throw new InitializationException("'nsga2-selection' cannot be nested in '" + survivors.name()
-                                              + "'; use it directly as the selection of the replacement.");
-        }
-        if(!PLUS.equals(replacement.name()) && !COMMA.equals(replacement.name())) {
-            throw new InitializationException("'nsga2-selection' needs '" + PLUS + "' or '" + COMMA + "', not '"
-                                              + replacement.name() + "': every member of the next population needs a front.");
-        }
-        if(!crowded) {
-            throw new InitializationException("'nsga2-selection' needs 'crowded-comparator' as 'comparator'.");
-        }
-    }
-
-    /**
-     * @return The constraint group of the constrained domination of {@code 'nsga2-selection'},
-     *   {@code null} without NSGA-II or without a group.
-     */
-    private String constraintGroup() {
-        if(replacement.selection() instanceof Nsga2Selection nsga2) {
-            return nsga2.group().orElse(null);
-        }
-
-        return null;
+    @Override
+    protected boolean supportsReEvaluation() {
+        return true;
     }
 
     @Override

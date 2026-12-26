@@ -80,11 +80,15 @@ public class StochasticRankingStatistics implements MetricContributor {
         recording = true;
         reset();
 
-        recorder.define(metric(SWEEPS, "Number of sweeps of the stochastic rankings in the iteration until they stopped."));
-        recorder.define(metric(FITNESS_COMPARISONS, "Number of comparisons of the stochastic rankings in the iteration "
-                                                    + "between neighbours, at least one of them infeasible, that the fitness decided."));
-        recorder.define(metric(PENALTY_COMPARISONS, "Number of comparisons of the stochastic rankings in the iteration "
-                                                    + "between neighbours, at least one of them infeasible, that the penalty decided."));
+        final String comparisons = "Number of comparisons of the stochastic rankings in the iteration between "
+                                   + "neighbours, at least one of them infeasible, that the ";
+        final MetricDefinition sweeps = metric(SWEEPS, "Number of sweeps of the stochastic rankings in the iteration "
+                                                       + "until they stopped.");
+        final MetricDefinition fitnessComparisons = metric(FITNESS_COMPARISONS, comparisons + "fitness decided.");
+        final MetricDefinition penaltyComparisons = metric(PENALTY_COMPARISONS, comparisons + "penalty decided.");
+        recorder.define(sweeps);
+        recorder.define(fitnessComparisons);
+        recorder.define(penaltyComparisons);
     }
 
     private static MetricDefinition metric(final String name, final String description) {

@@ -27,7 +27,7 @@ public class LineCrossover extends AbstractRecombination {
     /**
      * How far a child may lie beyond its parents, relative to their distance (d).
      */
-    private double extension = 0.25;
+    private double extension;
 
     public LineCrossover() {
     }

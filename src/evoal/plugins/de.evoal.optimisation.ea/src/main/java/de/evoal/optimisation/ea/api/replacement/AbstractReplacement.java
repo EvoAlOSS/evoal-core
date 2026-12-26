@@ -36,7 +36,8 @@ public abstract class AbstractReplacement implements ReplacementStrategy {
 
     @Override
     public ReplacementStrategy init(final EObject configuration) {
-        selection = BeanFactory.createComponent(SelectionMethod.class, helper.<EObject>lookup(configuration, "selection"));
+        final EObject selectionConfiguration = helper.lookup(configuration, "selection");
+        selection = BeanFactory.createComponent(SelectionMethod.class, selectionConfiguration);
         return this;
     }
 

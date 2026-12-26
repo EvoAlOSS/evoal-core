@@ -18,14 +18,6 @@ public interface SelectionMethod extends EvoalComponent<SelectionMethod> {
     String name();
 
     /**
-     * @return Whether the selection sorts the candidates into non-dominated fronts
-     *   ({@code 'nsga2-selection'}). Includes nested selections.
-     */
-    default boolean sortsIntoFronts() {
-        return false;
-    }
-
-    /**
      * @return Whether the selection ranks the candidates stochastically
      *   ({@code 'stochastic-ranking-selection'}). Includes nested selections.
      */

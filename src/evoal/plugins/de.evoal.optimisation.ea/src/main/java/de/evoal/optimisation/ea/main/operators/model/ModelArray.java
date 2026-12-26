@@ -3,6 +3,7 @@ package de.evoal.optimisation.ea.main.operators.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -37,7 +38,7 @@ record ModelArray(EObject object, EStructuralFeature feature) {
      * @return The elements. Changes change the model.
      */
     @SuppressWarnings("unchecked")
-    List<Object> elements() {
-        return (List<Object>) object.eGet(feature);
+    EList<Object> elements() {
+        return (EList<Object>) object.eGet(feature);
     }
 }

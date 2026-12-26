@@ -34,8 +34,10 @@ public class CorrelationTransferTest {
     private final Space space = Candidates.space(x, y, n, u, k);
 
     private static EAttribute bounded(final EAttribute feature, final double lower, final double upper) {
-        FeatureBoundaries.annotate(feature, new BoundaryExtractor.Extracted(Optional.of(new BoundaryExtractor.Bound(lower, true)),
-                                                                            Optional.of(new BoundaryExtractor.Bound(upper, true))));
+        final Optional<BoundaryExtractor.Bound> lowerBound = Optional.of(new BoundaryExtractor.Bound(lower, true));
+        final Optional<BoundaryExtractor.Bound> upperBound = Optional.of(new BoundaryExtractor.Bound(upper, true));
+        FeatureBoundaries.annotate(feature, new BoundaryExtractor.Extracted(lowerBound, upperBound));
+
         return feature;
     }
 
@@ -50,7 +52,8 @@ public class CorrelationTransferTest {
         return point;
     }
 
-    private static Correlation linear(final int number, final EAttribute first, final EAttribute second, final double rho) {
+    private static Correlation linear(final int number, final EAttribute first, final EAttribute second,
+                                      final double rho) {
         return new Correlation(number, first, second, rho, null, null, CorrelationKind.LINEAR);
     }
 
@@ -206,7 +209,8 @@ public class CorrelationTransferTest {
             Assertions.assertEquals(2, after.eGet(n));
 
             final TypedEObject atTheBound = point(0.5, 5.0, 4);
-            final List<String> propagated = transfer(0.0, linear(1, x, n, 1.0)).propagate(point(0.0, 5.0, 4), atTheBound, 1);
+            final CorrelationTransfer transfer = transfer(0.0, linear(1, x, n, 1.0));
+            final List<String> propagated = transfer.propagate(point(0.0, 5.0, 4), atTheBound, 1);
             Assertions.assertEquals(4, atTheBound.eGet(n));
             Assertions.assertEquals(List.of(), propagated);
         }
@@ -220,8 +224,8 @@ public class CorrelationTransferTest {
 
         @Test
         public void nominalPairsAndPairsWithAnUnboundedRealFeatureAreSkipped() {
-            final CorrelationTransfer transfer = transfer(0.0, new Correlation(1, x, y, 1.0, null, null, CorrelationKind.NOMINAL),
-                                                          linear(2, x, u, 1.0), linear(3, x, k, 1.0));
+            final Correlation nominal = new Correlation(1, x, y, 1.0, null, null, CorrelationKind.NOMINAL);
+            final CorrelationTransfer transfer = transfer(0.0, nominal, linear(2, x, u, 1.0), linear(3, x, k, 1.0));
 
             // the unbounded integer k uses the range of its type
             Assertions.assertEquals(List.of(3), transfer.correlations().stream().map(Correlation::number).toList());
@@ -261,8 +265,9 @@ public class CorrelationTransferTest {
         public void everyFeatureChangesAtMostOnceAndTheFirstCorrelationWins() {
             // given: y changed by the mutation as well, n is correlated with x (first) and y
             final TypedEObject both = point(0.5, 7.5, 1);
-            final List<String> propagated = transfer(0.0, linear(1, x, y, 1.0), linear(2, x, n, -1.0), linear(3, y, n, 1.0))
-                    .propagate(before, both, 2);
+            final CorrelationTransfer transfer = transfer(0.0, linear(1, x, y, 1.0), linear(2, x, n, -1.0),
+                                                          linear(3, y, n, 1.0));
+            final List<String> propagated = transfer.propagate(before, both, 2);
 
             // then: y is primary and stays, n takes -1 of x
             Assertions.assertEquals(7.5, both.eGet(y));

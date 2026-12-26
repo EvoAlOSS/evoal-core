@@ -18,7 +18,7 @@ public abstract class AbstractRecombination implements RecombinationOperator {
     /**
      * The probability that the recombination is applied to a pair.
      */
-    private double probability = 1.0;
+    private double probability;
 
     /**
      * Creates a recombination that is configured by {@link #init(EObject)}.
@@ -36,7 +36,8 @@ public abstract class AbstractRecombination implements RecombinationOperator {
     /**
      * Reads the attributes of the recombination type.
      */
-    protected void configure(final EObject configuration, final AttributeEvaluator attributes) throws InitializationException {
+    protected void configure(final EObject configuration, final AttributeEvaluator attributes)
+            throws InitializationException {
     }
 
     @Override

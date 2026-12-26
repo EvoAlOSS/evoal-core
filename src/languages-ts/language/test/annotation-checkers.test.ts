@@ -324,6 +324,159 @@ describe('given a path with a position that finds no value', () => {
     });
 });
 
+describe("given 'crowded-comparator' outside an evolutionary algorithm (de.evoal.optimisation.ea.optimisation)", () => {
+    /** The error of a crowded comparator without 'nsga2-selection' in the replacement of an evolutionary algorithm. */
+    const WITHOUT_SELECTION = "error: 'crowded-comparator' requires path "
+                              + "\"..[evolutionary-algorithm]/replacement/selection[nsga2-selection]\"";
+
+    /**
+     * @returns The errors of an algorithm of another type with the comparator, each up to the end of the path.
+     */
+    async function otherAlgorithmErrors(comparator: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'other.dl': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                module 'other' {
+                    type 'other-algorithm' extends algorithm {}
+                }`,
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'search' {
+                    data:
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'x';
+                        quotient real data 'f';
+                        quotient real data 'g';
+                }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+                import "definitions" from 'other';
+                import "data" from 'search';
+                module 'test' {
+                    specify problem 'p' {
+                        search for data 'x'
+                        map with 'unknown-function' {}
+                        and minimise data 'f', minimise data 'g'
+                    }
+                    configure 'other-algorithm' for 'p' {
+                        'comparator' := ${comparator};
+                        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                        'initialisation' := 'random-population' {};
+                        'optimisation-function' := 'problem-function' {};
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'))
+                          .map(error => error.split(' to select something')[0]);
+    }
+
+    test("another algorithm with 'numeric-comparator' is accepted", async () => {
+        // when
+        const errors = await otherAlgorithmErrors("'numeric-comparator' {}");
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test("another algorithm with 'crowded-comparator' is rejected", async () => {
+        // when
+        const errors = await otherAlgorithmErrors("'crowded-comparator' {}");
+
+        // then
+        expect(errors).toEqual([WITHOUT_SELECTION]);
+    });
+});
+
+describe("given the @Excludes of the structural mutations (de.evoal.optimisation.ea.optimisation)", () => {
+    /** The tree method of the mutations that build trees. */
+    const METHOD = "method := grow { 'maximum-depth' := 3; };";
+
+    /**
+     * @returns The errors of an evolutionary algorithm whose model chromosome has the mutation, each up to what the
+     *   path selects.
+     */
+    async function mutationErrors(mutation: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'models.dl': "module 'models' { type 'tree' {} }",
+            'search.ddl': `
+                import "definitions" from 'models';
+                module 'search' {
+                    data:
+                        data 'tree' of instance 'tree';
+                        quotient real data 'y';
+                }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+                import "data" from 'search';
+                module 'test' {
+                    specify problem 'p' {
+                        search for data 'tree'
+                        map with 'unknown-function' {}
+                        and minimise data 'y'
+                    }
+                    configure 'evolutionary-algorithm' for 'p' {
+                        'size-of-population' := 4;
+                        'number-of-offspring' := 4;
+                        'parent-selection' := 'tournament-selection' { size := 2; };
+                        genotype := genotype {
+                            chromosomes := [
+                                'model-chromosome' {
+                                    features := [data 'tree'];
+                                    recombination := [];
+                                    mutation := [ ${mutation} ];
+                                }
+                            ];
+                        };
+                        replacement := 'plus-replacement' {
+                            selection := 'elite-selection' { count := 4; rest := 'random-selection' {}; };
+                        };
+                        'comparator' := 'numeric-comparator' {};
+                        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                        'initialisation' := 'random-population' {};
+                        'optimisation-function' := 'problem-function' {};
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'))
+                          .map(error => error.split(', but it selects')[0]);
+    }
+
+    test.each([
+        ['subtree-mutation', METHOD],
+        ['array-size-mutation', METHOD],
+        ['array-reorder-mutation', '']
+    ])("'%s' without a 'gene-probability' is accepted", async (type, attributes) => {
+        // when
+        const errors = await mutationErrors(`'${type}' { ${attributes} }`);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test.each([
+        ['subtree-mutation', METHOD],
+        ['array-size-mutation', METHOD],
+        ['array-reorder-mutation', '']
+    ])("'%s' with a 'gene-probability' is rejected", async (type, attributes) => {
+        // when
+        const errors = await mutationErrors(`'${type}' { ${attributes} 'gene-probability' := 0.5; }`);
+
+        // then
+        expect(errors).toEqual([`error: '${type}' excludes path "gene-probability"`]);
+    });
+});
+
 describe("given the @Requires of the correlation-aware operators (de.evoal.optimisation.ea.optimisation)", () => {
     /**
      * @returns The errors of an evolutionary algorithm whose only chromosome is of the type, with the features, a
@@ -419,6 +572,248 @@ describe("given the @Requires of the correlation-aware operators (de.evoal.optim
             "error: 'correlation-aware-mutation'",
             "error: 'correlation-aware-mutation'"
         ]);
+    });
+});
+
+describe("given the @Requires of NSGA-II (de.evoal.optimisation.ea.optimisation)", () => {
+    /** The NSGA-II selection of a plus or comma replacement. */
+    const NSGA2 = "'nsga2-selection' {}";
+
+    /** A binary tournament. */
+    const TOURNAMENT = "'tournament-selection' { size := 2; }";
+
+    /** The crowded comparator. */
+    const CROWDED = "'crowded-comparator' {}";
+
+    /** The error of a selection that is not directly in a plus or comma replacement. */
+    const NOT_IN_REPLACEMENT = "error: 'nsga2-selection' requires path "
+                               + "\"..[plus-replacement] | ..[comma-replacement]\"";
+
+    /** The error of a selection without the crowded comparator of the algorithm. */
+    const WITHOUT_COMPARATOR = "error: 'nsga2-selection' requires path "
+                               + "\"../..[evolutionary-algorithm]/comparator[crowded-comparator]\"";
+
+    /** The error of a crowded comparator without 'nsga2-selection' in the replacement. */
+    const WITHOUT_SELECTION = "error: 'crowded-comparator' requires path "
+                              + "\"..[evolutionary-algorithm]/replacement/selection[nsga2-selection]\"";
+
+    /**
+     * @returns The errors of an evolutionary algorithm with the parent selection, the replacement and the comparator,
+     *   each up to the end of the path.
+     */
+    async function algorithmErrors(parentSelection: string, replacement: string,
+                                   comparator: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'search' {
+                    data:
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'x';
+                        quotient real data 'f';
+                        quotient real data 'g';
+                }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+                import "data" from 'search';
+                module 'test' {
+                    specify problem 'p' {
+                        search for data 'x'
+                        map with 'unknown-function' {}
+                        and minimise data 'f', minimise data 'g'
+                    }
+                    configure 'evolutionary-algorithm' for 'p' {
+                        'size-of-population' := 4;
+                        'number-of-offspring' := 4;
+                        'parent-selection' := ${parentSelection};
+                        genotype := genotype {
+                            chromosomes := [
+                                'double-chromosome' {
+                                    features := [data 'x'];
+                                    recombination := [ 'sbx-crossover' { probability := 0.9; } ];
+                                    mutation := [ 'polynomial-mutation' {} ];
+                                }
+                            ];
+                        };
+                        replacement := ${replacement};
+                        'comparator' := ${comparator};
+                        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                        'initialisation' := 'random-population' {};
+                        'optimisation-function' := 'problem-function' {};
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'))
+                          .map(error => error.substring(0, error.indexOf(' to select something')));
+    }
+
+    test.each([
+        ['plus-replacement'],
+        ['comma-replacement']
+    ])("NSGA-II with the crowded comparator and 'nsga2-selection' in a '%s' is accepted", async replacement => {
+        // when
+        const errors = await algorithmErrors(TOURNAMENT, `'${replacement}' { selection := ${NSGA2}; }`, CROWDED);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test("the crowded comparator without 'nsga2-selection' is rejected", async () => {
+        // when
+        const errors = await algorithmErrors(TOURNAMENT, `'plus-replacement' { selection := ${TOURNAMENT}; }`, CROWDED);
+
+        // then
+        expect(errors).toEqual([WITHOUT_SELECTION]);
+    });
+
+    test("'nsga2-selection' without the crowded comparator is rejected", async () => {
+        // when
+        const errors = await algorithmErrors(TOURNAMENT, `'plus-replacement' { selection := ${NSGA2}; }`,
+                                             "'numeric-comparator' {}");
+
+        // then
+        expect(errors).toEqual([WITHOUT_COMPARATOR]);
+    });
+
+    test("'nsga2-selection' as parent selection is rejected", async () => {
+        // when
+        const errors = await algorithmErrors(NSGA2, `'plus-replacement' { selection := ${NSGA2}; }`, CROWDED);
+
+        // then
+        expect(errors).toEqual([NOT_IN_REPLACEMENT, WITHOUT_COMPARATOR]);
+    });
+
+    test("'nsga2-selection' nested in another selection is rejected", async () => {
+        // given
+        const elite = `'elite-selection' { count := 1; rest := ${NSGA2}; }`;
+
+        // when
+        const errors = await algorithmErrors(TOURNAMENT, `'plus-replacement' { selection := ${elite}; }`, CROWDED);
+
+        // then
+        expect(errors).toEqual([NOT_IN_REPLACEMENT, WITHOUT_COMPARATOR, WITHOUT_SELECTION]);
+    });
+
+    test("'nsga2-selection' in the survivor replacement is rejected", async () => {
+        // when
+        const errors = await algorithmErrors(TOURNAMENT, `'survivor-replacement' { selection := ${NSGA2}; }`, CROWDED);
+
+        // then
+        expect(errors).toEqual([NOT_IN_REPLACEMENT]);
+    });
+});
+
+describe("given the chromosomes of 'evolutionary-algorithm' (de.evoal.optimisation.ea.optimisation)", () => {
+    /** The error of a search variable in no chromosome. */
+    const MISSING = "error: 'evolutionary-algorithm' needs an entry in 'chromosomes' of 'genotype' for 'y'.";
+
+    /** The error of a search variable in two chromosomes. */
+    const TWICE = "error: 'evolutionary-algorithm' has more than one entry in 'chromosomes' of 'genotype' for 'x'.";
+
+    /** The error of a feature of a chromosome that is no search variable. */
+    const NOT_SEARCHED = "error: 'evolutionary-algorithm' has an entry in 'chromosomes' of 'genotype' for 'z', "
+                         + "but path \"/algorithm/problem/searchSpace\" does not select it.";
+
+    /**
+     * @returns The errors of an evolutionary algorithm that searches for the data and has a double chromosome with each
+     *   of the lists of features.
+     */
+    async function genotypeErrors(search: string, features: string[]): Promise<string[]> {
+        const chromosomes = features.map(list => `'double-chromosome' { features := [${list}]; recombination := []; `
+                                                 + "mutation := [ 'polynomial-mutation' {} ]; }")
+                                    .join(', ');
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'search' {
+                    data:
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'x';
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'y';
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'z';
+                        quotient real data 'f';
+                }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.optimisation.ea.optimisation';
+                import "data" from 'search';
+                module 'test' {
+                    specify problem 'p' {
+                        search for ${search}
+                        map with 'unknown-function' {}
+                        and minimise data 'f'
+                    }
+                    configure 'evolutionary-algorithm' for 'p' {
+                        'size-of-population' := 4;
+                        'number-of-offspring' := 4;
+                        'parent-selection' := 'tournament-selection' { size := 2; };
+                        genotype := genotype { chromosomes := [ ${chromosomes} ]; };
+                        replacement := 'plus-replacement' {
+                            selection := 'elite-selection' { count := 4; rest := 'random-selection' {}; };
+                        };
+                        'comparator' := 'numeric-comparator' {};
+                        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                        'initialisation' := 'random-population' {};
+                        'optimisation-function' := 'problem-function' {};
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.startsWith('error'));
+    }
+
+    test('every search variable in exactly one chromosome is accepted', async () => {
+        // when
+        const errors = await genotypeErrors("data 'x', data 'y'", ["data 'x'", "data 'y'"]);
+
+        // then
+        expect(errors).toEqual([]);
+    });
+
+    test('a search variable in no chromosome is rejected', async () => {
+        // when
+        const errors = await genotypeErrors("data 'x', data 'y'", ["data 'x'"]);
+
+        // then
+        expect(errors).toEqual([MISSING]);
+    });
+
+    test('a search variable in two chromosomes is rejected', async () => {
+        // when
+        const errors = await genotypeErrors("data 'x', data 'y'", ["data 'x', data 'y'", "data 'x'"]);
+
+        // then
+        expect(errors).toEqual([TWICE]);
+    });
+
+    test('a feature of a chromosome that is no search variable is rejected', async () => {
+        // when
+        const errors = await genotypeErrors("data 'x'", ["data 'x', data 'z'"]);
+
+        // then
+        expect(errors).toEqual([NOT_SEARCHED]);
+    });
+
+    test('a feature twice in one chromosome counts once and is left to the start of the algorithm', async () => {
+        // when
+        const errors = await genotypeErrors("data 'x'", ["data 'x', data 'x'"]);
+
+        // then
+        expect(errors).toEqual([]);
     });
 });
 

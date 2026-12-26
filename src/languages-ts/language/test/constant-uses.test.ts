@@ -517,7 +517,8 @@ describe('given a constant in an optimisation', () => {
     }
 
     /**
-     * @returns An evolutionary algorithm with a chromosome of the type and the mutation.
+     * @returns An evolutionary algorithm with a chromosome of the type and the mutation for the feature, and an integer
+     *   chromosome for 'n'.
      */
     function evolution(chromosome: string, feature: string, mutation: string): string {
         return `'evolutionary-algorithm' for 'p' {
@@ -530,6 +531,11 @@ describe('given a constant in an optimisation', () => {
                         features := [data '${feature}'];
                         recombination := ['uniform-crossover' { probability := 0.9; }];
                         mutation := [${mutation}];
+                    },
+                    'integer-chromosome' {
+                        features := [data 'n'];
+                        recombination := [];
+                        mutation := ['random-reset-mutation' {}];
                     }
                 ];
             };

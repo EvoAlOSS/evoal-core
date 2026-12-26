@@ -56,14 +56,17 @@ public final class StochasticRanking {
     public static Result rank(final double[] fitness, final double[] penalty, final double fitnessProbability,
                               final int maximumSweeps, final RandomGenerator random) {
         if(fitness.length != penalty.length) {
-            throw new IllegalArgumentException("Every candidate needs a fitness and a penalty, but there are " + fitness.length
-                                               + " fitness values and " + penalty.length + " penalties.");
+            throw new IllegalArgumentException("Every candidate needs a fitness and a penalty, but there are "
+                                               + fitness.length + " fitness values and " + penalty.length
+                                               + " penalties.");
         }
         if(!(fitnessProbability >= 0.0 && fitnessProbability <= 1.0)) {
-            throw new IllegalArgumentException("The fitness probability must lie in [0, 1], but is " + fitnessProbability + ".");
+            throw new IllegalArgumentException("The fitness probability must lie in [0, 1], but is "
+                                               + fitnessProbability + ".");
         }
         if(maximumSweeps < 1) {
-            throw new IllegalArgumentException("The number of sweeps must be at least 1, but is " + maximumSweeps + ".");
+            throw new IllegalArgumentException("The number of sweeps must be at least 1, but is " + maximumSweeps
+                                               + ".");
         }
 
         final int count = fitness.length;

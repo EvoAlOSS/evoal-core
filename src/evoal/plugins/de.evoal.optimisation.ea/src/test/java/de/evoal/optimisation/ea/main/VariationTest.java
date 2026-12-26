@@ -33,7 +33,8 @@ public class VariationTest {
     private final EAttribute x = Candidates.real("x");
     private final EAttribute y = Candidates.real("y");
     private final Space space = Candidates.space(x, y);
-    private final Genotype genotype = new Genotype(List.of(new DoubleChromosome(List.of(x, y), new double[] {-1.0, -1.0},
+    private final Genotype genotype = new Genotype(List.of(new DoubleChromosome(List.of(x, y),
+                                                                                new double[] {-1.0, -1.0},
                                                                                 new double[] {1.0, 1.0})),
                                                    space);
 
@@ -47,9 +48,12 @@ public class VariationTest {
     }
 
     private Variation variation(final double crossoverProbability, final double mutationProbability) {
-        final OperatorPlan plan = new OperatorPlan(
-                List.<OperatorUse<RecombinationOperator>>of(new OperatorUse<>(new SinglePointCrossover(crossoverProbability), 0, "test/recombination")),
-                List.<OperatorUse<MutationOperator>>of(new OperatorUse<>(new GaussianMutation(mutationProbability, 1.0, 0.1), 0, "test/mutation")));
+        final SinglePointCrossover crossover = new SinglePointCrossover(crossoverProbability);
+        final GaussianMutation mutation = new GaussianMutation(mutationProbability, 1.0, 0.1);
+        final OperatorUse<RecombinationOperator> recombinationUse =
+                new OperatorUse<>(crossover, 0, "test/recombination");
+        final OperatorUse<MutationOperator> mutationUse = new OperatorUse<>(mutation, 0, "test/mutation");
+        final OperatorPlan plan = new OperatorPlan(List.of(recombinationUse), List.of(mutationUse));
 
         return new Variation(genotype, plan, BoundaryHandling.STICK, RandomService.withSeed(3));
     }
@@ -108,7 +112,8 @@ public class VariationTest {
         // then
         Assertions.assertEquals(Lineage.Kind.MUTATION, candidate.lineage().kind());
         Assertions.assertEquals(List.of(first), candidate.lineage().predecessors());
-        Assertions.assertEquals(List.of("gaussian-mutation"), candidate.lineage().properties().get(Variation.OPERATORS));
+        Assertions.assertEquals(List.of("gaussian-mutation"),
+                                candidate.lineage().properties().get(Variation.OPERATORS));
         Assertions.assertEquals(List.of("x", "y"), candidate.lineage().properties().get(Variation.CHANGED_FEATURES));
     }
 

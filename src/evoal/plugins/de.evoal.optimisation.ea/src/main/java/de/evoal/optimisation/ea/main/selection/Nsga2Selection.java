@@ -63,6 +63,10 @@ public class Nsga2Selection implements SelectionMethod {
         this.group = group;
     }
 
+    private static double crowdingDistance(final Candidate candidate) {
+        return ((Number) candidate.properties().get(CrowdedOrder.CROWDING_DISTANCE)).doubleValue();
+    }
+
     /**
      * @return The constraint group of the constrained domination, if one is configured.
      */
@@ -70,24 +74,26 @@ public class Nsga2Selection implements SelectionMethod {
         return Optional.ofNullable(group);
     }
 
-    @Override
-    public Nsga2Selection init(final EObject configuration) {
+    /**
+     * Reads the constraint group of a configuration of the selection, also for
+     *   {@code 'crowded-comparator'}, which compares by the same domination.
+     *
+     * @param configuration The configuration of the selection.
+     * @param helper Reads the attribute.
+     * @return The constraint group of the constrained domination, {@code null} if none is set.
+     */
+    public static String groupOf(final EObject configuration, final AttributeHelper helper) {
         final EStructuralFeature groupFeature = configuration.eClass().getEStructuralFeature("group");
         final boolean hasGroup = groupFeature != null && configuration.eIsSet(groupFeature);
 
-        group = hasGroup ? helper.lookup(configuration, "group") : null;
+        return hasGroup ? helper.lookup(configuration, "group") : null;
+    }
+
+    @Override
+    public Nsga2Selection init(final EObject configuration) {
+        group = groupOf(configuration, helper);
 
         return this;
-    }
-
-    @Override
-    public String name() {
-        return "nsga2-selection";
-    }
-
-    @Override
-    public boolean sortsIntoFronts() {
-        return true;
     }
 
     /**
@@ -98,6 +104,11 @@ public class Nsga2Selection implements SelectionMethod {
         return candidates;
     }
 
+    @Override
+    public String name() {
+        return "nsga2-selection";
+    }
+
     /**
      * @throws IllegalArgumentException if more candidates are to be selected than there are.
      */
@@ -105,8 +116,8 @@ public class Nsga2Selection implements SelectionMethod {
     public List<Candidate> select(final List<Candidate> candidates, final int count, final CandidateOrder order,
                                   final RandomGenerator random) {
         if(count > candidates.size()) {
-            throw new IllegalArgumentException("'nsga2-selection' selects without replacement and cannot select " + count
-                                               + " of " + candidates.size() + " candidates.");
+            throw new IllegalArgumentException("'nsga2-selection' selects without replacement and cannot select "
+                                               + count + " of " + candidates.size() + " candidates.");
         }
 
         final List<List<Integer>> fronts = CrowdedOrder.assign(candidates, group);
@@ -132,9 +143,5 @@ public class Nsga2Selection implements SelectionMethod {
         }
 
         return selected;
-    }
-
-    private static double crowdingDistance(final Candidate candidate) {
-        return ((Number) candidate.properties().get(CrowdedOrder.CROWDING_DISTANCE)).doubleValue();
     }
 }

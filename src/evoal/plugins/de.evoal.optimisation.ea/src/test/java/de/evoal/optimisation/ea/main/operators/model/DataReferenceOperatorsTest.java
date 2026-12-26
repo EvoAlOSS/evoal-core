@@ -90,7 +90,8 @@ public class DataReferenceOperatorsTest {
             final ModelChromosome chromosome = space.chromosome(handling);
             final List<MutationOperator> mutations =
                     List.of(new GaussianMutation(1.0, 1.0, 0.5), new PolynomialMutation(1.0, 1.0, 2.0),
-                            new CreepMutation(1.0, 1.0, 20), new RandomResetMutation(1.0, 0.5),
+                            new CreepMutation(1.0, 1.0, 20),
+                            new RandomResetMutation(1.0, 0.5, true, DependentValues.REDRAW),
                             new RandomResetMutation(1.0, 0.5, false, DependentValues.RESCALE),
                             new RandomResetMutation(1.0, 0.5, true, DependentValues.BOUNDARY_HANDLING));
 
@@ -261,7 +262,8 @@ public class DataReferenceOperatorsTest {
         @Test
         public void randomResetAppliesAndChangesIt() {
             // given
-            final RandomResetMutation mutation = new RandomResetMutation(1.0, Double.NaN, false);
+            final RandomResetMutation mutation = new RandomResetMutation(1.0, Double.NaN, false,
+                                                                         DependentValues.REDRAW);
             final RandomGenerator random = ModelSpace.random(9);
 
             // then

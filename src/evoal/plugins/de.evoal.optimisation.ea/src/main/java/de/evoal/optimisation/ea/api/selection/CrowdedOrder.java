@@ -163,7 +163,8 @@ public final class CrowdedOrder implements CandidateOrder {
     private static Ranked ranked(final Candidate candidate) {
         final Candidate source = rankedSource(candidate)
                 .orElseThrow(() -> new IllegalStateException("The candidate " + candidate.input()
-                                                             + " has no front; 'crowded-comparator' needs 'nsga2-selection'."));
+                                                             + " has no front; 'crowded-comparator' needs "
+                                                             + "'nsga2-selection'."));
 
         return new Ranked(((Number) source.properties().get(FRONT)).intValue(),
                           ((Number) source.properties().get(CROWDING_DISTANCE)).doubleValue());

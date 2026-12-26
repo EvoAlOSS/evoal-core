@@ -24,6 +24,7 @@ import de.evoal.optimisation.ea.Candidates;
 import de.evoal.optimisation.ea.api.operators.MutationOperator;
 import de.evoal.optimisation.ea.api.operators.RecombinationOperator;
 import de.evoal.optimisation.ea.main.operators.CreepMutation;
+import de.evoal.optimisation.ea.main.operators.DependentValues;
 import de.evoal.optimisation.ea.main.operators.MultiPointCrossover;
 import de.evoal.optimisation.ea.main.operators.RandomResetMutation;
 import de.evoal.optimisation.ea.main.operators.SinglePointCrossover;
@@ -114,7 +115,7 @@ public class CategoricalChromosomeTest {
 
         @Test
         public void randomResetGivesOnlyLiterals() {
-            assertOnlyLiterals(new RandomResetMutation(1.0, 1.0), BoundaryHandling.STICK);
+            assertOnlyLiterals(new RandomResetMutation(1.0, 1.0, true, DependentValues.REDRAW), BoundaryHandling.STICK);
         }
 
         private void assertOnlyLiterals(final MutationOperator mutation, final BoundaryHandling handling) {
@@ -159,7 +160,7 @@ public class CategoricalChromosomeTest {
     @Nested
     @DisplayName("given a reset that does not allow the same value")
     class OtherValuesOnly {
-        private final MutationOperator mutation = new RandomResetMutation(1.0, 1.0, false);
+        private final MutationOperator mutation = new RandomResetMutation(1.0, 1.0, false, DependentValues.REDRAW);
 
         @Test
         public void aGeneNeverKeepsItsValueUnlessItHasOnlyOne() {
@@ -189,7 +190,7 @@ public class CategoricalChromosomeTest {
             final Random expected = new Random(7);
 
             // when
-            new RandomResetMutation(1.0, 1.0).mutate(genes, 1.0, new Random(7));
+            new RandomResetMutation(1.0, 1.0, true, DependentValues.REDRAW).mutate(genes, 1.0, new Random(7));
 
             // then
             final long[] literals = {3, 2, 1};

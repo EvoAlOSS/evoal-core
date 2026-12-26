@@ -114,8 +114,8 @@ public class LinkageStatisticsTest {
     @Test
     public void aRangedCorrelationCountsOnlyChildrenOfParentsInItsRanges() {
         // parent B lies outside the range of x
-        statistics.setUp(List.of(new Correlation(1, x, y, 0.5, new CorrelationRange(0.0, 1.0), new CorrelationRange(0.0, 10.0),
-                                                 CorrelationKind.LINEAR)));
+        statistics.setUp(List.of(new Correlation(1, x, y, 0.5, new CorrelationRange(0.0, 1.0),
+                                                 new CorrelationRange(0.0, 10.0), CorrelationKind.LINEAR)));
 
         count(point(0.5, 1.0, 2.0));
 
@@ -152,7 +152,8 @@ public class LinkageStatisticsTest {
     @Test
     public void theWriterAddsTheRatesAndLeavesThemEmptyWithoutChildren() {
         // given
-        final List<LinkageGroup> groups = List.of(new BuildingBlock(1, List.of(x, y)), new BuildingBlock(2, List.of(y, z)));
+        final List<LinkageGroup> groups = List.of(new BuildingBlock(1, List.of(x, y)),
+                                                  new BuildingBlock(2, List.of(y, z)));
         statistics.setUp(groups);
         statistics.count(parentA, parentB, point(-0.5, 1.0, 2.0), point(-0.5, 9.0, 8.0));
         statistics.count(parentA, parentB, point(0.5, 1.0, 2.0), point(0.5, 1.0, 2.0));
@@ -163,6 +164,7 @@ public class LinkageStatisticsTest {
         final Object[] record = new LinkageStatisticsWriter(groups).toRecord(iteration);
 
         // then: block 1 is preserved by both children after, by one before, and block 2 has no count
-        Assertions.assertEquals(Arrays.asList(1, 2L, 2L, 1.0, 1L, 0.5, null, 2L, null, 2L, null), Arrays.asList(record));
+        Assertions.assertEquals(Arrays.asList(1, 2L, 2L, 1.0, 1L, 0.5, null, 2L, null, 2L, null),
+                                Arrays.asList(record));
     }
 }

@@ -58,7 +58,8 @@ public class SingleChoiceMutation extends AbstractMutation {
      * @param weights The weight of every child.
      * @throws IllegalArgumentException if the weights are not valid ({@link #checkWeights}).
      */
-    public SingleChoiceMutation(final double probability, final List<MutationOperator> children, final double[] weights) {
+    public SingleChoiceMutation(final double probability, final List<MutationOperator> children,
+                                final double[] weights) {
         super(probability, Double.NaN);
         this.children = List.copyOf(children);
         try {
@@ -91,7 +92,8 @@ public class SingleChoiceMutation extends AbstractMutation {
     }
 
     @Override
-    protected void configure(final EObject configuration, final AttributeEvaluator attributes) throws InitializationException {
+    protected void configure(final EObject configuration, final AttributeEvaluator attributes)
+            throws InitializationException {
         configurations = List.copyOf(helper.<List<EObject>>lookup(configuration, "children"));
 
         final List<MutationOperator> created = new ArrayList<>();
@@ -112,16 +114,18 @@ public class SingleChoiceMutation extends AbstractMutation {
      */
     static double[] checkWeights(final double[] weights, final int children) throws InitializationException {
         if(weights.length != children) {
-            throw new InitializationException("The 'single-choice-mutation' needs one weight per child: it has " + children
-                                              + " children, but " + weights.length + " weights.");
+            throw new InitializationException("The 'single-choice-mutation' needs one weight per child: it has "
+                                              + children + " children, but " + weights.length + " weights.");
         }
         for(final double weight : weights) {
             if(!(weight >= 0.0)) {
-                throw new InitializationException("The weights of the 'single-choice-mutation' must not be negative, but one is " + weight + ".");
+                throw new InitializationException("The weights of the 'single-choice-mutation' must not be negative, "
+                                                  + "but one is " + weight + ".");
             }
         }
         if(Rankings.sum(weights) <= 0.0) {
-            throw new InitializationException("At least one weight of the 'single-choice-mutation' must be greater than 0.");
+            throw new InitializationException("At least one weight of the 'single-choice-mutation' must be greater "
+                                              + "than 0.");
         }
 
         return weights.clone();

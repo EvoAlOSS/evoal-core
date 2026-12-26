@@ -56,7 +56,8 @@ public record OperatorPlan(List<OperatorUse<RecombinationOperator>> recombinatio
             throws InitializationException {
         final List<OperatorUse<RecombinationOperator>> recombinations = plan(chromosomes, helper, "recombination",
                                                                              RecombinationOperator.class);
-        final List<OperatorUse<MutationOperator>> mutations = plan(chromosomes, helper, "mutation", MutationOperator.class);
+        final List<OperatorUse<MutationOperator>> mutations = plan(chromosomes, helper, "mutation",
+                                                                   MutationOperator.class);
         for(final OperatorUse<RecombinationOperator> use : recombinations) {
             use.operator().check(chromosomes.get(use.chromosome()).chromosome());
         }
@@ -88,7 +89,8 @@ public record OperatorPlan(List<OperatorUse<RecombinationOperator>> recombinatio
     }
 
     private static <T extends EvoalComponent<T>> List<OperatorUse<T>> plan(
-            final List<ConfiguredChromosome> chromosomes, final AttributeHelper helper, final String slot, final Class<T> type)
+            final List<ConfiguredChromosome> chromosomes, final AttributeHelper helper, final String slot,
+            final Class<T> type)
             throws InitializationException {
         final List<OperatorUse<T>> uses = new ArrayList<>();
 

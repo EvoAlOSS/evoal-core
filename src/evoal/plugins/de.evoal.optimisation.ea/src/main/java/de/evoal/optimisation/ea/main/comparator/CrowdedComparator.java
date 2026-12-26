@@ -11,16 +11,15 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.board.Blackboard;
-import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.api.constraints.ViolationRecord;
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
+import de.evoal.optimisation.ea.main.selection.Nsga2Selection;
 
 /**
  * The comparator of NSGA-II (DL type {@code 'crowded-comparator'}). The value of a candidate
@@ -29,8 +28,8 @@ import de.evoal.optimisation.api.model.OptimisationValueComparator;
  *   instead ({@link de.evoal.optimisation.ea.api.selection.CrowdedOrder}), with the front and
  *   crowding distance that {@code 'nsga2-selection'} computes.
  * <p>
- * Only the evolutionary algorithm can use it. Its configuration checks that
- *   {@code 'nsga2-selection'} is configured as well. If the selection has a constraint
+ * Only the evolutionary algorithm can use it, with {@code 'nsga2-selection'} as the selection
+ *   of its replacement, which the DL requires ({@code @Requires}). If the selection has a constraint
  *   {@code group}, the values compare by constrained domination on the violation of the group,
  *   as the selection does.
  */
@@ -41,11 +40,6 @@ public class CrowdedComparator implements OptimisationValueComparator {
      * The fully qualified DL type.
      */
     public static final String TYPE = "de.evoal.optimisation.ea.optimisation.crowded-comparator";
-
-    /**
-     * The fully qualified DL type of the only algorithm that can use the comparator.
-     */
-    private static final String ALGORITHM = "de.evoal.optimisation.ea.optimisation.evolutionary-algorithm";
 
     /**
      * Holds the optimisation configuration.
@@ -62,34 +56,15 @@ public class CrowdedComparator implements OptimisationValueComparator {
     private AttributeHelper helper;
 
     /**
-     * @return The constraint group of the selection of the replacement, if it is set,
-     *   otherwise {@code null}.
-     */
-    private String groupOfSelection(final EObject algorithm) {
-        final EObject replacement = helper.lookup(algorithm, "replacement");
-        final EObject selection = helper.lookup(replacement, "selection");
-        final EStructuralFeature groupFeature = selection.eClass().getEStructuralFeature("group");
-        final boolean hasGroup = groupFeature != null && selection.eIsSet(groupFeature);
-
-        return hasGroup ? helper.lookup(selection, "group") : null;
-    }
-
-    /**
-     * @throws InitializationException if the comparator is not configured in an evolutionary
-     *   algorithm.
+     * Takes the constraint group of the {@code 'nsga2-selection'} of the replacement. The DL
+     *   requires the comparator to be the one of an evolutionary algorithm with this selection.
      */
     @Override
-    public CrowdedComparator init(final EObject configuration) throws InitializationException {
+    public CrowdedComparator init(final EObject configuration) {
         final EObject optimisation = board.get(OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION);
-        final EObject algorithm = helper.lookup(optimisation, "algorithm");
-        final String type = DynamicEClassProvider.dlTypeOf(algorithm);
+        final EObject selection = helper.lookup(optimisation, "algorithm.replacement.selection");
 
-        if(!ALGORITHM.equals(type)) {
-            throw new InitializationException("'crowded-comparator' compares by Pareto dominance and needs the fronts of "
-                                              + "'nsga2-selection'; only 'evolutionary-algorithm' can use it, not '" + type + "'.");
-        }
-
-        group = groupOfSelection(algorithm);
+        group = Nsga2Selection.groupOf(selection, helper);
 
         return this;
     }

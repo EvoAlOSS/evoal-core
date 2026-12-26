@@ -10,7 +10,7 @@ import "data" from 'de.evoal.optimisation.ea.test.wrappers.data';
  */
 module 'de.evoal.optimisation.ea.test.wrappers.wrappers' {
     specify problem 'p' {
-        search for data 'x', data 'n', data 'policy'
+        search for data 'x', data 'n', data 'bits', data 'gray', data 'policy'
 
         map with 'unknown-function' {}
 
@@ -45,14 +45,14 @@ module 'de.evoal.optimisation.ea.test.wrappers.wrappers' {
                     ];
                 },
                 'bit-chromosome' {
-                    features := [data 'x'];
+                    features := [data 'bits'];
                     recombination := [
                         'linkage-crossover' { crossover := 'single-point-crossover' { probability := 0.9; }; }
                     ];
                     mutation := [ 'correlation-aware-mutation' { mutation := 'bit-flip-mutation' {}; } ];
                 },
                 'gray-chromosome' {
-                    features := [data 'x'];
+                    features := [data 'gray'];
                     recombination := [
                         'linkage-crossover' { crossover := 'single-point-crossover' { probability := 0.9; }; }
                     ];

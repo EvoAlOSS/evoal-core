@@ -18,6 +18,7 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
 
+import de.evoal.optimisation.api.correlations.Correlation;
 import de.evoal.optimisation.api.correlations.ProblemCorrelations;
 import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genes;
@@ -99,12 +100,13 @@ public class LinkageCrossover implements RecombinationOperator {
         crossover = BeanFactory.createComponent(RecombinationOperator.class, helper.lookup(configuration, "crossover"));
 
         final double minimum = evaluator.attributeToDouble(configuration, "minimum-correlation");
-        final CorrelationTransfer transfer = new CorrelationTransfer(correlations.correlations().all(), minimum, boundaries,
-                                                                     "linkage-crossover");
+        final List<Correlation> all = correlations.correlations()
+                                                  .all();
+        final CorrelationTransfer transfer = new CorrelationTransfer(all, minimum, boundaries, "linkage-crossover");
         linkage = Linkage.of(correlations.correlations(), transfer);
         if(linkage.groups().isEmpty()) {
-            log.warn("The 'linkage-crossover' around '{}' uses no correlation and no building block of the DDL; it only "
-                     + "applies the wrapped crossover.", crossover.name());
+            log.warn("The 'linkage-crossover' around '{}' uses no correlation and no building block of the DDL; it "
+                     + "only applies the wrapped crossover.", crossover.name());
         }
 
         return this;
