@@ -165,32 +165,26 @@ public abstract class AbstractConstraintRepair implements ConstraintRepair {
     }
 
     /**
-     * @return The value moved into the bounds of the feature in the DDL.
+     * @return The value moved onto the nearest value within the bounds of the feature in the DDL,
+     *   a whole number for an integer feature. A value on an excluded bound moves inside.
      */
     private double withinBounds(final EStructuralFeature feature, final double value) {
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-        final boolean integer = isInteger(feature);
-
-        double lower = bounds.lower().doubleValue();
-        if(integer && !bounds.lowerIncluded()) {
-            lower += 1.0;
+        if(!isInteger(feature)) {
+            return bounds.clamp(value);
         }
 
-        double upper = bounds.upper().doubleValue();
-        if(integer && !bounds.upperIncluded()) {
-            upper -= 1.0;
-        }
+        final double lowest = bounds.lowestWhole();
+        final double highest = bounds.highestWhole();
 
-        final double aboveLower = Math.max(value, lower);
-
-        return Math.min(aboveLower, upper);
+        return Math.clamp(value, lowest, highest);
     }
 
     /**
      * @param input The candidate. It is not changed.
      * @param values The new values of search features.
      * @return A copy of the candidate with the values, each rounded for integer features and
-     *   moved into the bounds of its feature.
+     *   moved within the bounds of its feature.
      */
     protected final TypedEObject write(final TypedEObject input, final Map<EStructuralFeature, Double> values) {
         final TypedEObject copy = new TypedEObject(input);

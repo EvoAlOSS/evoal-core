@@ -6,18 +6,19 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.models.core.ecore.Space;
 
 /**
- * The lower and upper boundaries of the search variables, in the order of the search space. A
- *   mover reads them once when it is initialised on the loop thread, so the movers that run in
- *   parallel read no feature annotations.
+ * The smallest and the largest valid position of each search variable, in the order of the search
+ *   space: a bound if it is included, else the nearest {@code double} inside it. A mover reads them
+ *   once when it is initialised on the loop thread, so the movers that run in parallel read no
+ *   feature annotations.
  */
 final class SearchSpaceBounds {
     /**
-     * The lower boundary of each search variable.
+     * The smallest valid position of each search variable.
      */
     private final double[] lower;
 
     /**
-     * The upper boundary of each search variable.
+     * The largest valid position of each search variable.
      */
     private final double[] upper;
 
@@ -28,7 +29,7 @@ final class SearchSpaceBounds {
 
     /**
      * @param index The index of the search variable.
-     * @return Its lower boundary.
+     * @return Its smallest valid position.
      */
     double lower(final int index) {
         return lower[index];
@@ -44,11 +45,11 @@ final class SearchSpaceBounds {
     static SearchSpaceBounds of(final @NonNull Space searchSpace, final @NonNull FeatureBoundaries boundaries) {
         final double[] lower = searchSpace.stream()
                                           .map(boundaries::get)
-                                          .mapToDouble(bounds -> bounds.lower().doubleValue())
+                                          .mapToDouble(FeatureBoundaries.Boundaries::lowest)
                                           .toArray();
         final double[] upper = searchSpace.stream()
                                           .map(boundaries::get)
-                                          .mapToDouble(bounds -> bounds.upper().doubleValue())
+                                          .mapToDouble(FeatureBoundaries.Boundaries::highest)
                                           .toArray();
 
         return new SearchSpaceBounds(lower, upper);
@@ -56,7 +57,7 @@ final class SearchSpaceBounds {
 
     /**
      * @param index The index of the search variable.
-     * @return Its upper boundary.
+     * @return Its largest valid position.
      */
     double upper(final int index) {
         return upper[index];

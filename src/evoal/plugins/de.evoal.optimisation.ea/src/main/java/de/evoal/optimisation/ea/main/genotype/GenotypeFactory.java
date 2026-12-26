@@ -229,8 +229,8 @@ public class GenotypeFactory {
      */
     private long[] integerBounds(final EStructuralFeature feature) throws InitializationException {
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-        final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
-        final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
+        final long lower = bounds.lowestWhole();
+        final long upper = bounds.highestWhole();
 
         if(lower > upper) {
             throw new InitializationException("The feature '" + feature.getName() + "' has no valid value.");
@@ -245,9 +245,8 @@ public class GenotypeFactory {
      */
     private double[] realBounds(final EStructuralFeature feature) throws InitializationException {
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-        final double lower = bounds.lowerIncluded() ? bounds.lower().doubleValue() : Math.nextUp(bounds.lower().doubleValue());
-        final double upper = bounds.upperIncluded() ? bounds.upper().doubleValue()
-                                                    : Math.nextDown(bounds.upper().doubleValue());
+        final double lower = bounds.lowest();
+        final double upper = bounds.highest();
 
         if(lower > upper) {
             throw new InitializationException("The feature '" + feature.getName() + "' has no valid value.");

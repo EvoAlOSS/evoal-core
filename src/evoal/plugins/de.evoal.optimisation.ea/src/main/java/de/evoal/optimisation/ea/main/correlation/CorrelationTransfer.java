@@ -37,8 +37,8 @@ import de.evoal.optimisation.api.correlations.CorrelationKind;
  *   correlated feature g as Δg = rho · Δf / range(f) · range(g). For a pair with an ordinal
  *   feature, the normalised position is used as the normalised rank, so the shift is the same
  *   and integer features are rounded to whole ranks. A written value is rounded for integer
- *   and enum features and clamped to the bounds (one step inside an exclusive bound of an integer
- *   feature).
+ *   and enum features and clamped to the largest or smallest value within the bounds, so it is
+ *   never an excluded bound.
  */
 @Slf4j
 public final class CorrelationTransfer {
@@ -244,8 +244,8 @@ public final class CorrelationTransfer {
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
         final double lower = bounds.lower().doubleValue();
         final double upper = bounds.upper().doubleValue();
-        final double lowest = integer && !bounds.lowerIncluded() ? lower + 1.0 : lower;
-        final double highest = integer && !bounds.upperIncluded() ? upper - 1.0 : upper;
+        final double lowest = integer ? bounds.lowestWhole() : bounds.lowest();
+        final double highest = integer ? bounds.highestWhole() : bounds.highest();
 
         return finite(new FeatureRange(lower, upper, lowest, highest, integer), feature, correlation, operator);
     }

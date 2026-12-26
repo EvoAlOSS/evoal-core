@@ -19,7 +19,10 @@ import de.evoal.core.api.ecore.misc.EClassifierHelper;
 
 /**
  * The boundaries of numeric features. A feature's boundaries come from its boundary annotation
- *   ({@link #annotate}), a side without boundary uses the range of the feature's type.
+ *   ({@link #annotate}), a side without boundary uses the range of the feature's type. A value
+ *   is within the boundaries if it lies between them and equals no excluded bound, and
+ *   {@link Boundaries} gives the smallest and largest such values. Code that needs the values
+ *   within takes them from there instead of reading the bounds and the flags itself.
  * <p>
  * The boundaries are cached per feature. The cache is safe for several threads, e.g., the
  *   parallel movers of a particle swarm. Features are annotated when their class is built,
@@ -30,13 +33,148 @@ import de.evoal.core.api.ecore.misc.EClassifierHelper;
 public class FeatureBoundaries {
     /**
      * Boundaries of a numeric feature.
+     * <p>
+     * A value is within the boundaries if it lies between them and equals no excluded bound. The
+     *   methods give the values within for reals ({@link #lowest()}, {@link #highest()},
+     *   {@link #contains(double)}, {@link #clamp(double)}) and for whole numbers
+     *   ({@link #lowestWhole()}, {@link #highestWhole()}). A caller that needs a valid value
+     *   checks that the lowest is not above the highest one.
      *
      * @param lower The lower bound.
      * @param lowerIncluded If the lower bound itself is a valid value.
      * @param upper The upper bound.
      * @param upperIncluded If the upper bound itself is a valid value.
      */
-    public record Boundaries(Number lower, boolean lowerIncluded, Number upper, boolean upperIncluded) {}
+    public record Boundaries(Number lower, boolean lowerIncluded, Number upper, boolean upperIncluded) {
+        /**
+         * @param value A real value.
+         * @return The value moved onto the nearest real within the boundaries, between
+         *   {@link #lowest()} and {@link #highest()}. NaN stays NaN.
+         * @throws IllegalArgumentException if no real lies within the boundaries.
+         */
+        public double clamp(final double value) {
+            final double lowest = lowest();
+            final double highest = highest();
+
+            return Math.clamp(value, lowest, highest);
+        }
+
+        /**
+         * @param value A real value.
+         * @return {@code true} iff the value is within the boundaries, never for NaN.
+         */
+        public boolean contains(final double value) {
+            final double lowest = lowest();
+            final double highest = highest();
+
+            return lowest <= value && value <= highest;
+        }
+
+        /**
+         * @return The largest real within the boundaries: the upper bound if it is included,
+         *   else the next smaller {@code double}.
+         */
+        public double highest() {
+            final double bound = upper.doubleValue();
+
+            return highest(bound, upperIncluded);
+        }
+
+        /**
+         * @param bound An upper bound.
+         * @param included If the bound itself is a valid value.
+         * @return The largest real within the bound.
+         */
+        public static double highest(final double bound, final boolean included) {
+            return included ? bound : Math.nextDown(bound);
+        }
+
+        /**
+         * @return The largest whole number within the boundaries. A bound of an integer type is
+         *   taken exactly, a real one is rounded down. An excluded whole bound gives the next
+         *   smaller number.
+         */
+        public long highestWhole() {
+            if(isWhole(upper)) {
+                final long bound = upper.longValue();
+
+                return upperIncluded ? bound : bound - 1;
+            }
+
+            final double bound = upper.doubleValue();
+
+            return (long) highestWhole(bound, upperIncluded);
+        }
+
+        /**
+         * @param bound An upper bound.
+         * @param included If the bound itself is a valid value.
+         * @return The largest whole number within the bound, as a {@code double}: the bound
+         *   rounded down, one less if it is whole and excluded.
+         */
+        public static double highestWhole(final double bound, final boolean included) {
+            final double rounded = Math.floor(bound);
+            final boolean excludesRounded = rounded == bound && !included;
+
+            return excludesRounded ? rounded - 1.0 : rounded;
+        }
+
+        /**
+         * @return {@code true} iff the bound has an integer type, whose {@code long} value is exact.
+         */
+        private static boolean isWhole(final Number bound) {
+            return bound instanceof Long || bound instanceof Integer || bound instanceof Short || bound instanceof Byte;
+        }
+
+        /**
+         * @return The smallest real within the boundaries: the lower bound if it is included,
+         *   else the next larger {@code double}.
+         */
+        public double lowest() {
+            final double bound = lower.doubleValue();
+
+            return lowest(bound, lowerIncluded);
+        }
+
+        /**
+         * @param bound A lower bound.
+         * @param included If the bound itself is a valid value.
+         * @return The smallest real within the bound.
+         */
+        public static double lowest(final double bound, final boolean included) {
+            return included ? bound : Math.nextUp(bound);
+        }
+
+        /**
+         * @return The smallest whole number within the boundaries. A bound of an integer type is
+         *   taken exactly, a real one is rounded up. An excluded whole bound gives the next
+         *   larger number.
+         */
+        public long lowestWhole() {
+            if(isWhole(lower)) {
+                final long bound = lower.longValue();
+
+                return lowerIncluded ? bound : bound + 1;
+            }
+
+            final double bound = lower.doubleValue();
+
+            return (long) lowestWhole(bound, lowerIncluded);
+        }
+
+        /**
+         * @param bound A lower bound.
+         * @param included If the bound itself is a valid value.
+         * @return The smallest whole number within the bound, as a {@code double}: the bound
+         *   rounded up, one more if it is whole and excluded.
+         */
+        public static double lowestWhole(final double bound, final boolean included) {
+            final double rounded = Math.ceil(bound);
+            final boolean excludesRounded = rounded == bound && !included;
+
+            return excludesRounded ? rounded + 1.0 : rounded;
+        }
+    }
 
     /**
      * Source of the annotation that stores the boundaries of a feature. Its details are

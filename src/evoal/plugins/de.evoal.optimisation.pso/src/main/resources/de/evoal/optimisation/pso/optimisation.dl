@@ -11,8 +11,9 @@ module de.evoal.optimisation.pso.optimisation {
      *           boundaries). The velocity is kept.
      *   bounce: the position is reflected at the boundary and the velocity
      *           component is negated.
-     *   stick:  the position is set to the boundary and the velocity component
-     *           to 0.
+     *   stick:  the position is set to the largest or smallest valid position
+     *           and the velocity component to 0. An excluded bound is no valid
+     *           position.
      */
     nominal enum 'boundary-handling' ( wrap, bounce, stick );
 

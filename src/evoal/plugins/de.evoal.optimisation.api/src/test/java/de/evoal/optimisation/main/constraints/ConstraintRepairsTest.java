@@ -19,6 +19,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.core.api.ecore.info.BoundaryExtractor;
+import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
@@ -39,11 +41,17 @@ public class ConstraintRepairsTest {
 
     private final EStructuralFeature y = space.getEClass().getEStructuralFeature("y");
 
+    /**
+     * A real feature with the bounds (0, 1), both excluded, in the DDL.
+     */
+    private final EStructuralFeature z = space.getEClass().getEStructuralFeature("z");
+
     private TypedEObject candidate(final double valueOfX, final double valueOfY, final int valueOfN) {
         final TypedEObject candidate = space.newEObject();
         candidate.eSet(x, valueOfX);
         candidate.eSet(y, valueOfY);
         candidate.eSet(n, valueOfN);
+        candidate.eSet(z, 0.5);
 
         return candidate;
     }
@@ -87,6 +95,7 @@ public class ConstraintRepairsTest {
         features.put("x", EcorePackage.Literals.EDOUBLE);
         features.put("y", EcorePackage.Literals.EDOUBLE);
         features.put("n", EcorePackage.Literals.EINT);
+        features.put("z", EcorePackage.Literals.EDOUBLE);
 
         features.forEach((name, type) -> {
             final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
@@ -94,6 +103,11 @@ public class ConstraintRepairsTest {
             feature.setEType(type);
             eClass.getEStructuralFeatures().add(feature);
         });
+
+        final Optional<BoundaryExtractor.Bound> excludedZero = Optional.of(new BoundaryExtractor.Bound(0.0, false));
+        final Optional<BoundaryExtractor.Bound> excludedOne = Optional.of(new BoundaryExtractor.Bound(1.0, false));
+        final EAttribute z = (EAttribute) eClass.getEStructuralFeature("z");
+        FeatureBoundaries.annotate(z, new BoundaryExtractor.Extracted(excludedZero, excludedOne));
 
         final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
         ePackage.getEClassifiers().add(eClass);
@@ -310,6 +324,26 @@ public class ConstraintRepairsTest {
             final Object repairedY = repaired.eGet(y);
             Assertions.assertEquals(1.0, repairedX);
             Assertions.assertEquals(1.0, repairedY);
+        }
+
+        @Test
+        public void aRealValueBeyondAnExcludedBoundMovesInsideIt() {
+            // given z - 2 >= 0 and -z - 1 >= 0, projected to 2 and -1, outside of (0, 1)
+            final Constraint aboveUpper = linear(1, ConstraintKind.INEQUALITY, false, -2.0, z, 1.0);
+            final Constraint belowLower = linear(2, ConstraintKind.INEQUALITY, false, -1.0, z, -1.0);
+            final List<Constraint> upperConstraints = List.of(aboveUpper);
+            final List<Constraint> lowerConstraints = List.of(belowLower);
+            final TypedEObject input = candidate(0.0, 0.0, 0);
+
+            // when
+            final TypedEObject repairedUpper = repair.repair(input, upperConstraints);
+            final TypedEObject repairedLower = repair.repair(input, lowerConstraints);
+
+            // then
+            final Object upperZ = repairedUpper.eGet(z);
+            final Object lowerZ = repairedLower.eGet(z);
+            Assertions.assertEquals(Math.nextDown(1.0), upperZ);
+            Assertions.assertEquals(Math.nextUp(0.0), lowerZ);
         }
 
         @Test

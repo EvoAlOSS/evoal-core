@@ -117,6 +117,60 @@ public class CorrelationTransferTest {
     }
 
     @Nested
+    @DisplayName("given a real w with the excluded bounds (0, 10) that is correlated with x")
+    class ExcludedBounds {
+        private final EAttribute w = Candidates.real("w");
+
+        private final EAttribute source = bounded(Candidates.real("source"), -1.0, 1.0);
+
+        private final Space excluded = excludedSpace();
+
+        private Space excludedSpace() {
+            final Optional<BoundaryExtractor.Bound> lower = Optional.of(new BoundaryExtractor.Bound(0.0, false));
+            final Optional<BoundaryExtractor.Bound> upper = Optional.of(new BoundaryExtractor.Bound(10.0, false));
+            FeatureBoundaries.annotate(w, new BoundaryExtractor.Extracted(lower, upper));
+
+            return Candidates.space(source, w);
+        }
+
+        private TypedEObject point(final double sourceValue, final double wValue) {
+            final TypedEObject point = excluded.newEObject();
+            point.eSet(source, sourceValue);
+            point.eSet(w, wValue);
+
+            return point;
+        }
+
+        @Test
+        public void aPropagatedChangeBeyondTheUpperBoundStopsInsideIt() {
+            // given: half of the range of the source, so w changes by 5 to 13
+            final TypedEObject before = point(0.0, 8.0);
+            final TypedEObject after = point(1.0, 8.0);
+            final CorrelationTransfer transfer = transfer(0.0, linear(1, source, w, 1.0));
+
+            // when
+            transfer.propagate(before, after, 1);
+
+            // then
+            Assertions.assertEquals(Math.nextDown(10.0), after.eGet(w));
+        }
+
+        @Test
+        public void aPropagatedChangeBeyondTheLowerBoundStopsInsideIt() {
+            // given: w changes by -5 to -3
+            final TypedEObject before = point(0.0, 2.0);
+            final TypedEObject after = point(1.0, 2.0);
+            final CorrelationTransfer transfer = transfer(0.0, linear(1, source, w, -1.0));
+
+            // when
+            transfer.propagate(before, after, 1);
+
+            // then
+            Assertions.assertEquals(Math.nextUp(0.0), after.eGet(w));
+        }
+    }
+
+    @Nested
     @DisplayName("given a mutation of x from 0 to 0.5 (a quarter of its range)")
     class Propagation {
         private final TypedEObject before = point(0.0, 5.0, 1);

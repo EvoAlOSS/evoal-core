@@ -8,7 +8,7 @@ module de.evoal.optimisation.ea.optimisation {
      *   recombination or mutation.
      *   wrap:   the value enters the range from the other side (periodic boundaries).
      *   bounce: the value is reflected at the boundary, as often as needed.
-     *   stick:  the value is set to the nearest boundary.
+     *   stick:  the value is set to the nearest valid value.
      */
     nominal enum 'boundary-handling' ( wrap, bounce, stick );
 
