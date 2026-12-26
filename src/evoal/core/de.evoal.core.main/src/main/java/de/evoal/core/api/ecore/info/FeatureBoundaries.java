@@ -36,7 +36,8 @@ public class FeatureBoundaries {
      * <p>
      * A value is within the boundaries if it lies between them and equals no excluded bound. The
      *   methods give the values within for reals ({@link #lowest()}, {@link #highest()},
-     *   {@link #contains(double)}, {@link #clamp(double)}) and for whole numbers
+     *   {@link #contains(double)}, {@link #clamp(double)}), for {@code float} values
+     *   ({@link #lowestFloat()}, {@link #highestFloat()}) and for whole numbers
      *   ({@link #lowestWhole()}, {@link #highestWhole()}). A caller that needs a valid value
      *   checks that the lowest is not above the highest one.
      *
@@ -87,6 +88,19 @@ public class FeatureBoundaries {
          */
         public static double highest(final double bound, final boolean included) {
             return included ? bound : Math.nextDown(bound);
+        }
+
+        /**
+         * @return The largest {@code float} within the boundaries, e.g. {@code Math.nextDown(1.0f)} for an
+         *   excluded 1.0: the upper bound rounded to a {@code float}, or the next smaller {@code float} if the
+         *   rounded bound is not within the boundaries.
+         */
+        public float highestFloat() {
+            final double bound = upper.doubleValue();
+            final float rounded = (float) bound;
+            final boolean isOutside = upperIncluded ? rounded > bound : rounded >= bound;
+
+            return isOutside ? Math.nextDown(rounded) : rounded;
         }
 
         /**
@@ -143,6 +157,19 @@ public class FeatureBoundaries {
          */
         public static double lowest(final double bound, final boolean included) {
             return included ? bound : Math.nextUp(bound);
+        }
+
+        /**
+         * @return The smallest {@code float} within the boundaries, e.g. {@code Math.nextUp(0.0f)} for an
+         *   excluded 0.0: the lower bound rounded to a {@code float}, or the next larger {@code float} if the
+         *   rounded bound is not within the boundaries.
+         */
+        public float lowestFloat() {
+            final double bound = lower.doubleValue();
+            final float rounded = (float) bound;
+            final boolean isOutside = lowerIncluded ? rounded < bound : rounded <= bound;
+
+            return isOutside ? Math.nextUp(rounded) : rounded;
         }
 
         /**

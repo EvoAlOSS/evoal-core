@@ -174,16 +174,8 @@ public final class ValueDrawer {
 
         final EClassifier type = attribute.getEType();
         final FeatureBoundaries.Boundaries bounds = references.boundariesOf(object, attribute);
-        final Object value = drawNumber(type, bounds, randomness);
-        if(!(value instanceof Double real)) {
-            return value;
-        }
 
-        // rounding of the interpolation may leave the value an ulp outside
-        final double lower = bounds.lower().doubleValue();
-        final double upper = bounds.upper().doubleValue();
-
-        return Math.clamp(real, lower, upper);
+        return drawNumber(type, bounds, randomness);
     }
 
     private static Object drawLiteral(final EEnum eEnum, final RandomGenerator randomness) {
@@ -205,24 +197,28 @@ public final class ValueDrawer {
     }
 
     /**
-     * @param type The type of a number, int or double.
-     * @return A number drawn uniformly within the boundaries.
+     * @param type The type of a number, int or double. A float attribute is not drawable
+     *   ({@link #problemOf}).
+     * @return A number drawn uniformly within the boundaries, a real between the smallest and the
+     *   largest real within them, so never an excluded bound.
      */
     private static Object drawNumber(final EClassifier type, final FeatureBoundaries.Boundaries bounds,
                                      final RandomGenerator randomness) {
         if(EClassifierHelper.isDouble(type)) {
-            final double lower = bounds.lower().doubleValue();
-            final double upper = bounds.upper().doubleValue();
+            final double lowest = bounds.lowest();
+            final double highest = bounds.highest();
 
             // interpolation does not overflow, even for the full range of double
             final double ratio = randomness.nextDouble();
+            final double interpolated = ratio * highest + (1.0 - ratio) * lowest;
 
-            return ratio * upper + (1.0 - ratio) * lower;
+            // its rounding may leave the value an ulp outside
+            return Math.clamp(interpolated, lowest, highest);
         }
 
         // integer: the bounds are within the int range, so long arithmetic cannot overflow
-        final long lower = lowestInteger(bounds);
-        final long upper = highestInteger(bounds);
+        final long lower = bounds.lowestWhole();
+        final long upper = bounds.highestWhole();
 
         return (int) randomness.nextLong(lower, upper + 1);
     }
@@ -347,8 +343,8 @@ public final class ValueDrawer {
 
     private static Object drawOtherInteger(final FeatureBoundaries.Boundaries bounds, final int current,
                                            final RandomGenerator randomness) {
-        final long lower = lowestInteger(bounds);
-        final long upper = highestInteger(bounds);
+        final long lower = bounds.lowestWhole();
+        final long upper = bounds.highestWhole();
 
         return (int) drawOther(lower, upper, current, randomness);
     }
@@ -367,12 +363,6 @@ public final class ValueDrawer {
         final int other = (int) drawOther(0, lastPosition, position, randomness);
 
         return choices.get(other);
-    }
-
-    private static long highestInteger(final FeatureBoundaries.Boundaries bounds) {
-        final long upper = bounds.upper().longValue();
-
-        return bounds.upperIncluded() ? upper : upper - 1;
     }
 
     /**
@@ -396,12 +386,6 @@ public final class ValueDrawer {
      */
     public boolean isReference(final @NonNull EStructuralFeature feature) {
         return references != null && references.isReference(feature);
-    }
-
-    private static long lowestInteger(final FeatureBoundaries.Boundaries bounds) {
-        final long lower = bounds.lower().longValue();
-
-        return bounds.lowerIncluded() ? lower : lower + 1;
     }
 
     /**
@@ -439,7 +423,7 @@ public final class ValueDrawer {
      * @param feature An attribute, or a reference to data of the problem.
      * @param subject The feature as the message names it, e.g. {@code 'Entry.label'}.
      * @return Why no value can be drawn for the attribute, or empty if one can: its type is no
-     *   boolean, int, real or enum, or an integer attribute has no integer within its boundaries.
+     *   boolean, int, double or enum, or a number attribute has no value within its boundaries.
      *   A marked attribute is drawable if the names of the run give it names (see
      *   {@link AttributeNameSource#problemOf}, for {@code AttributeNames}: it is a string, and the
      *   problem gives structured data whose type has attributes). Without names, a marked string
@@ -483,9 +467,18 @@ public final class ValueDrawer {
 
         if(EClassifierHelper.isInteger(type)) {
             final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
-            final long lower = lowestInteger(bounds);
-            final long upper = highestInteger(bounds);
+            final long lower = bounds.lowestWhole();
+            final long upper = bounds.highestWhole();
             if(lower > upper) {
+                return Optional.of(subject + " has no valid value");
+            }
+        }
+
+        if(EClassifierHelper.isDouble(type)) {
+            final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
+            final double lowest = bounds.lowest();
+            final double highest = bounds.highest();
+            if(lowest > highest) {
                 return Optional.of(subject + " has no valid value");
             }
         }

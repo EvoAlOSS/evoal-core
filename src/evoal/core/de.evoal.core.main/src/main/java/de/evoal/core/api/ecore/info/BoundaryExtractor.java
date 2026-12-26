@@ -214,17 +214,17 @@ public final class BoundaryExtractor {
     }
 
     private static Bound wholeLower(final Bound bound) {
-        final double rounded = Math.ceil(bound.value());
-        final boolean excludesRounded = rounded == bound.value() && !bound.inclusive();
-        final double smallest = excludesRounded ? rounded + 1.0 : rounded;
+        final double value = bound.value();
+        final boolean inclusive = bound.inclusive();
+        final double smallest = FeatureBoundaries.Boundaries.lowestWhole(value, inclusive);
 
         return new Bound(smallest, true);
     }
 
     private static Bound wholeUpper(final Bound bound) {
-        final double rounded = Math.floor(bound.value());
-        final boolean excludesRounded = rounded == bound.value() && !bound.inclusive();
-        final double largest = excludesRounded ? rounded - 1.0 : rounded;
+        final double value = bound.value();
+        final boolean inclusive = bound.inclusive();
+        final double largest = FeatureBoundaries.Boundaries.highestWhole(value, inclusive);
 
         return new Bound(largest, true);
     }

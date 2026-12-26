@@ -17,25 +17,21 @@ final class NumberSteps {
     }
 
     /**
-     * @return Whether the value is within the boundaries.
+     * @return Whether the value is within the boundaries ({@link Boundaries#contains}).
      */
     static boolean isWithin(final Boundaries boundaries, final double value) {
-        final double lower = boundaries.lower().doubleValue();
-        final double upper = boundaries.upper().doubleValue();
-
-        return (boundaries.lowerIncluded() ? lower <= value : lower < value)
-            && (boundaries.upperIncluded() ? value <= upper : value < upper);
+        return boundaries.contains(value);
     }
 
     /**
-     * @return Whether the whole number is within the boundaries.
+     * @return Whether the whole number is within the boundaries, between the smallest and the largest
+     *   whole number within them.
      */
     static boolean isWithin(final Boundaries boundaries, final long value) {
-        final long lower = boundaries.lower().longValue();
-        final long upper = boundaries.upper().longValue();
+        final long lowest = boundaries.lowestWhole();
+        final long highest = boundaries.highestWhole();
 
-        return (boundaries.lowerIncluded() ? lower <= value : lower < value)
-            && (boundaries.upperIncluded() ? value <= upper : value < upper);
+        return lowest <= value && value <= highest;
     }
 
     /**

@@ -144,11 +144,11 @@ public class DataReferences implements DataReferenceSource {
         final Boundaries ofData = boundaries.get(data);
         final EClassifier type = attribute.getEType();
         final boolean isInteger = EClassifierHelper.isInteger(type);
-        final double lowerOfOwn = isInteger ? lowestWhole(own) : lowest(own);
-        final double lowerOfData = isInteger ? lowestWhole(ofData) : lowest(ofData);
+        final double lowerOfOwn = isInteger ? own.lowestWhole() : own.lowest();
+        final double lowerOfData = isInteger ? ofData.lowestWhole() : ofData.lowest();
         final double lower = Math.max(lowerOfOwn, lowerOfData);
-        final double upperOfOwn = isInteger ? highestWhole(own) : highest(own);
-        final double upperOfData = isInteger ? highestWhole(ofData) : highest(ofData);
+        final double upperOfOwn = isInteger ? own.highestWhole() : own.highest();
+        final double upperOfData = isInteger ? ofData.highestWhole() : ofData.highest();
         final double upper = Math.min(upperOfOwn, upperOfData);
         if(lower > upper) {
             return Range.missing("the boundaries of " + name + " and of the attribute leave no value");
@@ -279,22 +279,6 @@ public class DataReferences implements DataReferenceSource {
         return name.equals(fullName);
     }
 
-    private static double highest(final Boundaries bounds) {
-        final double upper = bounds.upper()
-                                   .doubleValue();
-
-        return bounds.upperIncluded() ? upper : Math.nextDown(upper);
-    }
-
-    private static double highestWhole(final Boundaries bounds) {
-        final double upper = bounds.upper()
-                                   .doubleValue();
-        final double rounded = Math.floor(upper);
-        final boolean excludesRounded = rounded == upper && !bounds.upperIncluded();
-
-        return excludesRounded ? rounded - 1.0 : rounded;
-    }
-
     @Override
     public boolean isDependent(final @NonNull EStructuralFeature feature) {
         return marks.boundariesOf(feature)
@@ -306,22 +290,6 @@ public class DataReferences implements DataReferenceSource {
         return !feature.isMany()
                && marks.listOf(feature)
                        .isPresent();
-    }
-
-    private static double lowest(final Boundaries bounds) {
-        final double lower = bounds.lower()
-                                   .doubleValue();
-
-        return bounds.lowerIncluded() ? lower : Math.nextUp(lower);
-    }
-
-    private static double lowestWhole(final Boundaries bounds) {
-        final double lower = bounds.lower()
-                                   .doubleValue();
-        final double rounded = Math.ceil(lower);
-        final boolean excludesRounded = rounded == lower && !bounds.lowerIncluded();
-
-        return excludesRounded ? rounded + 1.0 : rounded;
     }
 
     /**

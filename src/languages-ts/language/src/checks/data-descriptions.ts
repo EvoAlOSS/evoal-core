@@ -40,7 +40,8 @@ type Choice = (first: Bound, second: Bound) => Bound;
  * @param attribute An integer or real attribute of a DL type, or an array of them.
  * @param ofData The boundaries of the data whose boundaries the attribute keeps.
  * @returns The boundaries of the values of the attribute as Java's `DataReferences`: its own and those of the data, the
- *   tighter one on each side. For an integer, they are rounded inwards to whole numbers and cut to the range of `int`.
+ *   tighter one on each side. For an integer, they are rounded inwards to whole numbers as `lowestWhole` and
+ *   `highestWhole` of Java's `FeatureBoundaries.Boundaries` do, and cut to the range of `int`.
  *   They are incomplete if a boundary of the attribute is no number, and `undefined` if they leave no value.
  */
 export function dependentBoundariesOf(attribute: AttributeDefinition,
@@ -63,7 +64,8 @@ export function dependentBoundariesOf(attribute: AttributeDefinition,
 /**
  * @returns The boundaries of the data as Java's `BoundaryExtractor`: its own and those of its type, the tighter one on
  *   each side. For integer data, the boundaries of the type are rounded inwards to whole numbers, e.g. `-273.15` to
- *   `-273`. They are invalid if they contradict each other.
+ *   `-273`, with the static `lowestWhole` and `highestWhole` of Java's `FeatureBoundaries.Boundaries`. They are invalid
+ *   if they contradict each other.
  */
 export function boundariesOf(data: BaseDataDescription): Evaluation<Boundaries> {
     const own = boundariesIn(data.constraints);
@@ -214,7 +216,8 @@ function tighterUpper(first: Bound, second: Bound): Bound {
 }
 
 /**
- * @returns The boundaries rounded inwards to the nearest whole numbers that are valid, e.g. above 2 to at least 3.
+ * @returns The boundaries rounded inwards to the nearest whole numbers that are valid, e.g. above 2 to at least 3, as
+ *   the static `lowestWhole` and `highestWhole` of Java's `FeatureBoundaries.Boundaries` do.
  */
 function toWholeNumbers({ lower, upper }: Boundaries): Boundaries {
     return {

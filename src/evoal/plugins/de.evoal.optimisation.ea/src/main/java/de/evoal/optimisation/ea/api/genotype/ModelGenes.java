@@ -50,7 +50,7 @@ public final class ModelGenes implements Genes {
         public long[] integerBounds(final EAttribute attribute) {
             final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
 
-            return inclusiveIntegers(bounds);
+            return new long[] {bounds.lowestWhole(), bounds.highestWhole()};
         }
 
         /**
@@ -62,23 +62,7 @@ public final class ModelGenes implements Genes {
             final EStructuralFeature attribute = slot.attribute();
             final FeatureBoundaries.Boundaries bounds = values.boundariesOf(object, attribute);
 
-            return inclusiveIntegers(bounds);
-        }
-
-        private static long[] inclusiveIntegers(final FeatureBoundaries.Boundaries bounds) {
-            final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
-            final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
-
-            return new long[] {lower, upper};
-        }
-
-        private static double[] inclusiveReals(final FeatureBoundaries.Boundaries bounds) {
-            final double lower = bounds.lower().doubleValue();
-            final double upper = bounds.upper().doubleValue();
-            final double lowest = bounds.lowerIncluded() ? lower : Math.nextUp(lower);
-            final double highest = bounds.upperIncluded() ? upper : Math.nextDown(upper);
-
-            return new double[] {lowest, highest};
+            return new long[] {bounds.lowestWhole(), bounds.highestWhole()};
         }
 
         /**
@@ -89,7 +73,7 @@ public final class ModelGenes implements Genes {
         public double[] realBounds(final EAttribute attribute) {
             final FeatureBoundaries.Boundaries bounds = boundaries.get(attribute);
 
-            return inclusiveReals(bounds);
+            return new double[] {bounds.lowest(), bounds.highest()};
         }
 
         /**
@@ -102,7 +86,7 @@ public final class ModelGenes implements Genes {
             final EStructuralFeature attribute = slot.attribute();
             final FeatureBoundaries.Boundaries bounds = values.boundariesOf(object, attribute);
 
-            return inclusiveReals(bounds);
+            return new double[] {bounds.lowest(), bounds.highest()};
         }
     }
 

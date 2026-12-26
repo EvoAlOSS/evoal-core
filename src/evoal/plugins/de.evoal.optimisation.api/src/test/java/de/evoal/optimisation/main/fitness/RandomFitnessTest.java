@@ -2,6 +2,7 @@ package de.evoal.optimisation.main.fitness;
 
 import java.lang.reflect.Field;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -58,8 +59,18 @@ public class RandomFitnessTest {
      *   of its own.
      */
     private static RandomFitness fitnessOver(final Space space) throws ReflectiveOperationException {
-        final RandomFitness fitness = new RandomFitness();
         final RandomService randomService = RandomService.withSeed(42);
+
+        return fitnessOver(space, randomService);
+    }
+
+    /**
+     * Creates and initialises a random fitness over the space with the random service, without boundaries
+     *   of its own.
+     */
+    private static RandomFitness fitnessOver(final Space space, final RandomService randomService)
+            throws ReflectiveOperationException {
+        final RandomFitness fitness = new RandomFitness();
         final EObject configuration = EcoreFactory.eINSTANCE.createEObject();
 
         inject(fitness, "optimisationSpace", space);
@@ -231,6 +242,62 @@ public class RandomFitnessTest {
 
             Assertions.assertTrue(realIsFinite);
             Assertions.assertInstanceOf(Long.class, integerValue);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a double and a float feature in [0, 1) and draws of the largest double below 1")
+    class LargestDraws {
+        private EAttribute doubleFeature;
+
+        private EAttribute floatFeature;
+
+        private RandomFitness testee;
+
+        @BeforeEach
+        public void setUp() throws ReflectiveOperationException {
+            final EClass eClass = newClass();
+            final EClassifier doubleType = EcorePackage.eINSTANCE.getEDouble();
+            final EClassifier floatType = EcorePackage.eINSTANCE.getEFloat();
+            doubleFeature = attribute(eClass, "double", doubleType);
+            floatFeature = attribute(eClass, "float", floatType);
+
+            final Optional<Bound> lower = Optional.of(new Bound(0.0, true));
+            final Optional<Bound> upper = Optional.of(new Bound(1.0, false));
+            FeatureBoundaries.annotate(doubleFeature, new Extracted(lower, upper));
+            FeatureBoundaries.annotate(floatFeature, new Extracted(lower, upper));
+
+            // nextDouble() of the generator gives the largest double below 1.0
+            final RandomService largestDraws = new RandomService() {
+                @Override
+                public RandomGenerator taskRandom(final String name) {
+                    return () -> -1L;
+                }
+            };
+            final Space space = new Space(eClass);
+            testee = fitnessOver(space, largestDraws);
+        }
+
+        @Test
+        public void theDoubleStaysBelowTheExcludedBound() {
+            // when
+            final TypedEObject result = evaluate(testee, 0);
+
+            // then
+            final double value = (double) result.eGet(doubleFeature);
+            final boolean isWithin = 0.0 <= value && value < 1.0;
+            Assertions.assertTrue(isWithin, "value " + value);
+        }
+
+        @Test
+        public void theFloatIsTheLargestFloatBelowTheExcludedBound() {
+            // when
+            final TypedEObject result = evaluate(testee, 0);
+
+            // then
+            final Object value = result.eGet(floatFeature);
+            final float largest = Math.nextDown(1.0f);
+            Assertions.assertEquals(largest, value);
         }
     }
 }

@@ -37,6 +37,17 @@ public class BoundariesTest {
         }
 
         @Test
+        public void theBoundsAreAlsoTheLowestAndHighestFloats() {
+            // when
+            final float lowest = boundaries.lowestFloat();
+            final float highest = boundaries.highestFloat();
+
+            // then
+            Assertions.assertEquals(1.5f, lowest);
+            Assertions.assertEquals(2.5f, highest);
+        }
+
+        @Test
         public void theBoundsAreContained() {
             // then
             Assertions.assertTrue(boundaries.contains(1.5));
@@ -61,6 +72,17 @@ public class BoundariesTest {
             // then
             Assertions.assertEquals(Math.nextUp(0.0), lowest);
             Assertions.assertEquals(Math.nextDown(1.0), highest);
+        }
+
+        @Test
+        public void theNextFloatsInsideAreTheLowestAndHighestFloats() {
+            // when
+            final float lowest = boundaries.lowestFloat();
+            final float highest = boundaries.highestFloat();
+
+            // then
+            Assertions.assertEquals(Math.nextUp(0.0f), lowest);
+            Assertions.assertEquals(Math.nextDown(1.0f), highest);
         }
 
         @Test
@@ -92,6 +114,26 @@ public class BoundariesTest {
 
             // then
             Assertions.assertTrue(lowest > highest);
+        }
+    }
+
+    @Nested
+    @DisplayName("given included bounds [0.1, 0.3] that are no floats")
+    class BoundsBetweenFloats {
+        private final FeatureBoundaries.Boundaries boundaries =
+                new FeatureBoundaries.Boundaries(0.1, true, 0.3, true);
+
+        @Test
+        public void theFloatsAreTheNearestOnesWithin() {
+            // when
+            final float lowest = boundaries.lowestFloat();
+            final float highest = boundaries.highestFloat();
+
+            // then
+            final boolean lowestIsWithin = lowest >= 0.1 && Math.nextDown(lowest) < 0.1;
+            final boolean highestIsWithin = highest <= 0.3 && Math.nextUp(highest) > 0.3;
+            Assertions.assertTrue(lowestIsWithin, "lowest " + lowest);
+            Assertions.assertTrue(highestIsWithin, "highest " + highest);
         }
     }
 

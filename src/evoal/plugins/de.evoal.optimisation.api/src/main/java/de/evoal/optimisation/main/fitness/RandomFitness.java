@@ -93,6 +93,16 @@ public class RandomFitness extends OptimisationFunctionImpl {
     }
 
     /**
+     * @return A real drawn uniformly between the lowest and the highest value. The interpolation does not
+     *   overflow, even for the full range of double, but its rounding can leave the value an ulp outside.
+     */
+    private static double interpolate(final RandomGenerator randomness, final double lowest, final double highest) {
+        final double ratio = randomness.nextDouble();
+
+        return ratio * highest + (1.0 - ratio) * lowest;
+    }
+
+    /**
      * {@inheritDoc}
      * <p>
      * Every evaluation draws from its own task stream.
@@ -108,20 +118,59 @@ public class RandomFitness extends OptimisationFunctionImpl {
     private BiConsumer<TypedEObject, RandomGenerator> producerFor(final EStructuralFeature feature) {
         final EClassifier classifier = feature.getEType();
         final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
+        final String name = feature.getName();
 
-        if(EClassifierHelper.isReal(classifier)) {
-            final double lower = bounds.lower().doubleValue();
-            final double upper = bounds.upper().doubleValue();
+        if(EClassifierHelper.isFloat(classifier)) {
+            final float lowest = bounds.lowestFloat();
+            final float highest = bounds.highestFloat();
+            Requirements.requireTrue(lowest <= highest, () -> "Feature '" + name + "' has no valid value.");
 
-            return (object, randomness) -> setRandomReal(object, feature, randomness, lower, upper);
+            return (object, randomness) -> setRandomFloat(object, feature, randomness, lowest, highest);
         }
 
-        final long lower = bounds.lower().longValue() + (bounds.lowerIncluded() ? 0 : 1);
-        final long upper = bounds.upper().longValue() - (bounds.upperIncluded() ? 0 : 1);
-        final String name = feature.getName();
+        if(EClassifierHelper.isDouble(classifier)) {
+            final double lowest = bounds.lowest();
+            final double highest = bounds.highest();
+            Requirements.requireTrue(lowest <= highest, () -> "Feature '" + name + "' has no valid value.");
+
+            return (object, randomness) -> setRandomDouble(object, feature, randomness, lowest, highest);
+        }
+
+        final long lower = bounds.lowestWhole();
+        final long upper = bounds.highestWhole();
         Requirements.requireTrue(lower <= upper, () -> "Feature '" + name + "' has no valid value.");
 
         return (object, randomness) -> setRandomInteger(object, feature, randomness, lower, upper);
+    }
+
+    /**
+     * Sets a random double value of the feature between the smallest and the largest double within its
+     *   bounds.
+     */
+    private static void setRandomDouble(final TypedEObject object,
+                                        final EStructuralFeature feature,
+                                        final RandomGenerator randomness,
+                                        final double lowest,
+                                        final double highest) {
+        final double interpolated = interpolate(randomness, lowest, highest);
+        final double value = Math.clamp(interpolated, lowest, highest);
+        object.eSet(feature, value);
+    }
+
+    /**
+     * Sets a random float value of the feature between the smallest and the largest float within its
+     *   bounds. The cast to float rounds to the nearest float, which can be an excluded bound, so the value
+     *   is clamped after the cast.
+     */
+    private static void setRandomFloat(final TypedEObject object,
+                                       final EStructuralFeature feature,
+                                       final RandomGenerator randomness,
+                                       final float lowest,
+                                       final float highest) {
+        final double interpolated = interpolate(randomness, lowest, highest);
+        final float rounded = (float) interpolated;
+        final float value = Math.clamp(rounded, lowest, highest);
+        object.eSet(feature, value);
     }
 
     /**
@@ -144,25 +193,5 @@ public class RandomFitness extends OptimisationFunctionImpl {
         final EClassifier classifier = feature.getEType();
         final Object converted = NumericConversions.toType(value, classifier);
         object.eSet(feature, converted);
-    }
-
-    /**
-     * Sets a random real value of the feature between the bounds.
-     */
-    private static void setRandomReal(final TypedEObject object,
-                                      final EStructuralFeature feature,
-                                      final RandomGenerator randomness,
-                                      final double lower,
-                                      final double upper) {
-        // interpolation does not overflow, even for the full range of double
-        final double ratio = randomness.nextDouble();
-        final double value = ratio * upper + (1.0 - ratio) * lower;
-        final EClassifier classifier = feature.getEType();
-
-        if(EClassifierHelper.isFloat(classifier)) {
-            object.eSet(feature, (float) value);
-        } else {
-            object.eSet(feature, value);
-        }
     }
 }
