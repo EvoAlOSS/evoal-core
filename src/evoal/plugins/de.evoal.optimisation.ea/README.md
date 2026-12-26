@@ -42,8 +42,11 @@ A `Genotype` maps every search variable to exactly one chromosome
 `genotype` is required: the configuration states every chromosome, its features and its
 operators (#311). Every search variable that is not boolean, an enum or structured needs a lower
 and an upper boundary. After every operator, `'boundary-handling'` (`stick`, `bounce`, `wrap`) brings
-values outside the boundaries back. The boundaries of an enum are its first and its last literal,
-which `wrap` joins.
+values outside the boundaries back. It is also applied to the genes of both parents before the first
+operator, so that every operator gets genes within the boundaries, also from a given candidate outside
+them (`Variation.encoded`). No operator is noted for this step. The boundaries of an enum are its
+first and its last literal, which `wrap` joins. A real gene that is not a number (NaN) stops the run
+with its feature named.
 
 ## Models
 
@@ -313,7 +316,13 @@ replacement := 'plus-replacement' { selection := 'nsga2-selection' {}; };
   (`ParetoFronts`); it selects the fronts in their order and cuts the last one by
   descending crowding distance. It selects without replacement and sets the individual
   properties `front` (0 for the first front) and `crowding-distance` (`Infinity` at the ends
-  of a front).
+  of a front). A component whose range in the front is not a finite positive number adds
+  nothing to the inner members: a range of 0, an infinite range (a member with an infinite
+  component) and a component that is infinite for every member. The members at the ends keep
+  `Infinity`, as in Deb et al. 2002, section III-B.
+- The fitness has to be numbers: a NaN component stops the run with the candidate named
+  (`CrowdedOrder.fitnessOf`). An infinite component is allowed. A violation of the constraint
+  group cannot be NaN, since a record of violations rejects a NaN degree.
 - `'crowded-comparator'`: the selections compare by the crowded comparison (lower front,
   then larger crowding distance). A member of the next population is an identity copy of
   the selected candidate and uses its front and distance. On equal front and distance, the
@@ -323,7 +332,10 @@ replacement := 'plus-replacement' { selection := 'nsga2-selection' {}; };
 - The ranks of the population are its non-dominated fronts (`Template.ranks`), so
   `best-candidate-per-iteration` writes the first front of every generation.
 - An `Acceptance` step sorts the population into fronts after the initialisation and,
-  with population checks, after a check replaced a member.
+  with population checks, after a check replaced a member. With `'re-evaluation'`, a step right
+  after the re-evaluation sorts the population again if the re-evaluation changed the fitness
+  or the violation of the constraint group of at least one member. Otherwise the members keep
+  the fronts and distances of the union of the last generation, as in canonical NSGA-II.
 - Configuration checks: `'crowded-comparator'` and `'nsga2-selection'` only together and only
   in the evolutionary algorithm; `'nsga2-selection'` directly in `'plus-replacement'` or
   `'comma-replacement'`, not as parent selection and not nested; a fitness with at least two

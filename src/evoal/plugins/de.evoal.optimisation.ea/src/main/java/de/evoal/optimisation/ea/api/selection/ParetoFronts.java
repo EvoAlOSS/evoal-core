@@ -16,6 +16,10 @@ import java.util.List;
  *   one; of two infeasible solutions, the one with the smaller overall violation
  *   constrained-dominates the other; two feasible solutions are compared by Pareto
  *   dominance.
+ * <p>
+ * The fitness components and the violations have to be numbers: NaN is not allowed, since it
+ *   is incomparable with every other value. {@link CrowdedOrder} rejects it before the sorting.
+ *   An infinite component is allowed.
  */
 public final class ParetoFronts {
     private ParetoFronts() {
@@ -157,7 +161,10 @@ public final class ParetoFronts {
      *   the front are sorted by it; the first and the last member get an infinite distance, every
      *   other member the distance of its two neighbours in this component, divided by the
      *   range of the component in the front. The distances of all components are summed. A
-     *   component with range 0 adds nothing to the inner members.
+     *   component whose range is not a finite positive number adds nothing to the inner members:
+     *   a range of 0, an infinite range (a member with an infinite component), and the NaN range
+     *   of a component that is infinite for every member. The first and the last member keep
+     *   their infinite distance.
      *
      * @param fitness The fitness vectors.
      * @param front The indices of the members of one front.
@@ -192,7 +199,7 @@ public final class ParetoFronts {
             distances[order.getLast()] = Double.POSITIVE_INFINITY;
 
             final double range = maximum - minimum;
-            if(range <= 0.0) {
+            if(!(range > 0.0 && range < Double.POSITIVE_INFINITY)) {
                 continue;
             }
 

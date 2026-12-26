@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -114,5 +115,46 @@ class ParetoFrontsTest {
         final List<double[]> fitness = List.of(new double[] {1, 1}, new double[] {2, 2}, new double[] {0, 3});
 
         Assertions.assertEquals(ParetoFronts.fronts(fitness), ParetoFronts.fronts(fitness, new double[3]));
+    }
+
+    @Nested
+    @DisplayName("given a front with infinite fitness components")
+    class InfiniteComponents {
+        @Test
+        @DisplayName("a component with +Infinity and -Infinity gives no NaN distance and Infinity at the ends")
+        void plusAndMinusInfinity() {
+            // given: f1 is finite with range 3, f2 runs from -Infinity to +Infinity
+            final List<double[]> points = List.of(new double[] {0, Double.POSITIVE_INFINITY}, new double[] {1, 2},
+                                                  new double[] {2, 1}, new double[] {3, Double.NEGATIVE_INFINITY});
+            final List<Integer> front = List.of(0, 1, 2, 3);
+
+            // when
+            final List<List<Integer>> fronts = ParetoFronts.fronts(points);
+            final double[] distances = ParetoFronts.crowdingDistances(points, front);
+
+            // then: only f1 adds to the inner members
+            Assertions.assertEquals(List.of(front), fronts);
+            Assertions.assertArrayEquals(new double[] {Double.POSITIVE_INFINITY, 2.0 / 3.0, 2.0 / 3.0,
+                                                       Double.POSITIVE_INFINITY},
+                                         distances, 1e-12);
+        }
+
+        @Test
+        @DisplayName("a component that is +Infinity for every member gives no NaN distance")
+        void infiniteForEveryMember() {
+            // given: f1 and f2 have range 2, f3 is +Infinity everywhere
+            final double infinity = Double.POSITIVE_INFINITY;
+            final List<double[]> points = List.of(new double[] {0, 2, infinity}, new double[] {1, 1, infinity},
+                                                  new double[] {2, 0, infinity});
+            final List<Integer> front = List.of(0, 1, 2);
+
+            // when
+            final List<List<Integer>> fronts = ParetoFronts.fronts(points);
+            final double[] distances = ParetoFronts.crowdingDistances(points, front);
+
+            // then: the NaN range of f3 adds nothing
+            Assertions.assertEquals(List.of(front), fronts);
+            Assertions.assertArrayEquals(new double[] {infinity, 2.0, infinity}, distances, 1e-12);
+        }
     }
 }

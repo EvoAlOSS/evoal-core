@@ -4,8 +4,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import de.evoal.optimisation.api.evaluation.ConfiguredEvaluationStrategy;
+import de.evoal.optimisation.api.fitness.Evaluation;
 import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.ea.Candidates;
 
@@ -79,5 +82,92 @@ class CrowdedOrderTest {
         final Candidate d = ranked(0, 0.3);
 
         Assertions.assertEquals(List.of(c, b, d, a), order.bestFirst(List.of(a, b, c, d)));
+    }
+
+    @Nested
+    @DisplayName("given a fitness that is NaN or infinite")
+    class NotANumber {
+        @Test
+        public void assignStopsAndNamesTheCandidateAndTheComponent() {
+            // given
+            final Candidate nan = Candidates.withTwoComponents(1.0, Double.NaN);
+            final List<Candidate> candidates = List.of(Candidates.withTwoComponents(0.0, 0.0), nan);
+
+            // when
+            final IllegalStateException error = Assertions.assertThrows(IllegalStateException.class,
+                                                                        () -> CrowdedOrder.assign(candidates));
+
+            // then
+            Assertions.assertEquals("NSGA-II needs a fitness of numbers, but component 2 of 2 of the fitness of " + nan
+                                    + " is NaN.",
+                                    error.getMessage());
+        }
+
+        @Test
+        public void anInfiniteComponentIsAllowed() {
+            // given
+            final List<Candidate> candidates = List.of(Candidates.withTwoComponents(0.0, Double.POSITIVE_INFINITY),
+                                                       Candidates.withTwoComponents(1.0, 0.0));
+
+            // when
+            final List<List<Integer>> fronts = CrowdedOrder.assign(candidates);
+
+            // then
+            Assertions.assertEquals(List.of(List.of(0, 1)), fronts);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a member of the next population that was re-evaluated")
+    class ReEvaluated {
+        private static Candidate reEvaluated(final Candidate member, final Candidate values) {
+            final Evaluation evaluation = values.evaluation();
+
+            return member.reEvaluated(evaluation, ConfiguredEvaluationStrategy.RE_EVALUATED);
+        }
+
+        @Test
+        public void itsFrontWasSortedOnItsCurrentValuesIfTheReEvaluationKeptThem() {
+            // given
+            final Candidate selected = Candidates.withTwoComponents(1.0, 2.0, 0.5);
+            CrowdedOrder.assign(List.of(selected), Candidates.GROUP);
+            final Candidate member = selected.survivor();
+
+            // when
+            final Candidate same = reEvaluated(member, Candidates.withTwoComponents(1.0, 2.0, 0.5));
+
+            // then
+            Assertions.assertTrue(CrowdedOrder.isRankedOnCurrentValues(same, Candidates.GROUP));
+            Assertions.assertTrue(CrowdedOrder.isRankedOnCurrentValues(same, null));
+        }
+
+        @Test
+        public void itsFrontIsOutOfDateIfTheReEvaluationChangedTheFitnessOrTheViolation() {
+            // given
+            final Candidate selected = Candidates.withTwoComponents(1.0, 2.0, 0.5);
+            CrowdedOrder.assign(List.of(selected), Candidates.GROUP);
+            final Candidate member = selected.survivor();
+
+            // when
+            final Candidate otherFitness = reEvaluated(member, Candidates.withTwoComponents(1.0, 3.0, 0.5));
+            final Candidate otherViolation = reEvaluated(member, Candidates.withTwoComponents(1.0, 2.0, 0.25));
+
+            // then
+            Assertions.assertFalse(CrowdedOrder.isRankedOnCurrentValues(otherFitness, Candidates.GROUP));
+            Assertions.assertFalse(CrowdedOrder.isRankedOnCurrentValues(otherViolation, Candidates.GROUP));
+            Assertions.assertTrue(CrowdedOrder.isRankedOnCurrentValues(otherViolation, null));
+        }
+
+        @Test
+        public void aCandidateWithoutFrontWasNeverSorted() {
+            // given
+            final Candidate unranked = Candidates.withTwoComponents(0.0, 0.0);
+
+            // when
+            final boolean current = CrowdedOrder.isRankedOnCurrentValues(unranked, null);
+
+            // then
+            Assertions.assertFalse(current);
+        }
     }
 }

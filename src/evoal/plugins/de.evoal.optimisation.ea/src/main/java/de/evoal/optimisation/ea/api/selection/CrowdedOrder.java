@@ -1,5 +1,7 @@
 package de.evoal.optimisation.ea.api.selection;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,7 +16,12 @@ import de.evoal.optimisation.api.run.Lineage;
  *   population ({@link #assign}) set.
  * <p>
  * A member of the population is a copy of the candidate the replacement selected (an
- *   identity of it); if the member has no front, the properties of its predecessor are used.
+ *   identity of it). If the member has no front, the properties of its predecessor are used.
+ * <p>
+ * The fitness that NSGA-II compares has to be numbers: a NaN component stops the run
+ *   ({@link #fitnessOf}), since it would be incomparable with every other value and keep an
+ *   arbitrary rank. A constraint violation cannot be NaN ({@link #violationsOf}). An infinite value
+ *   is allowed.
  */
 public final class CrowdedOrder implements CandidateOrder {
     /**
@@ -50,6 +57,43 @@ public final class CrowdedOrder implements CandidateOrder {
     }
 
     /**
+     * @param candidate An evaluated candidate.
+     * @param group The constraint group of the sorting, {@code null} if there is none.
+     * @return Whether the candidate or its predecessor has a front that was sorted on the fitness and
+     *   the violation of the group that the candidate has now. A re-evaluation of the candidate can
+     *   change them ({@code 're-evaluation'}).
+     * @throws IllegalArgumentException if the problem has no constraint in the group.
+     */
+    public static boolean isRankedOnCurrentValues(final Candidate candidate, final String group) {
+        final Optional<Candidate> source = rankedSource(candidate);
+        if(source.isEmpty()) {
+            return false;
+        }
+
+        final Candidate ranked = source.get();
+        final double[] current = candidate.fitness()
+                                          .values();
+        final double[] sorted = ranked.fitness()
+                                      .values();
+        if(!Arrays.equals(current, sorted)) {
+            return false;
+        }
+
+        if(group == null) {
+            return true;
+        }
+
+        final double currentViolation = candidate.evaluation()
+                                                 .violations()
+                                                 .violation(group);
+        final double sortedViolation = ranked.evaluation()
+                                             .violations()
+                                             .violation(group);
+
+        return Double.compare(currentViolation, sortedViolation) == 0;
+    }
+
+    /**
      * Sorts the candidates into non-dominated fronts on their canonical fitness and sets the
      *   properties {@value #FRONT} and {@value #CROWDING_DISTANCE} of every candidate.
      *
@@ -70,11 +114,10 @@ public final class CrowdedOrder implements CandidateOrder {
      * @param group The constraint group, {@code null} for plain Pareto dominance.
      * @return The indices of the candidates in every front, the first front first.
      * @throws IllegalArgumentException if the problem has no constraint in the group.
+     * @throws IllegalStateException if a component of a fitness is NaN.
      */
     public static List<List<Integer>> assign(final List<Candidate> candidates, final String group) {
-        final List<double[]> fitness = candidates.stream()
-                                                 .map(candidate -> candidate.fitness().values())
-                                                 .toList();
+        final List<double[]> fitness = fitnessOf(candidates);
         final double[] violations = violationsOf(candidates, group);
         final List<List<Integer>> fronts = ParetoFronts.fronts(fitness, violations);
 
@@ -90,6 +133,31 @@ public final class CrowdedOrder implements CandidateOrder {
         }
 
         return fronts;
+    }
+
+    /**
+     * @param candidates The evaluated candidates.
+     * @return The canonical fitness of every candidate.
+     * @throws IllegalStateException if a component of a fitness is NaN, naming the candidate and the
+     *   component.
+     */
+    public static List<double[]> fitnessOf(final List<Candidate> candidates) {
+        final List<double[]> fitness = new ArrayList<>(candidates.size());
+        for(final Candidate candidate : candidates) {
+            final double[] values = candidate.fitness()
+                                             .values();
+            for(int component = 0; component < values.length; ++component) {
+                if(Double.isNaN(values[component])) {
+                    throw new IllegalStateException("NSGA-II needs a fitness of numbers, but component "
+                                                    + (component + 1) + " of " + values.length
+                                                    + " of the fitness of " + candidate + " is NaN.");
+                }
+            }
+
+            fitness.add(values);
+        }
+
+        return fitness;
     }
 
     private static Ranked ranked(final Candidate candidate) {
@@ -117,7 +185,7 @@ public final class CrowdedOrder implements CandidateOrder {
     /**
      * @param candidates The evaluated candidates.
      * @param group The constraint group, {@code null} if there is none.
-     * @return The violation of the group of every candidate; all 0 without a group.
+     * @return The violation of the group of every candidate, all 0 without a group.
      * @throws IllegalArgumentException if the problem has no constraint in the group.
      */
     public static double[] violationsOf(final List<Candidate> candidates, final String group) {
@@ -125,9 +193,16 @@ public final class CrowdedOrder implements CandidateOrder {
             return new double[candidates.size()];
         }
 
-        return candidates.stream()
-                         .mapToDouble(candidate -> candidate.evaluation().violations().violation(group))
-                         .toArray();
+        final double[] violations = new double[candidates.size()];
+        for(int i = 0; i < violations.length; ++i) {
+            final Candidate candidate = candidates.get(i);
+            // a ViolationRecord rejects a negative or NaN degree, so the sum of the degrees of the group is no NaN
+            violations[i] = candidate.evaluation()
+                                     .violations()
+                                     .violation(group);
+        }
+
+        return violations;
     }
 
     private record Ranked(int front, double distance) {

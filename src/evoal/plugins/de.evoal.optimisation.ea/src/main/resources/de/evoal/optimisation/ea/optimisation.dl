@@ -5,7 +5,8 @@ import "definitions" from 'de.evoal.optimisation.core';
 module de.evoal.optimisation.ea.optimisation {
     /**
      * What happens to a gene value outside the boundaries of its feature after a
-     *   recombination or mutation.
+     *   recombination or mutation, and to the genes of the parents before the first operator.
+     *   A gene that is not a number (NaN) stops the run with its feature named.
      *   wrap:   the value enters the range from the other side (periodic boundaries).
      *   bounce: the value is reflected at the boundary, as often as needed.
      *   stick:  the value is set to the nearest valid value.
@@ -79,8 +80,10 @@ module de.evoal.optimisation.ea.optimisation {
         replacement : instance replacement;
 
         /**
-         * What happens to gene values outside the boundaries of their feature. The boundaries of
-         *   an enum are its first and its last literal, which wrap joins.
+         * What happens to gene values outside the boundaries of their feature, after every
+         *   operator and also to the genes of the parents before the first operator, so that
+         *   every operator gets genes within the boundaries. The boundaries of an enum are its
+         *   first and its last literal, which wrap joins.
          */
         'boundary-handling' : enum 'boundary-handling' := 'boundary-handling.stick';
     }
@@ -294,6 +297,8 @@ module de.evoal.optimisation.ea.optimisation {
      *   children of two parent values are spread around them with the spread factor of
      *   the polynomial distribution with 'distribution-index'; a larger index keeps the
      *   children closer to the parents. Every gene is recombined with probability 0.5.
+     *   The formulas need parent genes within the boundaries, which the 'boundary-handling'
+     *   of the algorithm ensures before the first operator.
      */
     @Requires { selection := path "(..)+[double-chromosome]"; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "(..)+[chromosome]/features"; }
@@ -413,7 +418,8 @@ module de.evoal.optimisation.ea.optimisation {
      *   revision 1.1.6 (Deb et al. 2002): a mutated gene is moved
      *   by a perturbation of the polynomial distribution with 'distribution-index'; a
      *   larger index gives smaller changes. On a 'model-chromosome' it changes the real
-     *   attributes of at least cardinal scale.
+     *   attributes of at least cardinal scale. The formulas need genes within the boundaries,
+     *   which the 'boundary-handling' of the algorithm ensures before the first operator.
      */
     @Requires { selection := path "(..)+[double-chromosome] | (..)+[model-chromosome]"; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "(..)+[chromosome]/features"; }

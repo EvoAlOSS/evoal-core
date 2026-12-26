@@ -371,6 +371,11 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
         }
 
         final List<Step> generation = new ArrayList<>(reEvaluation(evaluator));
+        if(crowded && !generation.isEmpty()) {
+            final Step sortIntoFronts = GenerationSteps.sortIntoFrontsAfterReEvaluation(constraintGroup);
+            generation.add(sortIntoFronts);
+        }
+
         generation.add(GenerationSteps.selectParents(parentSelection, offspring, order,
                                                      randomService.random(parentSelectionStream)));
         generation.add(GenerationSteps.recombine(variation, offspring));
@@ -394,9 +399,7 @@ public class EvolutionaryAlgorithm extends TemplateAlgorithm {
         return new Template(initialisationSteps, generation) {
             @Override
             protected List<List<Integer>> ranks(final List<Candidate> members) {
-                final List<double[]> fitness = members.stream()
-                                                      .map(member -> member.fitness().values())
-                                                      .toList();
+                final List<double[]> fitness = CrowdedOrder.fitnessOf(members);
                 final double[] violations = CrowdedOrder.violationsOf(members, constraintGroup);
 
                 return ParetoFronts.fronts(fitness, violations);

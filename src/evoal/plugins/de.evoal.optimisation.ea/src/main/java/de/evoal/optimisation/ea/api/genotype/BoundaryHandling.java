@@ -47,7 +47,8 @@ public enum BoundaryHandling {
     }
 
     /**
-     * @param value A real value.
+     * @param value A real value, not NaN: the chromosomes reject a NaN gene before, naming its
+     *   feature. An infinite value goes to the nearest boundary.
      * @param lower The lower boundary.
      * @param upper The upper boundary, not smaller than the lower one.
      * @return The value within the boundaries; a value within them is returned unchanged.

@@ -2,6 +2,7 @@ package de.evoal.optimisation.ea.main;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 import de.evoal.optimisation.api.checks.Resampler;
@@ -168,7 +169,8 @@ final class GenerationSteps {
      * Sorts the population into non-dominated fronts and sets the front and the crowding
      *   distance of every member ({@link CrowdedOrder#assign}), if a member has none: after
      *   the initialisation, and after a population check replaced a member. Otherwise the
-     *   members keep the values of {@code 'nsga2-selection'}.
+     *   members keep the values of {@code 'nsga2-selection'}. After a re-evaluation, the
+     *   population is sorted again by {@link #sortIntoFrontsAfterReEvaluation}.
      *
      * @param constraintGroup The constraint group of the constrained domination, {@code null}
      *   for plain Pareto dominance.
@@ -185,6 +187,38 @@ final class GenerationSteps {
                 final List<Candidate> population = state.getPopulation();
 
                 if(!population.stream().allMatch(CrowdedOrder::isRanked)) {
+                    CrowdedOrder.assign(population, constraintGroup);
+                }
+            }
+        };
+    }
+
+    /**
+     * Sorts the population into non-dominated fronts again after a re-evaluation
+     *   ({@code 're-evaluation'}), if it changed the fitness or the violation of the constraint
+     *   group of at least one member ({@link CrowdedOrder#isRankedOnCurrentValues}). Otherwise the
+     *   members keep the fronts and crowding distances that {@code 'nsga2-selection'} gave them in
+     *   the union of the last generation, as in canonical NSGA-II.
+     *
+     * @param constraintGroup The constraint group of the constrained domination, {@code null}
+     *   for plain Pareto dominance.
+     */
+    static Acceptance sortIntoFrontsAfterReEvaluation(final String constraintGroup) {
+        return new Acceptance() {
+            @Override
+            public String description() {
+                return "sort the population into non-dominated fronts if the re-evaluation changed a fitness";
+            }
+
+            @Override
+            public void execute(final SearchState state) {
+                final List<Candidate> population = state.getPopulation();
+
+                final Predicate<Candidate> current = member -> CrowdedOrder.isRankedOnCurrentValues(member,
+                                                                                                     constraintGroup);
+                final boolean unchanged = population.stream()
+                                                    .allMatch(current);
+                if(!unchanged) {
                     CrowdedOrder.assign(population, constraintGroup);
                 }
             }

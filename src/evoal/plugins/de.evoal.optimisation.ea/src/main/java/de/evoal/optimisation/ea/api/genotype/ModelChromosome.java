@@ -8,6 +8,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import de.evoal.core.api.ecore.misc.EClassifierHelper;
+import de.evoal.core.api.utils.Requirements;
 import de.evoal.languages.interpreter.numeric.NumericConversions;
 import de.evoal.models.core.ecore.TypedEObject;
 
@@ -121,6 +122,8 @@ public final class ModelChromosome extends Chromosome {
      *   its object. In a unique array (only in a class of an Ecore metamodel), a value that another element
      *   holds already moves to the nearest free value inside the boundaries: the next whole number or the
      *   next {@code double} inwards, so the value always ends inside the boundaries.
+     *
+     * @throws IllegalArgumentException if a real value is NaN, naming its attribute.
      */
     @Override
     public void handleBoundaries(final Genes genes, final BoundaryHandling handling) {
@@ -144,6 +147,12 @@ public final class ModelChromosome extends Chromosome {
         final EClassifier type = slot.attribute().getEType();
         final double[] bounds = context.realBounds(slot);
         final double current = ((Number) slot.get()).doubleValue();
+        final boolean isNaN = Double.isNaN(current);
+        Requirements.requireFalse(isNaN,
+                                  () -> "The value of '" + slot.attribute().getEContainingClass().getName() + "."
+                                        + slot.attribute().getName()
+                                        + "' is NaN, so it cannot be brought into the boundaries of the attribute.");
+
         final double handled = handling.apply(current, bounds[0], bounds[1]);
         if(Double.compare(handled, current) == 0) {
             return;

@@ -13,6 +13,7 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.ea.api.genotype.BoundaryHandling;
+import de.evoal.optimisation.ea.api.genotype.Chromosome;
 import de.evoal.optimisation.ea.api.genotype.Genes;
 import de.evoal.optimisation.ea.api.genotype.Genome;
 import de.evoal.optimisation.ea.api.genotype.Genotype;
@@ -34,6 +35,9 @@ import de.evoal.optimisation.ea.main.statistics.LinkageStatistics;
  *     attribute values the mutation applies to, see {@link MutationOperator#geneCount});</li>
  *   <li>the uses are applied in the order of the {@link OperatorPlan}; after every use, the
  *     boundary handling brings the genes back into their boundaries.</li>
+ *   <li>before the first use, the boundary handling also brings the genes of both parents into
+ *     their boundaries, so that every operator gets genes within them, also from a given
+ *     candidate outside them; no operator is noted for this step.</li>
  * </ul>
  * Every use draws from its own named stream of the {@link RandomService}, so the variation
  *   does not depend on the number of threads.
@@ -152,8 +156,10 @@ final class Variation {
      */
     private List<Offspring> recombine(final Candidate first, final Candidate second, final boolean countSibling) {
         final Object pair = new Object();
-        final Offspring a = new Offspring(genotype.encode(first.input()), List.of(first, second), pair);
-        final Offspring b = new Offspring(genotype.encode(second.input()), List.of(second, first), pair);
+        final Genome genomeA = encoded(first);
+        final Genome genomeB = encoded(second);
+        final Offspring a = new Offspring(genomeA, List.of(first, second), pair);
+        final Offspring b = new Offspring(genomeB, List.of(second, first), pair);
 
         boolean fired = false;
         TypedEObject unlinkedA = null;
@@ -217,12 +223,34 @@ final class Variation {
     }
 
     /**
-     * @return The input of the candidate as the genotype represents it: encoded and decoded
-     *   again, so a real feature of a bit or Gray chromosome lies on its grid, like the
-     *   decoded children. The initial population is not created by the genotype.
+     * @return The genome of the input of the candidate, with the boundary handling applied to every
+     *   chromosome, so that the operators get genes within the boundaries also from a given candidate
+     *   outside them. The step belongs to no operator, the properties of a child do not name it.
+     */
+    private Genome encoded(final Candidate candidate) {
+        final TypedEObject input = candidate.input();
+        final Genome genome = genotype.encode(input);
+        final List<Genes> genes = genome.chromosomes();
+        final List<Chromosome> chromosomes = genotype.chromosomes();
+        for(int index = 0; index < genes.size(); ++index) {
+            final Genes chromosomeGenes = genes.get(index);
+            chromosomes.get(index)
+                       .handleBoundaries(chromosomeGenes, boundaryHandling);
+        }
+
+        return genome;
+    }
+
+    /**
+     * @return The input of the candidate as the genotype represents it: encoded with the boundary
+     *   handling ({@link #encoded}) and decoded again, so a real feature of a bit or Gray chromosome
+     *   lies on its grid and every feature within its boundaries, like the decoded children. The
+     *   initial population is not created by the genotype.
      */
     private TypedEObject represented(final Candidate candidate) {
-        return genotype.decode(genotype.encode(candidate.input()));
+        final Genome genome = encoded(candidate);
+
+        return genotype.decode(genome);
     }
 
     /**

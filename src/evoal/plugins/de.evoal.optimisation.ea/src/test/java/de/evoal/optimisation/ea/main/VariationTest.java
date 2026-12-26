@@ -5,7 +5,11 @@ import java.util.List;
 import org.eclipse.emf.ecore.EAttribute;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import de.evoal.core.api.random.RandomService;
 import de.evoal.models.core.ecore.Space;
@@ -21,6 +25,8 @@ import de.evoal.optimisation.ea.api.genotype.Genotype;
 import de.evoal.optimisation.ea.api.operators.MutationOperator;
 import de.evoal.optimisation.ea.api.operators.RecombinationOperator;
 import de.evoal.optimisation.ea.main.operators.GaussianMutation;
+import de.evoal.optimisation.ea.main.operators.PolynomialMutation;
+import de.evoal.optimisation.ea.main.operators.SbxCrossover;
 import de.evoal.optimisation.ea.main.operators.SinglePointCrossover;
 
 public class VariationTest {
@@ -137,6 +143,61 @@ public class VariationTest {
             two.mutate(b);
 
             Assertions.assertEquals(a.genome().toString(), b.genome().toString());
+        }
+    }
+
+    @Nested
+    @DisplayName("given parents outside their boundaries")
+    class ParentsOutsideTheirBoundaries {
+        private Variation bounded(final BoundaryHandling handling) {
+            final OperatorUse<RecombinationOperator> sbx = new OperatorUse<>(new SbxCrossover(1.0, 20.0), 0,
+                                                                             "test/recombination");
+            final PolynomialMutation mutation = new PolynomialMutation(1.0, 1.0, 20.0);
+            final OperatorUse<MutationOperator> polynomial = new OperatorUse<>(mutation, 0, "test/mutation");
+            final OperatorPlan plan = new OperatorPlan(List.of(sbx), List.of(polynomial));
+
+            return new Variation(genotype, plan, handling, RandomService.withSeed(3));
+        }
+
+        @ParameterizedTest
+        @EnumSource(BoundaryHandling.class)
+        public void sbxAndPolynomialMutationGiveChildrenWithinTheBoundariesAndNoneNaN(final BoundaryHandling handling) {
+            // given
+            final Variation variation = bounded(handling);
+            final Candidate first = parent(3.5, -2.25);
+            final Candidate second = parent(-4.0, 0.5);
+
+            for(int i = 0; i < 50; ++i) {
+                // when
+                final List<Offspring> children = variation.recombine(first, second);
+                children.forEach(variation::mutate);
+
+                // then
+                for(final Offspring child : children) {
+                    final TypedEObject decoded = genotype.decode(child.genome());
+                    for(final EAttribute feature : List.of(x, y)) {
+                        final double value = (double) decoded.eGet(feature);
+                        Assertions.assertTrue(value >= -1.0 && value <= 1.0, feature.getName() + " = " + value);
+                    }
+                }
+            }
+        }
+
+        @Test
+        public void aChildThatNoOperatorChangedIsACopyOfItsParentOutsideTheBoundaries() {
+            // given
+            final OperatorPlan plan = new OperatorPlan(List.of(), List.of());
+            final RandomService random = RandomService.withSeed(3);
+            final Variation variation = new Variation(genotype, plan, BoundaryHandling.STICK, random);
+            final Candidate first = parent(3.5, 0.0);
+
+            // when
+            final Offspring child = variation.recombine(first, parent(0.0, 0.0)).getFirst();
+            final Candidate candidate = variation.toCandidate(child);
+
+            // then: the boundary handling of the parents is noted for no operator
+            Assertions.assertEquals(Lineage.identity(first), candidate.lineage());
+            Assertions.assertEquals(3.5, candidate.input().eGet(x));
         }
     }
 }

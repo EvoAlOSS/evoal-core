@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.utils.Requirements;
 import de.evoal.models.core.ecore.TypedEObject;
 
 /**
@@ -57,12 +58,23 @@ public final class DoubleChromosome extends Chromosome {
         return gene;
     }
 
+    /**
+     * @throws IllegalArgumentException if a gene is NaN, naming its feature.
+     */
     @Override
     public void handleBoundaries(final Genes genes, final BoundaryHandling handling) {
         final RealGenes values = (RealGenes) genes;
 
         for(int i = 0; i < values.size(); ++i) {
-            values.set(i, handling.apply(values.get(i), lower[i], upper[i]));
+            final double value = values.get(i);
+            final EStructuralFeature feature = features().get(i);
+            final boolean isNaN = Double.isNaN(value);
+            Requirements.requireFalse(isNaN,
+                                      () -> "The gene of the feature '" + feature.getName()
+                                            + "' is NaN, so it cannot be brought into the boundaries of the feature.");
+
+            final double handled = handling.apply(value, lower[i], upper[i]);
+            values.set(i, handled);
         }
     }
 
