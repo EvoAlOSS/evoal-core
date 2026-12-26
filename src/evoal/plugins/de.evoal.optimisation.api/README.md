@@ -1278,10 +1278,12 @@ The number of threads is logged, but not recorded in the memory model.
 `OptimisationFunction.isThreadSafe()` (default `false`) declares whether `evaluate` can be
 called on several threads at the same time. A function that is not thread-safe is
 evaluated on the thread of the run, one candidate after the other (logged once per run),
-and the result is the same. Thread-safe are the benchmark functions,
-`'search-space-distance'`, `'random-fitness'`, `'model-measures'` (`ModelMeasures`) and the
-fitness of symbolic regression (`SymbolicRegressionFitness` of the genetic programming
-plugin). `'problem-function'` and `'noisy-function'` (`NoisyFunction.isThreadSafe`) are
+and the result is the same. Thread-safe are `'search-space-distance'`, `'random-fitness'`,
+`'model-measures'` (`ModelMeasures`) and the fitness of symbolic regression
+(`SymbolicRegressionFitness` of the genetic programming plugin). A `'benchmark-function'` is
+thread-safe only if every one of its benchmarks is (`PipelineComponent.isThreadSafe()`, `true`
+for the benchmarks of EvoAl), so one with a benchmark of a plugin without an override is
+evaluated sequentially. `'problem-function'` and `'noisy-function'` (`NoisyFunction.isThreadSafe`) are
 thread-safe if the function they delegate to is, and a `'mixed-function'` is thread-safe if
 all its parts are. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
 (`ModelFunction.isThreadSafe()`, `true` for every model of EvoAl: identity, linear and

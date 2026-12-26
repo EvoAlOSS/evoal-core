@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * The Forrester function at points with known values.
@@ -33,21 +34,21 @@ class ForresterTest {
         return attribute;
     }
 
-    private TypedEObject evaluate(final int values, final double... variables) {
-        final Space space = space(variables.length, values);
-        final TypedEObject point = new TypedEObject(space);
-        for(int i = 0; i < variables.length; ++i) {
-            point.eSet(xs.get(i), variables[i]);
-        }
-
+    private Forrester createBenchmark(final Space space) {
         final Forrester forrester = new Forrester();
         forrester.setFeatures(space, space.subSpace(xs), space.subSpace(ys));
 
-        return forrester.apply(point);
+        return forrester;
     }
 
     private double evaluate(final double x) {
-        return evaluate(1, x).eGetAsDouble(ys.getFirst());
+        final Space space = space(1, 1);
+        final TypedEObject point = new TypedEObject(space);
+        point.eSet(xs.getFirst(), x);
+        final Forrester forrester = createBenchmark(space);
+
+        return forrester.apply(point)
+                        .eGetAsDouble(ys.getFirst());
     }
 
     private Space space(final int variables, final int values) {
@@ -73,6 +74,16 @@ class ForresterTest {
     @Nested
     @DisplayName("given one variable and one value")
     class OneVariableAndOneValue {
+        @Test
+        @DisplayName("the benchmark starts")
+        void theBenchmarkStarts() {
+            // given
+            final Forrester forrester = createBenchmark(space(1, 1));
+
+            // when, then
+            Assertions.assertDoesNotThrow(() -> forrester.init(OneValueRows.configuration("forrester")));
+        }
+
         @Test
         @DisplayName("at the borders: f(0) = 4 sin(-4), f(1) = 16 sin(8)")
         void theBordersHaveTheirKnownValues() {
@@ -113,14 +124,21 @@ class ForresterTest {
     }
 
     @Nested
-    @DisplayName("given more than one variable or value")
-    class WrongNumberOfFeatures {
+    @DisplayName("given a step built in Java with two variables, which evoal-lang reports before the run")
+    class GivenAStepBuiltInJava {
         @Test
-        @DisplayName("more than one variable or value is rejected")
-        void theBenchmarkIsRejected() {
-            // when, then
-            Assertions.assertThrows(IllegalStateException.class, () -> evaluate(1, 0.5, 0.5));
-            Assertions.assertThrows(IllegalStateException.class, () -> evaluate(2, 0.5));
+        @DisplayName("the benchmark is rejected at its start")
+        void theBenchmarkIsRejectedAtItsStart() {
+            // given
+            final Forrester forrester = createBenchmark(space(2, 1));
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                    () -> forrester.init(OneValueRows.configuration("forrester")));
+
+            // then
+            Assertions.assertEquals("'forrester' reads 1 data and writes 1 data, but it reads 2 and writes 1.",
+                                    e.getMessage());
         }
     }
 }

@@ -12,7 +12,9 @@ module 'de.evoal.pipeline.distributions' {
     abstract type distribution extends configuration {}
 
     /**
-     * Multivariate normal distribution.
+     * Multivariate normal distribution N(μ, Σ): each sample gives one value per element of
+     *   'means', drawn jointly with the given means and covariances. A sample is μ + A·z with
+     *   independent standard normal numbers z and the symmetric square root A of Σ.
      *
      * A 'copula-distribution' with a 'gaussian-copula' and normal marginals gives the same
      *   data. It takes the correlation matrix and the standard deviations instead of the
@@ -20,12 +22,15 @@ module 'de.evoal.pipeline.distributions' {
      */
     type 'multivariate-normal-distribution' extends distribution {
         /**
-         * Mean value for each dimension.
+         * The mean μ_i of each value of a sample, in the units of the data.
          */
         means : array real;
 
         /**
-         * Covariance values between all dimension.
+         * The covariance matrix Σ, one row and column per mean: Σ_ij is the covariance of the
+         *   i-th and the j-th value, Σ_ii the variance of the i-th value (in the squared units of
+         *   the data). It has to be symmetric and positive semi-definite, otherwise it is
+         *   rejected, not repaired.
          */
         covariance : array array real;
     }
@@ -37,33 +42,38 @@ module 'de.evoal.pipeline.distributions' {
     abstract type 'univariate-distribution' extends distribution {}
 
     /**
-     * A distribution specification.
+     * Normal distribution N(μ, σ²): each sample gives one real value with the density
+     *   exp(−(x − μ)²/(2σ²))/(σ·√(2π)), symmetric around μ, with about 68 % of the values in
+     *   [μ − σ, μ + σ].
      */
     type 'normal-distribution' extends 'univariate-distribution' {
         /**
-         * The distribution's expected value.
+         * The mean μ, in the units of the data.
          */
         'μ' : real;
 
         /**
-         * The distribution's standard deviation, positive.
+         * The standard deviation σ, in the units of the data, positive.
          */
         @LowerBoundary { boundary := 0.0; inclusive := false; }
         'σ' : real;
     }
 
     /**
-     * Specification for uniform distribution on [lower, upper).
+     * Uniform distribution on [lower, upper): each sample gives one real value, every part of the
+     *   interval with the same probability per length (the density is 1/(upper − lower)). The
+     *   lower bound can be drawn, the upper bound is not.
      */
     @MultiVariateConstraint { 'expression' := self.'lower' < self.'upper'; }
     type 'uniform-distribution' extends 'univariate-distribution' {
         /**
-         * The lower bound of the values.
+         * The lower bound of the values, in the units of the data, included.
          */
         'lower' : real;
 
         /**
-         * The upper bound of the values, greater than the lower bound.
+         * The upper bound of the values, in the units of the data, excluded and greater than the
+         *   lower bound.
          */
         'upper' : real;
     }

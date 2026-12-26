@@ -158,7 +158,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "jin2005evolutionary", "zaitsev2017generalized", "lewis1999pattern", "kirkpatrick1983optimization", "cerny1985thermodynamical", "metropolis1953equation", "rosenbrock1960automatic" ],
+  "citations" : [ "berger2024evoal", "jin2005evolutionary", "zaitsev2017generalized", "lewis1999pattern", "kirkpatrick1983optimization", "cerny1985thermodynamical", "metropolis1953equation", "rosenbrock1960automatic", "kok2009locating", "shang2006note" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

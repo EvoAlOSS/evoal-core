@@ -70,7 +70,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "brooks1958discussion", "auger2009benchmarking", "rastrigin1974systems" ],
+  "citations" : [ "berger2024evoal", "brooks1958discussion", "auger2009benchmarking", "rastrigin1974systems", "torn1989global", "muhlenbein1991parallel" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

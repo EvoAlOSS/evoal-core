@@ -119,7 +119,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "hansen2016cma", "hansen2001completely", "hansen2003reducing", "huang2023quantitative", "liang2006problem", "ros2008simple", "auger2005restart" ],
+  "citations" : [ "berger2024evoal", "hansen2016cma", "hansen2001completely", "hansen2003reducing", "huang2023quantitative", "liang2006problem", "ros2008simple", "auger2005restart", "jamil2013literature", "pohlheim2006geatbx" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

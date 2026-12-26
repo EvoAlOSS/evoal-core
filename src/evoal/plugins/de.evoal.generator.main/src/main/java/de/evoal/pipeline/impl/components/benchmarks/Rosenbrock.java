@@ -7,15 +7,18 @@ import jakarta.inject.Named;
 
 import lombok.NonNull;
 
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.pipeline.api.model.CalculatingComponent;
+import de.evoal.pipeline.api.model.PipelineComponentImpl;
 
 /**
- * The benchmark {@code rosenbrock}: the chained Rosenbrock function of the read values, written into the one
+ * The benchmark {@code rosenbrock}: the chained Rosenbrock function of the n >= 2 read values, written into the one
  *   written data.
  */
 @Dependent
@@ -25,23 +28,45 @@ public class Rosenbrock extends CalculatingComponent {
     public @NonNull TypedEObject apply(final @NonNull TypedEObject obj) {
         double value = 0.0;
 
-        final Iterator<EStructuralFeature> iter = getReads().iterator();
-        EStructuralFeature ps_i = iter.next();
+        final Iterator<EStructuralFeature> variables = getReads().iterator();
+        EStructuralFeature variable = variables.next();
 
-        while(iter.hasNext()) {
-            final EStructuralFeature ps_n = iter.next();
+        while(variables.hasNext()) {
+            final EStructuralFeature nextVariable = variables.next();
 
-            double read_i = obj.eGetAsDouble(ps_i);
-            double read_n = obj.eGetAsDouble(ps_n);
+            final double x = obj.eGetAsDouble(variable);
+            final double nextX = obj.eGetAsDouble(nextVariable);
 
-            final double valley = read_n - EvoalMath.square(read_i);
-            final double offset = 1 - read_i;
+            final double valley = nextX - EvoalMath.square(x);
+            final double offset = 1 - x;
             value += 100 * EvoalMath.square(valley) + EvoalMath.square(offset);
-            ps_i = ps_n;
+            variable = nextVariable;
         }
 
         obj.eSet(getWrites().iterator().next(), value);
 
         return obj;
+    }
+
+    /**
+     * @throws InitializationException if the benchmark reads fewer than two values, does not write exactly one value,
+     *   or reads or writes the data of an enum or structured data.
+     */
+    @Override
+    public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
+        super.init(configuration);
+        BenchmarkCounts.ROSENBROCK.check(this);
+
+        return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The benchmark has no state and changes only the row.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
     }
 }

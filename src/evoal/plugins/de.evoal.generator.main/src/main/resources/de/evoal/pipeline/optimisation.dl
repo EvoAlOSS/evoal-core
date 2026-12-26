@@ -5,7 +5,9 @@ import "definitions" from 'de.evoal.pipeline.benchmarks';
 
 module 'de.evoal.pipeline.optimisation' {
     /**
-     * A combination of known optimisation functions for benchmarking purposes.
+     * A combination of known optimisation functions for benchmarking purposes. It evaluates
+     *   candidates in parallel only if the Java classes of all its benchmarks say that they are
+     *   thread-safe, as those of EvoAl do.
      */
     type 'benchmark-function' extends 'optimisation-function' {
         /**

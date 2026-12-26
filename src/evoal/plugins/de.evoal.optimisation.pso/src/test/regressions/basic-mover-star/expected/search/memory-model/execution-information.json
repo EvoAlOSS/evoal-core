@@ -103,7 +103,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "ackley1987connectionist" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "ackley1987connectionist", "back1993overview" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

@@ -251,7 +251,12 @@ name can be the misspelled one of the attribute.
   writes, all of them real, its distributions give one value per written data and none draws the
   literals of an enum (`src/checks/types/noise-data.ts`). A `'copula-distribution'` with a
   `'gaussian-copula'` takes no `'sobol-sequence'` with `'no-randomisation'`, whose first point, the
-  origin, has infinite normal scores (`src/checks/types/copula.ts`). The values per sample of a
+  origin, has infinite normal scores (`src/checks/types/copula.ts`). A benchmark of EvoAl reads and
+  writes as many data as its formula needs, in a step and in a `'benchmark-configuration'` of a
+  `'benchmark-function'`: `ackley`, `rastrigin` and `'weighted-sphere'` read at least one and write
+  one, `forrester` reads one and writes one, `rosenbrock` reads at least two and writes one, `zdt1`
+  and `zdt2` read at least two and write two (`src/checks/types/benchmarks.ts`, with the message of
+  `BenchmarkCounts` of Java). The values per sample of a
   distribution are those of `Distribution.dimension()` of Java
   (`src/checks/types/values-per-sample.ts`, pinned to Java by the table `values-per-sample.txt` of
   the tests of generator.main), unknown for a distribution type of a plugin directly under

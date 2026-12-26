@@ -5,10 +5,14 @@ import java.util.List;
 
 import lombok.NonNull;
 
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
+
 import de.evoal.pipeline.api.model.CalculatingComponent;
+import de.evoal.pipeline.api.model.PipelineComponentImpl;
 
 /**
  * The common part of the ZDT benchmarks (E. Zitzler, K. Deb, L. Thiele: Comparison of
@@ -25,33 +29,21 @@ import de.evoal.pipeline.api.model.CalculatingComponent;
  */
 abstract class ZdtBenchmark extends CalculatingComponent {
     /**
-     * The name of the benchmark in error messages, e.g. {@code ZDT1}.
+     * The numbers of data that the benchmark reads and writes, with its name.
      */
-    private final String name;
+    private final BenchmarkCounts counts;
 
     /**
-     * @param name The name of the benchmark in error messages, e.g. {@code ZDT1}.
+     * @param counts The numbers of data that the benchmark reads and writes, with its name.
      */
-    protected ZdtBenchmark(final String name) {
-        this.name = name;
+    protected ZdtBenchmark(final BenchmarkCounts counts) {
+        this.counts = counts;
     }
 
-    /**
-     * @throws IllegalStateException if the benchmark reads fewer than two variables or does
-     *   not write exactly two values.
-     */
     @Override
     public @NonNull TypedEObject apply(final @NonNull TypedEObject obj) {
-        final List<EStructuralFeature> reads = new ArrayList<>();
-        getReads().forEach(reads::add);
-        final List<EStructuralFeature> writes = new ArrayList<>();
-        getWrites().forEach(writes::add);
-
-        if(reads.size() < 2 || writes.size() != 2) {
-            throw new IllegalStateException(name + " reads at least two variables and writes two values, but it reads "
-                                            + reads.size() + " and writes " + writes.size() + ".");
-        }
-
+        final List<EStructuralFeature> reads = new ArrayList<>(getReads());
+        final List<EStructuralFeature> writes = new ArrayList<>(getWrites());
         final double f1 = obj.eGetAsDouble(reads.getFirst());
 
         double sum = 0.0;
@@ -72,4 +64,26 @@ abstract class ZdtBenchmark extends CalculatingComponent {
      * @return The factor h of the second objective, f_2 = g * h.
      */
     protected abstract double h(double f1, double g);
+
+    /**
+     * @throws InitializationException if the benchmark reads fewer than two variables, does not write exactly two
+     *   values, or reads or writes the data of an enum or structured data.
+     */
+    @Override
+    public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
+        super.init(configuration);
+        counts.check(this);
+
+        return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The benchmark has no state and changes only the row.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
+    }
 }

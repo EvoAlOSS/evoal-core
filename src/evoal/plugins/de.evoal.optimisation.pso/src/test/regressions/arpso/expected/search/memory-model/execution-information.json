@@ -106,7 +106,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "riget2002diversity", "ackley1987connectionist" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "riget2002diversity", "ackley1987connectionist", "back1993overview" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

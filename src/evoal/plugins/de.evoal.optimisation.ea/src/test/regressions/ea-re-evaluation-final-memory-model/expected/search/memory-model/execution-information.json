@@ -139,7 +139,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "jin2005evolutionary", "muehlenbein1992how", "baeck1993optimal", "schwefel1977numerische", "rastrigin1974systems" ],
+  "citations" : [ "berger2024evoal", "jin2005evolutionary", "muehlenbein1992how", "baeck1993optimal", "schwefel1977numerische", "rastrigin1974systems", "torn1989global", "muhlenbein1991parallel" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

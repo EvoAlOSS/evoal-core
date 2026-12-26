@@ -166,7 +166,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "gray1953pulse", "syswerda1989uniform", "muehlenbein1992how", "baeck1993optimal", "baker1987reducing", "rastrigin1974systems" ],
+  "citations" : [ "berger2024evoal", "gray1953pulse", "syswerda1989uniform", "muehlenbein1992how", "baeck1993optimal", "baker1987reducing", "rastrigin1974systems", "torn1989global", "muhlenbein1991parallel" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

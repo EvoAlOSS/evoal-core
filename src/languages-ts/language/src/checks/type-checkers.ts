@@ -5,6 +5,7 @@ import { qualifiedNameOf } from '../names.js';
 import { supertypesOf } from '../scope-provider.js';
 import type { DefinitionChecker, TypeChecker } from './type-checker.js';
 import { ALGORITHM } from './types/algorithm.js';
+import { ACKLEY, FORRESTER, RASTRIGIN, ROSENBROCK, WEIGHTED_SPHERE, ZDT1, ZDT2 } from './types/benchmarks.js';
 import { CONSTRAINT_VALIDATION } from './types/constraint-validation.js';
 import { COPULA_DISTRIBUTION } from './types/copula.js';
 import { CSV_WRITER, READER, SPLIT_WRITER_DATA, TEMPLATE, WRITER } from './types/data-files.js';
@@ -35,11 +36,13 @@ import { TREE_MEASURES } from './types/tree-measures.js';
  * The checkers of the rules for one DL type, one line for each.
  */
 export const TYPE_CHECKERS: readonly TypeChecker[] = [
+    ACKLEY,
     ALGORITHM,
     ASSESSMENT_DATA,
     CONSTRAINT_VALIDATION,
     COPULA_DISTRIBUTION,
     CSV_WRITER,
+    FORRESTER,
     GIVEN_BLOCKS,
     MEMORY_MODEL_READER,
     MIXED_FUNCTION,
@@ -47,7 +50,9 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     MODEL_PREDICTION,
     NOISE_DATA,
     PREPARATION_STEP,
+    RASTRIGIN,
     READER,
+    ROSENBROCK,
     SEQUENCE_GENERATOR,
     SPLIT_SCHEME_DATA,
     SPLIT_WRITER,
@@ -60,7 +65,10 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     TRAINING_DATA_LOADER,
     TREE_MEASURES,
     USES_VARIABLE,
-    WRITER
+    WEIGHTED_SPHERE,
+    WRITER,
+    ZDT1,
+    ZDT2
 ];
 
 /**

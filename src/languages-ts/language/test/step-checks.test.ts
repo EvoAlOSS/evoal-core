@@ -34,6 +34,7 @@ const DEFINITIONS = [
 const IMPORTS = `
     import "definitions" from 'de.evoal.optimisation.core';
     import "definitions" from 'de.evoal.pipeline.base';
+    import "definitions" from 'de.evoal.pipeline.benchmarks';
     import "definitions" from 'de.evoal.pipeline.distributions';
     import "definitions" from 'de.evoal.pipeline.io';
     import "definitions" from 'de.evoal.pipeline.misc';
@@ -727,6 +728,116 @@ describe("given a step 'writer' in an MLL file", () => {
 
         // then
         expect(diagnostics).toEqual([]);
+    });
+});
+
+/**
+ * @returns The message of a benchmark whose numbers of data do not fit.
+ */
+function countsProblem(benchmark: string, counts: string, reads: number, writes: number): string {
+    return `error: '${benchmark}' reads ${counts}, but it reads ${reads} and writes ${writes}.`;
+}
+
+describe.each(PLACES)('given a step with a benchmark in %s', (_, diagnosticsOf) => {
+    /**
+     * @returns The step with the benchmark.
+     */
+    function step(benchmark: string, reads: string, writes: string): string {
+        return `step { component ${benchmark} {} reads [${reads}]; writes [${writes}]; }`;
+    }
+
+    test.each([
+        ['ackley', "data 'x'", "data 'y'"],
+        ['ackley', "data 'x', data 'i', data 'j'", "data 'y'"],
+        ['forrester', "data 'x'", "data 'y'"],
+        ['rastrigin', "data 'x', data 'i'", "data 'y'"],
+        ['rosenbrock', "data 'x', data 'i'", "data 'y'"],
+        ["'weighted-sphere'", "data 'x'", "data 'y'"],
+        ['zdt1', "data 'x', data 'i'", "data 'y', data 'j'"],
+        ['zdt2', "data 'x', data 'i', data 'nodes'", "data 'y', data 'j'"]
+    ])('%s reading [%s] and writing [%s] has no error', async (benchmark, reads, writes) => {
+        // when
+        const diagnostics = await diagnosticsOf(step(benchmark, reads, writes));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['ackley', '', "data 'y'", countsProblem('ackley', 'at least 1 data and writes 1 data', 0, 1)],
+        ['ackley', "data 'x'", "data 'y', data 'j'",
+         countsProblem('ackley', 'at least 1 data and writes 1 data', 1, 2)],
+        ['forrester', "data 'x', data 'i'", "data 'y'", countsProblem('forrester', '1 data and writes 1 data', 2, 1)],
+        ['forrester', "data 'x'", '', countsProblem('forrester', '1 data and writes 1 data', 1, 0)],
+        ['rastrigin', '', "data 'y'", countsProblem('rastrigin', 'at least 1 data and writes 1 data', 0, 1)],
+        ['rosenbrock', "data 'x'", "data 'y'", countsProblem('rosenbrock', 'at least 2 data and writes 1 data', 1, 1)],
+        ['rosenbrock', "data 'x', data 'x'", "data 'y'",
+         countsProblem('rosenbrock', 'at least 2 data and writes 1 data', 1, 1)],
+        ["'weighted-sphere'", '', "data 'y'",
+         countsProblem('weighted-sphere', 'at least 1 data and writes 1 data', 0, 1)],
+        ['zdt1', "data 'x'", "data 'y', data 'j'", countsProblem('zdt1', 'at least 2 data and writes 2 data', 1, 2)],
+        ['zdt1', "data 'x', data 'i'", "data 'y'", countsProblem('zdt1', 'at least 2 data and writes 2 data', 2, 1)],
+        ['zdt2', "data 'x'", "data 'y', data 'j'", countsProblem('zdt2', 'at least 2 data and writes 2 data', 1, 2)]
+    ])('%s reading [%s] and writing [%s] is an error', async (benchmark, reads, writes, problem) => {
+        // when
+        const diagnostics = await diagnosticsOf(step(benchmark, reads, writes));
+
+        // then
+        expect(diagnostics).toEqual([problem]);
+    });
+
+    test('a name that links to nothing gives no second error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(step('rosenbrock', "data 'missing'", "data 'y'"));
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+});
+
+describe("given a benchmark in a 'benchmark-function' of an OL file", () => {
+    /**
+     * @returns The diagnostics of an OL module whose problem evaluates the benchmark.
+     */
+    async function searchDiagnostics(benchmark: string, reads: string): Promise<string[]> {
+        workspace.write({
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.pipeline.benchmarks';
+                import "definitions" from 'de.evoal.pipeline.optimisation';
+                import "data" from 'data';
+                module 'test' {
+                    specify problem 'p' {
+                        search for ${reads}
+                        map with 'benchmark-function' {
+                            'benchmarks' := ['benchmark-configuration' {
+                                function := ${benchmark} {}; reads := [${reads}]; writes := [data 'y'];
+                            }];
+                        }
+                        and minimise data 'y'
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    test('the numbers of its data are valid', async () => {
+        // when
+        const diagnostics = await searchDiagnostics('rosenbrock', "data 'x', data 'i'");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('another number of read data is an error', async () => {
+        // when
+        const diagnostics = await searchDiagnostics('rosenbrock', "data 'x'");
+
+        // then
+        expect(diagnostics).toEqual([countsProblem('rosenbrock', 'at least 2 data and writes 1 data', 1, 1)]);
     });
 });
 
@@ -1461,9 +1572,9 @@ describe('given the DL types that the checks name', () => {
      */
     async function attributesOfSteps(): Promise<Map<string, string[]>> {
         const attributes = new Map<string, string[]>();
-        const paths = ['de/evoal/pipeline/distributions.dl', 'de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl',
-                       'de/evoal/pipeline/optimisation.dl', 'de/evoal/pipeline/sequences.dl',
-                       'de/evoal/pipeline/split.dl'];
+        const paths = ['de/evoal/pipeline/benchmarks.dl', 'de/evoal/pipeline/distributions.dl',
+                       'de/evoal/pipeline/io.dl', 'de/evoal/pipeline/misc.dl', 'de/evoal/pipeline/optimisation.dl',
+                       'de/evoal/pipeline/sequences.dl', 'de/evoal/pipeline/split.dl'];
         for(const path of paths) {
             const document = await workspace.build(path);
             const root = document.parseResult.value;

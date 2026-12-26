@@ -118,7 +118,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "huang2023quantitative", "liang2006problem", "muehlenbein1992how", "baeck1993optimal", "schwefel1977numerische", "runarsson2000stochastic", "rosenbrock1960automatic" ],
+  "citations" : [ "berger2024evoal", "huang2023quantitative", "liang2006problem", "muehlenbein1992how", "baeck1993optimal", "schwefel1977numerische", "runarsson2000stochastic", "rosenbrock1960automatic", "kok2009locating", "shang2006note" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

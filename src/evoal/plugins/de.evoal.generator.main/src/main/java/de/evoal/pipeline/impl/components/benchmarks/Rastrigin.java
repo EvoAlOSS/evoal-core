@@ -35,10 +35,10 @@ public class Rastrigin extends CalculatingComponent {
         final double n = getReads().size();
         double value = a * n;
 
-        for(final EStructuralFeature ef : getReads()) {
-            double read_i = obj.eGetAsDouble(ef);
+        for(final EStructuralFeature variable : getReads()) {
+            final double x = obj.eGetAsDouble(variable);
 
-            value += (EvoalMath.square(read_i) - a * EvoalMath.cos(2 * Math.PI * read_i));
+            value += (EvoalMath.square(x) - a * EvoalMath.cos(2 * Math.PI * x));
         }
 
         obj.eSet(getWrites().getFirst(), value);
@@ -46,12 +46,27 @@ public class Rastrigin extends CalculatingComponent {
         return obj;
     }
 
+    /**
+     * @throws InitializationException if the benchmark reads no value, does not write exactly one value, or reads or
+     *   writes the data of an enum or structured data.
+     */
     @Override
     public PipelineComponentImpl init(final EObject instance) throws InitializationException {
         super.init(instance);
+        BenchmarkCounts.RASTRIGIN.check(this);
 
         a = evaluator.attributeToDouble(instance, "a");
 
         return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The benchmark only reads its parameters, which {@code init} sets, and changes only the row.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
     }
 }

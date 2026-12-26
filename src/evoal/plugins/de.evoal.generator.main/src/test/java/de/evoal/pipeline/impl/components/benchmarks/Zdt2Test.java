@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * ZDT2 at points with known values.
@@ -113,6 +114,16 @@ class Zdt2Test {
     @DisplayName("given two variables")
     class TwoVariables {
         @Test
+        @DisplayName("the benchmark with two variables and two values starts")
+        void theBenchmarkStarts() {
+            // given
+            final Zdt2 zdt2 = createBenchmark(space(2));
+
+            // when, then
+            Assertions.assertDoesNotThrow(() -> zdt2.init(OneValueRows.configuration("zdt2")));
+        }
+
+        @Test
         @DisplayName("two variables: g = 1 + 9 * x_2")
         void gIsOnePlusNineTimesTheSecondVariable() {
             // when
@@ -125,13 +136,21 @@ class Zdt2Test {
     }
 
     @Nested
-    @DisplayName("given one variable")
-    class OneVariable {
+    @DisplayName("given a step built in Java with one variable, which evoal-lang reports before the run")
+    class GivenAStepBuiltInJava {
         @Test
-        @DisplayName("fewer than two variables are rejected")
-        void theBenchmarkIsRejected() {
-            // when, then
-            Assertions.assertThrows(IllegalStateException.class, () -> evaluate(0.5));
+        @DisplayName("the benchmark is rejected at its start")
+        void theBenchmarkIsRejectedAtItsStart() {
+            // given
+            final Zdt2 zdt2 = createBenchmark(space(1));
+
+            // when
+            final InitializationException e = Assertions.assertThrows(InitializationException.class,
+                    () -> zdt2.init(OneValueRows.configuration("zdt2")));
+
+            // then
+            Assertions.assertEquals("'zdt2' reads at least 2 data and writes 2 data, but it reads 1 and writes 2.",
+                                    e.getMessage());
         }
     }
 }

@@ -21,7 +21,7 @@ public class Zdt1 extends ZdtBenchmark {
      * Creates the benchmark.
      */
     public Zdt1() {
-        super("ZDT1");
+        super(BenchmarkCounts.ZDT1);
     }
 
     @Override

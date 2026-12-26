@@ -1,19 +1,19 @@
 package de.evoal.pipeline.impl.components.benchmarks;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
 import lombok.NonNull;
 
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.pipeline.api.model.CalculatingComponent;
+import de.evoal.pipeline.api.model.PipelineComponentImpl;
 
 /**
  * The one-dimensional Forrester function (DL type {@code forrester}, A. I. J. Forrester,
@@ -25,24 +25,37 @@ import de.evoal.pipeline.api.model.CalculatingComponent;
 @Dependent
 @Named("de.evoal.pipeline.benchmarks.forrester")
 public class Forrester extends CalculatingComponent {
-    /**
-     * @throws IllegalStateException if the benchmark does not read exactly one variable and
-     *   write exactly one value.
-     */
     @Override
     public @NonNull TypedEObject apply(final @NonNull TypedEObject obj) {
-        final List<EStructuralFeature> reads = new ArrayList<>();
-        getReads().forEach(reads::add);
-        final List<EStructuralFeature> writes = new ArrayList<>();
-        getWrites().forEach(writes::add);
+        final EStructuralFeature variable = getReads().getFirst();
+        final EStructuralFeature written = getWrites().getFirst();
+        final double x = obj.eGetAsDouble(variable);
+        final double result = value(x);
+        obj.eSet(written, result);
 
-        if(reads.size() != 1 || writes.size() != 1) {
-            throw new IllegalStateException("The Forrester function reads one variable and writes one value, but it "
-                                            + "reads " + reads.size() + " and writes " + writes.size() + ".");
-        }
-
-        obj.eSet(writes.getFirst(), value(obj.eGetAsDouble(reads.getFirst())));
         return obj;
+    }
+
+    /**
+     * @throws InitializationException if the benchmark does not read exactly one variable and write exactly one
+     *   value, or reads or writes the data of an enum or structured data.
+     */
+    @Override
+    public PipelineComponentImpl init(final EObject configuration) throws InitializationException {
+        super.init(configuration);
+        BenchmarkCounts.FORRESTER.check(this);
+
+        return this;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The benchmark has no state and changes only the row.
+     */
+    @Override
+    public boolean isThreadSafe() {
+        return true;
     }
 
     /**

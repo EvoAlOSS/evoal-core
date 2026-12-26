@@ -114,11 +114,13 @@ public class BenchmarkOptimisationFunction extends OptimisationFunctionImpl {
     /**
      * {@inheritDoc}
      * <p>
-     * The fields are set in {@link #init} and only read by {@link #evaluate}, which creates new objects per call.
+     * The fields are set in {@link #init} and only read by {@link #evaluate}, which creates new objects per call. So
+     *   the function is thread-safe if all of its benchmarks are. The benchmarks of EvoAl are, a benchmark of a plugin
+     *   only if its class overrides {@link PipelineComponent#isThreadSafe()}.
      */
     @Override
     public boolean isThreadSafe() {
-        return true;
+        return benchmarkPipeline.isThreadSafe();
     }
 
     /**

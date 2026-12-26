@@ -138,7 +138,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "coello2002theoretical", "huang2023quantitative", "liang2006problem", "deb1995simulated", "deb2002fast", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "rastrigin1974systems" ],
+  "citations" : [ "berger2024evoal", "coello2002theoretical", "huang2023quantitative", "liang2006problem", "deb1995simulated", "deb2002fast", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "rastrigin1974systems", "torn1989global", "muhlenbein1991parallel" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",
