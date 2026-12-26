@@ -466,6 +466,125 @@ describe("given a step with a sequence of a DL type of a test that extends 'sequ
     });
 });
 
+describe.each(PLACES)("given a step with 'noise-data' in %s", (_, diagnosticsOf) => {
+    /** A univariate distribution. */
+    const NORMAL = "'normal-distribution' { 'μ' := 0.0; 'σ' := 1.0; }";
+
+    /** A distribution with two values per sample. */
+    const PAIR = "'multivariate-normal-distribution' { means := [0.0, 0.0]; covariance := [[1.0, 0.0], [0.0, 1.0]]; }";
+
+    /**
+     * @returns The step with the distributions that reads and writes the data.
+     */
+    function noise(distributions: readonly string[], reads: string, writes: string): string {
+        return `step {
+            component 'noise-data' { distributions := [${distributions.join(', ')}]; }
+            reads [${reads}];
+            writes [${writes}];
+        }`;
+    }
+
+    test.each([
+        ['noise in place', [NORMAL], "data 'x'", "data 'x'"],
+        ['a noisy copy', [NORMAL], "data 'x'", "data 'y'"],
+        ['swapped data', [NORMAL, NORMAL], "data 'x', data 'y'", "data 'y', data 'x'"],
+        ['a distribution with two values for two data', [PAIR], "data 'x', data 'y'", "data 'x', data 'y'"]
+    ])('%s has no error', async (_, distributions, reads, writes) => {
+        // when
+        const diagnostics = await diagnosticsOf(noise(distributions, reads, writes));
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['more read than written data', [NORMAL], "data 'x', data 'y'", "data 'x'",
+         "'noise-data' reads 2 data, but writes 1 data. It adds the i-th noise to the i-th read data and writes the "
+         + 'sum into the i-th written data.'],
+        ['data read twice', [NORMAL, NORMAL], "data 'x', data 'x'", "data 'x', data 'y'",
+         "'noise-data' reads 1 data, but writes 2 data. It adds the i-th noise to the i-th read data and writes the "
+         + 'sum into the i-th written data.'],
+        ['two values for one data', [PAIR], "data 'x'", "data 'x'",
+         "'noise-data' writes 1 data, but its distributions give 2 values per sample."],
+        ['integer data', [NORMAL], "data 'i'", "data 'i'", "'noise-data' adds real numbers, but 'i' is no real data."]
+    ])('%s is an error', async (_, distributions, reads, writes, problem) => {
+        // when
+        const diagnostics = await diagnosticsOf(noise(distributions, reads, writes));
+
+        // then
+        expect(diagnostics).toEqual([`error: ${problem}`]);
+    });
+
+    test('a name that links to nothing gives no second error', async () => {
+        // when
+        const diagnostics = await diagnosticsOf(noise([NORMAL, NORMAL], "data 'missing'", "data 'x', data 'y'"));
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain('Could not resolve');
+    });
+});
+
+describe("given a step with 'noise-data' and distributions of other modules", () => {
+    beforeEach(() => {
+        workspace.write({
+            'colours.ddl': "module 'colours' { types: nominal enum 'colour' ( red, blue ); data: real data 'z'; }",
+            'noises.dl': `
+                import "definitions" from 'de.evoal.pipeline.distributions';
+                module 'noises' { type 'pink-noise' extends distribution { strength : real := 1.0; } }`
+        });
+    });
+
+    /** A categorical distribution of the literals of an enum. */
+    const COLOURS = "'categorical-distribution' { 'values' := ['colour.red', 'colour.blue']; "
+                    + "'probabilities' := [0.5, 0.5]; }";
+
+    /**
+     * @returns The diagnostics of a generator module with a step that adds the noise of the distribution to `x`.
+     */
+    async function diagnosticsOf(distribution: string): Promise<string[]> {
+        const step = `step {
+            component 'noise-data' { distributions := [${distribution}]; }
+            reads [data 'x'];
+            writes [data 'x'];
+        }`;
+        workspace.write({
+            'test.generator': `${IMPORTS}
+                import "data" from 'colours';
+                import "definitions" from 'noises';
+                module 'test' { pipeline 'p' [ ${step} ] begin end }`
+        });
+        const diagnostics = await workspace.validate('test.generator');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    test.each([
+        ['directly', COLOURS],
+        ['as a marginal of a copula', `'copula-distribution' {
+            copula := 'independence-copula' {};
+            marginals := [${COLOURS}];
+            points := 'random-points' { 'lower' := [0.0]; 'upper' := [1.0]; };
+        }`]
+    ])('a distribution of the literals of an enum %s is an error', async (_, distribution) => {
+        // when
+        const diagnostics = await diagnosticsOf(distribution);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'noise-data' adds numbers, so its distributions cannot draw the literals of an enum."
+        ]);
+    });
+
+    test('a distribution of a test DL directly under distribution has unknown values per sample', async () => {
+        // when
+        const diagnostics = await diagnosticsOf("'pink-noise' {}");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});
+
 describe.each(PLACES)('given a step with a data file in %s', (_, diagnosticsOf) => {
 
     test.each([

@@ -1,0 +1,24 @@
+# The values per sample of each distribution type of distributions.dl, as Distribution.dimension() of Java
+#   gives them and as the checks of evoal-lang compute them. Both languages read this table and build a
+#   distribution of each type: ValuesPerSampleTest of generator.main and values-per-sample.test.ts of
+#   src/languages-ts/language. A univariate distribution gives one value, a multivariate normal
+#   distribution one per mean (3 in the tests), a copula distribution one per marginal (2 in the tests)
+#   and a uniform point set one per lower boundary (4 in the tests).
+'bernoulli-distribution' 1
+'beta-distribution' 1
+'binomial-distribution' 1
+'categorical-distribution' 1
+'copula-distribution' 2
+'exponential-distribution' 1
+'gamma-distribution' 1
+'gaussian-mixture-distribution' 1
+'log-normal-distribution' 1
+'multivariate-normal-distribution' 3
+'normal-distribution' 1
+'poisson-distribution' 1
+'random-points' 4
+'sobol-sequence' 4
+'triangular-distribution' 1
+'truncated-normal-distribution' 1
+'uniform-distribution' 1
+'weibull-distribution' 1

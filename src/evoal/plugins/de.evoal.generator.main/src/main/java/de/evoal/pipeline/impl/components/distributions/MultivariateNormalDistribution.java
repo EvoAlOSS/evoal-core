@@ -10,6 +10,7 @@ import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.random.RandomService;
+
 import de.evoal.pipeline.api.distribution.Distribution;
 
 /**
@@ -44,6 +45,25 @@ public class MultivariateNormalDistribution implements Distribution {
      * The number of means.
      */
     private int dimension;
+
+    /**
+     * Creates a distribution that is configured by {@link #init(EObject)}.
+     */
+    public MultivariateNormalDistribution() {
+    }
+
+    /**
+     * Creates a configured distribution, e.g., for tests.
+     *
+     * @throws IllegalArgumentException if the covariance matrix does not fit the means, or is not
+     *   symmetric and positive semi-definite.
+     */
+    MultivariateNormalDistribution(final double [] means, final double [][] covariance,
+                                   final RandomGenerator randomness) {
+        this.sampler = new CorrelatedGaussianSampler(means, covariance);
+        this.dimension = means.length;
+        this.randomness = randomness;
+    }
 
     /**
      * @throws IllegalArgumentException if the covariance matrix does not fit the means, or is not

@@ -233,7 +233,7 @@ set once per execution (`write` or `execute`), and a later execution replaces it
 
 | DL module | Components |
 |---|---|
-| `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'`, distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`, point sets `'random-points'`, `'sobol-sequence'`, randomisations `'no-randomisation'`, `'random-shift'`, copulas `'independence-copula'`, `'gaussian-copula'` |
+| `de.evoal.pipeline.distributions` | `'distribution-based-data'` (processor), `'noise-data'` (processor), distributions `'normal-distribution'`, `'uniform-distribution'`, `'log-normal-distribution'`, `'truncated-normal-distribution'`, `'triangular-distribution'`, `'beta-distribution'`, `'exponential-distribution'`, `'gamma-distribution'`, `'weibull-distribution'`, `'bernoulli-distribution'`, `'binomial-distribution'`, `'poisson-distribution'`, `'categorical-distribution'`, `'gaussian-mixture-distribution'`, `'multivariate-normal-distribution'`, `'copula-distribution'`, point sets `'random-points'`, `'sobol-sequence'`, randomisations `'no-randomisation'`, `'random-shift'`, copulas `'independence-copula'`, `'gaussian-copula'` |
 | `de.evoal.pipeline.benchmarks` | `ackley`, `forrester`, `rastrigin`, `rosenbrock`, `'weighted-sphere'`, `zdt1`, `zdt2` |
 | `de.evoal.pipeline.sequences` | `'sequence-generator'` (processor) with `'expression-based-sequence'` |
 | `de.evoal.pipeline.io` | `reader` (source), `writer`, `empty`, sinks `'split-writer'`, `template` and `'csv-writer'` |
@@ -290,7 +290,16 @@ data description, `EAnnotationHelper`). Data without a scale is nominal, the def
 typed data has the scale of its type. The literals
 of an enum go to data of the same enum. It writes a discrete value as an `int`, a literal as a
 literal, any other as a `double`.
-`'noise-data'` adds its values to real data. It only checks that no value stands for a literal.
+
+`'noise-data'` (`NoiseData`) adds the i-th value of its distributions to the i-th read data and
+writes the sum into the i-th written data. It reads all values before it writes the first, so
+`reads [a, b] writes [b, a]` swaps them. Reading and writing the same data adds the noise in place,
+writing other data keeps a noisy copy. The step reads as many data as it writes, all of them real,
+its distributions give one value per written data and none draws the literals of an enum.
+evoal-lang checks this before the run (values per sample as `Distribution.dimension()`: one for a
+univariate distribution, the length of `means`, the number of `marginals`, the length of `lower`),
+`init` once more for the Java API. A distribution type of a plugin directly under `distribution`
+has unknown values per sample, evoal-lang then leaves the count to `init`.
 
 - `StandardNormal` gives Φ (Commons Math, from erfc) and Φ⁻¹ (Wichura's AS 241,
   doi:10.2307/2347330, relative error about 1e-16). Commons Math's own Φ⁻¹ computes

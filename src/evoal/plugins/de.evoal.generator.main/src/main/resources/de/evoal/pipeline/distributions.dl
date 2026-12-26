@@ -482,16 +482,17 @@ module 'de.evoal.pipeline.distributions' {
         distributions : array instance distribution;
     }
 
-
     /**
-     * Adds noise to data. For each data to noise, you can specify a
-     *   separate distribution. A distribution of the literals of an enum stops
-     *   the run at start-up, as does noise for the data of an enum.
+     * Adds noise to real data: the i-th value of the distributions is added to the i-th read
+     *   data, and the sum goes into the i-th written data. All values are read before the
+     *   first is written, so reads [a, b] and writes [b, a] swap the data. Reading and writing
+     *   the same data adds the noise in place, writing other data keeps a noisy copy. The step
+     *   reads as many data as it writes, all of them real, and no distribution draws the
+     *   literals of an enum.
      */
-    type 'noise-data' extends configuration {
+    type 'noise-data' extends Processor {
         /**
-         * The different distributions to use. Make sure it matches the size of
-         *   the data the function writes.
+         * The distributions. Together, they give one value per written data.
          */
         distributions : array instance distribution;
     }

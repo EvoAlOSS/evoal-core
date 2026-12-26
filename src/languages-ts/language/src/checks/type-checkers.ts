@@ -24,6 +24,7 @@ import {
 } from './types/learning-task-features.js';
 import { MEMORY_MODEL_READER } from './types/memory-model-reader.js';
 import { MIXED_FUNCTION } from './types/mixed-function.js';
+import { NOISE_DATA } from './types/noise-data.js';
 import { PREPARATION_STEP } from './types/preparation-step.js';
 import { SEQUENCE_GENERATOR } from './types/sequence-generator.js';
 import { SPLIT_SCHEME_DATA, SPLIT_WRITER } from './types/split.js';
@@ -43,6 +44,7 @@ export const TYPE_CHECKERS: readonly TypeChecker[] = [
     MIXED_FUNCTION,
     MODEL_LEARNER,
     MODEL_PREDICTION,
+    NOISE_DATA,
     PREPARATION_STEP,
     READER,
     SEQUENCE_GENERATOR,

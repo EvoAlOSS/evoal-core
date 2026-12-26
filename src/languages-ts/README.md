@@ -247,9 +247,14 @@ name can be the misspelled one of the attribute.
   of `size` and `depth`. A step with `'sequence-generator'` has exactly one sequence for each
   written data, the `variable` of each sequence is written by the step, and the `'expression'` of a
   sequence names only the data of the sequences of the step, since Java knows only their values
-  (`src/checks/types/sequence-generator.ts`). The attributes of a step with written data name
-  different data. The steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'` and
-  `'test-data-loader'` use no structured data, a `writer` reads data, and `'csv-writer'` and
+  (`src/checks/types/sequence-generator.ts`). A step with `'noise-data'` reads as many data as it
+  writes, all of them real, its distributions give one value per written data and none draws the
+  literals of an enum (`src/checks/types/noise-data.ts`). The values per sample of a distribution
+  are those of `Distribution.dimension()` of Java (`src/checks/types/values-per-sample.ts`, pinned
+  to Java by the table `values-per-sample.txt` of the tests of generator.main), unknown for a
+  distribution type of a plugin directly under `distribution`. The attributes of a step with written
+  data name different data. The steps `reader`, `writer`, `'split-writer'`, `'training-data-loader'`
+  and `'test-data-loader'` use no structured data, a `writer` reads data, and `'csv-writer'` and
   `template` have no `reads` and `writes`. The targets of a `'split-writer'` are different files
   whose known shares add up to 1, and `groups`, `strata` and the elements of `features` of a split
   scheme name different data that the rows have, `features` each data once: the data of the steps of
