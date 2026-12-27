@@ -34,6 +34,7 @@ import { registerDeprecationChecks } from './checks/deprecation-checks.js';
 import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
 import { registerExecuteChecks } from './checks/execute-checks.js';
 import { registerFileNameChecks } from './checks/file-name-checks.js';
+import { registerFitnessComponentChecks } from './checks/fitness-component-checks.js';
 import { registerModelFileChecks } from './checks/model-file-checks.js';
 import { registerPipelineValueChecks } from './checks/pipeline-value-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
@@ -207,6 +208,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerEcoreTypeChecks(language);
         registerExecuteChecks(language);
         registerFileNameChecks(language);
+        registerFitnessComponentChecks(language);
         registerModelFileChecks(language);
         registerPipelineValueChecks(language);
         registerProblemChecks(language, evaluator);

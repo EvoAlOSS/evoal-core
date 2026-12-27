@@ -32,6 +32,91 @@ public class FeatureBoundariesTest {
         return feature;
     }
 
+    /**
+     * @return A real feature with the given sides annotated, an empty side for none.
+     */
+    private static EAttribute featureWith(final Optional<BoundaryExtractor.Bound> lower,
+                                          final Optional<BoundaryExtractor.Bound> upper) {
+        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
+        feature.setName("x");
+        feature.setEType(EcorePackage.eINSTANCE.getEDouble());
+
+        final BoundaryExtractor.Extracted extracted = new BoundaryExtractor.Extracted(lower, upper);
+        FeatureBoundaries.annotate(feature, extracted);
+
+        return feature;
+    }
+
+    @Nested
+    @DisplayName("given features with some of their sides bounded")
+    public class GivenSidesOfFeatures {
+        private final Optional<BoundaryExtractor.Bound> bound = Optional.of(new BoundaryExtractor.Bound(1.0, false));
+
+        @Test
+        public void aFeatureWithBothSidesHasALowerAndAnUpperBoundary() {
+            // given
+            final EAttribute feature = featureWith(bound, bound);
+
+            // when
+            final boolean lower = FeatureBoundaries.hasLower(feature);
+            final boolean upper = FeatureBoundaries.hasUpper(feature);
+            final boolean bounded = FeatureBoundaries.isBounded(feature);
+
+            // then
+            Assertions.assertTrue(lower);
+            Assertions.assertTrue(upper);
+            Assertions.assertTrue(bounded);
+        }
+
+        @Test
+        public void aFeatureWithALowerBoundaryOnlyHasNoUpperBoundary() {
+            // given
+            final EAttribute feature = featureWith(bound, Optional.empty());
+
+            // when
+            final boolean lower = FeatureBoundaries.hasLower(feature);
+            final boolean upper = FeatureBoundaries.hasUpper(feature);
+            final boolean bounded = FeatureBoundaries.isBounded(feature);
+
+            // then
+            Assertions.assertTrue(lower);
+            Assertions.assertFalse(upper);
+            Assertions.assertFalse(bounded);
+        }
+
+        @Test
+        public void aFeatureWithAnUpperBoundaryOnlyHasNoLowerBoundary() {
+            // given
+            final EAttribute feature = featureWith(Optional.empty(), bound);
+
+            // when
+            final boolean lower = FeatureBoundaries.hasLower(feature);
+            final boolean upper = FeatureBoundaries.hasUpper(feature);
+
+            // then
+            Assertions.assertFalse(lower);
+            Assertions.assertTrue(upper);
+        }
+
+        @Test
+        public void aFeatureWithoutBoundariesHasNeitherBoundaryAlthoughItsTypeHasARange() {
+            // given
+            final EAttribute feature = featureWith(Optional.empty(), Optional.empty());
+            final FeatureBoundaries boundaries = new FeatureBoundaries();
+
+            // when
+            final boolean lower = FeatureBoundaries.hasLower(feature);
+            final boolean upper = FeatureBoundaries.hasUpper(feature);
+            final double highest = boundaries.get(feature)
+                                             .highest();
+
+            // then
+            Assertions.assertFalse(lower);
+            Assertions.assertFalse(upper);
+            Assertions.assertEquals(Double.MAX_VALUE, highest);
+        }
+    }
+
     @Nested
     @DisplayName("given 200 annotated features")
     public class GivenAnnotatedFeatures {

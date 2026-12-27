@@ -71,9 +71,10 @@ import de.evoal.optimisation.cma_es.main.termination.IterationLimit;
  *     as mean), or end the search,</li>
  *   <li>Adaption, Check, FitnessCalculation and Acceptance as in the initialisation.</li>
  * </ol>
- * Only real search features are supported. The candidate checks of new candidates may warn
- *   or resample; replacing or repairing a candidate would bias the update, since it is not a
- *   sample of the distribution.
+ * Only real search features of at least cardinal scale with more than one value and a single
+ *   fitness component are supported, which the DL requires. The candidate checks of new
+ *   candidates may warn or resample. Replacing or repairing a candidate would bias the update,
+ *   since it is not a sample of the distribution.
  */
 @Dependent
 @Named("de.evoal.optimisation.cma_es.optimisation.cma-es")
@@ -108,6 +109,9 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
 
     @Inject
     private Evaluator evaluator;
+
+    @Inject
+    private FeatureBoundaries featureBoundaries;
 
     @Inject
     private AttributeHelper helper;
@@ -172,29 +176,39 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     private IterationLimit iterationLimit;
 
     /**
-     * @return The bounds of the search features from the DDL; a side without bound is
-     *   infinite.
+     * @param features The search features.
+     * @param boundaries The boundaries of the features.
+     * @return The bound transformation into the valid values of the search features: a declared
+     *   side gives the smallest or the largest valid value ({@code lowest()}, {@code highest()}),
+     *   so an excluded bound is never reached. A side without declaration stays infinite: the
+     *   range of the type that {@link FeatureBoundaries#get} gives it does not count.
+     * @throws InitializationException if a feature has a single valid value, which the guard of
+     *   {@link BoundTransform#BoundTransform} finds. The message names the feature. evoal-lang
+     *   rejects such bounds before the run ({@code @RequiresProperInterval}), apart from
+     *   boundaries computed by a call, which it cannot evaluate.
      */
-    private static BoundTransform boundsOf(final List<EStructuralFeature> features) {
+    static BoundTransform boundsOf(final List<EStructuralFeature> features, final FeatureBoundaries boundaries)
+            throws InitializationException {
+        final List<String> names = features.stream()
+                                           .map(EStructuralFeature::getName)
+                                           .toList();
         final double[] lower = new double[features.size()];
         final double[] upper = new double[features.size()];
         for(int i = 0; i < features.size(); ++i) {
-            lower[i] = boundOf(features.get(i), FeatureBoundaries.LOWER, Double.NEGATIVE_INFINITY);
-            upper[i] = boundOf(features.get(i), FeatureBoundaries.UPPER, Double.POSITIVE_INFINITY);
+            final EStructuralFeature feature = features.get(i);
+            final FeatureBoundaries.Boundaries bounds = boundaries.get(feature);
+            lower[i] = FeatureBoundaries.hasLower(feature) ? bounds.lowest() : Double.NEGATIVE_INFINITY;
+            upper[i] = FeatureBoundaries.hasUpper(feature) ? bounds.highest() : Double.POSITIVE_INFINITY;
         }
 
-        return new BoundTransform(lower, upper);
-    }
+        try {
+            return new BoundTransform(names, lower, upper);
+        } catch(final IllegalArgumentException e) {
+            final String reason = e.getMessage();
 
-    /**
-     * @param side {@link FeatureBoundaries#LOWER} or {@link FeatureBoundaries#UPPER}.
-     * @return The bound of the side as declared in the DDL, otherwise the given infinity.
-     */
-    private static double boundOf(final EStructuralFeature feature, final String side, final double unbounded) {
-        return FeatureBoundaries.annotationOf(feature)
-                                .map(annotation -> annotation.getDetails().get(side))
-                                .map(Double::parseDouble)
-                                .orElse(unbounded);
+            throw new InitializationException("The bounds of the search features of CMA-ES cannot be used: "
+                                              + reason, e);
+        }
     }
 
     /**
@@ -207,8 +221,9 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
 
     @Override
     protected void configure(final EObject configuration) throws InitializationException {
-        // real search variables of at least cardinal scale: checked when the configuration is
-        // loaded (@RequiresRepresentation, @RequiresScale of 'cma-es')
+        // real search variables of at least cardinal scale with more than one value: checked when
+        // the configuration is loaded (@RequiresRepresentation, @RequiresScale and
+        // @RequiresProperInterval of 'cma-es')
         final List<EStructuralFeature> features = new ArrayList<>(searchSpace);
 
         streamName = RandomService.streamName(STREAM, configuration);
@@ -222,7 +237,7 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         termination = readTermination(helper.lookup(configuration, "termination"));
         final EObject restartConfiguration = helper.lookup(configuration, "restart-strategy");
         restartStrategy = BeanFactory.createComponent(RestartStrategy.class, restartConfiguration);
-        bounds = boundsOf(features);
+        bounds = boundsOf(features, featureBoundaries);
 
         try {
             final StrategyParameters parameters = parametersFor(populationSize);

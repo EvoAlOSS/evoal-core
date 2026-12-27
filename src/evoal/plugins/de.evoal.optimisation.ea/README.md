@@ -350,7 +350,7 @@ replacement := 'plus-replacement' { selection := 'nsga2-selection' {}; };
   in the evolutionary algorithm. `'nsga2-selection'` directly in `'plus-replacement'` or
   `'comma-replacement'`, not as parent selection and not nested. The `@Requires` of both types
   in the DL check this when the configuration is loaded. A fitness with at least two
-  components (no scalarisation step), checked when the run builds its fitness pipeline.
+  components (no scalarisation step), checked when the configuration is loaded.
 
 ## Memory model
 

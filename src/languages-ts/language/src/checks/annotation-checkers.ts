@@ -10,6 +10,7 @@ import { MULTI_VARIATE_CONSTRAINT } from './annotations/multi-variate-constraint
 import { REQUIRES } from './annotations/requires.js';
 import { REQUIRES_BOUNDARIES } from './annotations/requires-boundaries.js';
 import { REQUIRES_ONE_ENTRY_PER_DATA } from './annotations/requires-one-entry-per-data.js';
+import { REQUIRES_PROPER_INTERVAL } from './annotations/requires-proper-interval.js';
 import { REQUIRES_REPRESENTATION } from './annotations/requires-representation.js';
 import { REQUIRES_SCALE } from './annotations/requires-scale.js';
 import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
@@ -30,6 +31,7 @@ export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
     REQUIRES,
     REQUIRES_BOUNDARIES,
     REQUIRES_ONE_ENTRY_PER_DATA,
+    REQUIRES_PROPER_INTERVAL,
     REQUIRES_REPRESENTATION,
     REQUIRES_SCALE,
     UPPER_BOUNDARY
@@ -38,8 +40,10 @@ export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
 /**
  * The annotation types that have no check of the configuration by design: they document something, or the run
  *   reads them. `@EcoreType` is checked together with its data, `@OneOf` and `@WithinBoundariesOf` together with
- *   their attribute and the data of the problem, and `@Internal` at the instances of its types
- *   (`type-restriction-checks.ts`). An annotation of any other type without a checker gets a hint.
+ *   their attribute and the data of the problem, `@Internal` at the instances of its types
+ *   (`type-restriction-checks.ts`), and `@RequiresFitnessComponents` at the instances of an algorithm against the
+ *   goals of its problem (`fitness-component-checks.ts`). An annotation of any other type without a checker gets a
+ *   hint.
  */
 export const ANNOTATIONS_WITHOUT_CHECK: ReadonlySet<string> = new Set([
     `${CONSTRAINTS_MODULE}.Literature`,

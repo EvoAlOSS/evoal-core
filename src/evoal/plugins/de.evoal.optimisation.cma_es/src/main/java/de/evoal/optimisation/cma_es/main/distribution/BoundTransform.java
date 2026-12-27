@@ -1,6 +1,8 @@
 package de.evoal.optimisation.cma_es.main.distribution;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Maps the unbounded genotype space of the distribution into the bounds of the variables, as
@@ -15,7 +17,12 @@ import java.util.Arrays;
  *   <li>and periodic with the period 2 (u - l + a_l + a_u) outside: a value is shifted by
  *     whole periods and mirrored at l - a_l or u + a_u first.</li>
  * </ul>
- * An unbounded side has an infinite bound and the margin 1; it is never reached.
+ * An unbounded side has an infinite bound and the margin 1. It is never reached.
+ * <p>
+ * The bounds are the smallest and the largest valid value of a variable, i.e. the next double
+ *   inside an excluded bound. So the image of the transformation is the closed interval of the
+ *   valid values: the quadratic parts add a non-negative amount to l or subtract one from u, and
+ *   rounding cannot leave [l, u].
  */
 public final class BoundTransform {
     /**
@@ -29,6 +36,11 @@ public final class BoundTransform {
     private final double[] lowerMargins;
 
     /**
+     * The names of the variables, for the messages.
+     */
+    private final List<String> names;
+
+    /**
      * The upper bounds, +infinity for an unbounded side.
      */
     private final double[] upper;
@@ -39,16 +51,22 @@ public final class BoundTransform {
     private final double[] upperMargins;
 
     /**
-     * @param lower The lower bounds, {@link Double#NEGATIVE_INFINITY} for an unbounded side.
-     * @param upper The upper bounds, {@link Double#POSITIVE_INFINITY} for an unbounded side.
+     * @param names The names of the variables, for the messages.
+     * @param lower The smallest valid values, {@link Double#NEGATIVE_INFINITY} for an unbounded
+     *   side.
+     * @param upper The largest valid values, {@link Double#POSITIVE_INFINITY} for an unbounded
+     *   side.
      * @throws IllegalArgumentException if the lengths differ or a lower bound is not below
-     *   its upper bound.
+     *   its upper bound. The message names the variable.
      */
-    public BoundTransform(final double[] lower, final double[] upper) {
-        if(lower.length != upper.length) {
-            throw new IllegalArgumentException("There are " + lower.length + " lower and " + upper.length + " upper bounds.");
+    public BoundTransform(final List<String> names, final double[] lower, final double[] upper) {
+        final boolean sameLengths = names.size() == lower.length && lower.length == upper.length;
+        if(!sameLengths) {
+            throw new IllegalArgumentException("There are " + names.size() + " names, " + lower.length + " lower and "
+                                               + upper.length + " upper bounds.");
         }
 
+        this.names = List.copyOf(names);
         this.lower = lower.clone();
         this.upper = upper.clone();
         this.lowerMargins = new double[lower.length];
@@ -56,14 +74,31 @@ public final class BoundTransform {
 
         for(int i = 0; i < lower.length; ++i) {
             if(!(lower[i] < upper[i])) {
-                throw new IllegalArgumentException("The lower bound " + lower[i] + " of variable " + i
-                                                   + " must be below its upper bound " + upper[i] + ".");
+                throw new IllegalArgumentException("The lower bound " + lower[i] + " of '" + names.get(i)
+                                                   + "' must be below its upper bound " + upper[i] + ".");
             }
 
             final double halfRange = (upper[i] - lower[i]) / 2.0;
             lowerMargins[i] = Double.isFinite(lower[i]) ? Math.min(halfRange, marginOf(lower[i])) : 1.0;
             upperMargins[i] = Double.isFinite(upper[i]) ? Math.min(halfRange, marginOf(upper[i])) : 1.0;
         }
+    }
+
+    /**
+     * @param values A point, whose coordinates may lie outside their bounds.
+     * @return The point with every coordinate outside its bounds mapped into them by the
+     *   transformation (shifted, mirrored and quadratic at the bound), the other coordinates
+     *   unchanged.
+     */
+    public double[] intoBounds(final double[] values) {
+        final double[] within = values.clone();
+        for(int i = 0; i < values.length; ++i) {
+            if(isOutside(values[i], i)) {
+                within[i] = transform(values[i], i);
+            }
+        }
+
+        return within;
     }
 
     /**
@@ -84,9 +119,9 @@ public final class BoundTransform {
     private double inverse(final double value, final int i) {
         final double l = lower[i];
         final double u = upper[i];
-        if(value < l || value > u) {
-            throw new IllegalArgumentException("The value " + value + " of variable " + i + " lies outside its bounds ["
-                                               + l + ", " + u + "].");
+        if(isOutside(value, i)) {
+            throw new IllegalArgumentException("The value " + value + " of '" + names.get(i) + "' lies outside its "
+                                               + "bounds [" + l + ", " + u + "].");
         }
 
         final double marginL = lowerMargins[i];
@@ -112,8 +147,23 @@ public final class BoundTransform {
         return noLowerBound && noUpperBound;
     }
 
+    private boolean isOutside(final double value, final int i) {
+        return value < lower[i] || value > upper[i];
+    }
+
     private static double marginOf(final double bound) {
         return Math.max(1.0, Math.abs(bound)) / 20.0;
+    }
+
+    /**
+     * @param values A point.
+     * @return The names of the variables whose value lies outside their bounds, in their order.
+     */
+    public List<String> namesOutside(final double[] values) {
+        return IntStream.range(0, values.length)
+                        .filter(i -> isOutside(values[i], i))
+                        .mapToObj(names::get)
+                        .toList();
     }
 
     /**

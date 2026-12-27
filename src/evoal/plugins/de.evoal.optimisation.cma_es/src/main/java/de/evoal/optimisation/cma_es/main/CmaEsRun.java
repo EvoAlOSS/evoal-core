@@ -9,6 +9,8 @@ import java.util.Optional;
 import java.util.function.IntToLongFunction;
 import java.util.random.RandomGenerator;
 
+import lombok.extern.slf4j.Slf4j;
+
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.random.Gaussian;
@@ -26,6 +28,7 @@ import de.evoal.optimisation.cma_es.main.restart.RunSetting;
  *   (since the start or the last restart), its history, the restart schedule, and the
  *   genotypes of the candidates sampled last.
  */
+@Slf4j
 final class CmaEsRun {
     /**
      * The bounds of the search variables.
@@ -33,9 +36,9 @@ final class CmaEsRun {
     private final BoundTransform bounds;
 
     /**
-     * Creates the distribution of a CMA-ES run.
+     * The candidates the current CMA-ES run sampled.
      */
-    private final DistributionFactory factory;
+    private long candidates;
 
     /**
      * The distribution of the current CMA-ES run.
@@ -43,9 +46,9 @@ final class CmaEsRun {
     private Distribution distribution;
 
     /**
-     * The evaluations of the current CMA-ES run.
+     * Creates the distribution of a CMA-ES run.
      */
-    private long evaluations;
+    private final DistributionFactory factory;
 
     /**
      * The iteration limit of a CMA-ES run by its population size ('maximum-iterations' of
@@ -120,10 +123,11 @@ final class CmaEsRun {
     }
 
     /**
-     * Counts the evaluated candidates of an iteration of the current CMA-ES run.
+     * Counts the candidates that an iteration of the current CMA-ES run sampled. BIPOP compares
+     *   its regimes by them.
      */
-    void countEvaluations(final int count) {
-        evaluations += count;
+    void countCandidates(final int count) {
+        candidates += count;
     }
 
     /**
@@ -136,15 +140,19 @@ final class CmaEsRun {
     /**
      * @param input A candidate sampled last, or one of its survivors.
      * @return Its genotype, the point of the distribution.
+     * @throws IllegalStateException if the distribution did not sample the candidate. This
+     *   cannot happen: every candidate of the population comes from {@link #sample()}, also a
+     *   warned or resampled one, and CMA-ES rejects the check reactions that replace or repair a
+     *   candidate at its start. The genotypes are forgotten only before the next sampling.
      */
     double[] genotypeOf(final TypedEObject input) {
         final double[] genotype = genotypes.get(input);
-        if(genotype != null) {
-            return genotype.clone();
+        if(genotype == null) {
+            throw new IllegalStateException("CMA-ES has no genotype for a candidate it did not sample in CMA-ES run "
+                                            + restart + ".");
         }
 
-        // a candidate the distribution did not sample, e.g., a warned candidate kept as is
-        return bounds.inverse(valuesOf(input));
+        return genotype.clone();
     }
 
     /**
@@ -183,7 +191,7 @@ final class CmaEsRun {
      * @return Whether the schedule restarts.
      */
     boolean restart() {
-        final Optional<RunSetting> next = schedule.next(evaluations, restartRandom);
+        final Optional<RunSetting> next = schedule.next(candidates, restartRandom);
         if(next.isEmpty()) {
             return false;
         }
@@ -239,15 +247,37 @@ final class CmaEsRun {
     private void start(final RunSetting runSetting) {
         if(!means.hasNext()) {
             throw new IllegalStateException("The 'initialisation' has no further candidate for the mean of CMA-ES run "
-                                            + (restart + 1) + ".");
+                                            + restart + ".");
         }
 
-        final double[] initialMean = bounds.inverse(valuesOf(means.next()));
-        setting = runSetting.limitedTo(iterationLimit.applyAsLong(runSetting.populationSize()));
+        final TypedEObject candidate = means.next();
+        final double[] initialMean = initialMeanOf(candidate);
+        final long limit = iterationLimit.applyAsLong(runSetting.populationSize());
+        setting = runSetting.limitedTo(limit);
         distribution = factory.create(setting, initialMean);
         initialStepSize = distribution.stepSize();
         history = new RunHistory();
-        evaluations = 0;
+        candidates = 0;
+    }
+
+    /**
+     * @param candidate The candidate of the 'initialisation' for the mean of the current CMA-ES
+     *   run.
+     * @return Its genotype. A value outside its bounds, e.g. of 'specify-candidates', is mapped
+     *   into them by the bound transformation first, with one warning per CMA-ES run that names
+     *   the features.
+     */
+    private double[] initialMeanOf(final TypedEObject candidate) {
+        final double[] values = valuesOf(candidate);
+        final List<String> outside = bounds.namesOutside(values);
+        if(!outside.isEmpty()) {
+            log.warn("The initial mean of CMA-ES run {} lies outside the bounds of {}: the bound transformation maps "
+                     + "it into them.", restart, outside);
+        }
+
+        final double[] within = bounds.intoBounds(values);
+
+        return bounds.inverse(within);
     }
 
     /**

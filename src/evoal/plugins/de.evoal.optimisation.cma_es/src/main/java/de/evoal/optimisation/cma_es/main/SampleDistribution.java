@@ -13,13 +13,17 @@ import de.evoal.optimisation.api.steps.SearchState;
 
 /**
  * Samples lambda candidates from the distribution N(m, sigma^2 C) and maps them into the
- *   bounds. The candidates have no predecessors: they come from the distribution, which the
+ *   bounds, the closed interval of the lowest and the highest value of each search feature,
+ *   so an exclusive bound is never reached. The candidates have no predecessors: they come
+ *   from the distribution, which the
  *   iteration records in its metrics. With a restart strategy, every candidate has the
  *   property {@code restart}; a candidate that the bounds changed has its point of the
  *   distribution as the property {@code genotype}. If the search stopped in this iteration,
  *   nothing is sampled.
  * <p>
- * As {@link Resampler}, the step samples a new candidate from the same distribution.
+ * As {@link Resampler}, the step samples a new candidate from the same distribution. So
+ *   every candidate of the population comes from {@link CmaEsRun#sample()}, and the run knows
+ *   the genotype of each of them.
  */
 final class SampleDistribution implements Adaption, Resampler {
     /**

@@ -217,9 +217,9 @@ function tighterUpper(first: Bound, second: Bound): Bound {
 
 /**
  * @returns The boundaries rounded inwards to the nearest whole numbers that are valid, e.g. above 2 to at least 3, as
- *   the static `lowestWhole` and `highestWhole` of Java's `FeatureBoundaries.Boundaries` do.
+ *   the static `lowestWhole` and `highestWhole` of Java's `FeatureBoundaries.Boundaries` do. Both are included.
  */
-function toWholeNumbers({ lower, upper }: Boundaries): Boundaries {
+export function toWholeNumbers({ lower, upper }: Boundaries): Boundaries {
     return {
         lower: lower === undefined ? undefined : wholeBound(lower, Math.ceil(lower.value), 1),
         upper: upper === undefined ? undefined : wholeBound(upper, Math.floor(upper.value), -1)

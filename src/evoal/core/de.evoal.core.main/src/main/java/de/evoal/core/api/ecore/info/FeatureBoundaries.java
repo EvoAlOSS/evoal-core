@@ -246,14 +246,36 @@ public class FeatureBoundaries {
     }
 
     /**
+     * @return {@code true} if the feature has a lower boundary in its data description. The range
+     *   of the feature's type does not count as a boundary.
+     */
+    public static boolean hasLower(final EStructuralFeature feature) {
+        return hasDetail(feature, LOWER);
+    }
+
+    /**
+     * @return {@code true} if the feature has an upper boundary in its data description. The range
+     *   of the feature's type does not count as a boundary.
+     */
+    public static boolean hasUpper(final EStructuralFeature feature) {
+        return hasDetail(feature, UPPER);
+    }
+
+    /**
+     * @return {@code true} if the boundary annotation of the feature has the detail.
+     */
+    private static boolean hasDetail(final EStructuralFeature feature, final String detail) {
+        return annotationOf(feature).map(EAnnotation::getDetails)
+                                    .filter(details -> details.containsKey(detail))
+                                    .isPresent();
+    }
+
+    /**
      * @return {@code true} if the feature has a lower and an upper boundary in its data
      *   description. The range of the feature's type does not count as a boundary.
      */
     public static boolean isBounded(final EStructuralFeature feature) {
-        return annotationOf(feature).map(EAnnotation::getDetails)
-                                    .filter(details -> details.containsKey(LOWER))
-                                    .filter(details -> details.containsKey(UPPER))
-                                    .isPresent();
+        return hasLower(feature) && hasUpper(feature);
     }
 
     /**

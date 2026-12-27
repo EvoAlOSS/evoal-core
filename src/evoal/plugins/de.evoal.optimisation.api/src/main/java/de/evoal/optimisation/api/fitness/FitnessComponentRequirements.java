@@ -21,6 +21,11 @@ import de.evoal.models.core.exceptions.InitializationException;
  *   components. The number of components follows from the goals of the problem and the steps of
  *   the fitness pipeline, so the check runs when the run knows its fitness layout, before the
  *   algorithm is created.
+ * <p>
+ * {@code evoal-lang} checks the same when the configuration is loaded. Only what it cannot know
+ *   reaches this check: a {@code 'fitness-pipeline'} that only the run computes, e.g. by a call,
+ *   and a step of a plugin that changes the number of components in another way than a
+ *   scalarisation or {@code 'objective-selection'}, which reduce it to one.
  */
 public final class FitnessComponentRequirements {
     /**

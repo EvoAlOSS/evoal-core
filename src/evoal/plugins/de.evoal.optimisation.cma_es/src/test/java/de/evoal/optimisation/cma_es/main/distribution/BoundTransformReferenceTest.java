@@ -20,6 +20,11 @@ import org.junit.jupiter.api.Test;
  *   {@code src/test/python/pycma-reference.py}.
  */
 public class BoundTransformReferenceTest {
+    /**
+     * The name of the single variable.
+     */
+    private static final List<String> NAMES = List.of("x");
+
     private static final double TOLERANCE = 1.0e-12;
 
     @Nested
@@ -50,7 +55,8 @@ public class BoundTransformReferenceTest {
                 final double second = number(parts[2]);
 
                 switch(parts[0]) {
-                    case "bounds" -> transform = new BoundTransform(new double[] {first}, new double[] {second});
+                    case "bounds" -> transform = new BoundTransform(NAMES, new double[] {first},
+                                                                    new double[] {second});
                     case "transform" -> {
                         // when
                         final double actual = transform.transform(new double[] {first})[0];
@@ -89,7 +95,7 @@ public class BoundTransformReferenceTest {
     @Nested
     @DisplayName("given the bounds [-5, 5]")
     class BbobBounds {
-        private final BoundTransform transform = new BoundTransform(new double[] {-5.0}, new double[] {5.0});
+        private final BoundTransform transform = new BoundTransform(NAMES, new double[] {-5.0}, new double[] {5.0});
 
         @Test
         public void pointsInsideTheMarginsAreUnchanged() {
@@ -152,7 +158,7 @@ public class BoundTransformReferenceTest {
     @Nested
     @DisplayName("given no bounds")
     class NoBounds {
-        private final BoundTransform transform = new BoundTransform(new double[] {Double.NEGATIVE_INFINITY},
+        private final BoundTransform transform = new BoundTransform(NAMES, new double[] {Double.NEGATIVE_INFINITY},
                                                                     new double[] {Double.POSITIVE_INFINITY});
 
         @Test

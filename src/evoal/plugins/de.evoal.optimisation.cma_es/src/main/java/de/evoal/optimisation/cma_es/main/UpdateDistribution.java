@@ -9,8 +9,9 @@ import de.evoal.optimisation.api.steps.SearchState;
 /**
  * Updates the distribution from the selected candidates (the mean, the evolution paths, the
  *   covariance matrix and the step size) and records the function values of the population
- *   in the history of the CMA-ES run. The function value of a candidate is the first
- *   component of its fitness (smaller is better).
+ *   in the history of the CMA-ES run. The function value of a candidate is its only fitness
+ *   component (smaller is better). It counts the candidates of the population for the restart
+ *   schedule.
  */
 final class UpdateDistribution implements ParameterAdjustment {
     @Override
@@ -34,6 +35,6 @@ final class UpdateDistribution implements ParameterAdjustment {
                                           .mapToDouble(candidate -> candidate.fitness().value(0))
                                           .toArray();
         run.history().record(values);
-        run.countEvaluations(population.size());
+        run.countCandidates(population.size());
     }
 }

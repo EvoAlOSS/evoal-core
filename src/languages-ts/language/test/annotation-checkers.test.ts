@@ -376,9 +376,9 @@ describe("given 'crowded-comparator' outside an evolutionary algorithm (de.evoal
                           .map(error => error.split(' to select something')[0]);
     }
 
-    test("another algorithm with 'numeric-comparator' is accepted", async () => {
+    test("another algorithm with 'hierarchical-comparator' is accepted", async () => {
         // when
-        const errors = await otherAlgorithmErrors("'numeric-comparator' {}");
+        const errors = await otherAlgorithmErrors("'hierarchical-comparator' { order := [data 'f', data 'g']; }");
 
         // then
         expect(errors).toEqual([]);
@@ -675,7 +675,7 @@ describe("given the @Requires of NSGA-II (de.evoal.optimisation.ea.optimisation)
     test("'nsga2-selection' without the crowded comparator is rejected", async () => {
         // when
         const errors = await algorithmErrors(TOURNAMENT, `'plus-replacement' { selection := ${NSGA2}; }`,
-                                             "'numeric-comparator' {}");
+                                             "'hierarchical-comparator' { order := [data 'f', data 'g']; }");
 
         // then
         expect(errors).toEqual([WITHOUT_COMPARATOR]);
@@ -1160,6 +1160,181 @@ describe('given requirements on data', () => {
     });
 });
 
+describe('given @RequiresProperInterval', () => {
+    const annotation = '@RequiresProperInterval { features := path "features"; }';
+
+    /** Data with few values, next to the data of `data.ddl`. */
+    const INTERVALS = `
+        import "definitions" from 'de.evoal.core.constraints';
+        import "definitions" from 'functions';
+        module 'intervals' {
+            types:
+                @UpperBoundary { boundary := 10; }
+                cardinal type 'capped';
+                ordinal enum 'single' ('only');
+            data:
+                @LowerBoundary { boundary := 1; }
+                @UpperBoundary { boundary := 1; }
+                real data 'point';
+                @LowerBoundary { boundary := 10; }
+                real data 'at-cap' of type 'capped';
+                @LowerBoundary { boundary := 3; }
+                @UpperBoundary { boundary := 3; }
+                integer data 'three';
+                @LowerBoundary { boundary := 1; inclusive := false; }
+                @UpperBoundary { boundary := 2; inclusive := false; }
+                integer data 'between';
+                @LowerBoundary { boundary := 1; inclusive := false; }
+                @UpperBoundary { boundary := 2; inclusive := false; }
+                real data 'open';
+                @LowerBoundary { boundary := 1; inclusive := false; }
+                @UpperBoundary { boundary := 1.0000000000000002; inclusive := false; }
+                real data 'gap';
+                @LowerBoundary { boundary := 'one'(); }
+                @UpperBoundary { boundary := 'one'(); }
+                real data 'called';
+                data 'one-literal' of enum 'single';
+        }`;
+
+    /** The function of the boundaries of `'called'` and a function whose parameter has the annotation. */
+    const FUNCTIONS = `
+        import "definitions" from 'de.evoal.core.constraints';
+        module 'functions' {
+            def real 'one'();
+            def void 'proper'(@RequiresProperInterval { features := path "."; } data 'feature');
+        }`;
+
+    /**
+     * @returns The diagnostics of a component with the annotation and the data of both modules as its features.
+     */
+    async function intervalDiagnostics(text: string, data: string[]): Promise<string[]> {
+        const features = data.map(name => `data '${name}'`).join(', ');
+        workspace.write({
+            'functions.dl': FUNCTIONS,
+            'intervals.ddl': INTERVALS,
+            'steps.dl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'steps' {
+                    ${text}
+                    type 'component' { 'features' : optional array data; }
+                }`,
+            'test.generator': `
+                import "definitions" from 'steps';
+                import "data" from 'data';
+                import "data" from 'intervals';
+                module 'test' {
+                    pipeline 'p' [ step { component 'component' { 'features' := [${features}]; } } ]
+                    begin
+                    end
+                }`
+        });
+        const diagnostics = await workspace.validate('test.generator');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    test.each([
+        ['two different boundaries', ['celsius', 'whole', 'open']],
+        ['one boundary', ['lower']],
+        ['no boundary', ['plain', 'level', 'typed']],
+        ['boolean, string and structured data', ['flag', 'word', 'structure']],
+        ['an enum with two literals', ['size']]
+    ])('it accepts data with %s', async (_, data) => {
+        // when
+        const diagnostics = await intervalDiagnostics(annotation, data);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['equal included boundaries', 'point', "'point' has only the value 1.0 between its boundaries"],
+        ['a lower boundary equal to the upper boundary of its type', 'at-cap',
+         "'at-cap' has only the value 10.0 between its boundaries"],
+        ['integer boundaries around a single whole number', 'three',
+         "'three' has only the value 3 between its boundaries"],
+        ['integer boundaries without a whole number between them', 'between',
+         "'between' has no whole number between its boundaries"],
+        ['real boundaries without a double between them', 'gap', "'gap' has no value between its boundaries"],
+        ['an enum with a single literal', 'one-literal', "the enum 'single' of 'one-literal' has only one literal"]
+    ])('it rejects data with %s', async (_, data, message) => {
+        // when
+        const diagnostics = await intervalDiagnostics(annotation, ['celsius', data]);
+
+        // then
+        expect(diagnostics).toEqual([`error: 'component' needs data with more than one value, but ${message}.`]);
+    });
+
+    test('boundaries computed by a call are left to the run', async () => {
+        // when
+        const diagnostics = await intervalDiagnostics(annotation, ['called']);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('on a parameter of a function it checks the data of the argument', async () => {
+        // given
+        workspace.write({
+            'functions.dl': FUNCTIONS,
+            'intervals.ddl': INTERVALS,
+            'calls.ddl': `
+                import "definitions" from 'functions';
+                import "data" from 'data';
+                import "data" from 'intervals';
+                module 'calls' { constraints: 'proper'(data 'celsius'); 'proper'(data 'point'); }`
+        });
+
+        // when
+        const diagnostics = await workspace.validate('calls.ddl');
+
+        // then
+        expect(diagnostics.map(describeDiagnostic)).toEqual([
+            "error: The parameter 'feature' of 'proper' needs data with more than one value, but 'point' has only the "
+            + 'value 1.0 between its boundaries.'
+        ]);
+    });
+
+    test('contradicting boundaries are reported with their message', async () => {
+        // when
+        const diagnostics = await intervalDiagnostics(annotation, ['empty']);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'component' needs data with more than one value, but The boundaries of data 'empty' are "
+            + 'contradicting: lower Bound[value=1.0, inclusive=false], upper Bound[value=1.0, inclusive=true].'
+        ]);
+    });
+
+    test("'applies-to' leaves out data of another representation", async () => {
+        // given
+        const integers = annotation.replace('}', "'applies-to' := ['representation.integer']; }");
+
+        // when
+        const diagnostics = await intervalDiagnostics(integers, ['point', 'one-literal', 'three']);
+
+        // then
+        expect(diagnostics).toEqual([
+            "error: 'component' needs data with more than one value, but 'three' has only the value 3 between its "
+            + 'boundaries.'
+        ]);
+    });
+
+    test('the severity of the annotation counts', async () => {
+        // given
+        const warning = annotation.replace('{', "{ severity := 'Severity.warning';");
+
+        // when
+        const diagnostics = await intervalDiagnostics(warning, ['point']);
+
+        // then
+        expect(diagnostics).toEqual([
+            "warning: 'component' needs data with more than one value, but 'point' has only the value 1.0 between its "
+            + 'boundaries.'
+        ]);
+    });
+});
+
 describe("given a requirement with 'applies-to'", () => {
     const numbers = "'applies-to' := ['representation.real', 'representation.integer'];";
 
@@ -1246,7 +1421,8 @@ describe("given a requirement with 'applies-to'", () => {
 
     test.each([
         ...annotations,
-        ['RequiresOneEntryPerData', 'entries := path "m"; \'data\' := path "var";']
+        ['RequiresOneEntryPerData', 'entries := path "m"; \'data\' := path "var";'],
+        ['RequiresProperInterval', '']
     ])('an empty list of @%s is the only error, where it is written', async (type, settings) => {
         // given
         const annotation = `@${type} { ${settings} features := path "n"; 'applies-to' := []; }`;

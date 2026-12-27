@@ -17,12 +17,20 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   candidate of the 'initialisation', e.g. a uniformly random point of the search space
      *   with 'random-population'. C starts as the identity.
      *
-     * Only real search features of at least cardinal scale are supported, and a configured
-     *   'parent-number' is at most half the configured 'population-size' (only then are the
-     *   weights of all parents positive). The distribution lives in an unbounded
-     *   space; a sample is mapped into the bounds of the DDL by the boundary transformation
-     *   of pycma ('BoundTransform': the identity except in a margin of max(1, |bound|) / 20
-     *   at each bound, quadratic there, periodic outside), so no evaluation is wasted.
+     * Only real search features of at least cardinal scale are supported, each with more than
+     *   one value ('@RequiresProperInterval': its lower boundary below its upper one), and a
+     *   configured 'parent-number' is at most half the configured 'population-size' (only then
+     *   are the weights of all parents positive). CMA-ES is a single-objective method: the
+     *   fitness has exactly one component, so a problem with several goals needs a
+     *   scalarisation in the 'fitness-pipeline', e.g. 'weighted-sum'.
+     *
+     * The distribution lives in an unbounded space. A sample is mapped into the bounds of the
+     *   DDL by the boundary transformation of pycma ('BoundTransform': the identity except in a
+     *   margin of max(1, |bound|) / 20 at each bound, quadratic there, periodic outside), so no
+     *   evaluation is wasted. Its image is the closed interval of the valid values, so an
+     *   excluded bound is never evaluated. A side without boundary stays unbounded. An initial
+     *   mean outside the bounds, e.g. of 'specify-candidates', is mapped into them by the same
+     *   transformation, with a warning.
      *
      * The 'candidate-checks' may check new candidates with the reactions 'warn' and
      *   'resample' (a new sample of the same distribution). 'replace' and 'repair' are
@@ -38,6 +46,8 @@ module de.evoal.optimisation.cma_es.optimisation {
     @Literature { keys := ["hansen2016cma", "hansen2001completely", "hansen2003reducing"]; }
     @RequiresRepresentation { representations := ['representation.real']; features := path "/algorithm/problem/searchSpace"; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/algorithm/problem/searchSpace"; }
+    @RequiresProperInterval { features := path "/algorithm/problem/searchSpace"; }
+    @RequiresFitnessComponents { minimum := 1; maximum := 1; }
     @MultiVariateConstraint { 'expression' := !exists(path "parent-number") OR !exists(path "population-size")
                                               OR 2 * self.'parent-number' <= self.'population-size'; }
     type 'cma-es' extends 'algorithm' {
@@ -158,8 +168,9 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   lambda_def = 4 + floor(3 ln n) of Hansen's MATLAB code (pycma takes the real number
      *   4 + 3 ln n). lambda_def is the configured population size.
      *
-     * Both regimes count the candidates that their runs sampled, and the first run counts for
-     *   the small regime. A restart is small while the small regime has sampled fewer
+     * Both regimes count the candidates that their runs sampled, lambda per iteration, not
+     *   the evaluations: with the evaluation strategy 'resampling', a candidate counts once. The
+     *   first run counts for the small regime. A restart is small while the small regime has sampled fewer
      *   candidates than the large one, otherwise it is large, so the first restart is always
      *   large. Let k be the number of large restarts so far and f the 'population-factor'. A
      *   large restart has the population size floor(lambda_def f^(k + 1)) and the initial step
@@ -257,7 +268,7 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   'tol-x': sigma sqrt(C_ii) and sigma |p_c,i| are below the tolerance times sigma_0 in
      *     every coordinate.
      * Optionally, 'maximum-iterations' ends a run after a number of iterations.
-     * The function value of a candidate is the first component of its fitness.
+     * The function value of a candidate is the only component of its fitness.
      */
     @Literature { keys := ["hansen2016cma"]; }
     type 'cma-es-termination' extends configuration {

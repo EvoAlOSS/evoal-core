@@ -4,7 +4,7 @@ import de.evoal.core.api.validation.constraints.ConstraintCheckerComponent;
 
 /**
  * Base class of the checkers of the {@code FeatureRequirement}s ({@code @RequiresScale},
- *   {@code @RequiresRepresentation}, {@code @RequiresBoundaries},
+ *   {@code @RequiresRepresentation}, {@code @RequiresBoundaries}, {@code @RequiresProperInterval},
  *   {@code @RequiresOneEntryPerData}). Their path of {@code features} selects data descriptions of
  *   the configuration, which {@code evoal-lang} checks before the run. A value of a run has no data
  *   descriptions, so the checkers check nothing themselves:

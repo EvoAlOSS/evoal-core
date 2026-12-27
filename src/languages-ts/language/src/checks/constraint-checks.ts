@@ -22,6 +22,7 @@ import {
     isValueDefinitionReference,
     isXorExpression,
     type AlgorithmInstance,
+    type ArrayExpression,
     type Call,
     type ComparisonExpression,
     type DataDescription,
@@ -37,13 +38,23 @@ import { attributeExpressionOf, contentsOf } from '../interpreter/attribute-valu
 import { ConstantEvaluator } from '../interpreter/constant-evaluator.js';
 import { textOfExpression } from '../interpreter/expression-text.js';
 import { isList, isNumber, type Value } from '../interpreter/values.js';
-import { attributesOf } from '../scope-provider.js';
+import { qualifiedNameOf } from '../names.js';
+import { attributesOf, supertypesOf } from '../scope-provider.js';
 import { describeType, isNumberType, type EvoalType } from '../types/evoal-type.js';
 import type { TypeChecks } from '../types/type-checks.js';
 import { operandTypeOf } from '../types/type-inference.js';
 
 /** The attribute that names the constraint group that a part of an algorithm handles. */
 const GROUP = 'group';
+
+/** The statistics writer that compares the linkage of the DDL with the one that CMA-ES learned. */
+const LEARNED_LINKAGE = 'de.evoal.optimisation.cma_es.optimisation.learned-linkage';
+
+/**
+ * The DDL functions that declare a building block or a correlation, by their names, as Java's `CorrelationCompiler`
+ *   finds them.
+ */
+const LINKAGE_FUNCTIONS: ReadonlySet<string> = new Set(['building-block', 'correlation', 'ranged-correlation']);
 
 /** The kind of a constraint that Java compiles: an equality (`=`) or an inequality. */
 export type ConstraintKind = 'equality' | 'inequality';
@@ -68,9 +79,16 @@ export function registerConstraintChecks(services: LangiumCoreServices,
                                          importedModules: ImportedModules,
                                          typeChecks: TypeChecks): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        AlgorithmInstance: (algorithm, accept) => checkConstraintGroups(algorithm, importedModules, accept),
+        AlgorithmInstance: [
+            (algorithm, accept) => checkConstraintGroups(algorithm, importedModules, accept),
+            (algorithm, accept) => checkLinkageWriters(algorithm.documentation, algorithm.problem?.ref, importedModules,
+                                                       accept)
+        ],
         Call: (call, accept) => checkConstraint(call, typeChecks, accept),
-        ProblemInstance: (problem, accept) => checkDataOfTheProblem(problem, importedModules, accept)
+        ProblemInstance: [
+            (problem, accept) => checkDataOfTheProblem(problem, importedModules, accept),
+            (problem, accept) => checkLinkageWriters(problem.documentation, problem, importedModules, accept)
+        ]
     });
 }
 
@@ -399,6 +417,65 @@ function checkConstraintGroups(algorithm: AlgorithmInstance,
                    { node });
         }
     }
+}
+
+/**
+ * Reports each `'learned-linkage'` in `document := [...]` of a problem or an algorithm if the DDL of the problem
+ *   declares neither a building block nor a correlation, as Java's `LearnedLinkageWriter` did at its start. The DDL
+ *   is that of the constraints of the problem (see {@link checkDataOfTheProblem}). The error is at the type of the
+ *   writer, or at the reference to a constant with the writer.
+ *
+ * @param documentation The statistics writers of the problem or of the algorithm.
+ * @param problem The problem of the writers.
+ * @param importedModules The modules that the documents import.
+ */
+function checkLinkageWriters(documentation: ArrayExpression | undefined,
+                             problem: ProblemInstance | undefined,
+                             importedModules: ImportedModules,
+                             accept: ValidationAcceptor): void {
+    if(documentation === undefined || problem === undefined) {
+        return;
+    }
+
+    const evaluator = new ConstantEvaluator();
+    const writers = documentation.values.map(entry => linkageWriterOf(entry, evaluator))
+                                        .filter(writer => writer !== undefined);
+    if(writers.length === 0) {
+        return;
+    }
+
+    const modules = [...constraintModulesOf(problem, dataOf(problem), importedModules)];
+    const declaresLinkage = modules.some(module => module.constraints.some(isLinkageDeclaration));
+    if(declaresLinkage) {
+        return;
+    }
+
+    for(const writer of writers) {
+        accept('error',
+               `'${writer.definition?.ref?.name}' needs building blocks or correlations, but the DDL of problem `
+               + `'${problem.name}' declares none.`,
+               { node: writer, property: 'definition' });
+    }
+}
+
+/**
+ * @returns Whether the call declares a building block or a correlation.
+ */
+function isLinkageDeclaration(call: Call): boolean {
+    return LINKAGE_FUNCTIONS.has(call.function?.ref?.name ?? '');
+}
+
+/**
+ * @returns The `'learned-linkage'`, or an instance of a subtype, that the entry of `document := [...]` is,
+ *   `undefined` for another entry.
+ */
+function linkageWriterOf(entry: Expression, evaluator: ConstantEvaluator): Instance | undefined {
+    const evaluation = evaluator.evaluate(entry);
+    const writer = evaluation.kind === 'value' && isInstance(evaluation.value) ? evaluation.value : undefined;
+    const types = supertypesOf(writer?.definition?.ref);
+    const isLinkageWriter = types.some(type => qualifiedNameOf(type) === LEARNED_LINKAGE);
+
+    return isLinkageWriter ? writer : undefined;
 }
 
 /**

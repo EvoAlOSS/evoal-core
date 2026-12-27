@@ -9,7 +9,6 @@ import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.correlations.BuildingBlock;
@@ -36,8 +35,8 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  * <p>
  * The covariance matrix describes the whole search space; a ranged correlation is compared
  *   like an unranged one. A learned value is empty if the iteration has none, e.g., for the
- *   diagonal model or another algorithm. A problem without building blocks and correlations
- *   is rejected.
+ *   diagonal model or another algorithm. {@code evoal-lang} rejects a problem without
+ *   building blocks and correlations before the run.
  */
 @Dependent
 @Named("de.evoal.optimisation.cma_es.optimisation.learned-linkage")
@@ -92,16 +91,12 @@ public class LearnedLinkageWriter implements StatisticsWriter {
     }
 
     /**
-     * @throws InitializationException if the problem has neither building blocks nor
-     *   correlations.
+     * Reads the building blocks and correlations of the DDL. {@code evoal-lang} rejects a
+     *   problem without any before the run.
      */
     @Override
-    public StatisticsWriter init(final EObject configuration) throws InitializationException {
+    public StatisticsWriter init(final EObject configuration) {
         groups = problemCorrelations.correlations().linkageGroups();
-        if(groups.isEmpty()) {
-            throw new InitializationException("'learned-linkage' needs building blocks or correlations, but the DDL of the "
-                                              + "problem declares none.");
-        }
 
         return this;
     }

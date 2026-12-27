@@ -542,7 +542,7 @@ describe('given a constant in an optimisation', () => {
             replacement := 'plus-replacement' {
                 selection := 'elite-selection' { count := 4; rest := 'random-selection' {}; };
             };
-            'comparator' := 'numeric-comparator' {};
+            'comparator' := 'hierarchical-comparator' { order := [data 'y', data 'z']; };
             'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
             'initialisation' := 'random-population' {};
             'optimisation-function' := 'problem-function' {};
@@ -557,7 +557,7 @@ describe('given a constant in an optimisation', () => {
             'neighbour-choosing-strategy' := ${neighbourhood};
             'accepting-strategy' := 'hill-climber' {};
             'initialisation' := 'random-population' {};
-            'comparator' := 'numeric-comparator' {};
+            'comparator' := 'hierarchical-comparator' { order := [data 'y', data 'z']; };
             'optimisation-function' := ${evaluated};
             'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
         }`;

@@ -81,7 +81,7 @@ public class IpopRestart implements RestartStrategy {
             }
 
             @Override
-            public Optional<RunSetting> next(final long evaluations, final RandomGenerator random) {
+            public Optional<RunSetting> next(final long candidates, final RandomGenerator random) {
                 if(restarts >= maximumRestarts) {
                     return Optional.empty();
                 }

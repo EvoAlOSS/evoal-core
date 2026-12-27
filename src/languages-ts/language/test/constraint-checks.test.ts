@@ -743,3 +743,110 @@ describe('given the constraint groups that an algorithm names', () => {
         expect(diagnostics.map(describeDiagnostic).filter(diagnostic => diagnostic.includes('group'))).toEqual([]);
     });
 });
+
+describe("given a 'learned-linkage' (de.evoal.optimisation.cma_es.optimisation)", () => {
+    /** The DL file of CMA-ES with the writer. */
+    const CMA_ES = {
+        'de/evoal/optimisation/cma_es/optimisation.dl': coreDefinitions('plugins/de.evoal.optimisation.cma_es',
+                                                                        'de/evoal/optimisation/cma_es/optimisation.dl')
+    };
+
+    /** The error of a writer of the problem 'sphere' without building blocks and correlations. */
+    const WITHOUT_LINKAGE = "error: 'learned-linkage' needs building blocks or correlations, but the DDL of problem "
+                            + "'sphere' declares none.";
+
+    /**
+     * @returns The DDL module of the data of the problem, with the constraints.
+     */
+    function problemData(constraints: string): string {
+        return `
+            import "definitions" from 'de.evoal.optimisation.constraint';
+            module 'de.x.data' {
+                data:
+                    quotient real data 'x0';
+                    quotient real data 'x1';
+                    quotient real data 'y';
+                ${constraints === '' ? '' : `constraints: ${constraints}`}
+            }`;
+    }
+
+    /**
+     * @param files The further files, e.g. the DDL module 'de.x.data'.
+     * @param problem The end of the problem 'sphere', e.g. its statistics writers.
+     * @param rest The rest of the OL module, e.g. an algorithm.
+     * @returns The diagnostics of the OL module about building blocks or correlations.
+     */
+    async function linkageDiagnostics(files: Record<string, string>, problem: string, rest = ''): Promise<string[]> {
+        const text = `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.optimisation.cma_es.optimisation';
+            import "data" from 'de.x.data';
+            ${files['de/x/linkage.ddl'] === undefined ? '' : "import \"data\" from 'de.x.linkage';"}
+            module 'test' {
+                const instance 'statistics-writer' 'writer' := 'learned-linkage' {};
+                specify problem 'sphere' {
+                    search for data 'x0', data 'x1'
+                    map with 'unknown-function' {}
+                    and minimise data 'y'
+                    ${problem}
+                }
+                ${rest}
+            }`;
+        const diagnostics = await new Workspace().write(MODULES).write(CMA_ES).write(files).write({ 'test.ol': text })
+                                                 .validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic)
+                          .filter(diagnostic => diagnostic.includes('building blocks or correlations'));
+    }
+
+    test.each([
+        ['a building block', "'building-block'([data 'x0', data 'x1']);"],
+        ['a correlation', "correlation(data 'x0', data 'x1', 0.5);"]
+    ])('a problem with %s has no error', async (_, constraints) => {
+        // when
+        const diagnostics = await linkageDiagnostics({ 'de/x/data.ddl': problemData(constraints) },
+                                                     "document := ['learned-linkage' {}];");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test('a correlation in a DDL module that the OL module imports counts', async () => {
+        // given
+        const files = {
+            'de/x/data.ddl': problemData(''),
+            'de/x/linkage.ddl': `
+                import "definitions" from 'de.evoal.optimisation.constraint';
+                import "data" from 'de.x.data';
+                module 'de.x.linkage' { constraints: correlation(data 'x0', data 'x1', 0.5); }`
+        };
+
+        // when
+        const diagnostics = await linkageDiagnostics(files, "document := ['learned-linkage' {}];");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['the writer of the problem', "document := ['learned-linkage' {}];", ''],
+        ['the writer of the algorithm', '', "configure 'cma-es' for 'sphere' { document := ['learned-linkage' {}]; }"],
+        ['the writer in a constant', "document := ['writer'];", '']
+    ])('without building blocks and correlations %s is an error', async (_, problem, rest) => {
+        // when
+        const diagnostics = await linkageDiagnostics({ 'de/x/data.ddl': problemData('') }, problem, rest);
+
+        // then
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toContain(WITHOUT_LINKAGE.replace('error: ', ''));
+    });
+
+    test('other statistics writers need no building blocks', async () => {
+        // when
+        const diagnostics = await linkageDiagnostics({ 'de/x/data.ddl': problemData('') },
+                                                     "document := ['metrics-per-iteration' {}];");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});

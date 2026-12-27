@@ -43,7 +43,12 @@ These attributes are optional:
 
 The DL file documents every attribute with its default.
 
-Only real search features are supported.
+Only real search features of at least cardinal scale are supported, each with more than one
+value: `'cma-es'` carries `@RequiresProperInterval`, so `evoal-lang` rejects a search variable
+whose lower boundary equals its upper one when the configuration is loaded. CMA-ES is a
+single-objective method: `@RequiresFitnessComponents { minimum := 1; maximum := 1; }` rejects a
+fitness with several components when the configuration is loaded, so a problem with several
+goals needs a scalarisation in the `'fitness-pipeline'`, e.g. `'weighted-sum'`.
 
 ## Steps
 
@@ -62,7 +67,7 @@ If the search ends without restarting, the iteration samples nothing and the pop
 The kernel's `'stopping-criteria'` end the whole search. The CMA-ES termination criteria end
 a CMA-ES run (`'cma-es-termination'`, appendix B.3 of the tutorial: `no-effect-axis`,
 `no-effect-coord`, `condition-cov`, `equal-fun-values`, `stagnation`, `tol-x-up`, `tol-fun`,
-`tol-x`). The function value these criteria use is the first fitness component.
+`tol-x`). The function value these criteria use is the only fitness component.
 
 - `no-effect-axis` tests one principal axis per iteration, as footnote 31 of the tutorial
   defines it: adding 0.1 standard deviations along the principal axis (g mod n) + 1 of C does
@@ -108,8 +113,10 @@ candidates, EvoAl's 20, 40 and 80 as the archived BBOB entries. lambda_def is th
 `'population-size'`, f the `'population-factor'`. IPOP restart r has floor(lambda_def f^r)
 candidates.
 
-BIPOP: both regimes count the candidates their runs sampled, and the first run counts for the
-small regime. A restart is small while the small regime has sampled fewer candidates than the
+BIPOP: both regimes count the candidates their runs sampled, lambda per iteration, and the first
+run counts for the small regime. With the evaluation strategy `'resampling'`, a candidate is
+evaluated several times but counts once, so the candidates are the evaluations divided by the
+samples per candidate. A restart is small while the small regime has sampled fewer candidates than the
 large one, otherwise it is large, so the first restart is always large. With k the number of
 large restarts so far:
 - a large restart has floor(lambda_def f^(k + 1)) candidates and the step size sigma_0,
@@ -130,7 +137,17 @@ the DDL by pycma's default boundary handling `BoundTransform`. The mapping is:
 - periodic with mirrors outside.
 
 So no evaluation is wasted, and on BBOB ([-5, 5]) the mapping is the identity around the
-optimum. The update uses the genotypes. The genotype mean can lie in a mirrored copy of the
+optimum. The bounds of the mapping are the smallest and the largest valid value of a feature
+(`FeatureBoundaries.Boundaries.lowest()` and `highest()`), so its image is the closed interval
+of the valid values and an excluded bound is never evaluated: the quadratic parts add a
+non-negative amount to the lower bound or subtract one from the upper bound. A side without
+boundary in the DDL stays unbounded, the mapping is the identity there. If no feature has a
+boundary, the mapping is the identity and the candidates have no property `genotype`.
+
+The mean of every CMA-ES run is the next candidate of `'initialisation'`. A coordinate outside
+its bounds, e.g. of `'specify-candidates'` or `'candidates-from-file'`, is mapped into them by
+the same transformation before it is inverted, and the run logs one warning that names the
+features. This is EvoAl's own rule: pycma fails on such an initial point. The update uses the genotypes. The genotype mean can lie in a mirrored copy of the
 search space. Therefore the memory model records the mean mapped into the bounds, and it turns
 the sign of the correlations of coordinates that are mirrored at the mean
 (`BoundTransform.orientation`).

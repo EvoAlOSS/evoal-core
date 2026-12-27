@@ -1127,10 +1127,14 @@ only accept `minimise` and `maximise` goals.
 
 A component that needs a number of fitness components states it in the DL with
 `@RequiresFitnessComponents { minimum; maximum; }` (e.g. the roulette wheel selection and the
-comparators exactly one, `'nsga2-selection'` at least two). `SearchRunner.run` checks it before
-it creates the algorithm: `FitnessComponentRequirements` compares the annotations of every DL
-type of the algorithm's configuration (`RunLiterature.definitionsOf`, the walk of the
-literature) with the layout of the pipeline. The components themselves do not check it again.
+comparators exactly one, `'nsga2-selection'` at least two). `evoal-lang` checks it when the
+configuration is loaded (`fitness-component-checks.ts` of `@evoal/language`): the fitness has
+one component per goal, and a scalarisation or an `'objective-selection'` reduces it to one. A
+new step that changes the number of components in another way needs a change there.
+`SearchRunner.run` checks it again before it creates the algorithm, e.g. for a pipeline that only
+the run computes: `FitnessComponentRequirements` compares the annotations of every DL type of the
+algorithm's configuration (`RunLiterature.definitionsOf`, the walk of the literature) with the
+layout of the pipeline. The components themselves do not check it again.
 
 ### Writing a fitness step
 

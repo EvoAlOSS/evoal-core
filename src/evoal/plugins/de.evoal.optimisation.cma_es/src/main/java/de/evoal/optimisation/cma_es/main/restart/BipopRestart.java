@@ -23,8 +23,9 @@ import de.evoal.models.core.exceptions.InitializationException;
  *   lambda_def is the configured population size. With k the number of large restarts so far
  *   and f the factor:
  * <ul>
- *   <li>Both regimes count the candidates that their runs sampled. The first run has the
- *     population size lambda_def and counts for the small regime.</li>
+ *   <li>Both regimes count the candidates that their runs sampled, lambda per iteration, not
+ *     the evaluations: with the evaluation strategy 'resampling', a candidate counts once. The
+ *     first run has the population size lambda_def and counts for the small regime.</li>
  *   <li>A restart is small while the small regime has sampled fewer candidates than the large
  *     one (at least 1), otherwise it is large. So the first restart is always large.</li>
  *   <li>A large restart has the population size floor(lambda_def f^(k + 1)) and the initial step
@@ -100,9 +101,9 @@ public class BipopRestart implements RestartStrategy {
         private final int defaultPopulationSize;
 
         /**
-         * The evaluations of the runs of the large regime.
+         * The candidates of the runs of the large regime.
          */
-        private long largeEvaluations;
+        private long largeCandidates;
 
         /**
          * The regime of the current run.
@@ -120,9 +121,9 @@ public class BipopRestart implements RestartStrategy {
         private int smallRestarts;
 
         /**
-         * The evaluations of the runs of the small regime, including the first run.
+         * The candidates of the runs of the small regime, including the first run.
          */
-        private long smallEvaluations;
+        private long smallCandidates;
 
         private Schedule(final int defaultPopulationSize) {
             this.defaultPopulationSize = defaultPopulationSize;
@@ -134,11 +135,11 @@ public class BipopRestart implements RestartStrategy {
         }
 
         @Override
-        public Optional<RunSetting> next(final long evaluations, final RandomGenerator random) {
+        public Optional<RunSetting> next(final long candidates, final RandomGenerator random) {
             if(regime == Regime.SMALL) {
-                smallEvaluations += evaluations;
+                smallCandidates += candidates;
             } else {
-                largeEvaluations += evaluations;
+                largeCandidates += candidates;
             }
 
             final int notSmall = runs - smallRestarts;
@@ -147,7 +148,7 @@ public class BipopRestart implements RestartStrategy {
             }
 
             ++runs;
-            final boolean small = smallEvaluations < Math.max(1, largeEvaluations);
+            final boolean small = smallCandidates < Math.max(1, largeCandidates);
             if(small) {
                 ++smallRestarts;
                 regime = Regime.SMALL;
@@ -171,7 +172,7 @@ public class BipopRestart implements RestartStrategy {
             final double scale = EvoalMath.pow(multiplier, populationExponent * populationExponent);
             final int populationSize = Math.max(2, (int) (defaultPopulationSize * scale));
             // pycma ends the run when the iteration count reaches the (real) limit
-            final double limit = 0.5 * largeEvaluations / populationSize;
+            final double limit = 0.5 * largeCandidates / populationSize;
             final long maximumIterations = Math.max(1L, (long) Math.ceil(limit));
 
             return new RunSetting(populationSize, stepSizeFactor, maximumIterations, regime);

@@ -165,10 +165,18 @@ describe('given the distance of a target goal', () => {
     });
 
     test('each target goal has its own error', async () => {
+        // given: a comparator of three fitness components
+        const algorithmAttributes = `
+            'initialisation' := 'random-population' {};
+            'optimisation-function' := 'problem-function' {};
+            'comparator' := 'hierarchical-comparator' { order := [data 'x', data 'y', data 'z']; };
+            'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];`;
+
         // when
         const diagnostics = await diagnosticsOf({
             goals: "optimise data 'x' towards 1.0 with 'plain' {}, optimise data 'y' towards 2.0 with distance {}, "
-                   + "optimise data 'z' towards 3.0 with 'table' {}"
+                   + "optimise data 'z' towards 3.0 with 'table' {}",
+            algorithmAttributes
         });
 
         // then

@@ -78,7 +78,7 @@ async function searchDiagnostics({
             module 'test' {
                 configure 'plugin'.'algorithm' for 'p' {
                     'initialisation' := 'random-population' {};
-                    'comparator' := 'numeric-comparator' {};
+                    'comparator' := 'hierarchical-comparator' { order := [data 'y', data 'z']; };
                     'optimisation-function' := ${evaluated};
                     'stopping-criteria' := [${criteria}];
                     ${attributes}

@@ -27,7 +27,7 @@ public class NoRestart implements RestartStrategy {
             }
 
             @Override
-            public Optional<RunSetting> next(final long evaluations, final RandomGenerator random) {
+            public Optional<RunSetting> next(final long candidates, final RandomGenerator random) {
                 return Optional.empty();
             }
         };

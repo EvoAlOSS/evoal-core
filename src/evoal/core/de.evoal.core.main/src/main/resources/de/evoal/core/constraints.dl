@@ -240,6 +240,19 @@ module 'de.evoal.core.constraints' {
     }
 
     /**
+     * The selected data has more than one value, e.g.
+     *   {@code @RequiresProperInterval { features := path "/algorithm/problem/searchSpace"; }} on a
+     *   component that cannot work on a variable with a single value. Data with a lower and an upper
+     *   boundary ({@code @LowerBoundary}, {@code @UpperBoundary} of the data or of its type) needs a
+     *   smallest valid value below the largest one, whole numbers for integer data, so equal
+     *   included boundaries are rejected. Data with one boundary or none, boolean, string and
+     *   structured data meet the requirement. Enum data needs at least two literals. "Proper
+     *   interval" is the term of real analysis for an interval that is neither empty nor a single
+     *   point.
+     */
+    type RequiresProperInterval extends FeatureRequirement {}
+
+    /**
      * A list has exactly one entry for each selected data and no other entry, e.g.
      *   {@code @RequiresOneEntryPerData { features := path "/algorithm/problem/searchSpace";
      *   entries := path "step-size"; 'data' := path "var"; }}
@@ -341,10 +354,10 @@ module 'de.evoal.core.constraints' {
      * The number of fitness components a component needs, e.g.
      *   {@code @RequiresFitnessComponents { minimum := 1; maximum := 1; }} on a selection that
      *   works on a single fitness value. The number follows from the goals of the problem and the
-     *   steps of the fitness pipeline (a scalarisation makes one), so it is checked when the
-     *   optimisation run builds its fitness pipeline, before the first evaluation, for every
-     *   configuration of the annotated type in the algorithm. It has no checker of the
-     *   configuration or of values of a run.
+     *   steps of the fitness pipeline (a scalarisation makes one). It is checked for every
+     *   configuration of the annotated type in the algorithm when the configuration is loaded, and
+     *   again when the optimisation run builds its fitness pipeline, e.g. for a pipeline that only
+     *   the run computes. It has no checker of values of a run.
      */
     type RequiresFitnessComponents extends Constraint {
         /**

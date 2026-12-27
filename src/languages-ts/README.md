@@ -391,7 +391,17 @@ name can be the misspelled one of the attribute.
   group that the algorithm names in an attribute `group`, of itself or of an instance in its
   attributes, e.g. `'feasibility-comparator' { group := "strict"; }`. The error is at the group. A
   group that is only known during the run is not checked, and neither is the default of `group` or
-  a value equal to it, which Java's runtime object calls unset.
+  a value equal to it, which Java's runtime object calls unset. A `'learned-linkage'` in
+  `document := [...]` of the problem or the algorithm needs a building block or a correlation in
+  the DDL of the problem, found by the names of the functions as Java finds them.
+- The algorithm and every instance in its attributes, also in the DL defaults of attributes that an
+  instance does not set, have the number of fitness components that `@RequiresFitnessComponents` of
+  their types and supertypes asks for (`src/checks/fitness-component-checks.ts`). The fitness has one
+  component per goal of the problem, a scalarisation or an `'objective-selection'` in the
+  `'fitness-pipeline'` reduces it to one, and every other step keeps the number. Nothing is checked if
+  a step is only known during the run, which Java's check when the run builds its fitness pipeline
+  covers. A step that changes the number in another way needs a change here. The check always reports
+  an error, as Java's does, so a `severity` on the annotation gets a warning that it has no effect.
 - `'execute'` in an MLL file gets a pipeline or an array of steps, e.g. `'execute'('validation')`
   or `'execute'([pipeline 'validation'])`, and no string, loop variable or other value
   (`src/checks/execute-checks.ts`). A generator file can name a pipeline by a string, which a run
@@ -527,10 +537,16 @@ and get no hint, e.g. `@Literature`, and `@Internal`, which the check of interna
 
 Annotations that check the data that a path selects:
 
-- `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries` and `@RequiresOneEntryPerData`
-  select it with `features`. The optional `'applies-to'` limits them, and `@FitsRepresentation`, to
-  data with one of the given representations. An empty list is an error. Structured data has no
-  representation, so `'applies-to'` always leaves it out.
+- `@RequiresScale`, `@RequiresRepresentation`, `@RequiresBoundaries`, `@RequiresProperInterval` and
+  `@RequiresOneEntryPerData` select it with `features`. The optional `'applies-to'` limits them, and
+  `@FitsRepresentation`, to data with one of the given representations. An empty list is an error.
+  Structured data has no representation, so `'applies-to'` always leaves it out.
+- `@RequiresProperInterval`: the data has more than one value. Real data with a lower and an upper
+  boundary needs a smallest valid value below the largest one, as `lowest()` and `highest()` of
+  Java's `FeatureBoundaries.Boundaries` compute them, integer data two whole numbers between its
+  boundaries, e.g. "'cma-es' needs data with more than one value, but 'x' has only the value 1.0
+  between its boundaries." Enum data needs at least two literals. Data with one boundary or none,
+  boolean, string and structured data meet it.
 - `@RequiresOneEntryPerData`: the list that `entries` selects has exactly one entry for each of the
   data and no other entry. `data` selects the data of an entry. With `when`, the list is checked only
   if that path selects something. The first wrong entry is reported at the entry, and otherwise all
