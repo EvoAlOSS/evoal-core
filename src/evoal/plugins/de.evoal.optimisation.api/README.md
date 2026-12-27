@@ -1137,9 +1137,10 @@ from the stored fitness with `TchebycheffStep.value(fitness, weights, referenceP
 augmentation)`. `ComponentValues` holds the checks the scalarisations share (every component
 exactly once, valid weights).
 
-The surrogate adaptions apply formulas on objective values. They convert a component back
-with `DirectionStep.toObjective` and the result with `DirectionStep.toCanonical`, so they
-only accept `minimise` and `maximise` goals.
+The surrogate adaptions adapt the component of a target goal as it is, the distance from the
+target. The component of a `minimise` or `maximise` goal they convert back into the value of
+the objective with `DirectionStep.toObjective`, adapt it and convert the result with
+`DirectionStep.toCanonical`.
 
 A component that needs a number of fitness components states it in the DL with
 `@RequiresFitnessComponents { minimum; maximum; }` (e.g. the roulette wheel selection and the

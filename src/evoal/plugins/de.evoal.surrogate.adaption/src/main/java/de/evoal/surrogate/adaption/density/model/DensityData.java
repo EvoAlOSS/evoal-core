@@ -30,6 +30,11 @@ public interface DensityData {
     double probability(final double value);
 
     /**
+     * @return The range {@code max − min} of the training values of the feature, never negative.
+     */
+    double range();
+
+    /**
      * Adds one parameter to the information of a feature.
      */
     static void attach(final Consumer<Parameter> appender, final String name, final Object value) {

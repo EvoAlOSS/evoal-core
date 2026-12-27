@@ -1,6 +1,9 @@
 package de.evoal.surrogate.adaption.density.ea.surrogate.gof;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -14,6 +17,9 @@ import org.junit.jupiter.api.Test;
 import de.evoal.core.api.ecore.EObjectPair;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.surrogate.api.io.pson.Parameter;
+
+import de.evoal.surrogate.adaption.density.model.GaussianDensityData;
 
 /**
  * The training values that the density estimations read.
@@ -74,6 +80,29 @@ public class AbstractDensityEstimationTest {
 
             // then
             Assertions.assertArrayEquals(new double[] {100.0, 200.0, 300.0}, values);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a Gaussian density estimation")
+    class GaussianEstimation {
+        @Test
+        public void theMinimumAndMaximumOfTheTrainingValuesAreStored() {
+            // given
+            final double[] values = {2.0, -1.0, 3.0};
+
+            // when
+            final GaussianDensityData density = new GaussianDensityEstimation().calculateDensityData(values);
+
+            // then
+            final List<Parameter> information = new ArrayList<>();
+            density.attachTo(information::add);
+            final Map<String, Object> stored = information.stream()
+                                                          .collect(Collectors.toMap(Parameter::getName,
+                                                                                    Parameter::getValue));
+            Assertions.assertEquals(-1.0, stored.get(GaussianDensityData.MINIMUM));
+            Assertions.assertEquals(3.0, stored.get(GaussianDensityData.MAXIMUM));
+            Assertions.assertEquals(4.0, density.range());
         }
     }
 

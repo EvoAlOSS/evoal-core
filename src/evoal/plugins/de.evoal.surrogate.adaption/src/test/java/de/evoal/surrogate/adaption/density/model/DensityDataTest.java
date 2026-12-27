@@ -50,7 +50,8 @@ public class DensityDataTest {
     @Nested
     @DisplayName("given a normal distribution with μ = 2 and σ = 0.5")
     class Gaussian {
-        private final GaussianDensityData density = new GaussianDensityData(new GaussianDistribution(2.0, 0.5));
+        private final GaussianDensityData density = new GaussianDensityData(new GaussianDistribution(2.0, 0.5), 1.0,
+                                                                            3.5);
 
         @Test
         public void theProbabilityIsTheNormalPdfAtMu() {
@@ -97,14 +98,57 @@ public class DensityDataTest {
         }
 
         @Test
-        public void itStoresMuAndSigma() {
+        public void itStoresMuSigmaAndTheMinimumAndMaximumOfTheTrainingValues() {
             // when
             final Map<String, Object> stored = informationOf(density).stream()
                                                                      .collect(Collectors.toMap(Parameter::getName,
                                                                                                Parameter::getValue));
 
             // then
-            Assertions.assertEquals(Map.of(GaussianDensityData.MU, 2.0, GaussianDensityData.SIGMA, 0.5), stored);
+            final Map<String, Object> expected = Map.of(GaussianDensityData.MU, 2.0, GaussianDensityData.SIGMA, 0.5,
+                                                        GaussianDensityData.MINIMUM, 1.0,
+                                                        GaussianDensityData.MAXIMUM, 3.5);
+            Assertions.assertEquals(expected, stored);
+        }
+
+        @Test
+        public void theRangeIsTheMaximumMinusTheMinimum() {
+            // when
+            final double range = density.range();
+
+            // then
+            Assertions.assertEquals(2.5, range);
+        }
+
+        @Test
+        public void theRangeIsRestoredFromItsInformation() {
+            // when
+            final GaussianDensityData restored = GaussianDensityData.restore(X, informationOf(density));
+
+            // then
+            Assertions.assertEquals(2.5, restored.range());
+        }
+    }
+
+    @Nested
+    @DisplayName("given a 'gaussian-density' model file without the minimum and the maximum")
+    class GaussianWithoutRange {
+        @Test
+        public void theStartStopsAndAsksToTrainAgain() {
+            // given: the information that EvoAl stored before 2027.4.0, μ and σ only
+            final List<Parameter> information = new ArrayList<>();
+            DensityData.attach(information::add, GaussianDensityData.MU, 2.0);
+            DensityData.attach(information::add, GaussianDensityData.SIGMA, 0.5);
+
+            // when
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class,
+                                                                    () -> GaussianDensityData.restore(X, information));
+
+            // then
+            final String message = e.getMessage();
+            Assertions.assertTrue(message.contains("'x:0'"), message);
+            Assertions.assertTrue(message.contains("Train the model again"), message);
+            Assertions.assertTrue(message.contains("'gaussian-density-estimation'"), message);
         }
     }
 
@@ -112,7 +156,7 @@ public class DensityDataTest {
     @DisplayName("given a constant feature (σ = 0)")
     class ConstantGaussian {
         private final GaussianDensityData density =
-                new GaussianDensityData(GaussianDistribution.fit(new double[] {3.0, 3.0, 3.0}));
+                new GaussianDensityData(GaussianDistribution.fit(new double[] {3.0, 3.0, 3.0}), 3.0, 3.0);
 
         @Test
         public void theProbabilityIsOneAtMuAndZeroElsewhere() {
@@ -123,6 +167,15 @@ public class DensityDataTest {
             // then
             Assertions.assertEquals(1.0, atMu);
             Assertions.assertEquals(0.0, elsewhere);
+        }
+
+        @Test
+        public void theRangeIsZero() {
+            // when
+            final double range = density.range();
+
+            // then
+            Assertions.assertEquals(0.0, range);
         }
     }
 
@@ -167,12 +220,23 @@ public class DensityDataTest {
             // then
             Assertions.assertEquals(density.probability(1.8), restored.probability(1.8));
         }
+
+        @Test
+        public void theRangeIsTheRangeOfTheStoredTrainingValues() {
+            // when
+            final KernelDensityData restored = KernelDensityData.restore(X, informationOf(density));
+
+            // then
+            Assertions.assertEquals(2.0, density.range());
+            Assertions.assertEquals(2.0, restored.range());
+        }
     }
 
     @Nested
     @DisplayName("given a model trained with both estimations")
     class BothEstimations {
-        private final GaussianDensityData gaussian = new GaussianDensityData(new GaussianDistribution(2.0, 0.5));
+        private final GaussianDensityData gaussian = new GaussianDensityData(new GaussianDistribution(2.0, 0.5), 1.0,
+                                                                             3.5);
         private final KernelDensityData kernel = new KernelDensityData(0.5, new double[] {3.0, 1.0, 2.0});
         private final List<Parameter> information = informationOf(kernel, gaussian);
 
@@ -201,7 +265,8 @@ public class DensityDataTest {
         @Test
         public void theKernelDensityNamesTheKernelEstimation() {
             // given
-            final GaussianDensityData gaussian = new GaussianDensityData(new GaussianDistribution(2.0, 0.5));
+            final GaussianDistribution distribution = new GaussianDistribution(2.0, 0.5);
+            final GaussianDensityData gaussian = new GaussianDensityData(distribution, 1.0, 3.5);
             final List<Parameter> information = informationOf(gaussian);
 
             // when

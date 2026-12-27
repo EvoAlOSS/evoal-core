@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.WrappingFunction;
@@ -28,11 +29,13 @@ import de.evoal.surrogate.api.function.SurrogateModelProvider;
  *   objectives predicted by the surrogate model, depending on how reliable the prediction
  *   is. Other components stay unchanged.
  * <p>
- * The adaption formulas work on objective values (see #288 for their redefinition on the
- *   canonical fitness). So a step converts the canonical value of a component back into the
- *   value of its objective, adapts it and converts the result back. This is only possible
- *   for {@code minimise} and {@code maximise} goals; components of target goals are
- *   rejected. Chained adaptions see the result of the previous one.
+ * For a target goal the step adapts the canonical value directly: the distance of the
+ *   objective from the target, the value that both papers of the adaptions adapt (Plump et al.
+ *   2021 and 2022). For a {@code minimise} or {@code maximise} goal it converts the canonical
+ *   value back into the value of the objective, adapts it and converts the result back. This
+ *   is an extension of EvoAl beyond the papers with its limits, e.g. for {@code maximise} the
+ *   effect of an adaption is inverted. Chained adaptions see the result of the previous one.
+ *   The candidate and the prediction of the surrogate come from the {@link FitnessContext}.
  * <p>
  * The surrogate is the optimisation function of the current run, or the function of the
  *   problem if the optimisation function is a {@code 'problem-function'}, whose class is or
@@ -75,17 +78,15 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
         for(final int index : indices) {
             final FitnessComponent component = layout.component(index);
             final Goal goal = component.goal().orElseThrow();
-            final double objectiveValue = DirectionStep.toObjective(goal, values[index]);
-            final double adaptedValue = adapt(context.input(), goal.name(), objectiveValue);
 
-            values[index] = DirectionStep.toCanonical(goal, adaptedValue);
+            values[index] = adaptCanonical(context, goal, values[index]);
         }
 
         return new Fitness(layout, values);
     }
 
     /**
-     * @throws IllegalArgumentException if an adapted objective has a target goal.
+     * @throws IllegalArgumentException if the step cannot adapt one of the goals, naming it.
      * @throws IllegalStateException if the surrogate model lacks the information the step
      *   needs for a goal, or if the step finds no surrogate it supports.
      */
@@ -97,14 +98,31 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
     }
 
     /**
-     * Adapts the value of an objective.
+     * Adapts the value of a goal.
      *
-     * @param candidate The candidate (a point of the search space).
-     * @param objective The name of the adapted objective.
-     * @param value The value of the objective, possibly adapted by previous steps.
-     * @return The adapted value of the objective.
+     * @param context The candidate ({@link FitnessContext#input()}) and the result of the optimisation function for it
+     *   ({@link FitnessContext#objectives()}), the prediction of the surrogate.
+     * @param goal The goal of the adapted objective.
+     * @param value The value to adapt, possibly adapted by previous steps: the distance from the target for a target
+     *   goal, the value of the objective for a minimise or maximise goal.
+     * @return The adapted value.
      */
-    protected abstract double adapt(TypedEObject candidate, String objective, double value);
+    protected abstract double adapt(FitnessContext context, Goal goal, double value);
+
+    /**
+     * @return The canonical value of the goal after the adaption: a target distance is adapted directly, the value of a
+     *   minimise or maximise goal is converted into the value of its objective and back.
+     */
+    private double adaptCanonical(final FitnessContext context, final Goal goal, final double canonical) {
+        if(goal instanceof Goal.Target) {
+            return adapt(context, goal, canonical);
+        }
+
+        final double objectiveValue = DirectionStep.toObjective(goal, canonical);
+        final double adaptedValue = adapt(context, goal, objectiveValue);
+
+        return DirectionStep.toCanonical(goal, adaptedValue);
+    }
 
     /**
      * Reads the information the step needs for the goals among the outputs of the surrogate
@@ -114,6 +132,8 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
      * @param goals The goals of the fitness, in the order of its components.
      * @return The names of the objectives the step adapts: the goals among the outputs of the
      *   surrogate.
+     * @throws IllegalArgumentException if the step cannot adapt one of these goals, e.g. because of the distance of a
+     *   target goal, naming the goal.
      * @throws IllegalStateException if the surrogate model lacks the information for one of
      *   these goals, naming the goal.
      */
@@ -170,7 +190,6 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
                                                .isPresent();
 
             if(isAdapted) {
-                requireNoTarget(component);
                 indices.add(index);
             }
         }
@@ -184,10 +203,11 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
     }
 
     /**
-     * @return The bean name of the function's class or of the first superclass that has one.
+     * @param component A component of the run, e.g. an optimisation function or the distance of a target goal.
+     * @return The bean name of the component's class or of the first superclass that has one.
      */
-    private static Optional<String> beanNameOf(final OptimisationFunction function) {
-        for(Class<?> type = function.getClass(); type != null; type = type.getSuperclass()) {
+    protected static Optional<String> beanNameOf(final Object component) {
+        for(Class<?> type = component.getClass(); type != null; type = type.getSuperclass()) {
             final Named name = type.getAnnotation(Named.class);
             if(name != null) {
                 return Optional.of(name.value());
@@ -195,6 +215,18 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * @param goals The goals of the fitness.
+     * @param outputs The outputs of the surrogate model.
+     * @return The names of the goals that are outputs of the model.
+     */
+    protected static Set<String> goalsAmongOutputs(final List<Goal> goals, final Space outputs) {
+        return goals.stream()
+                    .map(Goal::name)
+                    .filter(name -> outputs.find(name).isPresent())
+                    .collect(Collectors.toSet());
     }
 
     /**
@@ -243,16 +275,6 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
         return Optional.empty();
     }
 
-    private void requireNoTarget(final FitnessComponent component) {
-        final Goal goal = component.goal().orElseThrow();
-
-        if(goal instanceof Goal.Target) {
-            throw new IllegalArgumentException("'" + this + "' cannot adapt '" + component.name() + "', which has a"
-                                               + " target goal. The adaption formulas are only defined for minimise"
-                                               + " and maximise goals (see #288).");
-        }
-    }
-
     /**
      * @throws IllegalStateException if the function is no {@code 'problem-function'} or subtype of it, i.e. its class
      *   neither is nor extends {@link ProblemOptimisationFunction}, naming it.
@@ -269,13 +291,14 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
     }
 
     /**
-     * @return The DL type of the function in quotes, taken from the bean name {@code <module>.<type>} of its class,
+     * @param component A component of the run, e.g. an optimisation function or the distance of a target goal.
+     * @return The DL type of the component in quotes, taken from the bean name {@code <module>.<type>} of its class,
      *   or the name of its class if it has no bean name.
      */
-    private static String typeNameOf(final OptimisationFunction function) {
-        final Optional<String> beanName = beanNameOf(function);
+    protected static String typeNameOf(final Object component) {
+        final Optional<String> beanName = beanNameOf(component);
         if(beanName.isEmpty()) {
-            return "'" + function.getClass().getName() + "'";
+            return "'" + component.getClass().getName() + "'";
         }
 
         final String qualifiedName = beanName.get();

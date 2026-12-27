@@ -30,7 +30,11 @@ import de.evoal.core.api.reproducibility.ReproducibilityNote;
 import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.fitness.DirectionStep;
 import de.evoal.optimisation.api.fitness.Goal;
+import de.evoal.optimisation.main.fitness.AbsoluteDistance;
+import de.evoal.optimisation.main.fitness.RelativeDistance;
+import de.evoal.optimisation.main.fitness.SquaredDistance;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.function.PredictionInterval;
@@ -42,7 +46,7 @@ import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
 
 /**
  * The interval formula is kept from the former decorator until #288 is decided. The widths of the three sources of the
- *   interval and the quantile of the attribute {@code 'confidence-level'}.
+ *   interval, the quantile of the attribute {@code 'confidence-level'} and the goals the step adapts.
  */
 public class PredictionIntervalStepTest {
     @Test
@@ -75,6 +79,37 @@ public class PredictionIntervalStepTest {
         pkg.getEClassifiers().add(type);
 
         return new Space(type);
+    }
+
+    @Nested
+    @DisplayName("given the value 0 or the width 0")
+    class Zero {
+        @Test
+        public void theValue0Gives0ForTheWidth0() {
+            // when
+            final double adapted = PredictionIntervalStep.adapt(0.0, 0.0);
+
+            // then: the limit of 2 v^2 / w for v -> 0, not NaN
+            Assertions.assertEquals(0.0, adapted);
+        }
+
+        @Test
+        public void theValue0Gives0ForAPositiveWidth() {
+            // when
+            final double adapted = PredictionIntervalStep.adapt(0.0, 4.0);
+
+            // then
+            Assertions.assertEquals(0.0, adapted);
+        }
+
+        @Test
+        public void anotherValueGivesInfinityForTheWidth0() {
+            // when
+            final double adapted = PredictionIntervalStep.adapt(3.0, 0.0);
+
+            // then
+            Assertions.assertEquals(Double.POSITIVE_INFINITY, adapted);
+        }
     }
 
     @Nested
@@ -240,19 +275,6 @@ public class PredictionIntervalStepTest {
         }
 
         @Test
-        public void onlyTheGoalsAmongTheOutputsAreAdapted() {
-            // given
-            final Partial model = new Partial();
-            final List<Goal> goals = List.of(new Goal.Minimise(y), new Goal.Minimise(x));
-
-            // when
-            final Set<String> adapted = PredictionIntervalStep.goalsAmongOutputs(goals, model.getOutput());
-
-            // then
-            Assertions.assertEquals(Set.of("y"), adapted);
-        }
-
-        @Test
         public void theOutputWithoutIntervalIsIgnored() {
             // given
             final Partial model = new Partial();
@@ -369,6 +391,128 @@ public class PredictionIntervalStepTest {
             final Space output = data.subSpace(List.of(y));
 
             return new KernelBasedSVRFunction(input, output, Map.of(), machine, 10.0);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a target goal with 'distance'")
+    class AbsoluteDistanceGoal {
+        private final EAttribute y = attribute("y");
+
+        private final Goal.Target goal = new Goal.Target(y, 1.0, new AbsoluteDistance());
+
+        @Test
+        public void theGoalIsAccepted() {
+            // given
+            final List<Goal> goals = List.of(goal);
+            final Set<String> adaptedGoals = Set.of("y");
+
+            // when
+            final Executable start = () -> PredictionIntervalStep.requireAbsoluteDistances(goals, adaptedGoals);
+
+            // then
+            Assertions.assertDoesNotThrow(start);
+        }
+
+        @Test
+        public void theAdaptedValueIsTwiceTheSquaredDistanceOverTheWidth() {
+            // given: the prediction 3 has the distance 2 from the target 1
+            final double distance = goal.distanceOf(3.0);
+
+            // when
+            final double adapted = PredictionIntervalStep.adapt(distance, 4.0);
+
+            // then: 2 · 2² / 4, eq. (24) of Plump et al. (2021)
+            Assertions.assertEquals(2.0, adapted);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a target goal with 'squared-distance'")
+    class SquaredDistanceGoal {
+        private final EAttribute y = attribute("y");
+
+        private final Goal goal = new Goal.Target(y, 1.0, new SquaredDistance());
+
+        @Test
+        public void theStartStopsNamingTheGoalAndTheDistance() {
+            // given
+            final List<Goal> goals = List.of(goal);
+            final Set<String> adaptedGoals = Set.of("y");
+
+            // when
+            final Executable start = () -> PredictionIntervalStep.requireAbsoluteDistances(goals, adaptedGoals);
+
+            // then
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, start);
+            final String message = e.getMessage();
+
+            Assertions.assertTrue(message.contains("target goal of 'y'"), message);
+            Assertions.assertTrue(message.contains("it has 'squared-distance'"), message);
+            Assertions.assertTrue(message.contains("unit of the output"), message);
+        }
+
+        @Test
+        public void aGoalThatIsNotAdaptedIsNotChecked() {
+            // given: y is no output of the surrogate
+            final List<Goal> goals = List.of(goal);
+            final Set<String> adaptedGoals = Set.of();
+
+            // when
+            final Executable start = () -> PredictionIntervalStep.requireAbsoluteDistances(goals, adaptedGoals);
+
+            // then
+            Assertions.assertDoesNotThrow(start);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a target goal with 'relative-distance'")
+    class RelativeDistanceGoal {
+        private final EAttribute y = attribute("y");
+
+        private final Goal goal = new Goal.Target(y, 1.0, new RelativeDistance(1.0));
+
+        @Test
+        public void theStartStopsNamingTheGoalAndTheDistance() {
+            // given
+            final List<Goal> goals = List.of(goal);
+            final Set<String> adaptedGoals = Set.of("y");
+
+            // when
+            final Executable start = () -> PredictionIntervalStep.requireAbsoluteDistances(goals, adaptedGoals);
+
+            // then
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, start);
+            final String message = e.getMessage();
+
+            Assertions.assertTrue(message.contains("target goal of 'y'"), message);
+            Assertions.assertTrue(message.contains("it has 'relative-distance'"), message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a maximise goal")
+    class MaximiseGoal {
+        private final EAttribute y = attribute("y");
+
+        @Test
+        public void theEffectOfTheWidthIsInvertedAgainstAMinimiseGoal() {
+            // given: the prediction 3 with a narrow and a wide interval
+            final Goal minimise = new Goal.Minimise(y);
+            final Goal maximise = new Goal.Maximise(y);
+            final double narrow = PredictionIntervalStep.adapt(3.0, 4.0);
+            final double wide = PredictionIntervalStep.adapt(3.0, 9.0);
+
+            // when
+            final double minimisedNarrow = DirectionStep.toCanonical(minimise, narrow);
+            final double minimisedWide = DirectionStep.toCanonical(minimise, wide);
+            final double maximisedNarrow = DirectionStep.toCanonical(maximise, narrow);
+            final double maximisedWide = DirectionStep.toCanonical(maximise, wide);
+
+            // then: the wide interval gives the better (smaller) fitness for minimise, the worse one for maximise
+            Assertions.assertTrue(minimisedWide < minimisedNarrow);
+            Assertions.assertTrue(maximisedWide > maximisedNarrow);
         }
     }
 

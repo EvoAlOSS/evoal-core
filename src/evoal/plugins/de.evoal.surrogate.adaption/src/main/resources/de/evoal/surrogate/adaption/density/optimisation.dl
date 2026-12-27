@@ -4,36 +4,52 @@ import "definitions" from 'de.evoal.optimisation.core';
 
 module de.evoal.surrogate.adaption.density.optimisation {
     /**
-     * How a density adaption calculates the probability {@code p} of a candidate.
-     *   'source-based': the geometric mean of the densities of the candidate's input
-     *     values.
-     *   'target-based': the density of the predicted value.
+     * How a density adaption calculates the probability {@code p} of a candidate. The
+     *   probability of a feature at a value x is p = min(pdf(x) · (max − min), 1) with the
+     *   density pdf of the feature and the range of its training values, as in Plump et al.
+     *   (2022, p. 6). It is the ratio of the density to the uniform density over the range, so
+     *   it does not depend on the unit of the feature.
+     *   'source-based': the geometric mean of the probabilities of all inputs at the
+     *     candidate.
+     *   'target-based': the probability of the output of the adapted goal at the prediction
+     *     of the surrogate, also when the step follows another adaption.
      *   'both': the product of the source-based and the target-based probability.
      *
-     * Each density is offset by the inverse of its feature's range, and the probability
-     *   is at most 1.
+     * Far from the training data p is 0: the kernel density of 'kernel-density' is exactly 0
+     *   from five bandwidths away from every training value, since it sums only the training
+     *   values within x ± 5h, and the normal density of 'gaussian-density' underflows to 0. A
+     *   feature whose training values are all the same has the range 0 and p = 0 everywhere: if
+     *   the kind uses it, the run stops at its start.
      */
     nominal enum 'density-kind' ( 'source-based', 'target-based', both );
 
     /**
      * Base type of the density adaptions: fitness steps that adapt the objectives predicted
-     *   by the surrogate by the probability density {@code p} of the candidate with respect
-     *   to the training data: {@code ŷ · p^'root-exponent' + (1 − p) / p^exponent}. The
-     *   density information has to be calculated during training. Only objectives with a
-     *   minimise or maximise goal can be adapted, and the step must run before 'scaling'.
+     *   by the surrogate by the probability {@code p} of the candidate with respect to the
+     *   training data (see 'density-kind'): {@code v · p^'root-exponent' + (1 − p) / p^exponent}.
+     *   The density information has to be calculated during training, and the step must run
+     *   before 'scaling'.
+     *
+     * For a target goal v is the distance of the prediction from the target, with every
+     *   distance. For a minimise or maximise goal v is the value of the objective. In a chain of
+     *   adaptions v is the result of the previous step, and p stays the one of the prediction.
+     *   Where p = 0, the adapted value is +∞ for positive exponents, the limit of the formula.
+     *   With exponent 0 the penalty (1 − p) / p^exponent is 1 there, and with a negative
+     *   exponent it is 0. With a negative 'root-exponent' a value 0 gives NaN, and so does a
+     *   negative value with a positive exponent. An infinite v of the previous step stays as it
+     *   is, so a chain gives no NaN where p = 0.
      *
      * The step finds the surrogate as the optimisation function or as the function of a
      *   'problem-function'. A 'noisy-function' or a 'mixed-function' around the surrogate is
      *   not supported yet. The step adapts the goals among the outputs of the surrogate.
      *
      * The formula is the one of Plump et al. (2022, eq. 4 and 5), f̂ · √(p^r) + (1 − p) / p^s,
-     *   with these differences: the prediction is weighted with p^'root-exponent' instead of
-     *   √(p^r), and p is min(1, density + 1/range) with the range of the feature in the data
-     *   description, where the paper takes min(density · (max − min), 1) with the range of the
-     *   training outputs (p. 6). Plump et al. (2022) adapt the distance of the prediction to a
-     *   target with the target-based density. The source-based density, 'both',
-     *   'gaussian-density', the adaption of the value of a minimise or maximise goal and
-     *   chaining several adaptions are EvoAl's extensions.
+     *   with their p, except that the value is weighted with p^'root-exponent' instead of
+     *   √(p^r). Plump et al. (2022) adapt the distance of the prediction to a target with the
+     *   target-based density. The source-based density, 'both', 'gaussian-density', the
+     *   adaption of the value of a minimise or maximise goal and chaining several adaptions are
+     *   EvoAl's extensions. Minimise and maximise have limits: for maximise the effect is
+     *   inverted, and the value +∞ of p = 0 becomes the best fitness.
      */
     @Literature { keys := ["plump2022using"]; }
     abstract type density extends 'fitness-step' {

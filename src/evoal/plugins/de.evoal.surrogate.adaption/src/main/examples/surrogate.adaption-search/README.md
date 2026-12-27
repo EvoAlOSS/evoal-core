@@ -9,8 +9,12 @@ reliable it is:
 
 | Step | Measures the reliability by |
 |---|---|
-| `'prediction-interval'` | the width of the prediction interval of an SVR model |
+| `'prediction-interval'` | the width of the prediction interval of the surrogate |
 | `'gaussian-density'`, `'kernel-density'` | the density of the training data around the candidate |
+
+The prediction interval is the one a model predicts (`'gradient-boosting'`),
+ŷ ± z · σ of a model with a predictive standard deviation σ
+(`'gaussian-process'`), or the approximate interval of an `'epsilon-svr'`.
 
 The steps run in the order of `'fitness-pipeline'`, each on the result of the
 previous one. They need information that is calculated during training and
@@ -59,14 +63,10 @@ The output is written to `output/search/` and `output/adapted-search/`.
   price of not exploring the gap, even though the true optimum lies there.
 - With the current formula of `'prediction-interval'`, the adapted search stays
   at its start `x:0` = 0.6: the formula 2ŷ² / (upper − lower) prefers
-  predictions close to 0 and wide intervals, not reliable predictions. The formulas will be redefined (see issue #288 in the EvoAl
-  GitLab project).
+  predictions close to 0 and wide intervals, not reliable predictions. The
+  formulas will be redefined (see issue #288 in the EvoAl GitLab project).
 - `output/<search>/memory-model/iteration-<n>.json` shows the fitness of every
   candidate (`fitness`, smaller is better).
-
-The density steps are not used here: on a feature range of at most 1, the
-offset `1/range` of their formula makes the density 1 everywhere, so they change
-nothing (also part of #288).
 
 ## Try next
 

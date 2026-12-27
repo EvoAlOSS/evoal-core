@@ -3,10 +3,10 @@ package de.evoal.surrogate.adaption.interval.fitness;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.ToDoubleBiFunction;
 import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -22,7 +22,9 @@ import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.fitness.FitnessContext;
 import de.evoal.optimisation.api.fitness.Goal;
+import de.evoal.optimisation.api.fitness.TargetDistance;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.function.PredictionInterval;
@@ -36,8 +38,12 @@ import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
 
 /**
  * Adapts the prediction of a surrogate by the width of its prediction interval (DL type
- *   {@code 'prediction-interval'}): {@code 2 · ŷ² / width}, eq. (24) of Plump et al. (2021) applied to the prediction.
- *   The interval comes from
+ *   {@code 'prediction-interval'}): {@code 2 · v² / width}, eq. (24) of Plump et al. (2021). For a target goal
+ *   {@code v} is the absolute distance {@code |ŷ − t|} of the prediction from the target, which is eq. (24) exactly.
+ *   The step accepts a target goal only with the distance {@code 'distance'}, since the width has the unit of the
+ *   output. For a minimise or maximise goal {@code v} is the value of the objective, an extension of EvoAl beyond the
+ *   paper with its limits: for {@code maximise} the effect is inverted, and the sign of a negative value is lost. In a
+ *   chain of adaptions {@code v} is the result of the previous step. The interval comes from
  * <ul>
  *   <li>the prediction interval of a model that predicts one (e.g. gradient boosting), for every output, with the
  *     coverage of the model,</li>
@@ -58,6 +64,12 @@ import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
 @Dependent
 @Named("de.evoal.surrogate.adaption.interval.optimisation.prediction-interval")
 public class PredictionIntervalStep extends AdaptionStep {
+    /**
+     * The bean name of the absolute distance {@code 'distance'}, the only distance of a target goal that the step
+     *   adapts.
+     */
+    private static final String ABSOLUTE_DISTANCE = "de.evoal.optimisation.core.distance";
+
     /**
      * The message for a surrogate without a reader of its stored information.
      */
@@ -83,29 +95,29 @@ public class PredictionIntervalStep extends AdaptionStep {
     private IntervalWidth width;
 
     @Override
-    protected double adapt(final TypedEObject candidate, final String objective, final double value) {
+    protected double adapt(final FitnessContext context, final Goal goal, final double value) {
+        final TypedEObject candidate = context.input();
+        final String objective = goal.name();
         final double intervalWidth = width.of(candidate, objective);
 
         return adapt(value, intervalWidth);
     }
 
     /**
-     * @param value The (possibly already adapted) prediction.
+     * A value of 0 gives 0 whatever the width, the limit of {@code 2 · v² / width} for {@code v → 0}, also for the
+     *   width 0. The width 0 with another value gives +∞.
+     *
+     * @param value The (possibly already adapted) value: the distance from the target of a target goal or the value of
+     *   the objective of a minimise or maximise goal.
      * @param width The width of the prediction interval.
-     * @return {@code 2 · value² / width}.
+     * @return {@code 2 · value² / width}, 0 for the value 0.
      */
     static double adapt(final double value, final double width) {
-        return (2 * EvoalMath.square(value)) / width;
-    }
+        if(value == 0.0) {
+            return 0.0;
+        }
 
-    /**
-     * @return The names of the goals that are outputs of the model.
-     */
-    static Set<String> goalsAmongOutputs(final List<Goal> goals, final Space output) {
-        return goals.stream()
-                    .map(Goal::name)
-                    .filter(name -> output.find(name).isPresent())
-                    .collect(Collectors.toSet());
+        return (2 * EvoalMath.square(value)) / width;
     }
 
     @Override
@@ -153,6 +165,8 @@ public class PredictionIntervalStep extends AdaptionStep {
      * The step checks the type of the surrogate also without an adapted goal, but then reads none of its stored
      *   information.
      *
+     * @throws IllegalArgumentException if an adapted target goal has another distance than {@code 'distance'}, naming
+     *   the goal and its distance.
      * @throws IllegalStateException if the surrogate predicts no interval, provides no predictive standard deviation
      *   and is no SVR, or if a goal is adapted and the SVR has no prediction error data or the surrogate has neither
      *   an interval nor σ for an adapted goal.
@@ -162,7 +176,9 @@ public class PredictionIntervalStep extends AdaptionStep {
         final ModelFunctionData surrogate = surrogate();
         final ModelFunction function = surrogate.function();
         final PredictionPipeline pipeline = surrogate.pipeline();
-        final Set<String> adaptedGoals = goalsAmongOutputs(goals, function.getOutput());
+        final Space outputs = function.getOutput();
+        final Set<String> adaptedGoals = goalsAmongOutputs(goals, outputs);
+        requireAbsoluteDistances(goals, adaptedGoals);
         final boolean ownWidth = function instanceof PredictionInterval
                                  || function instanceof PredictiveStandardDeviation;
         if(!ownWidth && !(function instanceof KernelBasedSVRFunction)) {
@@ -200,6 +216,45 @@ public class PredictionIntervalStep extends AdaptionStep {
         final double probability = (1.0 + confidenceLevel) / 2.0;
 
         return new NormalDistribution(0.0, 1.0).inverseCumulativeProbability(probability);
+    }
+
+    /**
+     * @throws IllegalArgumentException if the target goal has another distance than {@code 'distance'}, naming the
+     *   goal and its distance.
+     */
+    private static void requireAbsoluteDistance(final Goal.Target goal) {
+        final TargetDistance distance = goal.distance();
+        final Optional<String> beanName = beanNameOf(distance);
+        final boolean isAbsolute = beanName.filter(ABSOLUTE_DISTANCE::equals)
+                                           .isPresent();
+        if(isAbsolute) {
+            return;
+        }
+
+        final String objective = goal.name();
+        final String type = typeNameOf(distance);
+        throw new IllegalArgumentException("'prediction-interval' adapts the target goal of '" + objective + "' only"
+                                           + " with the distance 'distance', but it has " + type + ". The width of"
+                                           + " the interval has the unit of the output, like the absolute distance"
+                                           + " from the target, but not like a squared or a relative distance.");
+    }
+
+    /**
+     * The width of the interval has the unit of the output, and so has the absolute distance {@code |ŷ − t|} from the
+     *   target {@code t} that eq. (24) of Plump et al. (2021) compares with it. A squared or a relative distance has
+     *   another unit.
+     *
+     * @param goals The goals of the fitness.
+     * @param adaptedGoals The names of the adapted goals.
+     * @throws IllegalArgumentException if an adapted target goal has another distance than {@code 'distance'}, naming
+     *   the goal and its distance.
+     */
+    static void requireAbsoluteDistances(final List<Goal> goals, final Set<String> adaptedGoals) {
+        goals.stream()
+             .filter(Goal.Target.class::isInstance)
+             .map(Goal.Target.class::cast)
+             .filter(target -> adaptedGoals.contains(target.name()))
+             .forEach(PredictionIntervalStep::requireAbsoluteDistance);
     }
 
     /**

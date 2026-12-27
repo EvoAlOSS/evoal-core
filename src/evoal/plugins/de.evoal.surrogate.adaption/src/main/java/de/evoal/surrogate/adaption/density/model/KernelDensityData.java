@@ -1,6 +1,8 @@
 package de.evoal.surrogate.adaption.density.model;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.DoubleSummaryStatistics;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -13,7 +15,8 @@ import de.evoal.surrogate.api.io.pson.Parameter;
 /**
  * A kernel density estimate of one feature with a Gaussian kernel whose standard deviation is
  *   the bandwidth h, as {@code 'kernel-density-estimation'} calculates it:
- *   f(x) = 1/n · Σ φ_h(x − x_i). Smile sums only the training values within x ± 5h.
+ *   f(x) = 1/n · Σ φ_h(x − x_i). Smile sums only the training values within x ± 5h. The range
+ *   of the training values comes from the stored training values.
  */
 public class KernelDensityData implements DensityData {
     /**
@@ -26,20 +29,28 @@ public class KernelDensityData implements DensityData {
      */
     public static final String TRAINING = "density-training";
 
-    private final double [] trainingData;
     private final double bandwidth;
+
     private final KernelDensity density;
+
+    /**
+     * The range {@code max − min} of the training values.
+     */
+    private final double range;
+
+    private final double[] trainingData;
 
     /**
      * @param bandwidth The bandwidth h, greater than 0.
      * @param trainingData The training values, at least two. They are stored in the given
      *   order.
      */
-    public KernelDensityData(final double bandwidth, final double [] trainingData) {
+    public KernelDensityData(final double bandwidth, final double[] trainingData) {
         this.bandwidth = bandwidth;
         this.trainingData = trainingData;
         // Smile sorts the values it is given
         this.density = new KernelDensity(trainingData.clone(), bandwidth);
+        this.range = rangeOf(trainingData);
     }
 
     /**
@@ -67,5 +78,20 @@ public class KernelDensityData implements DensityData {
     @Override
     public double probability(final double value) {
         return density.p(value);
+    }
+
+    @Override
+    public double range() {
+        return range;
+    }
+
+    /**
+     * @return {@code max − min} of the values.
+     */
+    private static double rangeOf(final double[] values) {
+        final DoubleSummaryStatistics statistics = Arrays.stream(values)
+                                                         .summaryStatistics();
+
+        return statistics.getMax() - statistics.getMin();
     }
 }

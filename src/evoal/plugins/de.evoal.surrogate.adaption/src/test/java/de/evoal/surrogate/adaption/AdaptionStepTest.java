@@ -45,7 +45,7 @@ public class AdaptionStepTest {
      */
     private static final class AddingOne extends AdaptionStep {
         @Override
-        protected double adapt(final TypedEObject candidate, final String objective, final double value) {
+        protected double adapt(final FitnessContext context, final Goal goal, final double value) {
             return value + 1.0;
         }
 
@@ -190,18 +190,6 @@ public class AdaptionStepTest {
     }
 
     @Test
-    public void aTargetGoalOfAnAdaptedObjectiveIsRejected() {
-        // given
-        final TargetDistance absolute = (value, target) -> Math.abs(value - target);
-        final Goal target = new Goal.Target(Y, 1.0, absolute);
-        final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(target)));
-        final AddingOne step = new AddingOne();
-
-        // when, then
-        Assertions.assertThrows(IllegalArgumentException.class, () -> step.layout(layout));
-    }
-
-    @Test
     public void aTargetGoalOfAnotherObjectiveIsAccepted() {
         // given
         final TargetDistance absolute = (value, target) -> Math.abs(value - target);
@@ -214,6 +202,41 @@ public class AdaptionStepTest {
     }
 
     @Nested
+    @DisplayName("given a target goal of an adapted objective")
+    class TargetGoal {
+        @Test
+        public void theCanonicalTargetDistanceIsAdapted() {
+            // given
+            final TargetDistance absolute = (value, target) -> Math.abs(value - target);
+            final Goal target = new Goal.Target(Y, 1.0, absolute);
+
+            // when: the distance 2 is adapted as it is, without a conversion into the value of the objective
+            final double adapted = adaptedFitnessOf(target, 2.0);
+
+            // then
+            Assertions.assertEquals(3.0, adapted);
+        }
+    }
+
+    @Nested
+    @DisplayName("given goals of which one is an output of the surrogate")
+    class GoalsAndOutputs {
+        @Test
+        public void onlyTheGoalsAmongTheOutputsAreAdapted() {
+            // given
+            final Space outputs = space("y");
+            final EStructuralFeature y = outputs.find("y").orElseThrow();
+            final List<Goal> goals = List.of(new Goal.Minimise(y), new Goal.Minimise(Z));
+
+            // when
+            final Set<String> adapted = AdaptionStep.goalsAmongOutputs(goals, outputs);
+
+            // then
+            Assertions.assertEquals(Set.of("y"), adapted);
+        }
+    }
+
+    @Nested
     @DisplayName("given a layout with two goals and a component without a goal")
     class TwoGoals {
         /**
@@ -223,7 +246,7 @@ public class AdaptionStepTest {
             private List<Goal> preparedGoals;
 
             @Override
-            protected double adapt(final TypedEObject candidate, final String objective, final double value) {
+            protected double adapt(final FitnessContext context, final Goal goal, final double value) {
                 return value;
             }
 

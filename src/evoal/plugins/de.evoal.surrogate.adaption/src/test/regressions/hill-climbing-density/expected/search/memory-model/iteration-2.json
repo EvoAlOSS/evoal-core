@@ -9,7 +9,7 @@
     "output" : {
       "y:0" : -1.800000001763065E-8
     },
-    "fitness" : [ -207.36579399180692 ],
+    "fitness" : [ -5.664020126417267 ],
     "relationships" : [ {
       "kind" : "identity",
       "targets" : [ 2 ]

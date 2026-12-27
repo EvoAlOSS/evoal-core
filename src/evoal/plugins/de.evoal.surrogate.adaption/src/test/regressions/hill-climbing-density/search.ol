@@ -1,5 +1,6 @@
 // Regression: hill climbing on a surrogate whose maximised prediction is adapted by the
-// kernel density of input and prediction (kind 'both', former formula, see #288).
+// kernel density of input and prediction (kind 'both', the probability p of Plump et al. 2022
+// with the range of the training values). #288 revises the formula v · p^r + (1 − p) / p^e.
 // model.pson is the nearly constant SVR of the former adaption example; #288 chooses a new
 // model together with the new formulas.
 import "definitions" from 'de.evoal.core.math';
