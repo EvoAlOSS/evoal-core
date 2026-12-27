@@ -27,7 +27,8 @@ module 'search-ring' {
 	configure 'particle-swarm-optimisation' for 'rastrigin' {
 		'size-of-population' := 20;
 		'swarm' := 'default-swarm' {};
-		// constant inertia and the constants of Clerc and Kennedy, so the topology
+		// constant inertia and the constriction setting of Clerc and Kennedy in the
+		// form with an inertia weight (Poli, Kennedy and Blackwell 2007), so the topology
 		// alone decides how fast the swarm contracts
 		'mover' := 'basic-mover' {
 			'inertia-start' := 0.7298;
@@ -38,9 +39,9 @@ module 'search-ring' {
 			'boundary-type' := 'boundary-handling.bounce';
 		};
 
-		// every particle is informed by its 2 neighbours on a ring of all particles
-		'neighborhood-size' := 2;
-		'topology' := 'topology.ring';
+		// every particle learns from itself and its 2 neighbours, one on each side, on a
+		// ring of all particles
+		'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
 		'initialisation' := 'random-population' {};
 		'comparator' := 'numeric-comparator' {};
 		'optimisation-function' := 'problem-function' {};

@@ -70,7 +70,6 @@
         }
       },
       "size-of-population" : 9,
-      "neighborhood-size" : 3,
       "mover" : {
         "type" : "de.evoal.optimisation.pso.optimisation.arpso-mover",
         "attributes" : {
@@ -82,7 +81,10 @@
           "c2" : 2.05
         }
       },
-      "topology" : "global"
+      "topology" : {
+        "type" : "de.evoal.optimisation.pso.optimisation.global-topology",
+        "attributes" : { }
+      }
     }
   },
   "documentation" : [ {

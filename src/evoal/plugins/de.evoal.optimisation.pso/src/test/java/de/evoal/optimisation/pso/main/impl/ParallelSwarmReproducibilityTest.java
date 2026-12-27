@@ -54,6 +54,7 @@ import de.evoal.optimisation.pso.api.BoundaryType;
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.main.mover.BasicMover;
+import de.evoal.optimisation.pso.main.topology.Topologies;
 
 /**
  * The particles of a swarm do not depend on the number of threads that move and evaluate
@@ -66,7 +67,10 @@ import de.evoal.optimisation.pso.main.mover.BasicMover;
 public class ParallelSwarmReproducibilityTest {
     private static final int SIZE_OF_SWARM = 8;
 
-    private static final int NEIGHBOURHOOD_SIZE = 3;
+    /**
+     * The number of neighbours of a particle on the ring.
+     */
+    private static final int NUMBER_OF_NEIGHBOURS = 2;
 
     /**
      * The budget of real evaluations; it ends in the middle of the batch of iteration 6.
@@ -284,13 +288,11 @@ public class ParallelSwarmReproducibilityTest {
                                final RandomService randomService,
                                final EvaluationExecutor executor) throws Exception {
         final DefaultSwarm swarm = new DefaultSwarm();
-        inject(swarm, DefaultSwarm.class, "mover", mover());
-        inject(swarm, DefaultSwarm.class, "neighborhoodTopology", new NeighborhoodTopology(NeighborhoodTopology.Topology.RING, SIZE_OF_SWARM, NEIGHBOURHOOD_SIZE));
+        swarm.connect(mover(), Topologies.ring(NUMBER_OF_NEIGHBOURS), SIZE_OF_SWARM);
         inject(swarm, DefaultSwarm.class, "evaluator", evaluator);
         inject(swarm, DefaultSwarm.class, "provider", new RandomPoints(randomService));
         inject(swarm, DefaultSwarm.class, "randomService", randomService);
         inject(swarm, DefaultSwarm.class, "executor", executor);
-        inject(swarm, DefaultSwarm.class, "sizeOfPopulation", SIZE_OF_SWARM);
 
         return swarm;
     }

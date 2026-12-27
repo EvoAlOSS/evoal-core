@@ -30,13 +30,12 @@ module 'search' {
 
     configure 'particle-swarm-optimisation' for 'regression' {
         'size-of-population' := 9;
-        'neighborhood-size' := 3;
         'swarm' := 'default-swarm' {};
         'mover' := 'fips-mover' {
             'phi' := 4.15;
             'boundary-type' := 'boundary-handling.bounce';
         };
-        'topology' := 'topology.ring';
+        'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};
         'optimisation-function' := 'problem-function' {};

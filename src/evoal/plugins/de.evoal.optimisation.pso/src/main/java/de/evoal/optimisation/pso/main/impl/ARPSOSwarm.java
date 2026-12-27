@@ -23,17 +23,16 @@ import jakarta.inject.Named;
 
 import lombok.extern.slf4j.Slf4j;
 
-import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.exceptions.InitializationException;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
-import de.evoal.optimisation.pso.api.optimiser.Swarm;
+import de.evoal.optimisation.pso.api.optimiser.Mover;
+import de.evoal.optimisation.pso.api.optimiser.Topology;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.main.mover.ARPSOMover;
 
@@ -64,16 +63,19 @@ public class ARPSOSwarm extends DefaultSwarm {
 
     /**
      * Takes the mover, which is the {@code 'arpso-mover'}, the only one that can switch between
-     *   attraction and repulsion. Every search variable has a lower and an upper boundary. The
-     *   DL type requires both ({@code @Requires}, {@code @RequiresBoundaries}), which is checked
-     *   when the configuration is loaded.
+     *   attraction and repulsion. The DL type of the swarm requires it ({@code @Requires}), which
+     *   is checked when the configuration is loaded.
+     *
+     * @throws IllegalArgumentException if the mover is no {@code 'arpso-mover'}.
      */
     @Override
-    public Swarm init(final EObject configuration) throws InitializationException {
-        super.init(configuration);
-        arpsoMover = (ARPSOMover) mover;
+    public void connect(final Mover mover, final Topology topology, final int sizeOfPopulation) {
+        if(!(mover instanceof ARPSOMover switchingMover)) {
+            throw new IllegalArgumentException("The 'arpso-swarm' needs the 'arpso-mover', but got " + mover + ".");
+        }
 
-        return this;
+        super.connect(mover, topology, sizeOfPopulation);
+        arpsoMover = switchingMover;
     }
 
     /**
@@ -98,8 +100,10 @@ public class ARPSOSwarm extends DefaultSwarm {
      */
     @Override
     public void move(final int iteration) {
+        prepareMove();
+
         for (int p = 0; p < particles.length; p++) {
-            particles[p].moveParticle(getNeighbors(p), iteration);
+            particles[p].moveParticle(getNeighbours(p), iteration);
         }
     }
 

@@ -38,8 +38,7 @@ module 'search' {
 			'c2' := 2.0;
 			'boundary-type' := 'boundary-handling.bounce';
 		};
-		'neighborhood-size' := 4;
-		'topology' := 'topology.global';
+		'topology' := 'global-topology' {};
 		'initialisation' := 'random-population' {};
 		'comparator' := 'numeric-comparator' {};
 		'optimisation-function' := 'problem-function' {};

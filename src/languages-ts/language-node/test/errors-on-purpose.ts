@@ -80,38 +80,42 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     // an iteration count below the iterations of 'linear-decrease'. equal.ol has the same count as the iterations,
     // none.ol no iteration count, and neither has an error
     [`${LINEAR_DECREASE_TEST}/top-level.ol`, [LINEAR_DECREASE]],
-    // the bounds of the swarms and movers of 'particle-swarm-optimisation', read only here. valid.ol is the
-    // configuration of the 'basic-mover' within its bounds, arpso-valid.ol the one of the 'arpso-mover', and neither
-    // has an error. Each file below without a note of its own differs from one of them only where its error is
+    // the bounds of the swarms, movers and topologies of 'particle-swarm-optimisation', read only here. valid.ol is the
+    // configuration of the 'basic-mover' within its bounds, arpso-valid.ol the one of the 'arpso-mover', and
+    // ring-valid.ol the one of the 'ring-topology' with the largest number of neighbours of a swarm of 9. None of them
+    // has an error, and valid.ol sets no topology, so the default 'global-topology' loads. Each file below without a
+    // note of its own differs from one of them only where its error is
     [`${SWARM_BOUNDS_TEST}/arpso-diversity-order.ol`, [
-        "18 'arpso-swarm' violates 'self.'diversity-low' < self.'diversity-high''."
+        "17 'arpso-swarm' violates 'self.'diversity-low' < self.'diversity-high''."
     ]],
-    [`${SWARM_BOUNDS_TEST}/arpso-diversity-range.ol`, ["18 'diversity-high' is 0.5, but must be < 0.5."]],
+    [`${SWARM_BOUNDS_TEST}/arpso-diversity-range.ol`, ["17 'diversity-high' is 0.5, but must be < 0.5."]],
     [`${SWARM_BOUNDS_TEST}/arpso-zero-coefficients.ol`, [
-        "19 'arpso-mover' violates 'self.'c1' + self.'c2' > 0.0'."
+        "18 'arpso-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
     // constriction-4-1.ol has c1 + c2 = 4.1 and no error
     [`${SWARM_BOUNDS_TEST}/constriction-4.ol`, [
-        "19 'constriction-factor-mover' violates 'self.'c1' + self.'c2' > 4.0'."
+        "18 'constriction-factor-mover' violates 'self.'c1' + self.'c2' > 4.0'."
     ]],
-    [`${SWARM_BOUNDS_TEST}/empty-swarm.ol`, [
-        "16 'size-of-population' is 0, but must be >= 1.",
-        "17 'neighborhood-size' is 0, but must be >= 1."
-    ]],
+    [`${SWARM_BOUNDS_TEST}/empty-swarm.ol`, ["16 'size-of-population' is 0, but must be >= 1."]],
     // fips-phi-4-1.ol has phi = 4.1 and no error
-    [`${SWARM_BOUNDS_TEST}/fips-phi-4.ol`, ["19 'phi' is 4.0, but must be > 4.0."]],
+    [`${SWARM_BOUNDS_TEST}/fips-phi-4.ol`, ["18 'phi' is 4.0, but must be > 4.0."]],
     // inertia-start-above-one.ol has an 'inertia-start' of 1.2 and no error, since only -1 bounds the weight
-    [`${SWARM_BOUNDS_TEST}/inertia-end-minus-one.ol`, ["21 'inertia-end' is -1.0, but must be > -1.0."]],
-    [`${SWARM_BOUNDS_TEST}/larger-neighbourhood.ol`, [
-        "15 'particle-swarm-optimisation' violates 'self.'neighborhood-size' <= self.'size-of-population''."
-    ]],
-    [`${SWARM_BOUNDS_TEST}/negative-c1.ol`, ["23 'c1' is -0.5, but must be >= 0.0."]],
+    [`${SWARM_BOUNDS_TEST}/inertia-end-minus-one.ol`, ["20 'inertia-end' is -1.0, but must be > -1.0."]],
+    [`${SWARM_BOUNDS_TEST}/negative-c1.ol`, ["22 'c1' is -0.5, but must be >= 0.0."]],
     [`${SWARM_BOUNDS_TEST}/one-sided-variable.ol`, [
         "15 'particle-swarm-optimisation' needs a lower and an upper boundary for its data, but 'z' has no upper "
         + 'boundary.'
     ]],
+    [`${SWARM_BOUNDS_TEST}/ring-odd-neighbours.ol`, [
+        "17 'ring-topology' violates a constraint: 'number-of-neighbours' is odd, but the ring has the same number of "
+        + 'neighbours on each side.'
+    ]],
+    [`${SWARM_BOUNDS_TEST}/ring-too-many-neighbours.ol`, [
+        "17 'ring-topology' violates a constraint: the ring has at least as many neighbours as the swarm has particles."
+    ]],
+    [`${SWARM_BOUNDS_TEST}/ring-zero-neighbours.ol`, ["17 'number-of-neighbours' is 0, but must be >= 2."]],
     [`${SWARM_BOUNDS_TEST}/zero-coefficients.ol`, [
-        "19 'basic-mover' violates 'self.'c1' + self.'c2' > 0.0'."
+        "18 'basic-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
     // '@InvertibleOnOutputs' of 'preparation-step' (de.evoal.surrogate.pipeline), read only here
     [`${SURROGATE_TEST}/not-invertible.mll`, [

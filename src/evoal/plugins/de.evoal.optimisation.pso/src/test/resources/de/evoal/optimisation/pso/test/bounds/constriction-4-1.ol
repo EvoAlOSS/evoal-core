@@ -14,7 +14,6 @@ module 'de.evoal.optimisation.pso.test.bounds.constriction-4-1' {
 
     configure 'particle-swarm-optimisation' for 'p' {
         'size-of-population' := 9;
-        'neighborhood-size' := 3;
         'swarm' := 'default-swarm' {};
         'mover' := 'constriction-factor-mover' { 'c1' := 2.05; 'c2' := 2.05; };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];

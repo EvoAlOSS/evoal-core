@@ -35,6 +35,18 @@ public interface Swarm extends EvoalComponent<Swarm> {
     }
 
     /**
+     * Gives the swarm what the algorithm creates from its own configuration: the mover of all
+     *   particles, the topology and the number of particles. Called once, after {@code init}
+     *   and before {@link #initialise}.
+     *
+     * @param mover Moves the particles.
+     * @param topology Decides which particles a particle learns from.
+     * @param sizeOfPopulation The number of particles of the swarm.
+     * @throws IllegalArgumentException if the swarm cannot work with the mover.
+     */
+    void connect(Mover mover, Topology topology, int sizeOfPopulation);
+
+    /**
      * Evaluates the current positions of all particles and sets their current fitness.
      */
     void evaluate();

@@ -3,7 +3,7 @@ import "definitions" from 'de.evoal.optimisation.pso.optimisation';
 
 import "data" from 'de.evoal.optimisation.pso.test.bounds.data';
 
-module 'de.evoal.optimisation.pso.test.bounds.larger-neighbourhood' {
+module 'de.evoal.optimisation.pso.test.bounds.ring-too-many-neighbours' {
     specify problem 'p' {
         search for data 'x'
 
@@ -13,8 +13,8 @@ module 'de.evoal.optimisation.pso.test.bounds.larger-neighbourhood' {
     }
 
     configure 'particle-swarm-optimisation' for 'p' {
-        'size-of-population' := 3;
-        'neighborhood-size' := 4;
+        'size-of-population' := 9;
+        'topology' := 'ring-topology' { 'number-of-neighbours' := 10; };
         'swarm' := 'default-swarm' {};
         'mover' := 'basic-mover' {
             'inertia-start' := 0.9;

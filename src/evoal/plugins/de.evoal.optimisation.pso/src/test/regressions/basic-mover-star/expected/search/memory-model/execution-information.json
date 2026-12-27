@@ -67,7 +67,6 @@
         "attributes" : { }
       },
       "size-of-population" : 9,
-      "neighborhood-size" : 3,
       "mover" : {
         "type" : "de.evoal.optimisation.pso.optimisation.basic-mover",
         "attributes" : {
@@ -79,7 +78,10 @@
           "c2" : 2.05
         }
       },
-      "topology" : "star"
+      "topology" : {
+        "type" : "de.evoal.optimisation.pso.optimisation.wheel-topology",
+        "attributes" : { }
+      }
     }
   },
   "documentation" : [ {
@@ -103,7 +105,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "ackley1987connectionist", "back1993overview" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "kennedy2002population", "ackley1987connectionist", "back1993overview" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

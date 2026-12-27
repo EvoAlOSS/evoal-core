@@ -1,0 +1,25 @@
+package de.evoal.optimisation.pso.main.topology;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+public class GlobalTopologyTest {
+    @Nested
+    @DisplayName("given a swarm of 5 particles")
+    class FiveParticles {
+        private final GlobalTopology topology = new GlobalTopology();
+
+        @Test
+        public void everyParticleLearnsFromTheWholeSwarmItselfIncluded() {
+            for(int particle = 0; particle < 5; ++particle) {
+                // when
+                final int[] neighbours = topology.neighboursOf(particle, 5);
+
+                // then
+                Assertions.assertArrayEquals(new int[] {0, 1, 2, 3, 4}, neighbours);
+            }
+        }
+    }
+}

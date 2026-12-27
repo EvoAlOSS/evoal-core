@@ -29,7 +29,7 @@ minima, and its global minimum 0 at (0, 0).
     (neighbourhood best).
   - `'boundary-type' := 'boundary-handling.bounce'`: a particle that leaves the
     search space is reflected at the boundary.
-  - `'topology' := 'topology.global'`: the neighbourhood of every particle is
+  - `'topology' := 'global-topology' {}`: the neighbourhood of every particle is
     the whole swarm.
   - `'stopping-criteria'`: the run stops after 100 iterations (`'iteration-count'`)
     or as soon as the best particle so far is below 0.01 (`'target-value'`), i.e.,

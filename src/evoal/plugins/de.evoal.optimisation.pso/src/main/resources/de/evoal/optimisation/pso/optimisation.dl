@@ -17,8 +17,6 @@ module de.evoal.optimisation.pso.optimisation {
      */
     nominal enum 'boundary-handling' ( wrap, bounce, stick );
 
-    nominal enum 'topology' ( global, star, ring, square );
-
     /**
      * Particle swarm optimisation (Kennedy and Eberhart 1995). Needs real search variables of
      *   at least cardinal scale, because the movers add velocities to the positions. The memory
@@ -31,7 +29,6 @@ module de.evoal.optimisation.pso.optimisation {
                               features := path "/algorithm/problem/searchSpace"; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/algorithm/problem/searchSpace"; }
     @RequiresBoundaries { lower := true; upper := true; features := path "/algorithm/problem/searchSpace"; }
-    @MultiVariateConstraint { 'expression' := self.'neighborhood-size' <= self.'size-of-population'; }
     @Literature { keys := ["kennedy1995particle"]; }
     type 'particle-swarm-optimisation' extends 'algorithm' {
         'swarm' : instance swarm;
@@ -41,16 +38,76 @@ module de.evoal.optimisation.pso.optimisation {
          */
         @LowerBoundary { boundary := 1; }
         'size-of-population'  : integer;
+        'mover' : instance 'pso-mover';
 
         /**
-         * The number of particles a particle learns from in the ring topology, the particle
-         *   itself included. It is at most the size of the swarm. The other topologies do not
-         *   use it.
+         * Which particles a particle learns from. By default every particle learns from the
+         *   whole swarm ('global-topology').
          */
-        @LowerBoundary { boundary := 1; }
-        'neighborhood-size' : integer;
-        'mover' : instance 'pso-mover';
-        'topology' : enum topology := topology.global;
+        'topology' : instance 'topology' := 'global-topology' {};
+    }
+
+    /**
+     * Which particles a particle learns from: the particles whose personal bests its mover uses.
+     *   The particle itself is always one of them.
+     */
+    abstract type 'topology' extends configuration {
+    }
+
+    /**
+     * Every particle learns from every particle of the swarm, the gbest topology of Kennedy and
+     *   Eberhart 1995.
+     */
+    @Literature { keys := ["kennedy1995particle"]; }
+    type 'global-topology' extends 'topology' {
+    }
+
+    /**
+     * The particles lie on a ring in the order of the swarm, and every particle learns from its
+     *   'number-of-neighbours' k nearest particles on the ring, k/2 on each side, and from
+     *   itself: the ring with k neighbours of Kennedy and Mendes 2002 (p. 1671), with k/2 on each
+     *   side as in lbest(k) of Helwig 2010 (p. 17). k = 2 is the usual ring of the particle and
+     *   its two neighbours. Other sources count differently: Engelbrecht 2007 (p. 292) calls the
+     *   number of neighbours on each side the size of the neighbourhood, and Mendes, Kennedy and
+     *   Neves 2004 (p. 210) count the particle among the neighbours.
+     */
+    @MultiVariateConstraint {
+        'expression' := self.'number-of-neighbours' % 2 = 0;
+        message := "'number-of-neighbours' is odd, but the ring has the same number of neighbours on each side";
+    }
+    @MultiVariateConstraint { 'expression' := self.'number-of-neighbours' < min(path "../size-of-population");
+                              message := "the ring has at least as many neighbours as the swarm has particles"; }
+    @Literature { keys := ["kennedy2002population"]; }
+    type 'ring-topology' extends 'topology' {
+        /**
+         * The number of neighbours k of a particle, without the particle itself. It is even, at
+         *   least 2 and smaller than 'size-of-population', so that the k neighbours are
+         *   different particles.
+         */
+        @LowerBoundary { boundary := 2; }
+        'number-of-neighbours' : integer;
+    }
+
+    /**
+     * The particle 0 is the hub: it learns from every particle, and every other particle learns
+     *   from the hub and itself. Kennedy and Mendes 2002 (p. 1673) call it "star". Engelbrecht
+     *   2007 (p. 301) calls it "wheel" and uses "star" for the global topology.
+     */
+    @Literature { keys := ["kennedy2002population"]; }
+    type 'wheel-topology' extends 'topology' {
+    }
+
+    /**
+     * The particles lie on a grid that wraps around at its edges, and every particle learns from
+     *   itself and its neighbours to the left, to the right, above and below (Kennedy and Mendes
+     *   2002, p. 1673, Mendes, Kennedy and Neves 2004, p. 206). The grid has as many rows as the
+     *   largest divisor of 'size-of-population' that is not larger than its square root, and the
+     *   particles fill it row by row, e.g., 4 rows of 5 particles for 20 particles. A grid with
+     *   fewer than three rows or columns has a neighbour twice, which counts once. A prime size
+     *   gives one row, so every particle learns from itself and its two neighbours in the row.
+     */
+    @Literature { keys := ["kennedy2002population", "mendes2004fully"]; }
+    type 'von-neumann-topology' extends 'topology' {
     }
 
     abstract type 'swarm' extends configuration {

@@ -22,25 +22,22 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.random.RandomGenerator;
+import java.util.stream.IntStream;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EObject;
 
-import de.evoal.core.api.cdi.Component;
-import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
-import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.api.evaluation.EvaluationExecutor;
 import de.evoal.optimisation.api.fitness.BatchEvaluation;
 import de.evoal.optimisation.api.fitness.Evaluation;
@@ -49,13 +46,14 @@ import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.optimiser.Swarm;
+import de.evoal.optimisation.pso.api.optimiser.Topology;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
 
 /**
  * The swarm of the basic particle swarm optimisation (DL type {@code 'default-swarm'}): a
  *   fixed number of particles that move in parallel, each towards its personal best and the
- *   best of its neighbourhood ({@link NeighborhoodTopology}), and are evaluated in parallel
+ *   best of its neighbourhood ({@link Topology}), and are evaluated in parallel
  *   if the optimisation function allows it. Both use the threads of the run
  *   ({@link EvaluationExecutor}); since every particle draws from its own random stream and
  *   the evaluations from their task streams, the results do not depend on the threads.
@@ -72,11 +70,21 @@ public class DefaultSwarm implements Swarm {
     @Inject
     private AttributeHelper helper;
 
-    @Inject @Dependent @Component @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.mover")
+    /**
+     * Moves the particles, given by the algorithm ({@link #connect}).
+     */
     protected Mover mover;
 
-    @Inject
-    private NeighborhoodTopology neighborhoodTopology;
+    /**
+     * The indexes of the neighbours of every particle, by particle index. Computed on the loop
+     *   thread before the first move of the particles, {@code null} before.
+     */
+    private int[][] neighbourIds;
+
+    /**
+     * Decides which particles a particle learns from, given by the algorithm ({@link #connect}).
+     */
+    private Topology topology;
 
     /**
      * Evaluates the positions of the particles.
@@ -84,7 +92,7 @@ public class DefaultSwarm implements Swarm {
     @Inject
     private Evaluator evaluator;
 
-    @Getter @Setter
+    @Getter
     protected Particle[] particles;
 
     @Inject @Named("initial")
@@ -110,9 +118,17 @@ public class DefaultSwarm implements Swarm {
      */
     private String streamName = STREAM;
 
-    @Inject
-    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.size-of-population")
+    /**
+     * The number of particles, given by the algorithm ({@link #connect}).
+     */
     private int sizeOfPopulation;
+
+    @Override
+    public void connect(final Mover mover, final Topology topology, final int sizeOfPopulation) {
+        this.mover = mover;
+        this.topology = topology;
+        this.sizeOfPopulation = sizeOfPopulation;
+    }
 
     /**
      * Names the random streams of the particles after the swarm's configuration.
@@ -129,17 +145,15 @@ public class DefaultSwarm implements Swarm {
      */
     @Override
     public void move(final int iteration) {
-        if(!preparedForThreads && particles.length > 0) {
-            ConcurrentEClassAccess.prepare(particles[0].getCurrentPosition().eClass());
-            preparedForThreads = true;
-        }
+        prepareMove();
 
         final List<Callable<Void>> moves = new ArrayList<>(particles.length);
         for(int i = 0; i < particles.length; ++i) {
             final int index = i;
 
             moves.add(() -> {
-                particles[index].moveParticle(getNeighbors(index), iteration);
+                final Particle[] neighbours = getNeighbours(index);
+                particles[index].moveParticle(neighbours, iteration);
                 return null;
             });
         }
@@ -148,14 +162,42 @@ public class DefaultSwarm implements Swarm {
     }
 
     /**
-     * Returns the neighboring particles.
-     * @param pid ID of the particle for which neighbors are to be returned.
-     * @return a Java array of particles.
+     * @param index The index of a particle.
+     * @return The particles that the particle learns from, in the order of the topology.
      */
-    protected Particle[] getNeighbors(int pid) {
-        return Arrays.stream(neighborhoodTopology.getNeighborIDs(pid))
-                     .map(i -> particles[i])
+    protected Particle[] getNeighbours(final int index) {
+        return Arrays.stream(neighbourIds[index])
+                     .mapToObj(neighbour -> particles[neighbour])
                      .toArray(Particle[]::new);
+    }
+
+    /**
+     * Prepares the class of the positions for the moves on several threads and computes the
+     *   neighbours of every particle from the topology, both on the loop thread and once, since
+     *   the topology never changes during a run.
+     */
+    protected void prepareMove() {
+        if(!preparedForThreads && particles.length > 0) {
+            ConcurrentEClassAccess.prepare(particles[0].getCurrentPosition().eClass());
+            preparedForThreads = true;
+        }
+
+        if(neighbourIds == null) {
+            final int swarmSize = particles.length;
+            neighbourIds = IntStream.range(0, swarmSize)
+                                    .mapToObj(index -> topology.neighboursOf(index, swarmSize))
+                                    .toArray(int[][]::new);
+        }
+    }
+
+    /**
+     * Replaces the particles. Their neighbours are computed again before the next move.
+     *
+     * @param particles The new particles.
+     */
+    public void setParticles(final Particle[] particles) {
+        this.particles = particles;
+        this.neighbourIds = null;
     }
 
     @Override
@@ -228,7 +270,8 @@ public class DefaultSwarm implements Swarm {
         for(int id = 0; id < evaluations.size(); ++id) {
             created.add(toParticle(id, positions.get(id), evaluations.get(id)));
         }
-        particles = created.toArray(Particle[]::new);
+        final Particle[] swarm = created.toArray(Particle[]::new);
+        setParticles(swarm);
 
         batch.rethrowExhaustion();
     }

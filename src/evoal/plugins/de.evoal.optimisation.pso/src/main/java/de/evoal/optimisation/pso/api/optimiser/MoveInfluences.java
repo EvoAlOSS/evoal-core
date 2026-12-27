@@ -33,9 +33,14 @@ public record MoveInfluences(boolean usesPersonalBest, Map<String, List<Particle
     public static final String NEIGHBOURHOOD_BEST = "neighbourhood-best";
 
     /**
+     * The neighbours of no move.
+     */
+    private static final Map<String, List<Particle>> NO_NEIGHBOURS = Map.of();
+
+    /**
      * No move, e.g., before the first move or after an undone one.
      */
-    public static final MoveInfluences NONE = new MoveInfluences(false, Map.of());
+    public static final MoveInfluences NONE = new MoveInfluences(false, NO_NEIGHBOURS);
 
     /**
      * The role of the particle's own personal best.
@@ -59,16 +64,15 @@ public record MoveInfluences(boolean usesPersonalBest, Map<String, List<Particle
     }
 
     /**
-     * @param neighbours All neighbours of the particle, the particle itself included if it is
-     *   its own neighbour. A topology can list a neighbour several times, e.g., the square
-     *   topology of a small swarm. The mover then weights it several times, but it is recorded
-     *   once.
+     * @param neighbours All neighbours of the particle, the particle itself included. A topology
+     *   lists every neighbour once. A neighbour that the array repeats is still recorded once.
      * @return The influences of a move towards the personal bests of all neighbours.
      */
     public static MoveInfluences allNeighbours(final Particle[] neighbours) {
         final List<Particle> all = Arrays.asList(neighbours);
+        final Map<String, List<Particle>> byRole = Map.of(NEIGHBOUR, all);
 
-        return new MoveInfluences(false, Map.of(NEIGHBOUR, all));
+        return new MoveInfluences(false, byRole);
     }
 
     /**
@@ -77,7 +81,8 @@ public record MoveInfluences(boolean usesPersonalBest, Map<String, List<Particle
      */
     public static MoveInfluences personalAndNeighbourhoodBest(final Particle neighbourhoodBest) {
         final List<Particle> best = List.of(neighbourhoodBest);
+        final Map<String, List<Particle>> byRole = Map.of(NEIGHBOURHOOD_BEST, best);
 
-        return new MoveInfluences(true, Map.of(NEIGHBOURHOOD_BEST, best));
+        return new MoveInfluences(true, byRole);
     }
 }

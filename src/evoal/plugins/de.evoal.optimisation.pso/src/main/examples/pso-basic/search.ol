@@ -39,8 +39,7 @@ module 'search' {
 		};
 
 		// every particle is informed by the best particle of the whole swarm
-		'neighborhood-size' := 4;
-		'topology' := 'topology.global';
+		'topology' := 'global-topology' {};
 		'initialisation' := 'random-population' {};
 		'comparator' := 'numeric-comparator' {};
 		'optimisation-function' := 'problem-function' {};

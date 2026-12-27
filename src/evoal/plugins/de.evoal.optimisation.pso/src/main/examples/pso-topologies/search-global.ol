@@ -27,7 +27,8 @@ module 'search-global' {
 	configure 'particle-swarm-optimisation' for 'rastrigin' {
 		'size-of-population' := 20;
 		'swarm' := 'default-swarm' {};
-		// constant inertia and the constants of Clerc and Kennedy, so the topology
+		// constant inertia and the constriction setting of Clerc and Kennedy in the
+		// form with an inertia weight (Poli, Kennedy and Blackwell 2007), so the topology
 		// alone decides how fast the swarm contracts
 		'mover' := 'basic-mover' {
 			'inertia-start' := 0.7298;
@@ -39,8 +40,7 @@ module 'search-global' {
 		};
 
 		// every particle is informed by the best particle of the whole swarm
-		'neighborhood-size' := 2;
-		'topology' := 'topology.global';
+		'topology' := 'global-topology' {};
 		'initialisation' := 'random-population' {};
 		'comparator' := 'numeric-comparator' {};
 		'optimisation-function' := 'problem-function' {};

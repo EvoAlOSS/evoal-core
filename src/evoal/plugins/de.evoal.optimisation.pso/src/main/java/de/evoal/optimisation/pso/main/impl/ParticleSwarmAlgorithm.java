@@ -19,7 +19,9 @@ import de.evoal.optimisation.api.steps.Step;
 import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 
+import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.optimiser.Swarm;
+import de.evoal.optimisation.pso.api.optimiser.Topology;
 
 /**
  * Particle swarm optimisation (DL type {@code 'particle-swarm-optimisation'}) as a template
@@ -54,13 +56,24 @@ public class ParticleSwarmAlgorithm extends TemplateAlgorithm {
     private Swarm swarm;
 
     /**
-     * Creates the swarm. The search variables are real and at least cardinal: the DL type
-     *   requires it ({@code @RequiresRepresentation}, {@code @RequiresScale}), which is checked
-     *   when the configuration is loaded.
+     * Creates the swarm, the mover and the topology from their configurations and gives the
+     *   swarm the mover, the topology and the size of the swarm. The search variables are real
+     *   and at least cardinal: the DL type requires it ({@code @RequiresRepresentation},
+     *   {@code @RequiresScale}), which is checked when the configuration is loaded.
      */
     @Override
     protected void configure(final EObject configuration) throws InitializationException {
-        swarm = BeanFactory.createComponent(Swarm.class, helper.lookup(configuration, "swarm"));
+        final EObject swarmConfiguration = helper.lookup(configuration, "swarm");
+        final EObject moverConfiguration = helper.lookup(configuration, "mover");
+        final EObject topologyConfiguration = helper.lookup(configuration, "topology");
+        final int sizeOfPopulation = helper.<Number>lookup(configuration, "size-of-population")
+                                           .intValue();
+
+        swarm = BeanFactory.createComponent(Swarm.class, swarmConfiguration);
+        final Mover mover = BeanFactory.createComponent(Mover.class, moverConfiguration);
+        final Topology topology = BeanFactory.createComponent(Topology.class, topologyConfiguration);
+        swarm.connect(mover, topology, sizeOfPopulation);
+
         Lineage.defineInfluenceRole(recorder);
     }
 

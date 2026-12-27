@@ -581,8 +581,8 @@ describe('given overrides of --override and --override-file', () => {
         const configuration = (JSON.parse(index) as ExportedIndex).files.at(-1)!.texts;
         const sources = JSON.parse(readFileSync(folder.pathOf(`output/overridden/${configuration}`), 'utf-8')) as object;
         const texts = Object.values(sources as Record<string, unknown[]>).filter(source => source.length === 2);
-        expect(texts).toContainEqual([52, '150']);
-        expect(texts).not.toContainEqual([50, '1000']);
+        expect(texts).toContainEqual([51, '150']);
+        expect(texts).not.toContainEqual([49, '1000']);
         expect(texts).toContainEqual([37, '2.0']);
     }, TIMEOUT);
 });

@@ -14,7 +14,7 @@ import de.evoal.optimisation.pso.api.swarm.Particle;
 
 public class MoveInfluencesTest {
     @Nested
-    @DisplayName("given neighbours that a topology lists several times")
+    @DisplayName("given neighbours that the array lists several times")
     class RepeatedNeighbours {
         private final Particle self = Mockito.mock(Particle.class);
 
@@ -22,15 +22,19 @@ public class MoveInfluencesTest {
 
         @Test
         public void everyNeighbourIsRecordedOnceInTheOrderOfItsFirstOccurrence() {
-            // given: the square topology of a swarm of five particles
+            // given
             final Particle[] neighbours = {self, left, self, left, self};
 
             // when
             final MoveInfluences influences = MoveInfluences.allNeighbours(neighbours);
 
             // then
-            Assertions.assertEquals(Map.of(MoveInfluences.NEIGHBOUR, List.of(self, left)), influences.neighbours());
-            Assertions.assertFalse(influences.usesPersonalBest());
+            final List<Particle> distinctNeighbours = List.of(self, left);
+            final Map<String, List<Particle>> expected = Map.of(MoveInfluences.NEIGHBOUR, distinctNeighbours);
+            final Map<String, List<Particle>> recorded = influences.neighbours();
+            final boolean usesPersonalBest = influences.usesPersonalBest();
+            Assertions.assertEquals(expected, recorded);
+            Assertions.assertFalse(usesPersonalBest);
         }
     }
 
@@ -40,7 +44,8 @@ public class MoveInfluencesTest {
         @Test
         public void theRoleIsRejected() {
             // given
-            final Map<String, List<Particle>> neighbours = Map.of(MoveInfluences.NEIGHBOUR, List.of());
+            final List<Particle> noParticles = List.of();
+            final Map<String, List<Particle>> neighbours = Map.of(MoveInfluences.NEIGHBOUR, noParticles);
 
             // when, then
             Assertions.assertThrows(IllegalArgumentException.class, () -> new MoveInfluences(false, neighbours));

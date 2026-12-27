@@ -30,14 +30,13 @@ module 'search' {
 
     configure 'particle-swarm-optimisation' for 'regression' {
         'size-of-population' := 9;
-        'neighborhood-size' := 3;
         'swarm' := 'default-swarm' {};
         'mover' := 'constriction-factor-mover' {
             'c1' := 2.05;
             'c2' := 2.05;
             'boundary-type' := 'boundary-handling.bounce';
         };
-        'topology' := 'topology.global';
+        // no 'topology': the run uses the default 'global-topology'
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};
         'optimisation-function' := 'problem-function' {};

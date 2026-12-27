@@ -14,7 +14,6 @@ module 'de.evoal.optimisation.pso.test.bounds.one-sided-variable' {
 
     configure 'particle-swarm-optimisation' for 'p' {
         'size-of-population' := 9;
-        'neighborhood-size' := 3;
         'swarm' := 'default-swarm' {};
         'mover' := 'basic-mover' {
             'inertia-start' := 0.9;

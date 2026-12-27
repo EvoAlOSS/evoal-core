@@ -26,6 +26,8 @@ import de.evoal.optimisation.api.fitness.BatchEvaluation;
 import de.evoal.optimisation.api.fitness.Evaluation;
 import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
+import de.evoal.optimisation.pso.api.optimiser.Mover;
+import de.evoal.optimisation.pso.api.optimiser.Topology;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 
 public class DefaultSwarmTest {
@@ -117,7 +119,7 @@ public class DefaultSwarmTest {
         final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
         Mockito.when(provider.create()).thenAnswer(invocation -> positions.stream());
         inject("provider", provider);
-        inject("sizeOfPopulation", 4);
+        swarm.connect(Mockito.mock(Mover.class), (particle, swarmSize) -> new int[] {particle}, 4);
         inject("randomService", RandomService.withSeed(42));
         final List<Evaluation> evaluations = List.of(TestFitness.evaluation(1.0), TestFitness.evaluation(2.0));
         Mockito.when(evaluator.evaluateAll(positions)).thenReturn(new BatchEvaluation(evaluations, exhaustion));
@@ -139,9 +141,7 @@ public class DefaultSwarmTest {
         // given
         final Particle[] particles = particles(20);
         swarm.setParticles(particles);
-        final NeighborhoodTopology topology = Mockito.mock(NeighborhoodTopology.class);
-        Mockito.when(topology.getNeighborIDs(ArgumentMatchers.anyInt())).thenReturn(new Integer[0]);
-        inject("neighborhoodTopology", topology);
+        swarm.connect(Mockito.mock(Mover.class), (particle, swarmSize) -> new int[0], 20);
         final EvaluationExecutor executor = EvaluationExecutor.withThreads(4);
         inject("executor", executor);
 
@@ -161,6 +161,35 @@ public class DefaultSwarmTest {
                 Mockito.verify(particle).moveParticle(ArgumentMatchers.any(), ArgumentMatchers.eq(7));
             }
             Assertions.assertTrue(threads.stream().allMatch(name -> name.startsWith("evoal-evaluation-")));
+        } finally {
+            executor.shutdown();
+        }
+    }
+
+    @Test
+    public void theNeighboursAreComputedOnceAndAgainForNewParticles() throws Exception {
+        // given
+        final List<Integer> swarmSizes = new ArrayList<>();
+        final Topology topology = (particle, swarmSize) -> {
+            swarmSizes.add(swarmSize);
+            return new int[] {particle};
+        };
+        swarm.connect(Mockito.mock(Mover.class), topology, 2);
+        final EvaluationExecutor executor = EvaluationExecutor.withThreads(1);
+        inject("executor", executor);
+
+        try {
+            // when
+            swarm.setParticles(particles(2));
+            swarm.move(1);
+            swarm.move(2);
+            final Particle[] replaced = particles(3);
+            swarm.setParticles(replaced);
+            swarm.move(3);
+
+            // then
+            Assertions.assertEquals(List.of(2, 2, 3, 3, 3), swarmSizes);
+            Mockito.verify(replaced[2]).moveParticle(new Particle[] {replaced[2]}, 3);
         } finally {
             executor.shutdown();
         }
