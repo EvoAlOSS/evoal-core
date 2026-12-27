@@ -10,6 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -17,11 +18,14 @@ import jakarta.enterprise.inject.Instance;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -50,6 +54,8 @@ import de.evoal.optimisation.api.execution.MetricContributor;
 import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessPipeline;
+import de.evoal.optimisation.api.fitness.FitnessStep;
+import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
@@ -59,6 +65,7 @@ import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.main.mover.AttractiveRepulsiveMover;
 import de.evoal.optimisation.pso.main.mover.InertiaWeightMover;
 import de.evoal.optimisation.pso.main.mover.Movers;
+import de.evoal.optimisation.pso.main.topology.RingTopology;
 import de.evoal.optimisation.pso.main.topology.Topologies;
 
 /**
@@ -79,7 +86,7 @@ public class ParallelSwarmReproducibilityTest {
     private static final int NUMBER_OF_NEIGHBOURS = 2;
 
     /**
-     * The budget of real evaluations; it ends in the middle of the batch of iteration 6.
+     * The budget of real evaluations. It ends in the middle of the batch of iteration 6.
      */
     private static final int BUDGET = 6 * SIZE_OF_SWARM + 3;
 
@@ -111,7 +118,10 @@ public class ParallelSwarmReproducibilityTest {
         return new Space(eClass);
     }
 
-    private static void inject(final Object target, final Class<?> declaringClass, final String name, final Object value) throws Exception {
+    private static void inject(final Object target,
+                               final Class<?> declaringClass,
+                               final String name,
+                               final Object value) throws Exception {
         final Field field = declaringClass.getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);
@@ -138,11 +148,14 @@ public class ParallelSwarmReproducibilityTest {
 
         @Override
         public TypedEObject evaluate(final TypedEObject candidate) {
-            threads.add(Thread.currentThread().getName());
+            final String thread = Thread.currentThread().getName();
+            threads.add(thread);
             waitRandomly();
 
-            final double x0 = (Double) candidate.eGet(searchFeatures.get(0));
-            final double x1 = (Double) candidate.eGet(searchFeatures.get(1));
+            final EAttribute featureX0 = searchFeatures.get(0);
+            final EAttribute featureX1 = searchFeatures.get(1);
+            final double x0 = (Double) candidate.eGet(featureX0);
+            final double x1 = (Double) candidate.eGet(featureX1);
             final double noise = randomService.taskRandom("test/noise").nextDouble();
             final double value = x0 * x0 + x1 * x1 + noise;
 
@@ -252,7 +265,9 @@ public class ParallelSwarmReproducibilityTest {
         final DelayedFunction function = new DelayedFunction(randomService);
         final EvaluationExecutor executor = EvaluationExecutor.withThreads(numberOfThreads);
         final EvaluationService evaluationService = evaluationService(function, randomService, executor);
-        final FitnessPipeline pipeline = new FitnessPipeline(new Goals(List.of()), List.of());
+        final List<Goal> noGoals = List.of();
+        final List<FitnessStep> noSteps = List.of();
+        final FitnessPipeline pipeline = new FitnessPipeline(new Goals(noGoals), noSteps);
         final Evaluator evaluator = new Evaluator(evaluationService, pipeline, new MinimiseObjective());
         final CreatedSwarm created = factory.create(evaluator, randomService, executor);
         final DefaultSwarm swarm = created.swarm();
@@ -260,20 +275,24 @@ public class ParallelSwarmReproducibilityTest {
         final List<String> states = new ArrayList<>();
         try {
             swarm.initialise();
-            states.add(describe(swarm));
+            final String initialState = describe(swarm);
+            states.add(initialState);
 
             for(int iteration = 1; iteration <= 10; ++iteration) {
                 swarm.adjust(iteration);
-                states.add(created.phase().get());
+                final String phase = created.phase().get();
+                states.add(phase);
                 swarm.move(iteration);
                 swarm.evaluate();
                 swarm.updatePersonalBests();
-                states.add(describe(swarm));
+                final String state = describe(swarm);
+                states.add(state);
             }
 
             Assertions.fail("The budget should have ended the run.");
         } catch(final EvaluationBudgetExhaustedException e) {
-            states.add(describe(swarm));
+            final String finalState = describe(swarm);
+            states.add(finalState);
         } finally {
             executor.shutdown();
         }
@@ -321,8 +340,11 @@ public class ParallelSwarmReproducibilityTest {
                                       final EvaluationExecutor executor) {
         final RandomPoints provider = new RandomPoints(randomService);
         final DefaultSwarm swarm = new DefaultSwarm(evaluator, provider, randomService, executor);
-        final InertiaWeightMover mover = Movers.inertiaWeightMover(boundaries(), searchSpace, moverValues());
-        swarm.connect(mover, Topologies.ring(NUMBER_OF_NEIGHBOURS), SIZE_OF_SWARM);
+        final FeatureBoundaries boundaries = boundaries();
+        final Map<String, Object> values = moverValues();
+        final InertiaWeightMover mover = Movers.inertiaWeightMover(boundaries, searchSpace, values);
+        final RingTopology ring = Topologies.ring(NUMBER_OF_NEIGHBOURS);
+        swarm.connect(mover, ring, SIZE_OF_SWARM);
 
         return new CreatedSwarm(swarm, () -> "");
     }
@@ -339,13 +361,16 @@ public class ParallelSwarmReproducibilityTest {
         final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
         Mockito.<Object>when(helper.lookup(configuration, "diversity-low")).thenReturn(0.45);
         Mockito.<Object>when(helper.lookup(configuration, "diversity-high")).thenReturn(0.49);
+        final FeatureBoundaries swarmBoundaries = boundaries();
         final AttractiveRepulsiveSwarm swarm = new AttractiveRepulsiveSwarm(evaluator, provider, randomService,
-                                                                            executor, boundaries(), helper);
+                                                                            executor, swarmBoundaries, helper);
         swarm.init(configuration);
 
-        final AttractiveRepulsiveMover mover = Movers.attractiveRepulsiveMover(boundaries(), searchSpace,
-                                                                               moverValues());
-        swarm.connect(mover, Topologies.ring(NUMBER_OF_NEIGHBOURS), SIZE_OF_SWARM);
+        final FeatureBoundaries moverBoundaries = boundaries();
+        final Map<String, Object> values = moverValues();
+        final AttractiveRepulsiveMover mover = Movers.attractiveRepulsiveMover(moverBoundaries, searchSpace, values);
+        final RingTopology ring = Topologies.ring(NUMBER_OF_NEIGHBOURS);
+        swarm.connect(mover, ring, SIZE_OF_SWARM);
 
         return new CreatedSwarm(swarm, () -> mover.getDirection() < 0 ? "repelling" : "attracting");
     }
@@ -366,7 +391,9 @@ public class ParallelSwarmReproducibilityTest {
      *   and c1 = c2 = 2 that bounces off the boundaries.
      */
     private static Map<String, Object> moverValues() {
-        return Map.of("boundary-handling", Movers.boundaryHandling("bounce"),
+        final EEnumLiteral bounce = Movers.boundaryHandling("bounce");
+
+        return Map.of("boundary-handling", bounce,
                       "maximum-velocity-fraction", 1.0,
                       "inertia-start", 0.9,
                       "inertia-end", 0.4,
@@ -380,16 +407,22 @@ public class ParallelSwarmReproducibilityTest {
      *   the influences of their last moves.
      */
     private String describe(final DefaultSwarm swarm) {
-        return Arrays.stream(swarm.getParticles())
+        final Particle[] particles = swarm.getParticles();
+        final Collector<CharSequence, ?, String> lines = Collectors.joining("\n");
+
+        return Arrays.stream(particles)
                      .map(this::describe)
-                     .collect(Collectors.joining("\n"));
+                     .collect(lines);
     }
 
     private String describe(final Particle particle) {
-        final String position = describe(particle.getCurrentPosition());
-        final String velocity = Arrays.toString(particle.getCurrentState().getVelocity());
+        final TypedEObject currentPosition = particle.getCurrentPosition();
+        final String position = describe(currentPosition);
+        final double[] currentVelocity = particle.getCurrentState().getVelocity();
+        final String velocity = Arrays.toString(currentVelocity);
         final OptimisationValue value = particle.getCurrentEvaluation().value();
-        final String bestPosition = describe(particle.getBestPosition());
+        final TypedEObject personalBest = particle.getBestPosition();
+        final String bestPosition = describe(personalBest);
         final OptimisationValue bestValue = particle.getBestEvaluation().value();
 
         final MoveInfluences lastMove = particle.getLastMoveInfluences();
@@ -407,6 +440,7 @@ public class ParallelSwarmReproducibilityTest {
     }
 
     private static String describe(final MoveInfluences influences) {
+        final Collector<CharSequence, ?, String> commaSeparated = Collectors.joining(", ");
         final String neighbours = influences.neighbours()
                                             .entrySet()
                                             .stream()
@@ -414,45 +448,69 @@ public class ParallelSwarmReproducibilityTest {
                                                 final List<Particle> particles = role.getValue();
                                                 return role.getKey() + "=" + idsOf(particles);
                                             })
-                                            .collect(Collectors.joining(", "));
+                                            .collect(commaSeparated);
 
         return (influences.usesPersonalBest() ? "personal-best " : "") + neighbours;
     }
 
     private String describe(final TypedEObject position) {
+        final Collector<CharSequence, ?, String> tuple = Collectors.joining(", ", "(", ")");
+
         return searchFeatures.stream()
                              .map(position::eGet)
                              .map(String::valueOf)
-                             .collect(Collectors.joining(", ", "(", ")"));
+                             .collect(tuple);
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = { 2, 8 })
-    public void theParticlesDoNotDependOnTheThreads(final int numberOfThreads) throws Exception {
-        // given
-        final RunResult sequential = runWithThreads(1, this::defaultSwarm);
+    @Nested
+    @DisplayName("given a default swarm with an inertia weight mover on a ring")
+    class DefaultSwarmWithInertiaWeightMover {
+        private final SwarmFactory factory = ParallelSwarmReproducibilityTest.this::defaultSwarm;
 
-        // when
-        final RunResult parallel = runWithThreads(numberOfThreads, this::defaultSwarm);
+        @ParameterizedTest
+        @ValueSource(ints = { 2, 8 })
+        public void theParticlesDoNotDependOnTheThreads(final int numberOfThreads) throws Exception {
+            // given
+            final RunResult sequential = runWithThreads(1, factory);
 
-        // then
-        Assertions.assertTrue(parallel.threads().size() > 1, "evaluated on " + parallel.threads());
-        Assertions.assertEquals(13, sequential.states().size());
-        Assertions.assertEquals(sequential.states(), parallel.states());
+            // when
+            final RunResult parallel = runWithThreads(numberOfThreads, factory);
+
+            // then
+            final Set<String> threads = parallel.threads();
+            final boolean onSeveralThreads = threads.size() > 1;
+            final List<String> sequentialStates = sequential.states();
+            final int numberOfStates = sequentialStates.size();
+            final List<String> parallelStates = parallel.states();
+            Assertions.assertTrue(onSeveralThreads, "evaluated on " + threads);
+            Assertions.assertEquals(13, numberOfStates);
+            Assertions.assertEquals(sequentialStates, parallelStates);
+        }
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = { 2, 8 })
-    public void theRepellingParticlesDoNotDependOnTheThreads(final int numberOfThreads) throws Exception {
-        // given
-        final RunResult sequential = runWithThreads(1, this::attractiveRepulsiveSwarm);
+    @Nested
+    @DisplayName("given an attractive and repulsive swarm that repels from the first iteration")
+    class RepellingSwarm {
+        private final SwarmFactory factory = ParallelSwarmReproducibilityTest.this::attractiveRepulsiveSwarm;
 
-        // when
-        final RunResult parallel = runWithThreads(numberOfThreads, this::attractiveRepulsiveSwarm);
+        @ParameterizedTest
+        @ValueSource(ints = { 2, 8 })
+        public void theRepellingParticlesDoNotDependOnTheThreads(final int numberOfThreads) throws Exception {
+            // given
+            final RunResult sequential = runWithThreads(1, factory);
 
-        // then
-        Assertions.assertTrue(parallel.threads().size() > 1, "evaluated on " + parallel.threads());
-        Assertions.assertTrue(sequential.states().contains("repelling"), "the swarm never repelled");
-        Assertions.assertEquals(sequential.states(), parallel.states());
+            // when
+            final RunResult parallel = runWithThreads(numberOfThreads, factory);
+
+            // then
+            final Set<String> threads = parallel.threads();
+            final boolean onSeveralThreads = threads.size() > 1;
+            final List<String> sequentialStates = sequential.states();
+            final boolean repelled = sequentialStates.contains("repelling");
+            final List<String> parallelStates = parallel.states();
+            Assertions.assertTrue(onSeveralThreads, "evaluated on " + threads);
+            Assertions.assertTrue(repelled, "the swarm never repelled");
+            Assertions.assertEquals(sequentialStates, parallelStates);
+        }
     }
 }

@@ -55,7 +55,8 @@ public class SwarmPopulation {
         }
 
         final Candidate predecessor = previous.get(particleIndex);
-        final boolean moved = !TypedEObjects.haveSameValues(predecessor.input(), position);
+        final TypedEObject predecessorPosition = predecessor.input();
+        final boolean moved = !TypedEObjects.haveSameValues(predecessorPosition, position);
 
         return moved ? Lineage.mutation(predecessor) : Lineage.identity(predecessor);
     }
@@ -119,7 +120,8 @@ public class SwarmPopulation {
         if(influences.usesPersonalBest()) {
             final int id = particle.getId();
             final Candidate personalBest = personalBests.get(id);
-            result = result.withInfluence(MoveInfluences.PERSONAL_BEST, List.of(personalBest));
+            final List<Candidate> personalBestTargets = List.of(personalBest);
+            result = result.withInfluence(MoveInfluences.PERSONAL_BEST, personalBestTargets);
         }
 
         for(final Map.Entry<String, List<Particle>> role : influences.neighbours().entrySet()) {
@@ -128,7 +130,8 @@ public class SwarmPopulation {
                                                 .map(Particle::getId)
                                                 .map(personalBests::get)
                                                 .toList();
-            result = result.withInfluence(role.getKey(), targets);
+            final String roleName = role.getKey();
+            result = result.withInfluence(roleName, targets);
         }
 
         return result;

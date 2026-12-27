@@ -22,6 +22,7 @@ import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.optimiser.Swarm;
 import de.evoal.optimisation.pso.api.optimiser.Topology;
+import de.evoal.optimisation.pso.api.swarm.Particle;
 
 /**
  * Particle swarm optimisation (DL type {@code 'particle-swarm-optimisation'}) as a template
@@ -51,7 +52,7 @@ public class ParticleSwarmAlgorithm extends TemplateAlgorithm {
     private ExecutionRecorder recorder;
 
     /**
-     * The used swarm implementation
+     * The swarm, created from its configuration.
      */
     private Swarm swarm;
 
@@ -79,11 +80,19 @@ public class ParticleSwarmAlgorithm extends TemplateAlgorithm {
 
     @Override
     protected Template template() {
-        return new SwarmTemplate();
+        final Step initialisation = SwarmSteps.initialise(swarm);
+        final Step adjustment = SwarmSteps.adjust(swarm);
+        final Step move = SwarmSteps.move(swarm);
+        final Step evaluation = SwarmSteps.evaluate(swarm);
+        final Step personalBests = SwarmSteps.updatePersonalBests(swarm);
+        final List<Step> initialisationSteps = List.of(initialisation);
+        final List<Step> iterationSteps = List.of(adjustment, move, evaluation, personalBests);
+
+        return new SwarmTemplate(initialisationSteps, iterationSteps);
     }
 
     /**
-     * The template of particle swarm optimisation; its population describes the particles.
+     * The template of particle swarm optimisation. Its population describes the particles.
      */
     private final class SwarmTemplate extends Template {
         /**
@@ -91,17 +100,19 @@ public class ParticleSwarmAlgorithm extends TemplateAlgorithm {
          */
         private final SwarmPopulation population = new SwarmPopulation();
 
-        private SwarmTemplate() {
-            super(List.<Step>of(SwarmSteps.initialise(swarm)),
-                  List.of(SwarmSteps.adjust(swarm),
-                          SwarmSteps.move(swarm),
-                          SwarmSteps.evaluate(swarm),
-                          SwarmSteps.updatePersonalBests(swarm)));
+        /**
+         * @param initialisationSteps The steps of the initialisation.
+         * @param iterationSteps The steps of an iteration.
+         */
+        private SwarmTemplate(final List<Step> initialisationSteps, final List<Step> iterationSteps) {
+            super(initialisationSteps, iterationSteps);
         }
 
         @Override
         protected List<Candidate> members() {
-            return population.toMembers(swarm.getParticles());
+            final Particle[] particles = swarm.getParticles();
+
+            return population.toMembers(particles);
         }
     }
 }

@@ -9,43 +9,43 @@ import "definitions" from 'de.evoal.optimisation.pso.optimisation';
 import "data" from 'search';
 
 module 'search-global' {
-	specify problem 'rastrigin' {
-		search for data 'x:0', data 'x:1'
+    specify problem 'rastrigin' {
+        search for data 'x:0', data 'x:1'
 
-		map with 'benchmark-function' {
-			'benchmarks' := [
-				'benchmark-configuration' { function := rastrigin {}; reads := [data 'x:0', data 'x:1']; writes := [data 'y:0']; }
-			];
-		}
+        map with 'benchmark-function' {
+            'benchmarks' := [
+                'benchmark-configuration' { function := rastrigin {}; reads := [data 'x:0', data 'x:1']; writes := [data 'y:0']; }
+            ];
+        }
 
-		and minimise data 'y:0'
+        and minimise data 'y:0'
 
-		// all particles and the best particle of every iteration
-		document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
-	}
+        // all particles and the best particle of every iteration
+        document := ['candidates-per-iteration' {}, 'best-candidate-per-iteration' {}];
+    }
 
-	configure 'particle-swarm-optimisation' for 'rastrigin' {
-		'size-of-population' := 20;
-		'swarm' := 'default-swarm' {};
-		// constant inertia and the constriction setting of Clerc and Kennedy in the
-		// form with an inertia weight (Poli, Kennedy and Blackwell 2007), so the topology
-		// alone decides how fast the swarm contracts
-		'mover' := 'inertia-weight-mover' {
-			'inertia-start' := 0.7298;
-			'inertia-end' := 0.7298;
-			'inertia-iterations' := 1;
-			'c1' := 1.49618;
-			'c2' := 1.49618;
-			'boundary-handling' := 'boundary-handling.bounce';
-			'maximum-velocity-fraction' := 1.0;
-		};
+    configure 'particle-swarm-optimisation' for 'rastrigin' {
+        'size-of-population' := 20;
+        'swarm' := 'default-swarm' {};
+        // constant inertia and the constriction setting of Clerc and Kennedy in the
+        // form with an inertia weight (Poli, Kennedy and Blackwell 2007), so the topology
+        // alone decides how fast the swarm contracts
+        'mover' := 'inertia-weight-mover' {
+            'inertia-start' := 0.7298;
+            'inertia-end' := 0.7298;
+            'inertia-iterations' := 1;
+            'c1' := 1.49618;
+            'c2' := 1.49618;
+            'boundary-handling' := 'boundary-handling.bounce';
+            'maximum-velocity-fraction' := 1.0;
+        };
 
-		// every particle is informed by the best particle of the whole swarm
-		'topology' := 'global-topology' {};
-		'initialisation' := 'random-population' {};
-		'comparator' := 'numeric-comparator' {};
-		'optimisation-function' := 'problem-function' {};
+        // every particle is informed by the best particle of the whole swarm
+        'topology' := 'global-topology' {};
+        'initialisation' := 'random-population' {};
+        'comparator' := 'numeric-comparator' {};
+        'optimisation-function' := 'problem-function' {};
 
-		'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 100; } ];
-	}
+        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 100; } ];
+    }
 }

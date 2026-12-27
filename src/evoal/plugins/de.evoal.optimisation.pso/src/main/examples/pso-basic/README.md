@@ -65,7 +65,7 @@ EVOAL_SEED=42 ./01-run-search.sh
   iteration (`generation`). Plot `x:0` against `x:1` for some generations:
   first the particles are spread over the whole search space, at the end they
   are close together around (0, 0). Every particle keeps its `individual-id`
-  only for one iteration; the memory model (see the example `statistics-output`)
+  only for one iteration. The memory model (see the example `statistics-output`)
   relates the positions of a particle.
 
 ## Try next
@@ -76,7 +76,9 @@ EVOAL_SEED=42 ./01-run-search.sh
   iterations the swarm needs.
 - Use other boundary handling: `'boundary-handling.stick'` (the particle stops
   at the boundary) or `'boundary-handling.wrap'` (it reenters on the other side).
-- Use another mover: `'constriction-factor-mover' { 'c1' := 2.05; 'c2' := 2.05; }`
-  (no inertia, the velocity is damped by a constriction factor) or
-  `'fips-mover' { phi := 4.1; }` (every particle is informed by all its neighbours).
+- Use another mover with the same `'boundary-handling'` and
+  `'maximum-velocity-fraction'`: `'constriction-factor-mover'` with `'c1' := 2.05`
+  and `'c2' := 2.05` (no inertia, the velocity is damped by a constriction factor)
+  or `'fips-mover'` with `phi := 4.1` (every particle is informed by all its
+  neighbours).
 - Change the neighbourhood, see the example `pso-topologies`.

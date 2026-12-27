@@ -29,15 +29,13 @@ import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 
 /**
- * Class defining a particle - the basic unit of a swarm. A particle has a
- *   current state (position, velocity, evaluation) and remembers the best state it
- *   has reached so far (personal best).
+ * A particle, the unit of a swarm. A particle has a current state (position, velocity, evaluation) and remembers the
+ *   best state it has reached so far (personal best).
  * <p>
- * The swarm moves all particles in parallel. Moving a particle changes only
- *   its current state; the personal bests of all particles are changed only
- *   while the swarm is evaluated (sequentially). Therefore, the personal bests a
- *   particle reads from its neighbours do not change during a move, and the
- *   result does not depend on the thread scheduling.
+ * The swarm moves all particles in parallel. Moving a particle changes only its current state. The personal bests of
+ *   the particles change only in the acceptance step, after the evaluation and on the loop thread. Therefore, the
+ *   personal bests that a particle reads from its neighbours do not change during a move, and the result does not
+ *   depend on the thread scheduling.
  */
 public class Particle {
     /**
@@ -93,8 +91,10 @@ public class Particle {
         this.id = id;
         this.current = current;
 
-        final TypedEObject startPosition = new TypedEObject(current.getPosition());
-        this.personalBest = new State(startPosition, current.getEvaluation());
+        final TypedEObject position = current.getPosition();
+        final TypedEObject startPosition = new TypedEObject(position);
+        final Evaluation startEvaluation = current.getEvaluation();
+        this.personalBest = new State(startPosition, startEvaluation);
 
         this.mover = mover;
         this.random = random;
@@ -136,16 +136,6 @@ public class Particle {
     }
 
     /**
-     * Returns the best position amongst the neighbours of the particle.
-     *
-     * @param particles The particles from which the best position is determined.
-     * @return The personal best position of the best particle.
-     */
-    public static TypedEObject getNeighborhoodBestPosition(final Particle[] particles) {
-        return getNeighbourhoodBest(particles).getBestPosition();
-    }
-
-    /**
      * Returns the neighbour with the best personal best, the first one of equally good ones.
      *
      * @param particles The particles from which the best one is determined.
@@ -171,13 +161,13 @@ public class Particle {
     /**
      * Moves the particle with its mover. Changes only the current state.
      *
-     * @param neighbors The neighbours of the particle.
+     * @param neighbours The neighbours of the particle.
      * @param iteration The current iteration, starting at 1.
      */
-    public void moveParticle(final Particle[] neighbors, final int iteration) {
+    public void moveParticle(final Particle[] neighbours, final int iteration) {
         stateBeforeMove = new State(current);
 
-        lastMoveInfluences = mover.moveParticle(current, personalBest, neighbors, iteration, random);
+        lastMoveInfluences = mover.moveParticle(current, personalBest, neighbours, iteration, random);
     }
 
     /**
@@ -220,9 +210,12 @@ public class Particle {
             throw new IllegalStateException("Particle " + id + " has not been moved yet.");
         }
 
-        current.setPosition(stateBeforeMove.getPosition());
-        current.setVelocity(stateBeforeMove.getVelocity());
-        current.setEvaluation(stateBeforeMove.getEvaluation());
+        final TypedEObject positionBeforeMove = stateBeforeMove.getPosition();
+        final double[] velocityBeforeMove = stateBeforeMove.getVelocity();
+        final Evaluation evaluationBeforeMove = stateBeforeMove.getEvaluation();
+        current.setPosition(positionBeforeMove);
+        current.setVelocity(velocityBeforeMove);
+        current.setEvaluation(evaluationBeforeMove);
         lastMoveInfluences = MoveInfluences.NONE;
     }
 }

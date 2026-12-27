@@ -51,8 +51,8 @@ EVOAL_SEED=42 ./01-run-search.sh
   repulsion at iterations 79, 115, 150 and 184, and back to attraction 5 to 9
   iterations later each time.
 - `output/search/candidates-per-iteration.csv`: plot `x:0` against `x:1` for
-  the generations around a switch. During repulsion, the particles fly apart;
-  during attraction, they contract again.
+  the generations around a switch. During repulsion, the particles fly apart,
+  during attraction they contract again.
 - `output/search/best-candidate-per-iteration.csv`: the best particle of every
   iteration gets worse while the swarm repels and better again afterwards.
 

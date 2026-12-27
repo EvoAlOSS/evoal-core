@@ -19,6 +19,8 @@ import org.mockito.Mockito;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 
+import de.evoal.optimisation.api.fitness.Evaluation;
+
 import de.evoal.optimisation.api.steps.SearchState;
 import de.evoal.optimisation.api.steps.Step;
 
@@ -33,10 +35,16 @@ public class SwarmStepsTest {
     class Iteration {
         private final Swarm swarm = Mockito.mock(Swarm.class);
 
-        private final List<Step> steps = List.of(SwarmSteps.adjust(swarm),
-                                                 SwarmSteps.move(swarm),
-                                                 SwarmSteps.evaluate(swarm),
-                                                 SwarmSteps.updatePersonalBests(swarm));
+        private final List<Step> steps = steps();
+
+        private List<Step> steps() {
+            final Step adjustment = SwarmSteps.adjust(swarm);
+            final Step move = SwarmSteps.move(swarm);
+            final Step evaluation = SwarmSteps.evaluate(swarm);
+            final Step personalBests = SwarmSteps.updatePersonalBests(swarm);
+
+            return List.of(adjustment, move, evaluation, personalBests);
+        }
 
         @Test
         public void theSwarmIsAdjustedMovedEvaluatedAndUpdatedInThisOrder() {
@@ -47,9 +55,10 @@ public class SwarmStepsTest {
             steps.forEach(step -> step.execute(state));
 
             // then
+            final int iteration = state.getIteration();
             final InOrder order = Mockito.inOrder(swarm);
-            order.verify(swarm).adjust(state.getIteration());
-            order.verify(swarm).move(state.getIteration());
+            order.verify(swarm).adjust(iteration);
+            order.verify(swarm).move(iteration);
             order.verify(swarm).evaluate();
             order.verify(swarm).updatePersonalBests();
             order.verifyNoMoreInteractions();
@@ -57,12 +66,19 @@ public class SwarmStepsTest {
 
         @Test
         public void theStepsHaveTheKindsOfTheMetaModel() {
+            // when
             final List<String> kinds = steps.stream()
                                             .map(Step::kind)
                                             .toList();
+            final String kindOfTheInitialisation = SwarmSteps.initialise(swarm).kind();
 
-            Assertions.assertEquals(List.of("ParameterAdjustment", "Adaption", "FitnessCalculation", "Acceptance"), kinds);
-            Assertions.assertEquals("Initialization", SwarmSteps.initialise(swarm).kind());
+            // then
+            final List<String> expectedKinds = List.of("ParameterAdjustment",
+                                                       "Adaption",
+                                                       "FitnessCalculation",
+                                                       "Acceptance");
+            Assertions.assertEquals(expectedKinds, kinds);
+            Assertions.assertEquals("Initialization", kindOfTheInitialisation);
         }
     }
 
@@ -89,14 +105,23 @@ public class SwarmStepsTest {
     class PersonalBest {
         private final TypedEObject start = position(1.0);
 
-        private final Particle particle = new Particle(0, new State(start, TestFitness.evaluation(2.0)), null,
-                                                       RandomGenerator.of("L64X128MixRandom"));
+        private final Particle particle = particle();
 
         private final DefaultSwarm swarm = new DefaultSwarm();
 
+        private Particle particle() {
+            final Evaluation evaluation = TestFitness.evaluation(2.0);
+            final State state = new State(start, evaluation);
+            final RandomGenerator random = RandomGenerator.of("L64X128MixRandom");
+
+            return new Particle(0, state, null, random);
+        }
+
         private void updateWithFitness(final double fitness) {
-            particle.getCurrentState().setPosition(position(fitness));
-            particle.setCurrentEvaluation(TestFitness.evaluation(fitness));
+            final TypedEObject position = position(fitness);
+            final Evaluation evaluation = TestFitness.evaluation(fitness);
+            particle.getCurrentState().setPosition(position);
+            particle.setCurrentEvaluation(evaluation);
             swarm.setParticles(new Particle[] {particle});
 
             swarm.updatePersonalBests();
@@ -108,7 +133,9 @@ public class SwarmStepsTest {
             updateWithFitness(3.0);
 
             // then
-            Assertions.assertEquals(List.of(3.0), particle.getBestEvaluation().value().toStatistics());
+            final List<Object> statistics = particle.getBestEvaluation().value().toStatistics();
+            final List<Object> expected = List.of(3.0);
+            Assertions.assertEquals(expected, statistics);
         }
 
         @Test
@@ -117,7 +144,9 @@ public class SwarmStepsTest {
             updateWithFitness(1.0);
 
             // then
-            Assertions.assertEquals(List.of(2.0), particle.getBestEvaluation().value().toStatistics());
+            final List<Object> statistics = particle.getBestEvaluation().value().toStatistics();
+            final List<Object> expected = List.of(2.0);
+            Assertions.assertEquals(expected, statistics);
         }
     }
 }

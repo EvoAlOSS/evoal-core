@@ -28,16 +28,16 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 
 import de.evoal.core.api.ecore.misc.ConcurrentEClassAccess;
 import de.evoal.core.api.random.RandomService;
-import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.core.exceptions.InitializationException;
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
 import de.evoal.optimisation.api.evaluation.EvaluationExecutor;
 import de.evoal.optimisation.api.fitness.BatchEvaluation;
 import de.evoal.optimisation.api.fitness.Evaluation;
@@ -55,7 +55,7 @@ import de.evoal.optimisation.pso.api.swarm.State;
  *   fixed number of particles that move in parallel, each towards its personal best and the
  *   best of its neighbourhood ({@link Topology}), and are evaluated in parallel
  *   if the optimisation function allows it. Both use the threads of the run
- *   ({@link EvaluationExecutor}); since every particle draws from its own random stream and
+ *   ({@link EvaluationExecutor}). Since every particle draws from its own random stream and
  *   the evaluations from their task streams, the results do not depend on the threads.
  */
 @Dependent
@@ -67,8 +67,17 @@ public class DefaultSwarm implements Swarm {
      */
     private static final String STREAM = "de.evoal.optimisation.pso";
 
+    /**
+     * Evaluates the positions of the particles.
+     */
     @Inject
-    private AttributeHelper helper;
+    private Evaluator evaluator;
+
+    /**
+     * The threads of the run.
+     */
+    @Inject
+    private EvaluationExecutor executor;
 
     /**
      * Moves the particles, given by the algorithm ({@link #connect}).
@@ -81,19 +90,12 @@ public class DefaultSwarm implements Swarm {
      */
     private int[][] neighbourIds;
 
-    /**
-     * Decides which particles a particle learns from, given by the algorithm ({@link #connect}).
-     */
-    private Topology topology;
-
-    /**
-     * Evaluates the positions of the particles.
-     */
-    @Inject
-    private Evaluator evaluator;
-
-    @Getter
     protected Particle[] particles;
+
+    /**
+     * Whether the class of the positions has been prepared for the moves on several threads.
+     */
+    private boolean preparedForThreads;
 
     @Inject @Named("initial")
     private InitialCandidatesProvider provider;
@@ -102,15 +104,9 @@ public class DefaultSwarm implements Swarm {
     private RandomService randomService;
 
     /**
-     * The threads of the run.
+     * The number of particles, given by the algorithm ({@link #connect}).
      */
-    @Inject
-    private EvaluationExecutor executor;
-
-    /**
-     * Whether the class of the positions has been prepared for the moves on several threads.
-     */
-    private boolean preparedForThreads;
+    private int sizeOfPopulation;
 
     /**
      * The start of the names of the particles' random streams: {@link #STREAM} and the path of
@@ -119,9 +115,9 @@ public class DefaultSwarm implements Swarm {
     private String streamName = STREAM;
 
     /**
-     * The number of particles, given by the algorithm ({@link #connect}).
+     * Decides which particles a particle learns from, given by the algorithm ({@link #connect}).
      */
-    private int sizeOfPopulation;
+    private Topology topology;
 
     /**
      * Creates the swarm for CDI, which injects its fields.
@@ -155,6 +151,53 @@ public class DefaultSwarm implements Swarm {
     }
 
     /**
+     * Evaluates the particles in the swarm as one batch and sets their current evaluation. If
+     *   the evaluation budget runs out, the first particles that it covers keep their
+     *   evaluation and the others undo their last move, as in a sequential evaluation.
+     *
+     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
+     *   evaluation budget runs out.
+     */
+    @Override
+    public void evaluate() {
+        final List<TypedEObject> positions = Arrays.stream(particles)
+                                                   .map(Particle::getCurrentPosition)
+                                                   .toList();
+
+        final BatchEvaluation batch = evaluator.evaluateAll(positions);
+        final List<Evaluation> evaluations = batch.evaluations();
+        final int numberOfEvaluations = evaluations.size();
+        for(int index = 0; index < numberOfEvaluations; ++index) {
+            final Evaluation evaluation = evaluations.get(index);
+            particles[index].setCurrentEvaluation(evaluation);
+        }
+
+        if(batch.isExhausted()) {
+            undoMoves(numberOfEvaluations);
+            batch.rethrowExhaustion();
+        }
+    }
+
+    /**
+     * @param index The index of a particle.
+     * @return The particles that the particle learns from, in the order of the topology.
+     */
+    protected Particle[] getNeighbours(final int index) {
+        return Arrays.stream(neighbourIds[index])
+                     .mapToObj(neighbour -> particles[neighbour])
+                     .toArray(Particle[]::new);
+    }
+
+    @Override
+    public Particle [] getParticles() {
+        final Particle [] result = new Particle[particles.length];
+
+        System.arraycopy(particles, 0, result, 0, particles.length);
+
+        return result;
+    }
+
+    /**
      * Names the random streams of the particles after the swarm's configuration.
      */
     @Override
@@ -162,6 +205,38 @@ public class DefaultSwarm implements Swarm {
         streamName = RandomService.streamName(STREAM, configuration);
 
         return this;
+    }
+
+    /**
+     * Creates the start positions of the initial swarm, evaluates them as one batch and
+     *   creates a particle per evaluated position. If the evaluation budget runs out, the swarm
+     *   consists of the particles of the first positions that it covers.
+     *
+     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
+     *   evaluation budget runs out.
+     */
+    @Override
+    public void initialise() {
+        log.info("Initialising swarm with {} members.", sizeOfPopulation);
+
+        final List<TypedEObject> positions = provider.create()
+                                                     .limit(sizeOfPopulation)
+                                                     .toList();
+
+        final BatchEvaluation batch = evaluator.evaluateAll(positions);
+        final List<Evaluation> evaluations = batch.evaluations();
+        final int numberOfEvaluations = evaluations.size();
+        final List<Particle> created = new ArrayList<>(numberOfEvaluations);
+        for(int id = 0; id < numberOfEvaluations; ++id) {
+            final TypedEObject position = positions.get(id);
+            final Evaluation evaluation = evaluations.get(id);
+            final Particle particle = toParticle(id, position, evaluation);
+            created.add(particle);
+        }
+        final Particle[] swarm = created.toArray(Particle[]::new);
+        setParticles(swarm);
+
+        batch.rethrowExhaustion();
     }
 
     /**
@@ -186,23 +261,15 @@ public class DefaultSwarm implements Swarm {
     }
 
     /**
-     * @param index The index of a particle.
-     * @return The particles that the particle learns from, in the order of the topology.
-     */
-    protected Particle[] getNeighbours(final int index) {
-        return Arrays.stream(neighbourIds[index])
-                     .mapToObj(neighbour -> particles[neighbour])
-                     .toArray(Particle[]::new);
-    }
-
-    /**
      * Prepares the class of the positions for the moves on several threads and computes the
      *   neighbours of every particle from the topology, both on the loop thread and once, since
      *   the topology never changes during a run.
      */
     protected void prepareMove() {
         if(!preparedForThreads && particles.length > 0) {
-            ConcurrentEClassAccess.prepare(particles[0].getCurrentPosition().eClass());
+            final TypedEObject position = particles[0].getCurrentPosition();
+            final EClass positionClass = position.eClass();
+            ConcurrentEClassAccess.prepare(positionClass);
             preparedForThreads = true;
         }
 
@@ -222,82 +289,6 @@ public class DefaultSwarm implements Swarm {
     public void setParticles(final Particle[] particles) {
         this.particles = particles;
         this.neighbourIds = null;
-    }
-
-    @Override
-    public Particle [] getParticles() {
-        final Particle [] result = new Particle[particles.length];
-
-        System.arraycopy(particles, 0, result, 0, particles.length);
-
-        return result;
-    }
-
-    /**
-     * Evaluates the particles in the swarm as one batch and sets their current evaluation. If
-     *   the evaluation budget runs out, the first particles that it covers keep their
-     *   evaluation and the others undo their last move, as in a sequential evaluation.
-     *
-     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
-     *   evaluation budget runs out.
-     */
-    @Override
-    public void evaluate() {
-        final List<TypedEObject> positions = Arrays.stream(particles)
-                                                   .map(Particle::getCurrentPosition)
-                                                   .toList();
-
-        final BatchEvaluation batch = evaluator.evaluateAll(positions);
-        final List<Evaluation> evaluations = batch.evaluations();
-        for(int index = 0; index < evaluations.size(); ++index) {
-            particles[index].setCurrentEvaluation(evaluations.get(index));
-        }
-
-        if(batch.isExhausted()) {
-            undoMoves(evaluations.size());
-            batch.rethrowExhaustion();
-        }
-    }
-
-    @Override
-    public void updatePersonalBests() {
-        for(final Particle particle : particles) {
-            final Evaluation current = particle.getCurrentEvaluation();
-            final Evaluation best = particle.getBestEvaluation();
-
-            if (current.value().isBetter(best.value())) {
-                particle.setBestPosition(particle.getCurrentPosition());
-                particle.setBestEvaluation(current);
-            }
-        }
-    }
-
-    /**
-     * Creates the start positions of the initial swarm, evaluates them as one batch and
-     *   creates a particle per evaluated position. If the evaluation budget runs out, the swarm
-     *   consists of the particles of the first positions that it covers.
-     *
-     * @throws de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException if the
-     *   evaluation budget runs out.
-     */
-    @Override
-    public void initialise() {
-        log.info("Initializing swarm with {} members.", sizeOfPopulation);
-
-        final List<TypedEObject> positions = provider.create()
-                                                     .limit(sizeOfPopulation)
-                                                     .toList();
-
-        final BatchEvaluation batch = evaluator.evaluateAll(positions);
-        final List<Evaluation> evaluations = batch.evaluations();
-        final List<Particle> created = new ArrayList<>(evaluations.size());
-        for(int id = 0; id < evaluations.size(); ++id) {
-            created.add(toParticle(id, positions.get(id), evaluations.get(id)));
-        }
-        final Particle[] swarm = created.toArray(Particle[]::new);
-        setParticles(swarm);
-
-        batch.rethrowExhaustion();
     }
 
     /**
@@ -323,5 +314,21 @@ public class DefaultSwarm implements Swarm {
     private void undoMoves(final int firstIndex) {
         Arrays.stream(particles, firstIndex, particles.length)
               .forEach(Particle::undoMove);
+    }
+
+    @Override
+    public void updatePersonalBests() {
+        for(final Particle particle : particles) {
+            final Evaluation current = particle.getCurrentEvaluation();
+            final Evaluation best = particle.getBestEvaluation();
+
+            final OptimisationValue currentValue = current.value();
+            final OptimisationValue bestValue = best.value();
+            if(currentValue.isBetter(bestValue)) {
+                final TypedEObject position = particle.getCurrentPosition();
+                particle.setBestPosition(position);
+                particle.setBestEvaluation(current);
+            }
+        }
     }
 }

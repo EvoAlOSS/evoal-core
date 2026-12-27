@@ -7,8 +7,6 @@ module de.evoal.optimisation.pso {
     requires org.slf4j;
 
     requires org.eclipse.emf.ecore;
-    requires org.eclipse.emf.common;
-
 
     requires de.evoal.core.main;
     requires de.evoal.optimisation.api;

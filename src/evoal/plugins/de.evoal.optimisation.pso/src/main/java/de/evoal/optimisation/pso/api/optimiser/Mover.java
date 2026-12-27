@@ -31,7 +31,7 @@ public interface Mover extends EvoalComponent<Mover> {
      *
      * @param current The current state (position and velocity) of the particle.
      * @param personalBest The best state ever achieved by the particle.
-     * @param neighbors Neighbors of particle being moved.
+     * @param neighbours The neighbours of the moved particle, the particle itself included.
      * @param iteration The current iteration, starting at 1.
      * @param random The random generator of the particle. Movers must not use other generators,
      *   since the particles are moved in parallel.
@@ -39,7 +39,7 @@ public interface Mover extends EvoalComponent<Mover> {
      */
     public MoveInfluences moveParticle(final State current,
                                        final State personalBest,
-                                       final Particle[] neighbors,
+                                       final Particle[] neighbours,
                                        final int iteration,
                                        final RandomGenerator random);
 }

@@ -57,7 +57,9 @@ public class AttractiveRepulsiveMover extends InertiaWeightMover {
      * @param searchSpace The search space.
      * @param helper Reads the configuration in {@link #init}.
      */
-    AttractiveRepulsiveMover(final FeatureBoundaries boundaries, final Space searchSpace, final AttributeHelper helper) {
+    AttractiveRepulsiveMover(final FeatureBoundaries boundaries,
+                             final Space searchSpace,
+                             final AttributeHelper helper) {
         super(boundaries, searchSpace, helper);
     }
 

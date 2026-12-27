@@ -67,94 +67,6 @@ public class SwarmPopulationTest {
     }
 
     /**
-     * Two particles over three iterations: particle 0 moves in every iteration, particle 1
-     *   keeps its position (as a new, equal position object, like a mover creates it).
-     */
-    @Nested
-    @DisplayName("given the populations of a swarm in three iterations")
-    class ThreeIterations {
-        private final List<List<Candidate>> populations = new ArrayList<>();
-
-        private final Particle moving = particle(0, 1.0);
-
-        private final Particle resting = particle(1, 2.0);
-
-        @BeforeEach
-        public void runSwarm() {
-            final Particle[] particles = {moving, resting};
-            final SwarmPopulation population = new SwarmPopulation();
-
-            populations.add(population.toMembers(particles));
-
-            for(int number = 1; number < 3; ++number) {
-                moveTo(moving, 1.0 + number);
-                moveTo(resting, 2.0);
-
-                populations.add(population.toMembers(particles));
-            }
-        }
-
-        private Candidate memberOf(final int iteration, final int particle) {
-            return populations.get(iteration).get(particle);
-        }
-
-        private Lineage lineageOf(final int iteration, final int particle) {
-            return memberOf(iteration, particle).lineage();
-        }
-
-        @Test
-        public void theInitialMembersHaveNoPredecessor() {
-            Assertions.assertEquals(Lineage.NONE, lineageOf(0, 0));
-            Assertions.assertEquals(Lineage.NONE, lineageOf(0, 1));
-        }
-
-        @Test
-        public void aMovedParticleIsAMutationOfItsPreviousState() {
-            Assertions.assertEquals(Lineage.mutation(memberOf(0, 0)), lineageOf(1, 0));
-            Assertions.assertEquals(Lineage.mutation(memberOf(1, 0)), lineageOf(2, 0));
-        }
-
-        @Test
-        public void anUnchangedParticleIsAnIdentityOfItsPreviousState() {
-            Assertions.assertEquals(Lineage.identity(memberOf(0, 1)), lineageOf(1, 1));
-            Assertions.assertEquals(Lineage.identity(memberOf(1, 1)), lineageOf(2, 1));
-        }
-
-        @Test
-        public void theMembersAreTheParticlesInSwarmOrder() {
-            final Candidate first = populations.get(2).get(0);
-
-            Assertions.assertSame(moving.getCurrentPosition(), first.input());
-            Assertions.assertSame(moving.getCurrentEvaluation(), first.evaluation());
-        }
-    }
-
-    /**
-     * A mover that moves its particle to the position and reports the influences the test sets
-     *   before each move.
-     */
-    private final class ScriptedMover implements Mover {
-        private double next;
-
-        private MoveInfluences influences = MoveInfluences.NONE;
-
-        @Override
-        public Mover init(final EObject configuration) {
-            return this;
-        }
-
-        @Override
-        public MoveInfluences moveParticle(final State current,
-                                           final State personalBest,
-                                           final Particle[] neighbors,
-                                           final int iteration,
-                                           final RandomGenerator random) {
-            current.setPosition(position(next));
-            return influences;
-        }
-    }
-
-    /**
      * Two particles over four iterations with movers that report influences. Particle 0 sets a
      *   new personal best in iteration 1 only, particle 1 never. In iteration 2 the move of
      *   particle 1 is undone, e.g., because the budget ran out.
@@ -174,56 +86,143 @@ public class SwarmPopulationTest {
 
         private final Particle[] particles = {first, second};
 
+        @BeforeEach
+        public void runSwarm() {
+            final SwarmPopulation population = new SwarmPopulation();
+            final List<Candidate> initialMembers = population.toMembers(particles);
+            populations.add(initialMembers);
+            final MoveInfluences towardsTheSecond = MoveInfluences.personalAndNeighbourhoodBest(second);
+            final MoveInfluences towardsTheFirst = MoveInfluences.personalAndNeighbourhoodBest(first);
+            final MoveInfluences fullyInformed = MoveInfluences.allNeighbours(particles);
+
+            // iteration 1: both move, the first particle sets a new personal best
+            move(first, firstMover, 0.5, towardsTheSecond);
+            move(second, secondMover, 3.0, fullyInformed);
+            final TypedEObject newBestPosition = first.getCurrentPosition();
+            final Evaluation newBestEvaluation = first.getCurrentEvaluation();
+            first.setBestPosition(newBestPosition);
+            first.setBestEvaluation(newBestEvaluation);
+            final List<Candidate> membersOfTheFirstIteration = population.toMembers(particles);
+            populations.add(membersOfTheFirstIteration);
+
+            // iteration 2: the move of the second particle is undone
+            move(first, firstMover, 0.25, towardsTheFirst);
+            move(second, secondMover, 4.0, fullyInformed);
+            second.undoMove();
+            final List<Candidate> membersOfTheSecondIteration = population.toMembers(particles);
+            populations.add(membersOfTheSecondIteration);
+
+            // iteration 3: the personal bests are still those of iterations 0 and 1
+            move(first, firstMover, 0.125, MoveInfluences.NONE);
+            move(second, secondMover, 5.0, fullyInformed);
+            final List<Candidate> membersOfTheThirdIteration = population.toMembers(particles);
+            populations.add(membersOfTheThirdIteration);
+        }
+
         @Test
         public void allNeighboursInfluenceAFullyInformedMove() {
-            // then
-            final List<Candidate> neighbours = List.of(memberOf(0, 0), memberOf(0, 1));
-            final Lineage expected = Lineage.mutation(memberOf(0, 1))
+            // given
+            final Candidate firstInitial = memberOf(0, 0);
+            final Candidate secondInitial = memberOf(0, 1);
+            final List<Candidate> neighbours = List.of(firstInitial, secondInitial);
+            final Lineage expected = Lineage.mutation(secondInitial)
                                             .withInfluence(MoveInfluences.NEIGHBOUR, neighbours);
 
-            Assertions.assertEquals(expected, lineageOf(1, 1));
+            // when
+            final Lineage lineage = lineageOf(1, 1);
+
+            // then
+            Assertions.assertEquals(expected, lineage);
         }
 
         @Test
         public void aMoveIsInfluencedByThePersonalBestsAtTheMove() {
-            // then
-            final Lineage expected = Lineage.mutation(memberOf(0, 0))
-                                            .withInfluence(MoveInfluences.PERSONAL_BEST, List.of(memberOf(0, 0)))
-                                            .withInfluence(MoveInfluences.NEIGHBOURHOOD_BEST, List.of(memberOf(0, 1)));
+            // given
+            final Candidate firstInitial = memberOf(0, 0);
+            final Candidate secondInitial = memberOf(0, 1);
+            final List<Candidate> personalBest = List.of(firstInitial);
+            final List<Candidate> neighbourhoodBest = List.of(secondInitial);
+            final Lineage expected = Lineage.mutation(firstInitial)
+                                            .withInfluence(MoveInfluences.PERSONAL_BEST, personalBest)
+                                            .withInfluence(MoveInfluences.NEIGHBOURHOOD_BEST, neighbourhoodBest);
 
-            Assertions.assertEquals(expected, lineageOf(1, 0));
+            // when
+            final Lineage lineage = lineageOf(1, 0);
+
+            // then
+            Assertions.assertEquals(expected, lineage);
         }
 
         @Test
         public void aMoveWithoutInfluencesRecordsNone() {
+            // given
+            final Candidate predecessor = memberOf(2, 0);
+            final Lineage expected = Lineage.mutation(predecessor);
+
+            // when
+            final Lineage lineage = lineageOf(3, 0);
+
             // then
-            Assertions.assertEquals(Lineage.mutation(memberOf(2, 0)), lineageOf(3, 0));
+            Assertions.assertEquals(expected, lineage);
         }
 
         @Test
         public void aNewPersonalBestInfluencesTheNextMove() {
-            // then
-            final Lineage expected = Lineage.mutation(memberOf(1, 0))
-                                            .withInfluence(MoveInfluences.PERSONAL_BEST, List.of(memberOf(1, 0)))
-                                            .withInfluence(MoveInfluences.NEIGHBOURHOOD_BEST, List.of(memberOf(1, 0)));
+            // given
+            final Candidate newPersonalBest = memberOf(1, 0);
+            final List<Candidate> best = List.of(newPersonalBest);
+            final Lineage expected = Lineage.mutation(newPersonalBest)
+                                            .withInfluence(MoveInfluences.PERSONAL_BEST, best)
+                                            .withInfluence(MoveInfluences.NEIGHBOURHOOD_BEST, best);
 
-            Assertions.assertEquals(expected, lineageOf(2, 0));
+            // when
+            final Lineage lineage = lineageOf(2, 0);
+
+            // then
+            Assertions.assertEquals(expected, lineage);
         }
 
         @Test
         public void anUndoneMoveIsAnIdentityWithoutInfluences() {
+            // given
+            final Candidate predecessor = memberOf(1, 1);
+            final Lineage expected = Lineage.identity(predecessor);
+
+            // when
+            final Lineage lineage = lineageOf(2, 1);
+
             // then
-            Assertions.assertEquals(Lineage.identity(memberOf(1, 1)), lineageOf(2, 1));
+            Assertions.assertEquals(expected, lineage);
         }
 
         @Test
         public void aPersonalBestIsReferencedAcrossIterations() {
-            // then
-            final List<Candidate> neighbours = List.of(memberOf(1, 0), memberOf(0, 1));
-            final Lineage expected = Lineage.mutation(memberOf(2, 1))
+            // given
+            final Candidate firstPersonalBest = memberOf(1, 0);
+            final Candidate secondPersonalBest = memberOf(0, 1);
+            final Candidate predecessor = memberOf(2, 1);
+            final List<Candidate> neighbours = List.of(firstPersonalBest, secondPersonalBest);
+            final Lineage expected = Lineage.mutation(predecessor)
                                             .withInfluence(MoveInfluences.NEIGHBOUR, neighbours);
 
-            Assertions.assertEquals(expected, lineageOf(3, 1));
+            // when
+            final Lineage lineage = lineageOf(3, 1);
+
+            // then
+            Assertions.assertEquals(expected, lineage);
+        }
+
+        @Test
+        public void theInitialMembersHaveNoInfluences() {
+            // when
+            final Lineage firstLineage = lineageOf(0, 0);
+            final Lineage secondLineage = lineageOf(0, 1);
+
+            // then
+            final boolean firstHasNone = firstLineage.influences().isEmpty();
+            final boolean secondHasNone = secondLineage.influences().isEmpty();
+            Assertions.assertTrue(firstHasNone);
+            Assertions.assertTrue(secondHasNone);
         }
 
         private Lineage lineageOf(final int iteration, final int particle) {
@@ -240,46 +239,143 @@ public class SwarmPopulationTest {
                           final MoveInfluences influences) {
             mover.next = to;
             mover.influences = influences;
-            particle.moveParticle(particles, populations.size());
-            particle.setCurrentEvaluation(TestFitness.evaluation(to));
+            final int iteration = populations.size();
+            final Evaluation evaluation = TestFitness.evaluation(to);
+            particle.moveParticle(particles, iteration);
+            particle.setCurrentEvaluation(evaluation);
         }
 
         private Particle particleWith(final int id, final double value, final Mover mover) {
-            final State state = new State(position(value), TestFitness.evaluation(value));
+            final TypedEObject position = position(value);
+            final Evaluation evaluation = TestFitness.evaluation(value);
+            final State state = new State(position, evaluation);
             final RandomGenerator random = RandomGenerator.of("L64X128MixRandom");
 
             return new Particle(id, state, mover, random);
         }
+    }
+
+    /**
+     * A mover that moves its particle to the position and reports the influences the test sets
+     *   before each move.
+     */
+    private final class ScriptedMover implements Mover {
+        private MoveInfluences influences = MoveInfluences.NONE;
+
+        private double next;
+
+        @Override
+        public Mover init(final EObject configuration) {
+            return this;
+        }
+
+        @Override
+        public MoveInfluences moveParticle(final State current,
+                                           final State personalBest,
+                                           final Particle[] neighbours,
+                                           final int iteration,
+                                           final RandomGenerator random) {
+            final TypedEObject position = position(next);
+            current.setPosition(position);
+            return influences;
+        }
+    }
+
+    /**
+     * Two particles over three iterations: particle 0 moves in every iteration, particle 1
+     *   keeps its position (as a new, equal position object, like a mover creates it).
+     */
+    @Nested
+    @DisplayName("given the populations of a swarm in three iterations")
+    class ThreeIterations {
+        private final Particle moving = particle(0, 1.0);
+
+        private final List<List<Candidate>> populations = new ArrayList<>();
+
+        private final Particle resting = particle(1, 2.0);
 
         @BeforeEach
         public void runSwarm() {
+            final Particle[] particles = {moving, resting};
             final SwarmPopulation population = new SwarmPopulation();
-            populations.add(population.toMembers(particles));
 
-            // iteration 1: both move, the first particle sets a new personal best
-            move(first, firstMover, 0.5, MoveInfluences.personalAndNeighbourhoodBest(second));
-            move(second, secondMover, 3.0, MoveInfluences.allNeighbours(particles));
-            first.setBestPosition(first.getCurrentPosition());
-            first.setBestEvaluation(first.getCurrentEvaluation());
-            populations.add(population.toMembers(particles));
+            final List<Candidate> initialMembers = population.toMembers(particles);
+            populations.add(initialMembers);
 
-            // iteration 2: the move of the second particle is undone
-            move(first, firstMover, 0.25, MoveInfluences.personalAndNeighbourhoodBest(first));
-            move(second, secondMover, 4.0, MoveInfluences.allNeighbours(particles));
-            second.undoMove();
-            populations.add(population.toMembers(particles));
+            for(int number = 1; number < 3; ++number) {
+                moveTo(moving, 1.0 + number);
+                moveTo(resting, 2.0);
 
-            // iteration 3: the personal bests are still those of iterations 0 and 1
-            move(first, firstMover, 0.125, MoveInfluences.NONE);
-            move(second, secondMover, 5.0, MoveInfluences.allNeighbours(particles));
-            populations.add(population.toMembers(particles));
+                final List<Candidate> members = population.toMembers(particles);
+                populations.add(members);
+            }
         }
 
         @Test
-        public void theInitialMembersHaveNoInfluences() {
+        public void theInitialMembersHaveNoPredecessor() {
+            // when
+            final Lineage movingLineage = lineageOf(0, 0);
+            final Lineage restingLineage = lineageOf(0, 1);
+
             // then
-            Assertions.assertEquals(List.of(), lineageOf(0, 0).influences());
-            Assertions.assertEquals(List.of(), lineageOf(0, 1).influences());
+            Assertions.assertEquals(Lineage.NONE, movingLineage);
+            Assertions.assertEquals(Lineage.NONE, restingLineage);
+        }
+
+        @Test
+        public void aMovedParticleIsAMutationOfItsPreviousState() {
+            // given
+            final Candidate firstState = memberOf(0, 0);
+            final Candidate secondState = memberOf(1, 0);
+            final Lineage expectedSecond = Lineage.mutation(firstState);
+            final Lineage expectedThird = Lineage.mutation(secondState);
+
+            // when
+            final Lineage second = lineageOf(1, 0);
+            final Lineage third = lineageOf(2, 0);
+
+            // then
+            Assertions.assertEquals(expectedSecond, second);
+            Assertions.assertEquals(expectedThird, third);
+        }
+
+        @Test
+        public void anUnchangedParticleIsAnIdentityOfItsPreviousState() {
+            // given
+            final Candidate firstState = memberOf(0, 1);
+            final Candidate secondState = memberOf(1, 1);
+            final Lineage expectedSecond = Lineage.identity(firstState);
+            final Lineage expectedThird = Lineage.identity(secondState);
+
+            // when
+            final Lineage second = lineageOf(1, 1);
+            final Lineage third = lineageOf(2, 1);
+
+            // then
+            Assertions.assertEquals(expectedSecond, second);
+            Assertions.assertEquals(expectedThird, third);
+        }
+
+        @Test
+        public void theMembersAreTheParticlesInSwarmOrder() {
+            // when
+            final Candidate first = memberOf(2, 0);
+
+            // then
+            final TypedEObject position = moving.getCurrentPosition();
+            final Evaluation evaluation = moving.getCurrentEvaluation();
+            final TypedEObject input = first.input();
+            final Evaluation evaluationOfTheMember = first.evaluation();
+            Assertions.assertSame(position, input);
+            Assertions.assertSame(evaluation, evaluationOfTheMember);
+        }
+
+        private Lineage lineageOf(final int iteration, final int particle) {
+            return memberOf(iteration, particle).lineage();
+        }
+
+        private Candidate memberOf(final int iteration, final int particle) {
+            return populations.get(iteration).get(particle);
         }
     }
 }

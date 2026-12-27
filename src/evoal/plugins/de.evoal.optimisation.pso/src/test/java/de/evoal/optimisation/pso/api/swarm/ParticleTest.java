@@ -65,11 +65,11 @@ public class ParticleTest {
         @Override
         public MoveInfluences moveParticle(final State current,
                                            final State personalBest,
-                                           final Particle[] neighbors,
+                                           final Particle[] neighbours,
                                            final int generation,
                                            final RandomGenerator random) {
             current.setPosition(target);
-            return MoveInfluences.allNeighbours(neighbors);
+            return MoveInfluences.allNeighbours(neighbours);
         }
     }
 
@@ -94,8 +94,10 @@ public class ParticleTest {
             particle.moveParticle(new Particle[] {particle}, 1);
 
             // then
-            Assertions.assertEquals(5.0, particle.getCurrentPosition().eGet(x));
-            Assertions.assertEquals(1.0, particle.getBestPosition().eGet(x));
+            final Object current = particle.getCurrentPosition().eGet(x);
+            final Object best = particle.getBestPosition().eGet(x);
+            Assertions.assertEquals(5.0, current);
+            Assertions.assertEquals(1.0, best);
         }
 
         @Test
@@ -108,13 +110,17 @@ public class ParticleTest {
             newBest.eSet(x, 7.0);
 
             // then
-            Assertions.assertEquals(3.0, particle.getBestPosition().eGet(x));
+            final Object best = particle.getBestPosition().eGet(x);
+            Assertions.assertEquals(3.0, best);
         }
 
         @Test
         public void aParticleThatWasNotMovedHasNoInfluences() {
+            // when
+            final MoveInfluences influences = particle.getLastMoveInfluences();
+
             // then
-            Assertions.assertSame(MoveInfluences.NONE, particle.getLastMoveInfluences());
+            Assertions.assertSame(MoveInfluences.NONE, influences);
         }
 
         @Test
@@ -123,9 +129,13 @@ public class ParticleTest {
             particle.moveParticle(new Particle[] {particle}, 1);
 
             // then
-            Assertions.assertFalse(particle.getLastMoveInfluences().usesPersonalBest());
-            Assertions.assertEquals(Map.of(MoveInfluences.NEIGHBOUR, List.of(particle)),
-                                    particle.getLastMoveInfluences().neighbours());
+            final MoveInfluences influences = particle.getLastMoveInfluences();
+            final boolean usesPersonalBest = influences.usesPersonalBest();
+            final List<Particle> itself = List.of(particle);
+            final Map<String, List<Particle>> expected = Map.of(MoveInfluences.NEIGHBOUR, itself);
+            final Map<String, List<Particle>> recorded = influences.neighbours();
+            Assertions.assertFalse(usesPersonalBest);
+            Assertions.assertEquals(expected, recorded);
         }
 
         @Test
@@ -137,7 +147,8 @@ public class ParticleTest {
             particle.undoMove();
 
             // then
-            Assertions.assertSame(MoveInfluences.NONE, particle.getLastMoveInfluences());
+            final MoveInfluences influences = particle.getLastMoveInfluences();
+            Assertions.assertSame(MoveInfluences.NONE, influences);
         }
 
         @Test
@@ -150,8 +161,10 @@ public class ParticleTest {
             particle.undoMove();
 
             // then
-            Assertions.assertEquals(1.0, particle.getCurrentPosition().eGet(x));
-            Assertions.assertSame(startVelocity, particle.getCurrentState().getVelocity());
+            final Object position = particle.getCurrentPosition().eGet(x);
+            final double[] velocity = particle.getCurrentState().getVelocity();
+            Assertions.assertEquals(1.0, position);
+            Assertions.assertSame(startVelocity, velocity);
         }
 
         @Test
