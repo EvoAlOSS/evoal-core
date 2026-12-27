@@ -12,22 +12,9 @@ import de.evoal.optimisation.api.steps.Selection;
 
 /**
  * Selects the mu best members of the population by their optimisation values, the best
- *   first; members of equal value keep their order.
+ *   first. Members of equal value keep their order.
  */
 final class SelectParents implements Selection {
-    @Override
-    public String description() {
-        return "select the mu best candidates";
-    }
-
-    @Override
-    public void execute(final SearchState state) {
-        final CmaEsRun run = SetUpDistribution.runOf(state);
-        final int parents = run.distribution().parameters().parentNumber();
-
-        state.setCandidates(best(state.getPopulation(), parents));
-    }
-
     /**
      * @return The given number of best candidates, the best first.
      */
@@ -42,5 +29,18 @@ final class SelectParents implements Selection {
                       .limit(count)
                       .map(population::get)
                       .toList();
+    }
+
+    @Override
+    public String description() {
+        return "select the mu best candidates";
+    }
+
+    @Override
+    public void execute(final SearchState state) {
+        final CmaEsRun run = SetUpDistribution.runOf(state);
+        final int parents = run.distribution().parameters().parentNumber();
+
+        state.setCandidates(best(state.getPopulation(), parents));
     }
 }

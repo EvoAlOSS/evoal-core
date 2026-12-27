@@ -116,12 +116,11 @@ public class ModelMeasures extends OptimisationFunctionImpl {
      * @return The objective of the attribute, {@code null} if the attribute is not set.
      */
     private EStructuralFeature objective(final EObject configuration, final String name) {
-        final EStructuralFeature attribute = configuration.eClass().getEStructuralFeature(name);
-        if(attribute == null || !configuration.eIsSet(attribute)) {
+        final EStructuralFeature data = attributes.lookupOptional(configuration, name);
+        if(data == null) {
             return null;
         }
 
-        final EStructuralFeature data = attributes.lookup(configuration, name);
         final String dataName = data.getName();
         final EStructuralFeature objective = optimisationSpace.find(dataName)
                                                               .orElseThrow(() -> notOptimisationData(name, data));

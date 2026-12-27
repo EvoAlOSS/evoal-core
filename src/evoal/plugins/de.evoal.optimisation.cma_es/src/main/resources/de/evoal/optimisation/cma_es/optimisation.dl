@@ -54,13 +54,13 @@ module de.evoal.optimisation.cma_es.optimisation {
     type 'cma-es' extends 'algorithm' {
         /**
          * The initial step size sigma_0. The tutorial suggests 0.3 (b - a) for a search
-         *   interval [a, b]; the archived BBOB runs use 2 on [-5, 5].
+         *   interval [a, b], the archived BBOB runs use 2 on [-5, 5].
          */
         @LowerBoundary { boundary := 0.0; inclusive := false; }
         'initial-step-size' : real;
 
         /**
-         * The population size lambda; default 4 + floor(3 ln n) for n search features,
+         * The population size lambda, default 4 + floor(3 ln n) for n search features,
          *   equation (48) of the tutorial. Restarts change it.
          */
         @LowerBoundary { boundary := 2; }
@@ -68,7 +68,7 @@ module de.evoal.optimisation.cma_es.optimisation {
 
         /**
          * The number mu of parents of the configured population size, at most
-         *   'population-size' / 2; default floor(lambda / 2). Restarts with another population
+         *   'population-size' / 2, default floor(lambda / 2). Restarts with another population
          *   size use floor(lambda / 2).
          */
         @LowerBoundary { boundary := 1; }

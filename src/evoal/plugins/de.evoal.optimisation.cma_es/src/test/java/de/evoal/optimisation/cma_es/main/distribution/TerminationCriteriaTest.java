@@ -9,6 +9,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests {@link TerminationCriteria}, the termination criteria of appendix B.3 of the tutorial.
+ */
 public class TerminationCriteriaTest {
     private static final int DIMENSION = 2;
 
@@ -65,8 +68,12 @@ public class TerminationCriteriaTest {
     class FreshDistribution {
         @Test
         public void noCriterionHolds() {
+            // given
+            final Distribution distribution = distribution(0.5);
+            final RunHistory history = new RunHistory();
+
             // when
-            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution(0.5), new RunHistory(), 0.5);
+            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution, history, 0.5);
 
             // then
             Assertions.assertEquals(Optional.empty(), criterion);
@@ -78,8 +85,12 @@ public class TerminationCriteriaTest {
     class TinyStepSize {
         @Test
         public void noEffectAxisHolds() {
+            // given
+            final Distribution distribution = distribution(1.0e-20);
+            final RunHistory history = new RunHistory();
+
             // when
-            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution(1.0e-20), new RunHistory(), 0.5);
+            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution, history, 0.5);
 
             // then
             Assertions.assertEquals(Optional.of("no-effect-axis"), criterion);
@@ -91,8 +102,12 @@ public class TerminationCriteriaTest {
     class GrowingStepSize {
         @Test
         public void tolXUpHolds() {
+            // given
+            final Distribution distribution = distribution(2.0e4);
+            final RunHistory history = new RunHistory();
+
             // when
-            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution(2.0e4), new RunHistory(), 1.0);
+            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution, history, 1.0);
 
             // then
             Assertions.assertEquals(Optional.of("tol-x-up"), criterion);
@@ -189,8 +204,8 @@ public class TerminationCriteriaTest {
         @Test
         public void noEffectAxisHoldsOnlyInTheIterationOfTheAxisWithTheDiagonalModel() {
             // given
-            final Distribution distribution = distribution(CovarianceModel.diagonal(DIMENSION), COARSE_SECOND_COORDINATE,
-                                                           0.5);
+            final CovarianceModel diagonal = CovarianceModel.diagonal(DIMENSION);
+            final Distribution distribution = distribution(diagonal, COARSE_SECOND_COORDINATE, 0.5);
             final TerminationCriteria criteria = only(true, false, false);
 
             // when

@@ -16,7 +16,7 @@ import de.evoal.core.api.math.EvoalMath;
  *   Evolutionary Computation 11(1), 2003, pp. 1-18, doi 10.1162/106365603321828970
  *   (rank-mu update).
  * <p>
- * The distribution lives in the unbounded space of the genotypes; candidates are points of
+ * The distribution lives in the unbounded space of the genotypes, candidates are points of
  *   this space.
  */
 public final class Distribution {
@@ -77,8 +77,8 @@ public final class Distribution {
                         final double stepSize) {
         final int dimension = parameters.dimension();
         if(covariance.dimension() != dimension || mean.length != dimension) {
-            throw new IllegalArgumentException("The parameters, the covariance matrix and the mean must have the dimension "
-                                               + dimension + ".");
+            throw new IllegalArgumentException("The parameters, the covariance matrix and the mean must have the "
+                                               + "dimension " + dimension + ".");
         }
         if(!(stepSize > 0.0) || !Double.isFinite(stepSize)) {
             throw new IllegalArgumentException("The step size must be positive and finite, but is " + stepSize + ".");
@@ -95,7 +95,7 @@ public final class Distribution {
     }
 
     /**
-     * @return The covariance matrix C; the update changes it.
+     * @return The covariance matrix C, which the update changes.
      */
     public CovarianceModel covariance() {
         return covariance;
@@ -118,7 +118,7 @@ public final class Distribution {
     }
 
     /**
-     * @return Whether the last update updated the evolution path p_c (h_sigma = 1); before
+     * @return Whether the last update updated the evolution path p_c (h_sigma = 1), before
      *   the first update {@code true}.
      */
     public boolean isPathUpdated() {
@@ -190,7 +190,7 @@ public final class Distribution {
      *   adaptation). h_sigma is 1 if ||p_sigma|| / sqrt(1 - (1 - c_sigma)^(2 (g + 1))) is less
      *   than (1.4 + 2 / (n + 1)) E||N(0, I)||, otherwise 0 (tutorial, p. 28).
      *
-     * @param ranked The candidates of the iteration, the best first; at least mu.
+     * @param ranked The candidates of the iteration, the best first, at least mu.
      * @throws IllegalArgumentException if fewer than mu candidates are given.
      */
     public void update(final List<double[]> ranked) {

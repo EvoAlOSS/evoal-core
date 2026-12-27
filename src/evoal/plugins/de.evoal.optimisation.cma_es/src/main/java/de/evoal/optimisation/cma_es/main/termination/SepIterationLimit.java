@@ -1,11 +1,13 @@
 package de.evoal.optimisation.cma_es.main.termination;
 
-import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.exceptions.InitializationException;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+
 import org.eclipse.emf.ecore.EObject;
+
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * The limit a + b n sqrt(n / lambda) (DL type {@code 'sep-iteration-limit'}), the form of the
@@ -14,9 +16,6 @@ import org.eclipse.emf.ecore.EObject;
 @Dependent
 @Named("de.evoal.optimisation.cma_es.optimisation.sep-iteration-limit")
 public class SepIterationLimit implements IterationLimit {
-    @Inject
-    private AttributeHelper helper;
-
     /**
      * The constant a.
      */
@@ -26,6 +25,9 @@ public class SepIterationLimit implements IterationLimit {
      * The factor b.
      */
     private double b;
+
+    @Inject
+    private AttributeHelper helper;
 
     /**
      * Creates a limit that is configured by {@link #init(EObject)}.

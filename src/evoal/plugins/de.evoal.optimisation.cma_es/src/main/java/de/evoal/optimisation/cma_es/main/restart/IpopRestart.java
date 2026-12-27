@@ -8,14 +8,13 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**
- * Restarts with increasing population size, IPOP-CMA-ES (DL type {@code 'ipop-restart'};
+ * Restarts with increasing population size, IPOP-CMA-ES (DL type {@code 'ipop-restart'},
  *   A. Auger, N. Hansen: A restart CMA evolution strategy with increasing population size.
  *   IEEE Congress on Evolutionary Computation 2005, pp. 1769-1776,
  *   doi 10.1109/CEC.2005.1554902): the population size of restart r is
@@ -57,10 +56,8 @@ public class IpopRestart implements RestartStrategy {
     @Override
     public RestartStrategy init(final EObject configuration) throws InitializationException {
         factor = helper.<Double>lookup(configuration, "population-factor");
-        final EStructuralFeature maximum = configuration.eClass().getEStructuralFeature("maximum-restarts");
-        maximumRestarts = maximum != null && configuration.eIsSet(maximum)
-                ? helper.<Integer>lookup(configuration, "maximum-restarts")
-                : Integer.MAX_VALUE;
+        final Integer maximum = helper.lookupOptional(configuration, "maximum-restarts");
+        maximumRestarts = maximum == null ? Integer.MAX_VALUE : maximum;
 
         return this;
     }

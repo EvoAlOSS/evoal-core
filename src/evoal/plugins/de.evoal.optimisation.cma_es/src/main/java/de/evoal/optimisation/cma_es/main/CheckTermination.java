@@ -8,11 +8,12 @@ import de.evoal.optimisation.api.steps.ParameterAdjustment;
 import de.evoal.optimisation.api.steps.SearchState;
 
 import de.evoal.optimisation.cma_es.main.distribution.TerminationCriteria;
+import de.evoal.optimisation.cma_es.main.restart.Regime;
 
 /**
  * Checks the iteration limit of the current CMA-ES run ('maximum-iterations' and the limit of
  *   a small BIPOP restart) and the termination criteria of CMA-ES. If one holds, the restart
- *   strategy starts the next CMA-ES run, or the search ends; it then samples no further
+ *   strategy starts the next CMA-ES run, or the search ends, and it then samples no further
  *   candidates.
  */
 @Slf4j
@@ -46,8 +47,11 @@ final class CheckTermination implements ParameterAdjustment {
             return;
         }
 
-        log.info("CMA-ES run {} ends in iteration {} by '{}' after {} updates.", run.restartNumber(), state.getIteration(),
-                 criterion.get(), run.distribution().updates());
+        final int endedRun = run.restartNumber();
+        final int iteration = state.getIteration();
+        final String name = criterion.get();
+        final int updates = run.distribution().updates();
+        log.info("CMA-ES run {} ends in iteration {} by '{}' after {} updates.", endedRun, iteration, name, updates);
 
         if(!run.restart()) {
             state.stop();
@@ -55,8 +59,12 @@ final class CheckTermination implements ParameterAdjustment {
             return;
         }
 
-        log.info("CMA-ES run {} starts with lambda = {} and sigma = {} ({}).", run.restartNumber(),
-                 run.distribution().parameters().populationSize(), run.distribution().stepSize(), run.setting().regime());
+        final int startedRun = run.restartNumber();
+        final int populationSize = run.distribution().parameters().populationSize();
+        final double stepSize = run.distribution().stepSize();
+        final Regime regime = run.setting().regime();
+        log.info("CMA-ES run {} starts with lambda = {} and sigma = {} ({}).", startedRun, populationSize, stepSize,
+                 regime);
     }
 
     private Optional<String> fulfilledCriterion(final CmaEsRun run) {

@@ -11,16 +11,15 @@ module de.evoal.optimisation.cma_es {
     // logging
     requires org.slf4j;
     requires static lombok;
+
+    // EMF, the runtime models of the configuration and the candidates
     requires org.eclipse.emf.common;
     requires org.eclipse.emf.ecore;
 
-    exports de.evoal.optimisation.cma_es.main;
-    exports de.evoal.optimisation.cma_es.main.distribution;
-    exports de.evoal.optimisation.cma_es.main.restart;
-    exports de.evoal.optimisation.cma_es.main.termination;
+    // the DL file of the module
+    opens de.evoal.optimisation.cma_es;
 
     // Opening packages to CDI
-    opens de.evoal.optimisation.cma_es;
     opens de.evoal.optimisation.cma_es.main to weld.core.impl;
     opens de.evoal.optimisation.cma_es.main.restart to weld.core.impl;
     opens de.evoal.optimisation.cma_es.main.termination to weld.core.impl;

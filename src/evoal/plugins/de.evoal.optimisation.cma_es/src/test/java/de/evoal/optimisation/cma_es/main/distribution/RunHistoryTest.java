@@ -7,6 +7,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests {@link RunHistory}, the values of the iterations of a CMA-ES run in ring buffers.
+ */
 public class RunHistoryTest {
     /**
      * @return The median of the given values, computed on a sorted copy.

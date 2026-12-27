@@ -74,6 +74,8 @@ public class ModelMeasuresTest {
 
     /**
      * Names the data of an attribute of the configuration, as {@code data 'name'} in the OL file.
+     *   The required {@code model} is read by a lookup, the optional {@code size} and
+     *   {@code depth} by an optional lookup.
      */
     private void configure(final String attribute, final Space space, final String data) {
         final EStructuralFeature configured = configurationClass.getEStructuralFeature(attribute);
@@ -81,8 +83,13 @@ public class ModelMeasuresTest {
 
         final EStructuralFeature feature = space.find(data)
                                                 .orElseThrow();
-        Mockito.<Object>when(attributes.lookup(configuration, attribute))
-               .thenReturn(feature);
+        if("model".equals(attribute)) {
+            Mockito.<Object>when(attributes.lookup(configuration, attribute))
+                   .thenReturn(feature);
+        } else {
+            Mockito.<Object>when(attributes.lookupOptional(configuration, attribute))
+                   .thenReturn(feature);
+        }
     }
 
     /**

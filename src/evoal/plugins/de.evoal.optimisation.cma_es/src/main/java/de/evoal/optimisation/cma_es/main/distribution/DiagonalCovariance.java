@@ -71,11 +71,6 @@ public final class DiagonalCovariance implements CovarianceModel {
     }
 
     @Override
-    public boolean isDiagonal() {
-        return true;
-    }
-
-    @Override
     public double largestAxis() {
         final double largest = Arrays.stream(variances).max().orElseThrow();
 

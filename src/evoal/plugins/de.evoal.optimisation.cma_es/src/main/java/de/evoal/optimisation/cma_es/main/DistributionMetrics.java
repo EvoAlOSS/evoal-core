@@ -42,7 +42,7 @@ import de.evoal.optimisation.cma_es.main.distribution.Distribution;
  *     ({@code learned-between-building-block-<n>}), and with 'record-all-correlations'
  *     {@code correlation-<f>-<g>} for every pair of search features.</li>
  * </ul>
- * CMA-ES defines the metrics ({@link #define}); otherwise the bean records nothing.
+ * CMA-ES defines the metrics ({@link #define}), otherwise the bean records nothing.
  */
 @RunScoped
 public class DistributionMetrics implements MetricContributor {
@@ -113,7 +113,7 @@ public class DistributionMetrics implements MetricContributor {
     private List<EStructuralFeature> features = List.of();
 
     /**
-     * The declared correlations and building blocks whose learned correlations are recorded;
+     * The declared correlations and building blocks whose learned correlations are recorded,
      *   empty for the diagonal model.
      */
     private List<LinkageGroup> groups = List.of();
@@ -127,6 +127,26 @@ public class DistributionMetrics implements MetricContributor {
      * The number of the CMA-ES run of the distribution.
      */
     private int restart;
+
+    /**
+     * @return The mean |rho| of the pairs of a feature of the block with a feature outside
+     *   it, NaN if the block contains all features.
+     */
+    private double between(final CovarianceModel covariance, final BuildingBlock block) {
+        final List<Integer> inside = indicesOf(block.features());
+        double sum = 0.0;
+        int pairs = 0;
+        for(final int i : inside) {
+            for(int j = 0; j < features.size(); ++j) {
+                if(!inside.contains(j)) {
+                    sum += Math.abs(covariance.correlation(i, j));
+                    ++pairs;
+                }
+            }
+        }
+
+        return pairs == 0 ? Double.NaN : sum / pairs;
+    }
 
     @Override
     public synchronized void contributeTo(final Iteration iteration) {
@@ -150,10 +170,15 @@ public class DistributionMetrics implements MetricContributor {
 
         for(final LinkageGroup group : groups) {
             switch(group) {
-                case Correlation correlation -> metrics.put(LEARNED + nameOf(group), learned(covariance, signs, correlation));
+                case Correlation correlation -> {
+                    final double learned = learned(covariance, signs, correlation);
+                    metrics.put(LEARNED + nameOf(group), learned);
+                }
                 case BuildingBlock block -> {
-                    putIfDefined(metrics, LEARNED_WITHIN + nameOf(group), within(covariance, block));
-                    putIfDefined(metrics, LEARNED_BETWEEN + nameOf(group), between(covariance, block));
+                    final double within = within(covariance, block);
+                    final double between = between(covariance, block);
+                    metrics.put(LEARNED_WITHIN + nameOf(group), within);
+                    putIfDefined(metrics, LEARNED_BETWEEN + nameOf(group), between);
                 }
             }
         }
@@ -168,32 +193,12 @@ public class DistributionMetrics implements MetricContributor {
     }
 
     /**
-     * @return The mean |rho| of the pairs of a feature of the block with a feature outside
-     *   it; NaN if the block contains all features.
-     */
-    private double between(final CovarianceModel covariance, final BuildingBlock block) {
-        final List<Integer> inside = indicesOf(block.features());
-        double sum = 0.0;
-        int pairs = 0;
-        for(final int i : inside) {
-            for(int j = 0; j < features.size(); ++j) {
-                if(!inside.contains(j)) {
-                    sum += Math.abs(covariance.correlation(i, j));
-                    ++pairs;
-                }
-            }
-        }
-
-        return pairs == 0 ? Double.NaN : sum / pairs;
-    }
-
-    /**
      * Defines the metrics of a CMA-ES run and records them from now on.
      *
      * @param recorder The recorder of the run, in its definition phase.
      * @param searchFeatures The search features, in the order of the distribution.
      * @param linkageGroups The declared correlations and building blocks whose learned
-     *   correlations are recorded; empty for the diagonal model.
+     *   correlations are recorded, empty for the diagonal model.
      * @param recordAllPairs Whether the correlations of all pairs are recorded.
      * @param searchBounds The bounds of the search features.
      */
@@ -314,7 +319,7 @@ public class DistributionMetrics implements MetricContributor {
     }
 
     /**
-     * @return The mean |rho| of the pairs within the block; NaN for a block of one feature.
+     * @return The mean |rho| of the pairs within the block, which has at least two features.
      */
     private double within(final CovarianceModel covariance, final BuildingBlock block) {
         final List<Integer> inside = indicesOf(block.features());
@@ -327,6 +332,6 @@ public class DistributionMetrics implements MetricContributor {
             }
         }
 
-        return pairs == 0 ? Double.NaN : sum / pairs;
+        return sum / pairs;
     }
 }

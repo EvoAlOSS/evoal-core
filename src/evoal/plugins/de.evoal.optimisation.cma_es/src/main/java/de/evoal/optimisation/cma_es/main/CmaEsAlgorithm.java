@@ -126,6 +126,11 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
      */
     private double initialStepSize;
 
+    /**
+     * The iteration limit of every CMA-ES run ('maximum-iterations'), {@code null} for none.
+     */
+    private IterationLimit iterationLimit;
+
     @Inject
     private DistributionMetrics metrics;
 
@@ -169,11 +174,6 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
      * The termination criteria of CMA-ES.
      */
     private TerminationCriteria termination;
-
-    /**
-     * The iteration limit of every CMA-ES run ('maximum-iterations'), {@code null} for none.
-     */
-    private IterationLimit iterationLimit;
 
     /**
      * @param features The search features.
@@ -228,12 +228,13 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
 
         streamName = RandomService.streamName(STREAM, configuration);
         initialStepSize = helper.<Double>lookup(configuration, "initial-step-size");
-        final Integer configuredPopulationSize = optional(configuration, "population-size");
+        final Integer configuredPopulationSize = helper.lookupOptional(configuration, "population-size");
         populationSize = configuredPopulationSize == null ? StrategyParameters.defaultPopulationSize(features.size())
                                                           : configuredPopulationSize;
-        parentNumber = optional(configuration, "parent-number");
+        parentNumber = helper.lookupOptional(configuration, "parent-number");
         diagonal = isDiagonal(helper.lookup(configuration, "covariance-model"));
-        configuredParameters = readStrategyParameters(optional(configuration, "strategy-parameters"));
+        final EObject strategyParameters = helper.lookupOptional(configuration, "strategy-parameters");
+        configuredParameters = readStrategyParameters(strategyParameters);
         termination = readTermination(helper.lookup(configuration, "termination"));
         final EObject restartConfiguration = helper.lookup(configuration, "restart-strategy");
         restartStrategy = BeanFactory.createComponent(RestartStrategy.class, restartConfiguration);
@@ -247,6 +248,16 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         }
 
         defineRecords(configuration, features);
+    }
+
+    /**
+     * @return max(1, floor(1 / (10 n (c_1 + c_mu)))), appendix B.2 of the tutorial.
+     */
+    private static int decompositionGap(final StrategyParameters parameters) {
+        final double rates = parameters.c1() + parameters.cMu();
+        final double gap = 1.0 / (10.0 * parameters.dimension() * rates);
+
+        return Math.max(1, (int) Math.floor(gap));
     }
 
     /**
@@ -283,16 +294,6 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         return new Distribution(parameters, covariance, initialMean, initialStepSize * setting.stepSizeFactor());
     }
 
-    /**
-     * @return max(1, floor(1 / (10 n (c_1 + c_mu)))), appendix B.2 of the tutorial.
-     */
-    private static int decompositionGap(final StrategyParameters parameters) {
-        final double rates = parameters.c1() + parameters.cMu();
-        final double gap = 1.0 / (10.0 * parameters.dimension() * rates);
-
-        return Math.max(1, (int) Math.floor(gap));
-    }
-
     private static boolean isDiagonal(final EObject covarianceModel) throws InitializationException {
         final String name = NAMES.get(covarianceModel);
         if(DIAGONAL.equals(name)) {
@@ -305,13 +306,30 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         throw new InitializationException("Unknown covariance model '" + name + "'.");
     }
 
-    private <T> T optional(final EObject configuration, final String name) {
-        final EStructuralFeature feature = configuration.eClass().getEStructuralFeature(name);
-        if(feature == null || !configuration.eIsSet(feature)) {
-            return null;
+    /**
+     * @param runPopulationSize The population size lambda of a CMA-ES run.
+     * @return The largest number of iterations of the run by 'maximum-iterations', or
+     *   {@link Long#MAX_VALUE} without a limit.
+     */
+    private long iterationLimitFor(final int runPopulationSize) {
+        if(iterationLimit == null) {
+            return Long.MAX_VALUE;
         }
 
-        return helper.lookup(configuration, name);
+        return iterationLimit.iterations(searchSpace.size(), runPopulationSize);
+    }
+
+    private CmaEsRun newRun() {
+        final Iterator<TypedEObject> means = provider.create().iterator();
+
+        return new CmaEsRun(this::distributionFor,
+                            bounds,
+                            searchSpace,
+                            means,
+                            restartStrategy.schedule(populationSize),
+                            this::iterationLimitFor,
+                            randomService.random(streamName + "/sampling"),
+                            randomService.random(streamName + "/restart"));
     }
 
     /**
@@ -369,29 +387,18 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
             return ConfiguredStrategyParameters.DEFAULTS;
         }
 
-        return new ConfiguredStrategyParameters(optional(configuration, "c-sigma"),
-                                                optional(configuration, "d-sigma"),
-                                                optional(configuration, "c-c"),
-                                                optional(configuration, "c-1"),
-                                                optional(configuration, "c-mu"),
-                                                optional(configuration, "c-m"));
-    }
+        final Double cSigma = helper.lookupOptional(configuration, "c-sigma");
+        final Double dSigma = helper.lookupOptional(configuration, "d-sigma");
+        final Double cC = helper.lookupOptional(configuration, "c-c");
+        final Double c1 = helper.lookupOptional(configuration, "c-1");
+        final Double cMu = helper.lookupOptional(configuration, "c-mu");
+        final Double cM = helper.lookupOptional(configuration, "c-m");
 
-    /**
-     * @param runPopulationSize The population size lambda of a CMA-ES run.
-     * @return The largest number of iterations of the run by 'maximum-iterations', or
-     *   {@link Long#MAX_VALUE} without a limit.
-     */
-    private long iterationLimitFor(final int runPopulationSize) {
-        if(iterationLimit == null) {
-            return Long.MAX_VALUE;
-        }
-
-        return iterationLimit.iterations(searchSpace.size(), runPopulationSize);
+        return new ConfiguredStrategyParameters(cSigma, dSigma, cC, c1, cMu, cM);
     }
 
     private TerminationCriteria readTermination(final EObject configuration) {
-        final EObject limit = optional(configuration, "maximum-iterations");
+        final EObject limit = helper.lookupOptional(configuration, "maximum-iterations");
         iterationLimit = limit == null ? null : BeanFactory.createComponent(IterationLimit.class, limit);
 
         return new TerminationCriteria(helper.<Double>lookup(configuration, "tol-fun"),
@@ -436,21 +443,8 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
         return new CmaEsTemplate(initialisation, iteration);
     }
 
-    private CmaEsRun newRun() {
-        final Iterator<TypedEObject> means = provider.create().iterator();
-
-        return new CmaEsRun(this::distributionFor,
-                            bounds,
-                            searchSpace,
-                            means,
-                            restartStrategy.schedule(populationSize),
-                            this::iterationLimitFor,
-                            randomService.random(streamName + "/sampling"),
-                            randomService.random(streamName + "/restart"));
-    }
-
     /**
-     * The template of CMA-ES; it shows the distribution of every population to the metrics.
+     * The template of CMA-ES. It shows the distribution of every population to the metrics.
      */
     private final class CmaEsTemplate extends Template {
         private CmaEsTemplate(final List<Step> initialisation, final List<Step> iteration) {

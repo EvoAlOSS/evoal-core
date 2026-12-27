@@ -183,7 +183,7 @@ public final class BoundTransform {
     }
 
     /**
-     * Follows the shift and the mirrors of {@link #transform(double, int)}; the quadratic
+     * Follows the shift and the mirrors of {@link #transform(double, int)}. The quadratic
      *   parts have a non-negative derivative.
      */
     private double orientation(final double value, final int i) {

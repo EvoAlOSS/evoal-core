@@ -8,14 +8,13 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.exceptions.InitializationException;
 
 /**
- * Restarts in two regimes, BIPOP-CMA-ES (DL type {@code 'bipop-restart'}; N. Hansen:
+ * Restarts in two regimes, BIPOP-CMA-ES (DL type {@code 'bipop-restart'}, N. Hansen:
  *   Benchmarking a BI-population CMA-ES on the BBOB-2009 function testbed. GECCO 2009
  *   companion, pp. 2389-2396, doi 10.1145/1570256.1570333). The schedule is that of
  *   {@code cma.fmin(..., bipop=True)} of pycma 4.6.0, with the integer default population size
@@ -73,10 +72,8 @@ public class BipopRestart implements RestartStrategy {
     @Override
     public RestartStrategy init(final EObject configuration) throws InitializationException {
         factor = helper.<Double>lookup(configuration, "population-factor");
-        final EStructuralFeature maximum = configuration.eClass().getEStructuralFeature("maximum-restarts");
-        maximumRestarts = maximum != null && configuration.eIsSet(maximum)
-                ? helper.<Integer>lookup(configuration, "maximum-restarts")
-                : Integer.MAX_VALUE;
+        final Integer maximum = helper.lookupOptional(configuration, "maximum-restarts");
+        maximumRestarts = maximum == null ? Integer.MAX_VALUE : maximum;
 
         return this;
     }

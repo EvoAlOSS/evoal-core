@@ -74,8 +74,12 @@ public class CmaEsAlgorithmTest {
 
         @Test
         public void theFirstPopulationSizeIsTheDefault() {
+            // when
+            final int defaultSize = StrategyParameters.defaultPopulationSize(DIMENSION);
+
             // then
-            Assertions.assertEquals(StrategyParameters.defaultPopulationSize(DIMENSION), IPOP_SIZES.getFirst());
+            final int first = IPOP_SIZES.getFirst();
+            Assertions.assertEquals(defaultSize, first);
         }
     }
 

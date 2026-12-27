@@ -5,7 +5,7 @@ package de.evoal.optimisation.cma_es.main.distribution;
  *   decomposition that sampling and the step size control use: C^(1/2) = B D B^T and
  *   C^(-1/2) = B D^-1 B^T (N. Hansen: The CMA evolution strategy: a tutorial,
  *   arXiv:1604.00772v2, 2023, section 0.1 and appendix A). The decomposition may lag behind
- *   C ({@link FullCovariance}); the variances and correlations always describe C.
+ *   C ({@link FullCovariance}). The variances and correlations always describe C.
  */
 public sealed interface CovarianceModel permits DiagonalCovariance, FullCovariance {
     /**
@@ -35,7 +35,7 @@ public sealed interface CovarianceModel permits DiagonalCovariance, FullCovarian
     /**
      * @param i The index of a variable.
      * @param j The index of another variable.
-     * @return The correlation C_ij / sqrt(C_ii C_jj) the matrix implies; 1 for i = j.
+     * @return The correlation C_ij / sqrt(C_ii C_jj) the matrix implies, 1 for i = j.
      */
     double correlation(int i, int j);
 
@@ -54,11 +54,6 @@ public sealed interface CovarianceModel permits DiagonalCovariance, FullCovarian
      * @return C^(-1/2) v from the current decomposition.
      */
     double[] inverseTransform(double[] vector);
-
-    /**
-     * @return Whether C is restricted to its diagonal.
-     */
-    boolean isDiagonal();
 
     /**
      * @return The square root of the largest eigenvalue of C, max(diag(D)), from the current

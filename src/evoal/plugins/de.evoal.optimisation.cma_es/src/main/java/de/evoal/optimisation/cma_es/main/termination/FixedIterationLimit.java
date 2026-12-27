@@ -1,11 +1,13 @@
 package de.evoal.optimisation.cma_es.main.termination;
 
-import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.models.core.exceptions.InitializationException;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+
 import org.eclipse.emf.ecore.EObject;
+
+import de.evoal.core.api.utils.AttributeHelper;
+import de.evoal.models.core.exceptions.InitializationException;
 
 /**
  * The same number of iterations for every run (DL type {@code 'fixed-iteration-limit'}).

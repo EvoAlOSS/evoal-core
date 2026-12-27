@@ -2,9 +2,9 @@
 
 This plugin provides the optimiser `'cma-es'` (DL module
 `de.evoal.optimisation.cma_es.optimisation`). It is a (mu/mu_w, lambda)-CMA-ES with:
-- cumulative step-size adaptation;
-- rank-one and rank-mu update with positive recombination weights;
-- a full or a diagonal covariance matrix (sep-CMA-ES);
+- cumulative step-size adaptation,
+- rank-one and rank-mu update with positive recombination weights,
+- a full or a diagonal covariance matrix (sep-CMA-ES),
 - IPOP or BIPOP restarts.
 
 The equations and default parameters are those of figure 6 and table 1 of the tutorial
@@ -158,8 +158,8 @@ keeps doing small restarts after the last large one. pycma and EvoAl do neither.
 
 The distribution lives in an unbounded genotype space. A sample is mapped into the bounds of
 the DDL by pycma's default boundary handling `BoundTransform`. The mapping is:
-- the identity, except in a margin of max(1, |bound|) / 20 at each bound;
-- quadratic within the margins;
+- the identity, except in a margin of max(1, |bound|) / 20 at each bound,
+- quadratic within the margins,
 - periodic with mirrors outside.
 
 So no evaluation is wasted, and on BBOB ([-5, 5]) the mapping is the identity around the
@@ -181,13 +181,13 @@ correlations of coordinates that are mirrored at the mean (`BoundTransform.orien
 
 ### Candidate checks
 
-Checks of new candidates may `warn` or `resample`; resampling draws a new sample from the
+Checks of new candidates may `warn` or `resample`. Resampling draws a new sample from the
 same distribution. `replace` and `repair` are rejected (`TemplateAlgorithm.reactions()`):
 a candidate that is not a sample of the distribution would bias the update.
 
 ## Memory model
 
-The sampled candidates have no predecessors; they come from the distribution of their
+The sampled candidates have no predecessors, they come from the distribution of their
 iteration. With a restart strategy, every candidate has the property `restart`, the number
 of its CMA-ES run. A candidate that the bounds changed has its point of the distribution as
 the property `genotype`.
@@ -230,11 +230,11 @@ coefficients.
    sphere, the rotated ellipsoid (full model) and the ellipsoid (diagonal model) for
    n = 2, 5, 10, 40 iterations each. It writes the samples and the state after every
    update into `pycma-updates.txt`. `DistributionReferenceTest` feeds these samples into
-   `Distribution.update`; m, sigma, p_sigma, p_c, h_sigma and C agree to about 1e-12
+   `Distribution.update`. m, sigma, p_sigma, p_c, h_sigma and C agree to about 1e-12
    (tolerance 1e-10). The script makes pycma the algorithm of the tutorial: no active
    update, no mirrors, a decomposition after every update. It also records two differences
    of pycma, so that the test can deal with them:
-   - pycma starts with C = diag(exp(1e-4 i / n)) instead of I; the file holds that matrix.
+   - pycma starts with C = diag(exp(1e-4 i / n)) instead of I. The file holds that matrix.
    - pycma's squared h_sigma test and its limit on the step-size change may decide
      differently from the tutorial. A case is recorded with the first seed for which they
      never do.
@@ -251,14 +251,15 @@ coefficients.
    ```
 
 2. **Unit tests:** eigendecomposition, default parameters (pycma's example values for n = 20),
-   termination criteria, iteration limits, restart schedules.
+   termination criteria, iteration limits, restart schedules, the bounds, the metrics and the
+   linkage writer, the selection of the parents and the lazy decomposition.
 3. **Regressions** (`src/test/regressions`):
-   - `cma-es-rosenbrock-linkage`: memory model and `'learned-linkage'`;
-   - `cma-es-bipop-restarts`: both regimes, budget cut-off;
-   - `cma-es-diagonal-ipop-resample`: diagonal model, IPOP, resampling constraint check;
-   - `cma-es-maximum-iterations`: IPOP with `'quadratic-iteration-limit'`; the four CMA-ES runs
-     end after 21, 18, 16 and 14 iterations;
-   - `cma-es-sep-iteration-limit`: diagonal model, IPOP with `'sep-iteration-limit'`; the four
+   - `cma-es-rosenbrock-linkage`: memory model and `'learned-linkage'`,
+   - `cma-es-bipop-restarts`: both regimes, budget cut-off,
+   - `cma-es-diagonal-ipop-resample`: diagonal model, IPOP, resampling constraint check,
+   - `cma-es-maximum-iterations`: IPOP with `'quadratic-iteration-limit'`, the four CMA-ES runs
+     end after 21, 18, 16 and 14 iterations,
+   - `cma-es-sep-iteration-limit`: diagonal model, IPOP with `'sep-iteration-limit'`, the four
      CMA-ES runs end after 16, 14, 13 and 12 iterations.
 4. **COCO (statistical):** the comparison of the runtime distributions on BBOB with the archived
    CMA-ES entries is part of the COCO plugin of `evoal-benchmark-suites`.

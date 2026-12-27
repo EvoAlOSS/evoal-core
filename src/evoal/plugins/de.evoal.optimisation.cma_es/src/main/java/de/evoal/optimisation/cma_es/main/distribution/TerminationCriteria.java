@@ -62,7 +62,9 @@ public record TerminationCriteria(double tolFun,
      * @return The name of the first criterion that the run meets, in the order of the list
      *   above, or empty.
      */
-    public Optional<String> check(final Distribution distribution, final RunHistory history, final double initialStepSize) {
+    public Optional<String> check(final Distribution distribution,
+                                  final RunHistory history,
+                                  final double initialStepSize) {
         final int dimension = distribution.parameters().dimension();
         final int populationSize = distribution.parameters().populationSize();
         final int historyLength = 10 + (int) Math.ceil(30.0 * dimension / populationSize);

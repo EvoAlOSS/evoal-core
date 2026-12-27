@@ -75,7 +75,7 @@ public final class SymmetricEigensystem {
     }
 
     /**
-     * Diagonalises the tridiagonal matrix by implicit symmetric QR steps; afterwards, its
+     * Diagonalises the tridiagonal matrix by implicit symmetric QR steps. Afterwards, its
      *   diagonal holds the eigenvalues and the columns of the transformation the eigenvectors.
      *
      * @throws IllegalStateException if the iteration does not converge.
@@ -131,7 +131,7 @@ public final class SymmetricEigensystem {
 
     /**
      * @return The eigenvectors as columns ({@code [row][column]}), in the order of the
-     *   eigenvalues; they are orthonormal.
+     *   eigenvalues. They are orthonormal.
      */
     public double[][] eigenvectors() {
         return Arrays.stream(eigenvectors)
@@ -155,8 +155,17 @@ public final class SymmetricEigensystem {
         return larger * Math.sqrt(1.0 + ratio * ratio);
     }
 
+    private static double[][] identity(final int dimension) {
+        final double[][] identity = new double[dimension][dimension];
+        for(int i = 0; i < dimension; ++i) {
+            identity[i][i] = 1.0;
+        }
+
+        return identity;
+    }
+
     /**
-     * @param matrix A symmetric matrix; only its lower triangle is read. It is not changed.
+     * @param matrix A symmetric matrix. Only its lower triangle is read. It is not changed.
      * @return The eigendecomposition of the matrix.
      * @throws IllegalArgumentException if the matrix is not square or has a non-finite element.
      * @throws IllegalStateException if the iteration does not converge.
@@ -189,15 +198,6 @@ public final class SymmetricEigensystem {
         return sorted(symmetric, transformation);
     }
 
-    private static double[][] identity(final int dimension) {
-        final double[][] identity = new double[dimension][dimension];
-        for(int i = 0; i < dimension; ++i) {
-            identity[i][i] = 1.0;
-        }
-
-        return identity;
-    }
-
     /**
      * One implicit symmetric QR step with Wilkinson shift on the unreduced block
      *   {@code [lower, upper]} of the tridiagonal matrix (Golub, Van Loan, algorithm 8.3.2).
@@ -217,7 +217,7 @@ public final class SymmetricEigensystem {
             final double[] rotation = rotation(x, z);
             applyRotation(tridiagonal, transformation, k, lower, upper, rotation[0], rotation[1]);
             if(k > lower) {
-                // the rotation annihilates the bulge of the previous one; without rounding it is 0
+                // the rotation annihilates the bulge of the previous one, without rounding it is 0
                 tridiagonal[k + 1][k - 1] = 0.0;
                 tridiagonal[k - 1][k + 1] = 0.0;
             }
@@ -252,7 +252,7 @@ public final class SymmetricEigensystem {
     }
 
     /**
-     * @return The eigensystem with the eigenvalues in ascending order; equal eigenvalues keep
+     * @return The eigensystem with the eigenvalues in ascending order, equal eigenvalues keep
      *   their order.
      */
     private static SymmetricEigensystem sorted(final double[][] diagonal, final double[][] transformation) {
@@ -313,7 +313,7 @@ public final class SymmetricEigensystem {
      *   ||x|| e_1 (Golub, Van Loan, algorithm 5.1.1).
      *
      * @param vector The vector v.
-     * @param beta The factor beta; 0 if x already is a multiple of e_1.
+     * @param beta The factor beta, 0 if x already is a multiple of e_1.
      * @param norm The norm of x, the first element of P x.
      */
     private record Householder(double[] vector, double beta, double norm) {

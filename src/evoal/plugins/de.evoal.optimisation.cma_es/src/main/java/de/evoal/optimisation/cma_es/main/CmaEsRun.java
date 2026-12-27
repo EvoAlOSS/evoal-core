@@ -51,13 +51,7 @@ final class CmaEsRun {
     private final DistributionFactory factory;
 
     /**
-     * The iteration limit of a CMA-ES run by its population size ('maximum-iterations' of
-     *   'cma-es-termination'), {@link Long#MAX_VALUE} for no limit.
-     */
-    private final IntToLongFunction iterationLimit;
-
-    /**
-     * The genotypes of the candidates sampled last, by their input; the survivors of a
+     * The genotypes of the candidates sampled last, by their input. The survivors of a
      *   candidate share its input.
      */
     private Map<TypedEObject, double[]> genotypes = new IdentityHashMap<>();
@@ -71,6 +65,12 @@ final class CmaEsRun {
      * The initial step size of the current CMA-ES run.
      */
     private double initialStepSize;
+
+    /**
+     * The iteration limit of a CMA-ES run by its population size ('maximum-iterations' of
+     *   'cma-es-termination'), {@link Long#MAX_VALUE} for no limit.
+     */
+    private final IntToLongFunction iterationLimit;
 
     /**
      * The candidates of the 'initialisation' that become the initial means.
@@ -98,7 +98,7 @@ final class CmaEsRun {
     private final RestartSchedule schedule;
 
     /**
-     * The search space; its features are the variables of the distribution, in their order.
+     * The search space. Its features are the variables of the distribution, in their order.
      */
     private final Space searchSpace;
 
@@ -156,26 +156,30 @@ final class CmaEsRun {
     }
 
     /**
-     * @param input A candidate sampled last.
-     * @return Its genotype if the bounds changed it, otherwise empty.
-     */
-    Optional<List<Double>> transformedGenotypeOf(final TypedEObject input) {
-        final double[] genotype = genotypes.get(input);
-        final double[] phenotype = valuesOf(input);
-        if(genotype == null || Arrays.equals(genotype, phenotype)) {
-            return Optional.empty();
-        }
-
-        return Optional.of(Arrays.stream(genotype)
-                                 .boxed()
-                                 .toList());
-    }
-
-    /**
      * @return The function values of the current CMA-ES run.
      */
     RunHistory history() {
         return history;
+    }
+
+    /**
+     * @param candidate The candidate of the 'initialisation' for the mean of the current CMA-ES
+     *   run.
+     * @return Its genotype. A value outside its bounds, e.g. of 'specify-candidates', is mapped
+     *   into them by the bound transformation first, with one warning per CMA-ES run that names
+     *   the features.
+     */
+    private double[] initialMeanOf(final TypedEObject candidate) {
+        final double[] values = valuesOf(candidate);
+        final List<String> outside = bounds.namesOutside(values);
+        if(!outside.isEmpty()) {
+            log.warn("The initial mean of CMA-ES run {} lies outside the bounds of {}: the bound transformation maps "
+                     + "it into them.", restart, outside);
+        }
+
+        final double[] within = bounds.intoBounds(values);
+
+        return bounds.inverse(within);
     }
 
     /**
@@ -236,14 +240,6 @@ final class CmaEsRun {
         return setting;
     }
 
-    /**
-     * Forgets the genotypes of the candidates sampled before; called before a new population
-     *   is sampled.
-     */
-    void startSampling() {
-        genotypes = new IdentityHashMap<>();
-    }
-
     private void start(final RunSetting runSetting) {
         if(!means.hasNext()) {
             throw new IllegalStateException("The 'initialisation' has no further candidate for the mean of CMA-ES run "
@@ -261,23 +257,11 @@ final class CmaEsRun {
     }
 
     /**
-     * @param candidate The candidate of the 'initialisation' for the mean of the current CMA-ES
-     *   run.
-     * @return Its genotype. A value outside its bounds, e.g. of 'specify-candidates', is mapped
-     *   into them by the bound transformation first, with one warning per CMA-ES run that names
-     *   the features.
+     * Forgets the genotypes of the candidates sampled before, called before a new population
+     *   is sampled.
      */
-    private double[] initialMeanOf(final TypedEObject candidate) {
-        final double[] values = valuesOf(candidate);
-        final List<String> outside = bounds.namesOutside(values);
-        if(!outside.isEmpty()) {
-            log.warn("The initial mean of CMA-ES run {} lies outside the bounds of {}: the bound transformation maps "
-                     + "it into them.", restart, outside);
-        }
-
-        final double[] within = bounds.intoBounds(values);
-
-        return bounds.inverse(within);
+    void startSampling() {
+        genotypes = new IdentityHashMap<>();
     }
 
     /**
@@ -292,6 +276,22 @@ final class CmaEsRun {
         }
 
         return input;
+    }
+
+    /**
+     * @param input A candidate sampled last.
+     * @return Its genotype if the bounds changed it, otherwise empty.
+     */
+    Optional<List<Double>> transformedGenotypeOf(final TypedEObject input) {
+        final double[] genotype = genotypes.get(input);
+        final double[] phenotype = valuesOf(input);
+        if(genotype == null || Arrays.equals(genotype, phenotype)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(Arrays.stream(genotype)
+                                 .boxed()
+                                 .toList());
     }
 
     private double[] valuesOf(final TypedEObject input) {

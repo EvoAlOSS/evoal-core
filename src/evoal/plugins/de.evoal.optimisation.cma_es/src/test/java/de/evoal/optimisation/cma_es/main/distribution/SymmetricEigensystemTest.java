@@ -6,9 +6,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/**
+ * Tests {@link SymmetricEigensystem}, the eigendecomposition of a symmetric matrix.
+ */
 public class SymmetricEigensystemTest {
     private static final double TOLERANCE = 1.0e-12;
 
@@ -37,8 +41,10 @@ public class SymmetricEigensystemTest {
                         product += vectors[k][i] * vectors[k][j];
                     }
 
-                    Assertions.assertEquals(matrix[i][j], reconstructed, TOLERANCE * scale, "A at " + i + ", " + j);
-                    Assertions.assertEquals(i == j ? 1.0 : 0.0, product, TOLERANCE * dimension, "Q^T Q at " + i + ", " + j);
+                    final double identity = i == j ? 1.0 : 0.0;
+                    final String at = i + ", " + j;
+                    Assertions.assertEquals(matrix[i][j], reconstructed, TOLERANCE * scale, "A at " + at);
+                    Assertions.assertEquals(identity, product, TOLERANCE * dimension, "Q^T Q at " + at);
                 }
             }
 
@@ -67,20 +73,28 @@ public class SymmetricEigensystemTest {
     class KnownSpectra {
         @Test
         public void identityHasEigenvaluesOne() {
+            // given
+            final double[][] identity = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+
             // when
-            final SymmetricEigensystem eigensystem = SymmetricEigensystem.of(new double[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
+            final SymmetricEigensystem eigensystem = SymmetricEigensystem.of(identity);
 
             // then
-            Assertions.assertArrayEquals(new double[] {1, 1, 1}, eigensystem.eigenvalues());
+            final double[] expected = {1, 1, 1};
+            Assertions.assertArrayEquals(expected, eigensystem.eigenvalues());
         }
 
         @Test
         public void twoByTwoMatrixHasItsEigenvalues() {
+            // given
+            final double[][] matrix = {{2, 1}, {1, 2}};
+
             // when
-            final SymmetricEigensystem eigensystem = SymmetricEigensystem.of(new double[][] {{2, 1}, {1, 2}});
+            final SymmetricEigensystem eigensystem = SymmetricEigensystem.of(matrix);
 
             // then
-            Assertions.assertArrayEquals(new double[] {1, 3}, eigensystem.eigenvalues(), TOLERANCE);
+            final double[] expected = {1, 3};
+            Assertions.assertArrayEquals(expected, eigensystem.eigenvalues(), TOLERANCE);
         }
 
         @Test
@@ -92,13 +106,20 @@ public class SymmetricEigensystemTest {
             final SymmetricEigensystem eigensystem = SymmetricEigensystem.of(matrix);
 
             // then
-            Assertions.assertArrayEquals(new double[] {1, 1, 4}, eigensystem.eigenvalues(), TOLERANCE);
+            final double[] expected = {1, 1, 4};
+            Assertions.assertArrayEquals(expected, eigensystem.eigenvalues(), TOLERANCE);
         }
 
         @Test
         public void nonFiniteElementsAreRejected() {
-            Assertions.assertThrows(IllegalArgumentException.class,
-                                    () -> SymmetricEigensystem.of(new double[][] {{1, Double.NaN}, {Double.NaN, 1}}));
+            // given
+            final double[][] matrix = {{1, Double.NaN}, {Double.NaN, 1}};
+
+            // when
+            final Executable decomposition = () -> SymmetricEigensystem.of(matrix);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, decomposition);
         }
     }
 

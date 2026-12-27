@@ -9,6 +9,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests the schedules of the restart strategies: the population sizes, step sizes and
+ *   iteration limits of the CMA-ES runs of IPOP and BIPOP.
+ */
 public class RestartScheduleTest {
     @Nested
     @DisplayName("given IPOP with factor 2 and at most 2 restarts")

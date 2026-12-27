@@ -73,7 +73,11 @@ public class ConfigurationBoundsTest {
     class OneComponent {
         @Test
         public void cmaEsAcceptsIt() {
-            Assertions.assertDoesNotThrow(() -> checkComponents("cma-es", 1));
+            // when
+            final Executable check = () -> checkComponents("cma-es", 1);
+
+            // then
+            Assertions.assertDoesNotThrow(check);
         }
     }
 

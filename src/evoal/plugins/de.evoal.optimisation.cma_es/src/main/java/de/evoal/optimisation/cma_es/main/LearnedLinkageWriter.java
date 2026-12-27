@@ -33,7 +33,7 @@ import de.evoal.optimisation.api.statistics.writer.StatisticsWriter;
  *   correlation within the block ({@code within-<b>}) and between the block and the other
  *   features ({@code between-<b>}).
  * <p>
- * The covariance matrix describes the whole search space; a ranged correlation is compared
+ * The covariance matrix describes the whole search space, so a ranged correlation is compared
  *   like an unranged one. A learned value is empty if the iteration has none, e.g., for the
  *   diagonal model or another algorithm. {@code evoal-lang} rejects a problem without
  *   building blocks and correlations before the run.

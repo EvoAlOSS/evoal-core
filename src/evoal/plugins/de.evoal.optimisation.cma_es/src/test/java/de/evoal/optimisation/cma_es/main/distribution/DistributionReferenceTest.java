@@ -23,7 +23,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 public class DistributionReferenceTest {
     /**
-     * The largest relative difference of a vector or matrix; the eigendecompositions and the
+     * The largest relative difference of a vector or matrix. The eigendecompositions and the
      *   functions exp and pow differ in the last bits.
      */
     private static final double TOLERANCE = 1.0e-10;
@@ -37,9 +37,12 @@ public class DistributionReferenceTest {
             // given
             final StrategyParameters parameters = reference.parameters();
             final int dimension = parameters.dimension();
+            final double[][] initial = reference.initialCovariance();
             final CovarianceModel covariance = reference.diagonal() ? CovarianceModel.diagonal(dimension)
-                                                                    : new FullCovariance(reference.initialCovariance(), 1);
-            final Distribution distribution = new Distribution(parameters, covariance, reference.mean(), reference.sigma());
+                                                                    : new FullCovariance(initial, 1);
+            final double[] mean = reference.mean();
+            final double stepSize = reference.sigma();
+            final Distribution distribution = new Distribution(parameters, covariance, mean, stepSize);
 
             for(final ReferenceIteration iteration : reference.iterations()) {
                 // when
@@ -48,8 +51,10 @@ public class DistributionReferenceTest {
 
                 // then
                 final String where = reference.name() + ", iteration " + iteration.number();
+                final double[] expectedSigma = {iteration.sigma()};
+                final double[] sigma = {distribution.stepSize()};
                 assertClose(iteration.mean(), distribution.mean(), "mean in " + where);
-                assertClose(new double[] {iteration.sigma()}, new double[] {distribution.stepSize()}, "sigma in " + where);
+                assertClose(expectedSigma, sigma, "sigma in " + where);
                 assertClose(iteration.stepSizePath(), distribution.stepSizePath(), "p_sigma in " + where);
                 assertClose(iteration.rankOnePath(), distribution.rankOnePath(), "p_c in " + where);
                 Assertions.assertEquals(iteration.pathUpdate(), distribution.isPathUpdated(), "h_sigma in " + where);
@@ -178,9 +183,9 @@ public class DistributionReferenceTest {
             }
 
             private ReferenceCase build() {
-                final StrategyParameters parameters = new StrategyParameters(dimension, lambda, weights, massOfSelection,
-                                                                             rates[0], rates[1], rates[2], rates[3],
-                                                                             rates[4], rates[5]);
+                final StrategyParameters parameters = new StrategyParameters(dimension, lambda, weights,
+                                                                             massOfSelection, rates[0], rates[1],
+                                                                             rates[2], rates[3], rates[4], rates[5]);
 
                 final double[][] initial = initialRows.toArray(double[][]::new);
 

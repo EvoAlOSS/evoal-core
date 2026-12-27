@@ -3,8 +3,8 @@
 ## What it shows
 
 CMA-ES samples its candidates from a normal distribution N(m, sigma^2 C) and adapts:
-- the mean m;
-- the step size sigma;
+- the mean m,
+- the step size sigma,
 - the covariance matrix C, from the best candidates of every iteration.
 
 C learns the dependencies between the variables: where good candidates lie along a diagonal
@@ -60,8 +60,8 @@ All numbers are those of `EVOAL_SEED=42`.
   - `mean-x:0` … `mean-x:4` approach 1.
 - `learned-linkage.csv`:
   - `learned-correlation-1`, the correlation of `x:0` and `x:1` that C implies, ends near 0.95
-    (declared: 0.5);
-  - `within-building-block-1` approaches 0.99;
+    (declared: 0.5),
+  - `within-building-block-1` approaches 0.99,
   - `between-building-block-1` approaches 0.96.
 
   Near the minimum, all variables of the Rosenbrock function are strongly correlated, so the

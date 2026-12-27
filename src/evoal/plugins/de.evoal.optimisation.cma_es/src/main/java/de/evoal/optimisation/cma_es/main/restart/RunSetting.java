@@ -11,18 +11,18 @@ package de.evoal.optimisation.cma_es.main.restart;
  */
 public record RunSetting(int populationSize, double stepSizeFactor, long maximumIterations, Regime regime) {
     /**
-     * @param populationSize The population size lambda of the run.
-     * @return The setting of a run with the initial step size and no iteration limit.
-     */
-    public static RunSetting of(final int populationSize) {
-        return new RunSetting(populationSize, 1.0, Long.MAX_VALUE, Regime.DEFAULT);
-    }
-
-    /**
      * @param iterations A further limit of the iterations of the run.
      * @return The setting whose iteration limit is the smaller of both limits.
      */
     public RunSetting limitedTo(final long iterations) {
         return new RunSetting(populationSize, stepSizeFactor, Math.min(maximumIterations, iterations), regime);
+    }
+
+    /**
+     * @param populationSize The population size lambda of the run.
+     * @return The setting of a run with the initial step size and no iteration limit.
+     */
+    public static RunSetting of(final int populationSize) {
+        return new RunSetting(populationSize, 1.0, Long.MAX_VALUE, Regime.DEFAULT);
     }
 }

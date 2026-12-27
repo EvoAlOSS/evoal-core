@@ -4,9 +4,15 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/**
+ * Tests {@link StrategyParameters}, the defaults of table 1 of the tutorial and the configured
+ *   strategy parameters, and the expected length of a standard normal vector.
+ */
 public class StrategyParametersTest {
     private static final double TOLERANCE = 1.0e-8;
 
@@ -21,17 +27,24 @@ public class StrategyParametersTest {
 
         @Test
         public void weightsAndSelectionMassAreThoseOfTheTutorial() {
-            Assertions.assertArrayEquals(new double[] {0.4024029428, 0.2533890840, 0.1662215645, 0.1043752252,
-                                                       0.05640347757, 0.01720770576},
-                                         parameters.weights(), TOLERANCE);
-            Assertions.assertEquals(3.7, parameters.effectiveSelectionMass(), 0.05);
+            // when
+            final double[] weights = parameters.weights();
+            final double massOfSelection = parameters.effectiveSelectionMass();
+
+            // then
+            final double[] expected = {0.4024029428, 0.2533890840, 0.1662215645, 0.1043752252, 0.05640347757,
+                                       0.01720770576};
+            Assertions.assertArrayEquals(expected, weights, TOLERANCE);
+            Assertions.assertEquals(3.7, massOfSelection, 0.05);
         }
 
         @Test
         public void strategyParametersAreThoseOfTheTutorial() {
+            // when
             final double massOfSelection = parameters.effectiveSelectionMass();
-            final double expectedCSigma = (massOfSelection + 2.0) / (20.0 + massOfSelection + 5.0);
 
+            // then
+            final double expectedCSigma = (massOfSelection + 2.0) / (20.0 + massOfSelection + 5.0);
             Assertions.assertEquals(0.171767, parameters.cC(), 1.0e-6);
             Assertions.assertEquals(0.00437235, parameters.c1(), 1.0e-8);
             Assertions.assertEquals(0.00921656, parameters.cMu(), 1.0e-8);
@@ -166,16 +179,23 @@ public class StrategyParametersTest {
     @Nested
     @DisplayName("given the default population size")
     class DefaultPopulationSize {
-        @Test
-        public void populationSizeIsFourPlusThreeLogarithmOfN() {
-            Assertions.assertEquals(6, StrategyParameters.defaultPopulationSize(2));
-            Assertions.assertEquals(10, StrategyParameters.defaultPopulationSize(10));
-            Assertions.assertEquals(24, StrategyParameters.defaultPopulationSize(1000));
+        @ParameterizedTest(name = "n = {0}")
+        @CsvSource({"2, 6", "10, 10", "1000, 24"})
+        public void populationSizeIsFourPlusThreeLogarithmOfN(final int dimension, final int expected) {
+            // when
+            final int populationSize = StrategyParameters.defaultPopulationSize(dimension);
+
+            // then
+            Assertions.assertEquals(expected, populationSize);
         }
 
         @Test
         public void tooManyParentsAreRejected() {
-            Assertions.assertThrows(IllegalArgumentException.class, () -> StrategyParameters.defaults(10, 10, 6));
+            // when
+            final Executable defaults = () -> StrategyParameters.defaults(10, 10, 6);
+
+            // then
+            Assertions.assertThrows(IllegalArgumentException.class, defaults);
         }
     }
 
@@ -184,10 +204,16 @@ public class StrategyParametersTest {
     class ExpectedLength {
         @Test
         public void expectedLengthIsExact() {
-            // values of cma.utilities.math.Mh.chiN in pycma 4.6.0
-            Assertions.assertEquals(1.595769121605731, Distribution.expectedLength(3), 1.0e-15);
-            Assertions.assertEquals(9.97503163955105, Distribution.expectedLength(100), 1.0e-13);
-            Assertions.assertEquals(Math.sqrt(Math.PI / 2.0), Distribution.expectedLength(2), 1.0e-15);
+            // when
+            final double ofTwo = Distribution.expectedLength(2);
+            final double ofThree = Distribution.expectedLength(3);
+            final double ofHundred = Distribution.expectedLength(100);
+
+            // then, with the values of cma.utilities.math.Mh.chiN in pycma 4.6.0
+            final double expectedOfTwo = Math.sqrt(Math.PI / 2.0);
+            Assertions.assertEquals(expectedOfTwo, ofTwo, 1.0e-15);
+            Assertions.assertEquals(1.595769121605731, ofThree, 1.0e-15);
+            Assertions.assertEquals(9.97503163955105, ofHundred, 1.0e-13);
         }
     }
 }

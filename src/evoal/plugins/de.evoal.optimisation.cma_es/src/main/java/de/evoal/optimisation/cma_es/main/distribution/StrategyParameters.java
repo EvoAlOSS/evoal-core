@@ -15,7 +15,7 @@ import static de.evoal.core.api.utils.Requirements.requireTrue;
  * @param dimension The number n of search variables.
  * @param populationSize The number lambda of candidates per iteration.
  * @param weights The positive recombination weights w_1 >= ... >= w_mu of the mu best
- *   candidates; they sum to 1.
+ *   candidates, which sum to 1.
  * @param effectiveSelectionMass The variance effective selection mass mu_eff = 1 / sum w_i^2.
  * @param cSigma The decay rate c_sigma of the conjugate evolution path p_sigma for the step-size
  *   control.
@@ -77,10 +77,10 @@ public record StrategyParameters(int dimension,
     /**
      * @param dimension The number n of search variables.
      * @param populationSize The number lambda of candidates per iteration, at least 2.
-     * @param parentNumber The number mu of parents, in [1, lambda]; floor(lambda / 2) by
+     * @param parentNumber The number mu of parents, in [1, lambda], floor(lambda / 2) by
      *   default.
      * @return The default parameters of table 1 with mu positive weights
-     *   w'_i = ln((lambda + 1) / 2) - ln i, normalised to sum 1; the weights of equation (49)
+     *   w'_i = ln((lambda + 1) / 2) - ln i, normalised to sum 1. The weights of equation (49)
      *   are positive for i <= floor(lambda / 2). If mu exceeds lambda / 2, the weights of the
      *   last parents are not positive and the parameters are rejected.
      * @throws IllegalArgumentException if the numbers do not fit.

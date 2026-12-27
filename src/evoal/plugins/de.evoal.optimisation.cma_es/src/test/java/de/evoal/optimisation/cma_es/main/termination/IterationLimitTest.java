@@ -5,6 +5,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+/**
+ * Tests the iteration limits of a CMA-ES run: the fixed, the quadratic and the sep limit.
+ */
 public class IterationLimitTest {
     @Nested
     @DisplayName("given the quadratic limit of the archived BBOB entries (a = 100, b = 50)")

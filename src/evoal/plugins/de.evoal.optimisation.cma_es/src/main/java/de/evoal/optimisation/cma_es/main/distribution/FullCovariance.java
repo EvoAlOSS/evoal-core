@@ -9,7 +9,7 @@ import java.util.Arrays;
  *   candidate.
  * <p>
  * Eigenvalues below the largest one divided by {@link #MAXIMUM_CONDITION} are raised to this
- *   value, so rounding cannot make the decomposition singular; the termination criterion
+ *   value, so rounding cannot make the decomposition singular. The termination criterion
  *   'condition-cov' ends a run long before.
  */
 public final class FullCovariance implements CovarianceModel {
@@ -52,7 +52,8 @@ public final class FullCovariance implements CovarianceModel {
      */
     FullCovariance(final int dimension, final int decompositionGap) {
         if(decompositionGap < 1) {
-            throw new IllegalArgumentException("The decomposition gap must be at least 1, but is " + decompositionGap + ".");
+            throw new IllegalArgumentException("The decomposition gap must be at least 1, but is " + decompositionGap
+                                               + ".");
         }
 
         this.decompositionGap = decompositionGap;
@@ -77,6 +78,23 @@ public final class FullCovariance implements CovarianceModel {
         }
 
         decompose();
+    }
+
+    /**
+     * @return B s, the axes combined with the given coefficients.
+     */
+    private double[] combineAxes(final double[] coefficients) {
+        final int dimension = dimension();
+        final double[] combined = new double[dimension];
+        for(int i = 0; i < dimension; ++i) {
+            double sum = 0.0;
+            for(int k = 0; k < dimension; ++k) {
+                sum += axes[i][k] * coefficients[k];
+            }
+            combined[i] = sum;
+        }
+
+        return combined;
     }
 
     @Override
@@ -150,11 +168,6 @@ public final class FullCovariance implements CovarianceModel {
     }
 
     @Override
-    public boolean isDiagonal() {
-        return false;
-    }
-
-    @Override
     public double largestAxis() {
         return lengths[lengths.length - 1];
     }
@@ -188,23 +201,6 @@ public final class FullCovariance implements CovarianceModel {
         }
 
         return combineAxes(scaled);
-    }
-
-    /**
-     * @return B s, the axes combined with the given coefficients.
-     */
-    private double[] combineAxes(final double[] coefficients) {
-        final int dimension = dimension();
-        final double[] combined = new double[dimension];
-        for(int i = 0; i < dimension; ++i) {
-            double sum = 0.0;
-            for(int k = 0; k < dimension; ++k) {
-                sum += axes[i][k] * coefficients[k];
-            }
-            combined[i] = sum;
-        }
-
-        return combined;
     }
 
     @Override

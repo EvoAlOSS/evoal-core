@@ -43,10 +43,10 @@ public class AttributeHelper {
      * @param <T> The type of the target value.
      */
     public <T> T lookup(final EObject instance, final String path) {
-        return lookup(instance, path, false);
+        return lookup(instance, path, Absence.WARN);
     }
 
-    private <T> T lookup(final EObject instance, final String path, final boolean required) {
+    private <T> T lookup(final EObject instance, final String path, final Absence absence) {
         requirePathIsNotNull(path);
 
         if(path.isEmpty()) {
@@ -55,10 +55,10 @@ public class AttributeHelper {
 
         final List<String> parts = Arrays.asList(path.split("\\."));
 
-        return lookup(instance, parts, required);
+        return lookup(instance, parts, absence);
     }
 
-    private <T> T lookup(final EObject instance, final List<String> path, final boolean required) {
+    private <T> T lookup(final EObject instance, final List<String> path, final Absence absence) {
         log.debug("Looking up '{}':", path);
 
         requirePathIsNotNull(path);
@@ -82,12 +82,29 @@ public class AttributeHelper {
             if("name".equals(part)) {
                 current = currentAsEObject.eClass().getName();
             } else {
-                current = valueOf(currentAsEObject, part, path, required);
+                current = valueOf(currentAsEObject, part, path, absence);
             }
         }
 
         log.debug("Mapping '{}' to '{}'.", path, current);
         return (T) current;
+    }
+
+    /**
+     * Looks up the attribute reachable by following the given path, as {@link #lookup} does, but
+     *   for an optional attribute that a configuration may leave out, e.g. an optional number
+     *   whose absence the component handles itself.
+     *
+     * @param instance The instance to use.
+     * @param path A attribute path, such as "name" or "attribute1.name".
+     * @return The found value, the default value if no value is present, or {@code null} without
+     *   a warning for an optional attribute without value and without default. An optional
+     *   attribute with a default gives its default.
+     *
+     * @param <T> The type of the target value.
+     */
+    public <T> T lookupOptional(final EObject instance, final String path) {
+        return lookup(instance, path, Absence.NULL);
     }
 
     /**
@@ -104,7 +121,7 @@ public class AttributeHelper {
      * @param <T> The type of the target value.
      */
     public <T> T lookupRequired(final EObject instance, final String path) {
-        return lookup(instance, path, true);
+        return lookup(instance, path, Absence.FAIL);
     }
 
     private void requirePathIsNotNull(final Object path) {
@@ -116,16 +133,16 @@ public class AttributeHelper {
     /**
      * @return The value of the attribute {@code part} of the configuration, read as
      *   {@link AttributeEvaluator#readAttribute} does: {@code null} for an optional feature without
-     *   value and without default, with a warning that names the path, the attribute and the type
-     *   of the configuration.
+     *   value and without default, with {@link Absence#WARN} with a warning that names the path,
+     *   the attribute and the type of the configuration.
      * @throws IllegalStateException if the configuration has no such attribute, a required
-     *   attribute has no value, or the value is {@code required} and the optional feature has no
-     *   value.
+     *   attribute has no value, or the absence is {@link Absence#FAIL} and the optional feature
+     *   has no value.
      */
     private Object valueOf(final EObject configuration,
                            final String part,
                            final List<String> path,
-                           final boolean required) {
+                           final Absence absence) {
         final EClass eClass = configuration.eClass();
         final EStructuralFeature definition = eClass.getEStructuralFeature(part);
         if(definition == null) {
@@ -138,11 +155,11 @@ public class AttributeHelper {
         }
 
         final boolean unsetOptional = AttributeEvaluator.isUnsetOptional(configuration, definition);
-        if(unsetOptional && required) {
+        if(unsetOptional && absence == Absence.FAIL) {
             throw new IllegalStateException("No value for attribute '" + part + "' of '" + eClass.getName()
                                             + "'. Please check your configuration.");
         }
-        if(unsetOptional) {
+        if(unsetOptional && absence == Absence.WARN) {
             final String type = DynamicEClassProvider.dlTypeOf(configuration);
             final String joinedPath = String.join(".", path);
             log.warn("No value for the optional attribute '{}' of '{}' (path '{}'), using null.",
@@ -152,5 +169,25 @@ public class AttributeHelper {
         }
 
         return evaluator.readAttribute(configuration, definition);
+    }
+
+    /**
+     * What a lookup does with an optional attribute without value and without default.
+     */
+    private enum Absence {
+        /**
+         * It fails: the value has to be there.
+         */
+        FAIL,
+
+        /**
+         * It gives {@code null} without a warning: the attribute may be left out.
+         */
+        NULL,
+
+        /**
+         * It gives {@code null} with a warning.
+         */
+        WARN
     }
 }
