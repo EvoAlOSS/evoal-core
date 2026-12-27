@@ -43,6 +43,7 @@ import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
 import { registerTypeRestrictionChecks } from './checks/type-restriction-checks.js';
 import { registerStepDataChecks } from './checks/types/learning-task-features.js';
+import { registerSurrogateAdaptionChecks } from './checks/types/surrogate-adaption.js';
 import { registerUseCaseChecks } from './checks/use-case-checks.js';
 import { registerWriteChecks } from './checks/write-checks.js';
 import { EvoalCompletionProvider } from './completion-provider.js';
@@ -216,6 +217,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerProblemChecks(language, evaluator);
         registerSectionChecks(language);
         registerStepDataChecks(language);
+        registerSurrogateAdaptionChecks(language);
         registerTypeCheckers(language);
         registerTypeRestrictionChecks(language);
         registerUseCaseChecks(language);

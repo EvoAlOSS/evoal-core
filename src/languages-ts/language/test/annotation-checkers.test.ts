@@ -1048,6 +1048,10 @@ describe("given the bounds of 'prediction-interval' (de.evoal.surrogate.adaption
     async function searchDiagnostics(confidenceLevel: string): Promise<string[]> {
         workspace.write({
             ...OPERATORS_AND_KERNELS,
+            'de/evoal/surrogate/optimisation.dl':
+                coreDefinitions('plugins/de.evoal.surrogate.api', 'de/evoal/surrogate/optimisation.dl'),
+            'de/evoal/surrogate/adaption/optimisation.dl':
+                coreDefinitions('plugins/de.evoal.surrogate.adaption', 'de/evoal/surrogate/adaption/optimisation.dl'),
             'de/evoal/surrogate/adaption/interval/optimisation.dl':
                 coreDefinitions('plugins/de.evoal.surrogate.adaption',
                                 'de/evoal/surrogate/adaption/interval/optimisation.dl'),
@@ -1067,13 +1071,18 @@ describe("given the bounds of 'prediction-interval' (de.evoal.surrogate.adaption
                 }`,
             'test.ol': `
                 import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.surrogate.optimisation';
                 import "definitions" from 'de.evoal.surrogate.adaption.interval.optimisation';
                 import "definitions" from 'other';
                 import "data" from 'interval';
                 module 'test' {
                     specify problem 'p' {
                         search for data 'x'
-                        map with 'unknown-function' {}
+                        map with surrogate {
+                            'model-file' := "model.pson";
+                            'input-space' := [data 'x'];
+                            'output-space' := [data 'y'];
+                        }
                         and minimise data 'y'
                     }
                     configure 'other-algorithm' for 'p' {

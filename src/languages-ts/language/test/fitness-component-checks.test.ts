@@ -37,8 +37,11 @@ const SEARCH = `
         @RequiresFitnessComponents { minimum := 2; maximum := 3; }
         type 'few-part' extends configuration {}
         type 'sub-part' extends 'pareto-part' {}
+        type 'plugin-step' extends 'fitness-step' {}
         def array instance 'fitness-step' 'steps-of-the-run'();
         const instance comparator 'shared' := 'numeric-comparator' {};
+        const array instance 'fitness-step' 'summed-and-scaled' := [ 'weighted-sum' { weights := []; },
+                                                                     scaling { references := []; } ];
     }`;
 
 /** The data of the problems. */
@@ -251,5 +254,138 @@ describe('given @RequiresFitnessComponents on a DL type', () => {
 
         // then
         expect(diagnostics).toEqual([]);
+    });
+});
+
+describe('given the order of the steps of a fitness pipeline', () => {
+    /** The DL files of the surrogate adaptions, which need the units of the objectives. */
+    const ADAPTIONS = Object.fromEntries(['de/evoal/surrogate/adaption/optimisation.dl',
+                                          'de/evoal/surrogate/adaption/density/optimisation.dl',
+                                          'de/evoal/surrogate/adaption/interval/optimisation.dl']
+        .map(path => [path, coreDefinitions('plugins/de.evoal.surrogate.adaption', path)]));
+
+    const INTERVAL = "'prediction-interval' {}";
+
+    const DENSITY = "'kernel-density' { kind := 'density-kind.target-based'; exponent := 2.0; "
+                    + "'root-exponent' := 1.0; }";
+
+    const SCALING = 'scaling { references := []; }';
+
+    const PENALTY = "'constraint-penalty' { group := \"c\"; weight := 1.0; }";
+
+    const SELECTION = "'objective-selection' { objective := data 'f'; }";
+
+    const SUM = "'weighted-sum' { weights := []; }";
+
+    const TCHEBYCHEFF = "tchebycheff { weights := []; 'reference-point' := []; }";
+
+    const AUGMENTED = "'augmented-tchebycheff' { weights := []; 'reference-point' := []; augmentation := 0.001; }";
+
+    const PLUGIN_STEP = "'plugin-step' {}";
+
+    /** The error of a scalarisation before the last step, with the DL types of the steps. */
+    function notLast(types: string): string {
+        return "error: A scalarisation must be the last step of 'fitness-pipeline', and a pipeline has at most one: "
+               + `${types}.`;
+    }
+
+    /** The error of steps that need the units of the objectives after a step that changes them. */
+    function afterUnitChange(types: string, change: string): string {
+        return `error: The steps ${types} work in the units of the objectives and must run before '${change}', which `
+               + 'changes the units.';
+    }
+
+    /**
+     * @param pipeline The value of `'fitness-pipeline'`.
+     * @returns Each diagnostic of the order of the steps with the text that it is at.
+     */
+    async function orderDiagnostics(pipeline: string): Promise<string[]> {
+        const text = `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.surrogate.adaption.density.optimisation';
+            import "definitions" from 'de.evoal.surrogate.adaption.interval.optimisation';
+            import "definitions" from 'de.x.search';
+            import "data" from 'de.x.data';
+            module 'order' {
+                specify problem 'p' {
+                    search for data 'x'
+                    map with 'unknown-function' {}
+                    and minimise data 'f', minimise data 'g'
+                }
+                configure 'search' for 'p' { 'fitness-pipeline' := ${pipeline}; }
+            }`;
+        const files = { 'de/x/search.dl': SEARCH, 'de/x/data.ddl': DATA, 'order.ol': text };
+        const diagnostics = await new Workspace().write(MODULES).write(ADAPTIONS).write(files).validate('order.ol');
+        const lines = text.split('\n');
+
+        return diagnostics.map(diagnostic => {
+            const { start, end } = diagnostic.range;
+            const place = lines[start.line].substring(start.character, end.character);
+
+            return `${describeDiagnostic(diagnostic)} at ${place}`;
+        }).filter(diagnostic => diagnostic.includes('must be the last step') || diagnostic.includes('units'));
+    }
+
+    test.each([
+        ['adaptions before the scaling and the scalarisation', `${INTERVAL}, ${DENSITY}, ${SCALING}, ${SUM}`],
+        ["an adaption before a 'constraint-penalty' and a subtype of a scalarisation",
+         `${DENSITY}, ${PENALTY}, ${AUGMENTED}`],
+        ["an 'objective-selection' before an adaption", `${SELECTION}, ${INTERVAL}, ${SCALING}`],
+        ['one scalarisation', SUM]
+    ])('%s is accepted', async (_, steps) => {
+        // when
+        const diagnostics = await orderDiagnostics(`[${steps}]`);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['a pipeline that is only known during the run', "'steps-of-the-run'()"],
+        ['a step of a plugin before an adaption', `[${PLUGIN_STEP}, ${INTERVAL}]`],
+        ['a step of a plugin before the last step', `[${PLUGIN_STEP}, ${SUM}]`]
+    ])('%s is not reported, since only the run knows its steps', async (_, pipeline) => {
+        // when
+        const diagnostics = await orderDiagnostics(pipeline);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['a weighted sum before a scaling', `${SUM}, ${SCALING}`, "['weighted-sum', 'scaling']"],
+        ['a second scalarisation', `${SUM}, ${TCHEBYCHEFF}`, "['weighted-sum', 'tchebycheff']"],
+        ['a subtype of a scalarisation before the last step', `${AUGMENTED}, ${SCALING}`,
+         "['augmented-tchebycheff', 'scaling']"],
+        ['a scalarisation before an adaption, as the run reports it', `${SUM}, ${INTERVAL}`,
+         "['weighted-sum', 'prediction-interval']"]
+    ])('%s is rejected', async (_, steps, types) => {
+        // when
+        const diagnostics = await orderDiagnostics(`[${steps}]`);
+
+        // then
+        expect(diagnostics).toEqual([`${notLast(types)} at [${steps}]`]);
+    });
+
+    test.each([
+        ["an adaption after a 'scaling'", `${SCALING}, ${INTERVAL}`, "['prediction-interval']", 'scaling'],
+        ["adaptions after a 'constraint-penalty'", `${PENALTY}, ${DENSITY}, ${SCALING}, ${INTERVAL}`,
+         "['kernel-density', 'prediction-interval']", 'constraint-penalty'],
+        ['an adaption after a step of a plugin and a scaling', `${SCALING}, ${PLUGIN_STEP}, ${INTERVAL}`,
+         "['prediction-interval']", 'scaling']
+    ])('%s is rejected', async (_, steps, types, change) => {
+        // when
+        const diagnostics = await orderDiagnostics(`[${steps}]`);
+
+        // then
+        expect(diagnostics).toEqual([`${afterUnitChange(types, change)} at [${steps}]`]);
+    });
+
+    test('a pipeline in a constant is checked, at the reference to the constant', async () => {
+        // when
+        const diagnostics = await orderDiagnostics("'summed-and-scaled'");
+
+        // then
+        expect(diagnostics).toEqual([`${notLast("['weighted-sum', 'scaling']")} at 'summed-and-scaled'`]);
     });
 });

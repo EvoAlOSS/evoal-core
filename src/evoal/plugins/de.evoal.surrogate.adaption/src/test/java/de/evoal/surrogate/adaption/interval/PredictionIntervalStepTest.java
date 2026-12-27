@@ -33,7 +33,6 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.fitness.DirectionStep;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.main.fitness.AbsoluteDistance;
-import de.evoal.optimisation.main.fitness.RelativeDistance;
 import de.evoal.optimisation.main.fitness.SquaredDistance;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
@@ -437,8 +436,13 @@ public class PredictionIntervalStepTest {
         }
     }
 
+    /**
+     * {@code evoal-lang} rejects a target goal with another distance than {@code 'distance'} before the run
+     *   ({@code surrogate-adaption-checks.test.ts}), but not after a step of a plugin, since only the run knows which
+     *   goals such a step keeps.
+     */
     @Nested
-    @DisplayName("given a target goal with 'squared-distance'")
+    @DisplayName("given a target goal with 'squared-distance' that reaches the step after a step of a plugin")
     class SquaredDistanceGoal {
         private final EAttribute y = attribute("y");
 
@@ -446,7 +450,7 @@ public class PredictionIntervalStepTest {
 
         @Test
         public void theStartStopsNamingTheGoalAndTheDistance() {
-            // given
+            // given: the step of the plugin keeps the goal
             final List<Goal> goals = List.of(goal);
             final Set<String> adaptedGoals = Set.of("y");
 
@@ -473,31 +477,6 @@ public class PredictionIntervalStepTest {
 
             // then
             Assertions.assertDoesNotThrow(start);
-        }
-    }
-
-    @Nested
-    @DisplayName("given a target goal with 'relative-distance'")
-    class RelativeDistanceGoal {
-        private final EAttribute y = attribute("y");
-
-        private final Goal goal = new Goal.Target(y, 1.0, new RelativeDistance(1.0));
-
-        @Test
-        public void theStartStopsNamingTheGoalAndTheDistance() {
-            // given
-            final List<Goal> goals = List.of(goal);
-            final Set<String> adaptedGoals = Set.of("y");
-
-            // when
-            final Executable start = () -> PredictionIntervalStep.requireAbsoluteDistances(goals, adaptedGoals);
-
-            // then
-            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, start);
-            final String message = e.getMessage();
-
-            Assertions.assertTrue(message.contains("target goal of 'y'"), message);
-            Assertions.assertTrue(message.contains("it has 'relative-distance'"), message);
         }
     }
 

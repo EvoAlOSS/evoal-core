@@ -32,7 +32,6 @@ import de.evoal.optimisation.api.fitness.FitnessContext;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.TargetDistance;
-import de.evoal.optimisation.main.fitness.MixedFunction;
 import de.evoal.optimisation.main.fitness.NoisyFunction;
 import de.evoal.optimisation.main.fitness.ProblemOptimisationFunction;
 import de.evoal.surrogate.api.function.ModelFunction;
@@ -41,7 +40,10 @@ import de.evoal.surrogate.api.function.SurrogateModelProvider;
 
 /**
  * The conversion of the goals by the base class of the adaptions, the goals it prepares the step with and the lookup
- *   of the surrogate.
+ *   of the surrogate. {@code evoal-lang} rejects an optimisation function that reaches no surrogate and a
+ *   {@code 'noisy-function'} or {@code 'mixed-function'} on the way to it before the run
+ *   ({@code surrogate-adaption-checks.test.ts}), but not where the call of a DL function ({@code def}) gives a function
+ *   on the way, whose value only the run knows. The tests of these errors of the lookup have such a call.
  */
 public class AdaptionStepTest {
     /**
@@ -368,7 +370,7 @@ public class AdaptionStepTest {
     }
 
     @Nested
-    @DisplayName("given a problem function without a surrogate")
+    @DisplayName("given a problem function without a surrogate that a DL function gives during the run")
     class ProblemFunctionWithoutSurrogate {
         @Test
         public void theErrorSaysThatTheSurrogateIsMissing() {
@@ -389,7 +391,7 @@ public class AdaptionStepTest {
     }
 
     @Nested
-    @DisplayName("given a noisy function around a surrogate")
+    @DisplayName("given a noisy function whose function, a surrogate, a DL function gives during the run")
     class NoisyFunctionAroundSurrogate {
         @Test
         public void theErrorNamesTheNoisyFunction() {
@@ -411,29 +413,6 @@ public class AdaptionStepTest {
             final String message = e.getMessage();
 
             Assertions.assertTrue(message.contains("does not support a 'surrogate' inside 'noisy-function' yet"),
-                                  message);
-        }
-    }
-
-    @Nested
-    @DisplayName("given a mixed function with a surrogate part")
-    class MixedFunctionWithSurrogatePart {
-        @Test
-        public void theErrorNamesTheMixedFunction() {
-            // given
-            final Surrogate surrogate = new Surrogate();
-            final Space space = space("y");
-            final List<MixedFunction.Part> parts = List.of(new MixedFunction.Part(surrogate, List.of("y")));
-            final MixedFunction mixedFunction = new MixedFunction(space, parts);
-
-            // when
-            final Executable lookup = () -> AdaptionStep.surrogateOf(mixedFunction);
-
-            // then
-            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, lookup);
-            final String message = e.getMessage();
-
-            Assertions.assertTrue(message.contains("does not support a 'surrogate' inside 'mixed-function' yet"),
                                   message);
         }
     }

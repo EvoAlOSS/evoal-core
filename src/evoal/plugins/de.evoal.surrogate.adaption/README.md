@@ -6,6 +6,8 @@ by how reliable it is, and the information calculators that store what the steps
 model at the training. The README of `de.evoal.surrogate.api` describes the training, the model
 files and the use of a model in a search.
 
+- `'surrogate-adaption'` (`de.evoal.surrogate.adaption.optimisation`) is the abstract base type of
+  both adaptions. Its DL comment describes how a step finds the surrogate and which goals it adapts.
 - `'prediction-interval'` (`de.evoal.surrogate.adaption.interval.optimisation`) adapts by the width
   of the prediction interval of the surrogate.
 - `'predictive-error'` (`de.evoal.surrogate.adaption.interval.ml`) stores the data of the interval of
@@ -43,9 +45,9 @@ result of the previous one:
 
 - **The surrogate.** A step finds the surrogate as the optimisation function of the run or as the
   function of a `'problem-function'`. A `'noisy-function'` or a `'mixed-function'` on the way to
-  the surrogate is not supported yet and stops the run at its start: the value of a noisy function
-  is no prediction of the model, and a part of a mixed function may predict outputs that another
-  part delivers.
+  the surrogate is not supported yet: the value of a noisy function is no prediction of the model,
+  and a part of a mixed function may predict outputs that another part delivers. Such a function
+  and an optimisation function that reaches no surrogate are rejected before the run.
 - **The goals.** A step adapts the goals of the fitness that are outputs of the surrogate. An
   output that is no goal does not matter, and the other components of the fitness stay unchanged.
   A model without the information that one of these goals needs stops the run at its start, with
@@ -55,15 +57,27 @@ result of the previous one:
 - **Target goals.** For a target goal the step adapts the distance of the prediction from the
   target, the value that both papers adapt (Plump et al. 2021 and 2022). `'prediction-interval'`
   accepts only the distance `'distance'`, which has the unit of the output like the width of the
-  interval. `'squared-distance'` and `'relative-distance'` stop the run at its start. The density
+  interval. `'squared-distance'` and `'relative-distance'` are rejected before the run. The density
   adaptions accept every distance.
 - **Minimise and maximise goals.** The step converts the fitness into the value of the objective,
   adapts it and converts the result back. This is EvoAl's extension beyond the papers and has its
   limits: for `maximise` the effect of an adaption is inverted, `'prediction-interval'` loses the
   sign of a negative value, and the value +∞ of a density adaption becomes the best fitness.
+  `evoal-lang` warns at a density adaption that adapts a maximise goal, until #288 revises the
+  formula.
 - **Chains.** Each step adapts the result of the previous one. A density adaption keeps an
   infinite value of the previous step as it is, so a chain gives no NaN where p = 0. The steps
-  must run before `'scaling'`.
+  must run before `'scaling'`, `'constraint-penalty'` and a scalarisation, which change the units
+  of the objectives.
+- **Checks before the run.** `evoal-lang` checks the surrogate, the distances of the target goals
+  and the order of the steps in the editor and before every run, with the messages of the run
+  (`checks/types/surrogate-adaption.ts` and `checks/fitness-component-checks.ts` of
+  `src/languages-ts`), also for a step in a constant, at the reference to the constant. After an
+  `'objective-selection'` it judges only the goal of its objective. It reports nothing where only
+  the run can decide, e.g. for a function whose type links to nothing, for a function of a plugin,
+  whose class may wrap the surrogate, or for the goals of a step after a step of a plugin, which
+  can change them. The run checks these cases at its start. Whether the model file has the
+  information that a goal needs is known only to the run.
 
 ## `'prediction-interval'`
 
@@ -253,10 +267,11 @@ surrogate.smile.
 
 ## Names
 
-`'prediction-interval'`, `'predictive-error'`, `'kernel-density'`, `'gaussian-density'`,
-`'density-kind'` and its literals, `exponent` and `'root-exponent'` (the s and r of Plump et al. 2022)
-are EvoAl's names, not names of the papers. `'confidence-level'` is the 1 − α of De Brabanter et al.,
-named as in `'correlation-estimation'`.
+`'surrogate-adaption'`, `'prediction-interval'`, `'predictive-error'`, `'kernel-density'`,
+`'gaussian-density'`, `'density-kind'` and its literals, `exponent` and `'root-exponent'` (the s and r
+of Plump et al. 2022) are EvoAl's names, not names of the papers. The papers have no name for the
+common base of the two adaptions. `'confidence-level'` is the 1 − α of De Brabanter et al., named as
+in `'correlation-estimation'`.
 
 ## Examples
 
@@ -273,7 +288,8 @@ named as in `'correlation-estimation'`.
 ## Regressions
 
 The regressions in `src/test/regressions` run a hill climber on a surrogate with one input and
-compare the run with `expected/`.
+compare the run with `expected/`. The first four take the surrogate as the optimisation function
+and adapt a minimised or maximised prediction.
 
 - `hill-climbing-prediction-interval`: the interval of an SVR, on the nearly constant SVR of the
   former example, with `'confidence-level' := 0.9` on a minimised prediction. The prediction is
@@ -289,7 +305,16 @@ compare the run with `expected/`.
   from 0.5 to 0.45.
 - `hill-climbing-density`: `'kernel-density'` with the kind `both`, r = 1 and e = 2 on the maximised
   prediction of the nearly constant SVR, with the probability of Plump et al. (2022) on the input and
-  the prediction. The search moves from 1.0 to 0.8 and stays there.
+  the prediction. The search moves from 1.0 to 0.8 and stays there. `evoal-lang` warns at the step,
+  since the goal is maximised, and the run goes on.
+- `hill-climbing-target-based-density`: the use case of Plump et al. (2022), a target goal
+  `towards -6.0 with distance {}` adapted by `'kernel-density'` with the kind `'target-based'`, r = 1
+  and e = 2. The surrogate is the SVR of `surrogate.adaption-search` in the problem
+  (`map with 'surrogate' { ... }`), which the step finds through `'problem-function' {}`. The search
+  starts at 0.6 and stops at 0.70, next to the gap of the training data. At 0.72 the prediction
+  −4.45 lies below the training outputs, p drops below 1 and the adapted distance is 2.65 instead
+  of 1.55, and from 0.74 on p is 0 and the distance +∞. Without adaption the search walks on to
+  0.78.
 
 The tolerances in `regression.properties` cover the last digits of `java.lang.Math.exp` in the
 Gaussian kernel and of the native libraries of the Gaussian process.

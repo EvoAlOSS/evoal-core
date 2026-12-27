@@ -263,6 +263,17 @@ public class FitnessPipelineTest {
         }
     }
 
+    /**
+     * A scalarisation of a plugin that keeps the fitness. Its DL type extends {@code 'fitness-step'} directly, so
+     *   {@code evoal-lang} does not know that it is a scalarisation, only its class tells the run.
+     */
+    private static final class PluginScalarisation implements Scalarisation {
+        @Override
+        public Fitness apply(final FitnessContext context, final Fitness current) {
+            return current;
+        }
+    }
+
     @Nested
     @DisplayName("given a pipeline with a scalarisation")
     class WithScalarisation {
@@ -280,45 +291,19 @@ public class FitnessPipelineTest {
         private final Map<String, Double> unitWeights = Map.of("a", 1.0, "b", 1.0);
 
         @Test
-        public void aScalarisationBeforeTheLastStepIsRejected() {
-            // given
-            final Map<String, Double> scales = Map.of("weighted-sum", 2.0);
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(unitWeights, true), new ScalingStep(scales));
+        public void aScalarisationOfAPluginBeforeTheLastStepIsRejected() {
+            // given: evoal-lang rejects a subtype of 'scalarisation' before the last step, but not this step
+            final Map<String, Double> scales = Map.of("a", 2.0);
+            final List<FitnessStep> steps = List.of(new PluginScalarisation(), new ScalingStep(scales));
 
             // when
             final Executable creation = () -> new FitnessPipeline(goals, steps);
 
             // then
-            Assertions.assertThrows(IllegalArgumentException.class, creation);
-        }
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, creation);
+            final String message = e.getMessage();
 
-        @Test
-        public void aSecondScalarisationIsRejected() {
-            // given
-            final Map<String, Double> weightsOfTheSum = Map.of("weighted-sum", 1.0);
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(unitWeights, true),
-                                                    new WeightedSumStep(weightsOfTheSum, false));
-
-            // when
-            final Executable creation = () -> new FitnessPipeline(goals, steps);
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, creation);
-        }
-
-        @Test
-        public void aTchebycheffScalarisationBeforeTheLastStepIsRejected() {
-            // given
-            final Map<String, Double> referencePoint = Map.of("a", 0.0, "b", 0.0);
-            final Map<String, Double> scales = Map.of("tchebycheff", 2.0);
-            final List<FitnessStep> steps = List.of(new TchebycheffStep(unitWeights, referencePoint),
-                                                    new ScalingStep(scales));
-
-            // when
-            final Executable creation = () -> new FitnessPipeline(goals, steps);
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, creation);
+            Assertions.assertTrue(message.startsWith("A scalarisation must be the last step"), message);
         }
 
         private Fitness fitnessOf(final List<FitnessStep> steps, final double valueOfA, final double valueOfB) {
@@ -399,7 +384,9 @@ public class FitnessPipelineTest {
     }
 
     /**
-     * A step that requires the units of the objectives and keeps the fitness.
+     * A step of a plugin that requires the units of the objectives and keeps the fitness. Its DL type extends
+     *   {@code 'fitness-step'} directly, so {@code evoal-lang} does not know that it needs the units, only its class
+     *   tells the run.
      */
     private static final class ObjectiveUnitsStep implements RequiresObjectiveUnits {
         @Override
@@ -433,21 +420,8 @@ public class FitnessPipelineTest {
         }
 
         @Test
-        public void itIsRejectedAfterAScalarisation() {
-            // given
-            final Map<String, Double> weights = Map.of("a", 1.0);
-            final List<FitnessStep> steps = List.of(new WeightedSumStep(weights, true), new ObjectiveUnitsStep());
-
-            // when
-            final Executable creation = () -> new FitnessPipeline(goals, steps);
-
-            // then
-            Assertions.assertThrows(IllegalArgumentException.class, creation);
-        }
-
-        @Test
         public void itIsRejectedAfterTheScaling() {
-            // given
+            // given: evoal-lang rejects a surrogate adaption after the scaling, but not this step of a plugin
             final Map<String, Double> scales = Map.of("a", 2.0);
             final List<FitnessStep> steps = List.of(new ScalingStep(scales), new ObjectiveUnitsStep());
 
@@ -455,7 +429,10 @@ public class FitnessPipelineTest {
             final Executable creation = () -> new FitnessPipeline(goals, steps);
 
             // then
-            Assertions.assertThrows(IllegalArgumentException.class, creation);
+            final IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, creation);
+            final String message = e.getMessage();
+
+            Assertions.assertTrue(message.contains("work in the units of the objectives"), message);
         }
 
         @Test

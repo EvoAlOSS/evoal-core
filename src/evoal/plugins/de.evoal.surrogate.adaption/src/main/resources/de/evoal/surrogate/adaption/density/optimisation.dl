@@ -1,6 +1,6 @@
 import "definitions" from 'de.evoal.core.constraints';
 
-import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.surrogate.adaption.optimisation';
 
 module de.evoal.surrogate.adaption.density.optimisation {
     /**
@@ -24,11 +24,11 @@ module de.evoal.surrogate.adaption.density.optimisation {
     nominal enum 'density-kind' ( 'source-based', 'target-based', both );
 
     /**
-     * Base type of the density adaptions: fitness steps that adapt the objectives predicted
-     *   by the surrogate by the probability {@code p} of the candidate with respect to the
-     *   training data (see 'density-kind'): {@code v · p^'root-exponent' + (1 − p) / p^exponent}.
-     *   The density information has to be calculated during training, and the step must run
-     *   before 'scaling'.
+     * Base type of the density adaptions: surrogate adaptions that adapt the objectives
+     *   predicted by the surrogate by the probability {@code p} of the candidate with respect to
+     *   the training data (see 'density-kind'):
+     *   {@code v · p^'root-exponent' + (1 − p) / p^exponent}. The density information has to be
+     *   calculated during training.
      *
      * For a target goal v is the distance of the prediction from the target, with every
      *   distance. For a minimise or maximise goal v is the value of the objective. In a chain of
@@ -39,9 +39,8 @@ module de.evoal.surrogate.adaption.density.optimisation {
      *   negative value with a positive exponent. An infinite v of the previous step stays as it
      *   is, so a chain gives no NaN where p = 0.
      *
-     * The step finds the surrogate as the optimisation function or as the function of a
-     *   'problem-function'. A 'noisy-function' or a 'mixed-function' around the surrogate is
-     *   not supported yet. The step adapts the goals among the outputs of the surrogate.
+     * How the step finds the surrogate, which goals it adapts and which steps it runs before
+     *   is described at 'surrogate-adaption'.
      *
      * The formula is the one of Plump et al. (2022, eq. 4 and 5), f̂ · √(p^r) + (1 − p) / p^s,
      *   with their p, except that the value is weighted with p^'root-exponent' instead of
@@ -52,7 +51,7 @@ module de.evoal.surrogate.adaption.density.optimisation {
      *   inverted, and the value +∞ of p = 0 becomes the best fitness.
      */
     @Literature { keys := ["plump2022using"]; }
-    abstract type density extends 'fitness-step' {
+    abstract type density extends 'surrogate-adaption' {
         /**
          * How the probability is calculated.
          */

@@ -299,6 +299,22 @@ name can be the misspelled one of the attribute.
   the run and counts only the calls while the training rows are assessed, as Java runs it only then. A call whose
   model only the run knows, e.g. in a loop or after a step whose type links to nothing, is not reported
   (`src/checks/predictive-error-checks.ts`).
+- A surrogate adaption in the `'fitness-pipeline'` of an algorithm, an instance of `'surrogate-adaption'`
+  (`de.evoal.surrogate.adaption.optimisation`) or of a subtype, finds a `surrogate` as the optimisation function or
+  as the function of a `'problem-function'`, the first one depth first in the order of the functions that a function
+  wraps, and no `'noisy-function'` or `'mixed-function'` is on the way to it. The type of a function decides with its
+  supertypes, so a subtype of `surrogate` or of `'problem-function'` counts as one. `'prediction-interval'` adapts a
+  target goal among the outputs of the surrogate, its `'output-space'`, only with the distance `distance`. After an
+  `'objective-selection'` only the goal of its objective reaches the step. The messages are those of `AdaptionStep`
+  and `PredictionIntervalStep` of Java. A density adaption, `density` or a subtype, that adapts a maximise goal gets a
+  warning: far from the training data p is 0, and with a positive exponent the adapted value is then infinite, the
+  best fitness of a maximise goal, until #288 revises the formula. Not reported is what only the run knows: a
+  function or a distance whose type links to nothing, a function whose type extends none of the functions of core,
+  e.g. of a plugin, whose class may wrap the surrogate, a function that the call of a DL function gives, a part of a
+  `'mixed-function'` with an attribute that links to nothing, an `'output-space'` that is not known, and the goals of
+  a step after a step of another type, e.g. of a plugin, which can change them. A step in a constant is checked where
+  the `'fitness-pipeline'` of an algorithm uses the constant, with the message at the reference to the constant
+  (`src/checks/types/surrogate-adaption.ts`).
 - The rules for one DL type that apply only in an MLL file (also in `src/checks/type-checkers.ts`):
   - A standard step of `de.evoal.surrogate.pipeline`, e.g. `'model-learner'` or a preparation step,
     names only features of the learning task in `reads`, `writes`, `'input-features'`,
@@ -409,6 +425,16 @@ name can be the misspelled one of the attribute.
   a step is only known during the run, which Java's check when the run builds its fitness pipeline
   covers. A step that changes the number in another way needs a change here. The check always reports
   an error, as Java's does, so a `severity` on the annotation gets a warning that it has no effect.
+- The steps of the `'fitness-pipeline'` of an algorithm, also of one in a constant, are in an order that
+  `FitnessPipeline` of Java accepts when the run builds it (`src/checks/fitness-component-checks.ts`): a
+  scalarisation, an instance of a subtype of `scalarisation`, is only the last step, and no surrogate adaption, a
+  subtype of `'surrogate-adaption'`, which needs the units of the objectives, comes after the first step that changes
+  them, `scaling`, `'constraint-penalty'` or a scalarisation. The type of a step decides with its supertypes, as the
+  classes that implement `Scalarisation`, `ChangesUnits` and `RequiresObjectiveUnits` in Java. The messages are those
+  of Java, with the DL types of the steps where Java names a step by its configuration. As in Java, the order of the
+  units is only checked if no scalarisation comes before the last step. A step of a plugin whose type extends none of
+  these is left out, since only its class tells the run what it does, and a pipeline with a step that is only known
+  during the run or links to nothing is not checked. The error is at the value of `'fitness-pipeline'`.
 - `'execute'` in an MLL file gets a pipeline or an array of steps, e.g. `'execute'('validation')`
   or `'execute'([pipeline 'validation'])`, and no string, loop variable or other value
   (`src/checks/execute-checks.ts`). A generator file can name a pipeline by a string, which a run

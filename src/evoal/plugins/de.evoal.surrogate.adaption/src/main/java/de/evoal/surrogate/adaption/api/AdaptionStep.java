@@ -43,7 +43,9 @@ import de.evoal.surrogate.api.function.SurrogateModelProvider;
  *   delegates of the functions that wrap others ({@link WrappingFunction}). A
  *   {@code 'noisy-function'} or a {@code 'mixed-function'} on the way to the surrogate is not
  *   supported yet: the value of a noisy function is no prediction of the model, and a part of a
- *   mixed function may predict outputs that another part delivers.
+ *   mixed function may predict outputs that another part delivers. {@code evoal-lang} rejects such a function and
+ *   an optimisation function that reaches no surrogate before the run, with the messages of this class
+ *   ({@code checks/types/surrogate-adaption.ts}), so {@link #surrogateOf} only guards what it cannot decide.
  * <p>
  * The surrogate is looked up, and the information stored with it is read, when the pipeline is
  *   built. The step gets the goals of the fitness and adapts those among the outputs of the

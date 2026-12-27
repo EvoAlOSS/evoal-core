@@ -27,12 +27,34 @@ const FITNESS_PIPELINE = 'fitness-pipeline';
 /** The attribute of a constraint with its severity, which `@RequiresFitnessComponents` does not use. */
 const SEVERITY = 'severity';
 
+/** The base type of the steps that reduce the fitness to one component, as `Scalarisation` of Java. */
+const SCALARISATION = `${OPTIMISATION_MODULE}.scalarisation`;
+
+/** The step that keeps the fitness component of one objective and drops the others. */
+const OBJECTIVE_SELECTION = `${OPTIMISATION_MODULE}.objective-selection`;
+
 /**
  * The steps that reduce the fitness to one component, with their subtypes: the scalarisations and
  *   `'objective-selection'`. Every other step keeps the number of components, as `FitnessStep.layout` of Java.
  */
-const REDUCING_STEPS: ReadonlySet<string> = new Set([`${OPTIMISATION_MODULE}.scalarisation`,
-                                                     `${OPTIMISATION_MODULE}.objective-selection`]);
+const REDUCING_STEPS: ReadonlySet<string> = new Set([SCALARISATION, OBJECTIVE_SELECTION]);
+
+/**
+ * The steps after which the fitness is no longer in the units of the objectives, with their subtypes, as the classes
+ *   of Java that implement `ChangesUnits`: `scaling`, `'constraint-penalty'` and the scalarisations.
+ */
+const UNIT_CHANGES: ReadonlySet<string> = new Set([`${OPTIMISATION_MODULE}.scaling`,
+                                                   `${OPTIMISATION_MODULE}.constraint-penalty`,
+                                                   SCALARISATION]);
+
+/**
+ * The base type of the steps that need the fitness in the units of the objectives, as the classes of Java that
+ *   implement `RequiresObjectiveUnits`: the surrogate adaptions.
+ */
+const SURROGATE_ADAPTION = 'de.evoal.surrogate.adaption.optimisation.surrogate-adaption';
+
+/** What a step does with the units of the objectives: it changes them, needs them or keeps them. */
+type UnitEffect = 'changes' | 'needs' | 'keeps';
 
 /** The number of fitness components that an annotation `@RequiresFitnessComponents` asks for. */
 interface Requirement {
@@ -48,7 +70,7 @@ interface Requirement {
  */
 export function registerFitnessComponentChecks(services: LangiumCoreServices): void {
     services.validation.ValidationRegistry.register<EvoalAstType>({
-        AlgorithmInstance: checkFitnessComponents,
+        AlgorithmInstance: [checkFitnessComponents, checkStepOrder],
         ClassDefinition: checkSeverities
     });
 }
@@ -103,6 +125,54 @@ function checkSeverities(type: ClassDefinition, accept: ValidationAcceptor): voi
 }
 
 /**
+ * Reports a `'fitness-pipeline'` whose order `FitnessPipeline` of Java rejects when the run builds it, with its
+ *   messages: a scalarisation that is not the last step, and a surrogate adaption, which needs the units of the
+ *   objectives, after a step that changes them (`scaling`, `'constraint-penalty'` or a scalarisation). The type of a
+ *   step decides with its supertypes. A step of a plugin whose type extends none of these is left out: whether it is
+ *   a scalarisation, changes the units or needs them only its class in the run tells. Where Java names a step by its
+ *   configuration, the message names its DL type. As in Java, the order of the units is only checked if no
+ *   scalarisation comes before the last step. Nothing is reported if a step is only known during the run or links to
+ *   nothing. The error is at the value of the attribute.
+ */
+function checkStepOrder(algorithm: AlgorithmInstance, accept: ValidationAcceptor): void {
+    const assignment = algorithm.attributes.find(attribute => attribute.definition?.ref?.name === FITNESS_PIPELINE);
+    const steps = assignment?.value === undefined ? undefined : new ConstantEvaluator().evaluate(assignment.value);
+    if(assignment === undefined || steps?.kind !== 'value' || !isList(steps.value)) {
+        return;
+    }
+
+    const types = steps.value.map(step => isInstance(step) ? step.definition?.ref : undefined);
+    const known = types.filter(type => type !== undefined);
+    if(known.length < types.length) {
+        return;
+    }
+
+    const lastIndex = known.length - 1;
+    const isScalarisationBeforeLast = known.slice(0, lastIndex).some(type => isOfType(type, SCALARISATION));
+    if(isScalarisationBeforeLast) {
+        accept('error',
+               "A scalarisation must be the last step of 'fitness-pipeline', and a pipeline has at most one: "
+               + `${listOf(known)}.`,
+               { node: assignment, property: 'value' });
+        return;
+    }
+
+    const effects = known.map(unitEffectOf);
+    const firstChange = effects.indexOf('changes');
+    if(firstChange < 0) {
+        return;
+    }
+
+    const misplaced = known.filter((_, index) => index > firstChange && effects[index] === 'needs');
+    if(misplaced.length > 0) {
+        accept('error',
+               `The steps ${listOf(misplaced)} work in the units of the objectives and must run before `
+               + `'${known[firstChange].name}', which changes the units.`,
+               { node: assignment, property: 'value' });
+    }
+}
+
+/**
  * @param goals The number of goals of the problem.
  * @returns The number of components of the fitness after the steps of the `'fitness-pipeline'`, `undefined` if a step
  *   is only known during the run or links to nothing.
@@ -148,12 +218,28 @@ function describe({ minimum, maximum }: Requirement): string {
 }
 
 /**
+ * @returns Whether the type is the type of the name or extends it.
+ */
+function isOfType(type: ClassDefinition, name: string): boolean {
+    return supertypesOf(type).some(supertype => qualifiedNameOf(supertype) === name);
+}
+
+/**
  * @returns Whether the annotation is `@RequiresFitnessComponents`.
  */
 function isRequirement(annotation: Instance): boolean {
     const type = annotation.definition?.ref;
 
     return type !== undefined && qualifiedNameOf(type) === REQUIRES_FITNESS_COMPONENTS;
+}
+
+/**
+ * @returns The DL types of the steps in quotes, as a list, e.g. `['weighted-sum', 'scaling']`.
+ */
+function listOf(types: readonly ClassDefinition[]): string {
+    const names = types.map(type => `'${type.name}'`);
+
+    return `[${names.join(', ')}]`;
 }
 
 /**
@@ -178,6 +264,23 @@ function toRequirement(annotation: Instance): Requirement | undefined {
     const isKnown = settings.isComplete() && minimum !== undefined && (!isMaximumSet || maximum !== undefined);
 
     return isKnown ? { minimum, maximum } : undefined;
+}
+
+/**
+ * @returns What a step of the type does with the units of the objectives, `undefined` for a type that extends none of
+ *   the steps of core or the surrogate adaptions.
+ */
+function unitEffectOf(type: ClassDefinition): UnitEffect | undefined {
+    const names = supertypesOf(type).map(supertype => qualifiedNameOf(supertype) ?? '');
+    if(names.some(name => UNIT_CHANGES.has(name))) {
+        return 'changes';
+    }
+
+    if(names.includes(SURROGATE_ADAPTION)) {
+        return 'needs';
+    }
+
+    return names.includes(OBJECTIVE_SELECTION) ? 'keeps' : undefined;
 }
 
 /**

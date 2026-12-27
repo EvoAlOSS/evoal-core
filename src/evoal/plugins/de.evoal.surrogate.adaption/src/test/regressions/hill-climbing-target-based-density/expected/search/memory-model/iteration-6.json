@@ -1,0 +1,28 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 6,
+  "individuals" : [ {
+    "id" : 8,
+    "input" : {
+      "x:0" : 0.7000000000000001
+    },
+    "output" : {
+      "y:0" : -4.163283427521987
+    },
+    "fitness" : [ 1.8367165724780126 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 5 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 8 ]
+  } ],
+  "bestSoFar" : 5,
+  "metrics" : {
+    "evaluations.real" : 0,
+    "evaluations.surrogate" : 8
+  }
+}

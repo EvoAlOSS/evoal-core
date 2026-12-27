@@ -1,0 +1,25 @@
+import "definitions" from 'de.evoal.optimisation.core';
+
+module de.evoal.surrogate.adaption.optimisation {
+    /**
+     * Base type of the surrogate adaptions: fitness steps that adapt the objectives predicted
+     *   by a surrogate by how reliable the prediction is. The other components of the fitness
+     *   stay unchanged.
+     *
+     * The step finds the surrogate as the optimisation function or as the function of a
+     *   'problem-function'. A 'noisy-function' or a 'mixed-function' around the surrogate is
+     *   not supported yet: the value of a noisy function is no prediction of the model, and a
+     *   part of a mixed function may predict outputs that another part delivers. Such a
+     *   function and an optimisation function that reaches no surrogate are rejected before
+     *   the run. The step adapts the goals among the outputs of the surrogate, its
+     *   'output-space'. An output that is no goal does not matter.
+     *
+     * In a chain of adaptions each step adapts the result of the previous one. The steps work
+     *   in the units of the objectives and must run before 'scaling', 'constraint-penalty' and
+     *   a scalarisation, which change the units. Another order is rejected before the run.
+     *
+     * The papers have no name for the common base of the two adaptions: 'surrogate-adaption'
+     *   is EvoAl's name.
+     */
+    abstract type 'surrogate-adaption' extends 'fitness-step' {}
+}

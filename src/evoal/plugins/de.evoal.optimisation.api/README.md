@@ -1116,6 +1116,11 @@ rejects, when it is built:
 - a `Scalarisation` that is not the last step (so there is at most one),
 - a step marked `RequiresObjectiveUnits` after one marked `ChangesUnits`.
 
+`evoal-lang` reports both before the run for the steps of the table below, decided by their DL
+types, with the messages of the run but the DL types in place of the configured steps
+(`checks/fitness-component-checks.ts` of `src/languages-ts`). The checks of `FitnessPipeline`
+guard the steps of plugins, whose class tells what they do.
+
 ### Available steps
 
 | DL type | Class | Kind | Effect |

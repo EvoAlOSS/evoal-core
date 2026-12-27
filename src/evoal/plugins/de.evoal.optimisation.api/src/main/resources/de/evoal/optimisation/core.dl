@@ -868,7 +868,7 @@ module de.evoal.optimisation.core {
     /**
      * Abstract base type for steps that reduce the fitness to one component. A
      *   scalarisation must be the last step of {@code 'fitness-pipeline'}, and a pipeline
-     *   has at most one.
+     *   has at most one. Another order is rejected before the run.
      */
     abstract type scalarisation extends 'fitness-step' {}
 

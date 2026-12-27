@@ -1,18 +1,18 @@
 import "definitions" from 'de.evoal.core.constraints';
 
-import "definitions" from 'de.evoal.optimisation.core';
+import "definitions" from 'de.evoal.surrogate.adaption.optimisation';
 
 module de.evoal.surrogate.adaption.interval.optimisation {
     /**
-     * Fitness step that adapts the prediction ŷ of a surrogate by the width of its prediction
-     *   interval: {@code 2 · v² / (upper − lower)}, eq. (24) of Plump et al. (2021). For a
-     *   target goal v is the absolute distance |ŷ − t| of the prediction from the target t,
-     *   which is eq. (24) exactly. A target goal needs the distance 'distance', which has the
-     *   unit of the output like the width: 'squared-distance' and 'relative-distance' stop the
-     *   run at its start. For a minimise or maximise goal v is the value of the objective. In a
-     *   chain of adaptions v is the result of the previous step. A value v of 0 gives 0
-     *   whatever the width, the limit of the formula, and the width 0 gives +∞ for another
-     *   value. The interval comes from the surrogate:
+     * Surrogate adaption that adapts the prediction ŷ of a surrogate by the width of its
+     *   prediction interval: {@code 2 · v² / (upper − lower)}, eq. (24) of Plump et al. (2021).
+     *   For a target goal v is the absolute distance |ŷ − t| of the prediction from the target
+     *   t, which is eq. (24) exactly. A target goal needs the distance 'distance', which has the
+     *   unit of the output like the width: 'squared-distance' and 'relative-distance' are
+     *   rejected before the run. For a minimise or maximise goal v is the value of the
+     *   objective. In a chain of adaptions v is the result of the previous step. A value v of 0
+     *   gives 0 whatever the width, the limit of the formula, and the width 0 gives +∞ for
+     *   another value. The interval comes from the surrogate:
      *   - A surrogate that predicts its own interval (e.g. 'gradient-boosting') gives it for
      *     every output, with the coverage of the model.
      *   - Otherwise, for a surrogate with a predictive standard deviation σ (e.g.
@@ -25,16 +25,14 @@ module de.evoal.surrogate.adaption.interval.optimisation {
      *   sources 'gradient-boosting' and 'gaussian-process', the adaption of the value of a
      *   minimise or maximise goal and chaining several adaptions are EvoAl's extensions.
      *   Minimise and maximise have limits: for maximise the effect is inverted, and the sign of
-     *   a negative value is lost. The step must run before 'scaling'.
+     *   a negative value is lost.
      *
-     * The step finds the surrogate as the optimisation function or as the function of a
-     *   'problem-function'. A 'noisy-function' or a 'mixed-function' around the surrogate is
-     *   not supported yet. The step adapts the goals among the outputs of the surrogate, and
-     *   every one of them needs an interval: a goal without one stops the run at its start.
-     *   An output that is no goal does not matter.
+     * How the step finds the surrogate, which goals it adapts and which steps it runs before
+     *   is described at 'surrogate-adaption'. Every adapted goal needs an interval: a goal
+     *   without one stops the run at its start, since only the model file tells.
      */
     @Literature { keys := ["debrabanter2011approximate", "plump2021improving"]; }
-    type 'prediction-interval' extends 'fitness-step' {
+    type 'prediction-interval' extends 'surrogate-adaption' {
         /**
          * The confidence level of the interval of a surrogate with a predictive standard
          *   deviation and of an 'epsilon-svr', in (0, 1): the quantile is

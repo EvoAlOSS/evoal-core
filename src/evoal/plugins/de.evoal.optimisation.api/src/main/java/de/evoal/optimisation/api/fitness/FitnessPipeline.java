@@ -128,7 +128,9 @@ public final class FitnessPipeline {
 
     /**
      * Checks that no step that requires the units of the objectives runs after a step that
-     *   changes them. There is no check in the language yet.
+     *   changes them. {@code evoal-lang} checks this before the run for the steps of core and the
+     *   surrogate adaptions, decided by their DL types ({@code checks/fitness-component-checks.ts}),
+     *   so this guards the steps of plugins, whose class tells.
      */
     private static void requireObjectiveUnits(final List<FitnessStep> configuredSteps) {
         final int numberOfSteps = configuredSteps.size();
@@ -151,7 +153,9 @@ public final class FitnessPipeline {
 
     /**
      * Checks that only the last step is a {@link Scalarisation}, so a pipeline has at most
-     *   one. There is no check in the language yet.
+     *   one. {@code evoal-lang} checks this before the run for the subtypes of the DL type
+     *   {@code scalarisation} ({@code checks/fitness-component-checks.ts}), so this guards the
+     *   steps of plugins, whose class tells.
      */
     private static void requireScalarisationIsLast(final List<FitnessStep> configuredSteps) {
         final int lastIndex = configuredSteps.size() - 1;

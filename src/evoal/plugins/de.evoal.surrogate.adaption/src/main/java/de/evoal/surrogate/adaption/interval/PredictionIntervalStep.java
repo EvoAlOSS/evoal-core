@@ -40,9 +40,11 @@ import de.evoal.surrogate.adaption.api.AdaptionStep;
  *   {@code 'prediction-interval'}): {@code 2 · v² / width}, eq. (24) of Plump et al. (2021). For a target goal
  *   {@code v} is the absolute distance {@code |ŷ − t|} of the prediction from the target, which is eq. (24) exactly.
  *   The step accepts a target goal only with the distance {@code 'distance'}, since the width has the unit of the
- *   output. For a minimise or maximise goal {@code v} is the value of the objective, an extension of EvoAl beyond the
- *   paper with its limits: for {@code maximise} the effect is inverted, and the sign of a negative value is lost. In a
- *   chain of adaptions {@code v} is the result of the previous step. The interval comes from
+ *   output. {@code evoal-lang} rejects another distance before the run with the same message
+ *   ({@code checks/types/surrogate-adaption.ts}), so the step only guards what it cannot decide. For a minimise or
+ *   maximise goal {@code v} is the value of the objective, an extension of EvoAl beyond the paper with its limits:
+ *   for {@code maximise} the effect is inverted, and the sign of a negative value is lost. In a chain of adaptions
+ *   {@code v} is the result of the previous step. The interval comes from
  * <ul>
  *   <li>the prediction interval of a model that predicts one (e.g. gradient boosting), for every output, with the
  *     coverage of the model,</li>

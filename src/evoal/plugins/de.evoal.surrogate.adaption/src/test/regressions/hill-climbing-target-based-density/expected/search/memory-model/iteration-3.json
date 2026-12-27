@@ -1,0 +1,28 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 3,
+  "individuals" : [ {
+    "id" : 3,
+    "input" : {
+      "x:0" : 0.66
+    },
+    "output" : {
+      "y:0" : -2.8645364389836763
+    },
+    "fitness" : [ 3.1354635610163237 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 2 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 3 ]
+  } ],
+  "bestSoFar" : 3,
+  "metrics" : {
+    "evaluations.real" : 0,
+    "evaluations.surrogate" : 4
+  }
+}

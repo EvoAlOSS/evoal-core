@@ -1,0 +1,165 @@
+{
+  "formatVersion" : "2027.4.0",
+  "problem" : {
+    "name" : "regression",
+    "goals" : [ {
+      "feature" : "y:0",
+      "direction" : "target",
+      "target" : -6.0,
+      "distance" : {
+        "type" : "de.evoal.optimisation.core.distance",
+        "attributes" : { }
+      }
+    } ],
+    "function" : {
+      "type" : "de.evoal.surrogate.optimisation.surrogate",
+      "attributes" : {
+        "model-file" : "model.pson",
+        "input-space" : [ "x:0" ],
+        "output-space" : [ "y:0" ]
+      }
+    }
+  },
+  "algorithm" : {
+    "type" : "de.evoal.optimisation.local_search.optimisation.local-search",
+    "attributes" : {
+      "initialisation" : {
+        "type" : "de.evoal.optimisation.core.specify-candidates",
+        "attributes" : {
+          "candidate-list" : [ {
+            "type" : "de.evoal.optimisation.core.candidate",
+            "attributes" : {
+              "values" : [ {
+                "type" : "de.evoal.optimisation.core.variable",
+                "attributes" : {
+                  "var" : "x:0",
+                  "val" : 0.6
+                }
+              } ]
+            }
+          } ],
+          "random" : false
+        }
+      },
+      "optimisation-function" : {
+        "type" : "de.evoal.optimisation.core.problem-function",
+        "attributes" : { }
+      },
+      "comparator" : {
+        "type" : "de.evoal.optimisation.core.numeric-comparator",
+        "attributes" : { }
+      },
+      "stopping-criteria" : [ {
+        "type" : "de.evoal.optimisation.core.iteration-count",
+        "attributes" : {
+          "maximum-iterations" : 10
+        }
+      } ],
+      "fitness-pipeline" : [ {
+        "type" : "de.evoal.surrogate.adaption.density.optimisation.kernel-density",
+        "attributes" : {
+          "kind" : "target-based",
+          "exponent" : 2.0,
+          "root-exponent" : 1.0
+        }
+      } ],
+      "candidate-checks" : [ ],
+      "constraint-measure" : {
+        "type" : "de.evoal.optimisation.core.exact-measure",
+        "attributes" : {
+          "equality-tolerance" : 1.0E-4
+        }
+      },
+      "evaluation-strategy" : {
+        "type" : "de.evoal.optimisation.core.single-evaluation",
+        "attributes" : { }
+      },
+      "neighbour-choosing-strategy" : {
+        "type" : "de.evoal.optimisation.local_search.optimisation.moore-neighbourhood",
+        "attributes" : {
+          "step-size" : [ {
+            "type" : "de.evoal.optimisation.core.variable",
+            "attributes" : {
+              "var" : "x:0",
+              "val" : 0.02
+            }
+          } ],
+          "neighbour-order" : "fixed"
+        }
+      },
+      "accepting-strategy" : {
+        "type" : "de.evoal.optimisation.local_search.optimisation.hill-climber",
+        "attributes" : { }
+      },
+      "neighbour-evaluation" : {
+        "type" : "de.evoal.optimisation.local_search.optimisation.sequential-evaluation",
+        "attributes" : { }
+      }
+    }
+  },
+  "documentation" : [ {
+    "type" : "de.evoal.optimisation.core.candidates-per-iteration",
+    "attributes" : {
+      "prefix-data" : false,
+      "store-search-space" : true,
+      "store-optimisation-space" : true
+    }
+  }, {
+    "type" : "de.evoal.optimisation.core.memory-model",
+    "attributes" : {
+      "steps" : false,
+      "texts" : [ ]
+    }
+  } ],
+  "citations" : [ "berger2024evoal", "plump2022using", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls", "smola2004tutorial", "flake2002efficient", "burges1998tutorial", "platt1998sequential", "fan2005working", "bordes2005fast", "glasmachers2008second", "chang2011libsvm", "borchani2015survey", "spyromitrosxioufis2016multi", "hastie2009elements", "mccullagh1980regression", "han2012datapreprocessing", "rasmussen2006gaussian" ],
+  "searchSpace" : [ {
+    "name" : "x:0",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  } ],
+  "optimisationSpace" : [ {
+    "name" : "y:0",
+    "type" : "real",
+    "scale" : "quotient"
+  } ],
+  "fitness" : {
+    "components" : [ {
+      "name" : "y:0",
+      "goal" : "y:0"
+    } ],
+    "steps" : [ {
+      "type" : "de.evoal.surrogate.adaption.density.optimisation.kernel-density",
+      "attributes" : {
+        "kind" : "target-based",
+        "exponent" : 2.0,
+        "root-exponent" : 1.0
+      }
+    } ]
+  },
+  "metricDefinitions" : [ {
+    "name" : "evaluations.real",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of evaluations of the real optimisation function."
+  }, {
+    "name" : "evaluations.surrogate",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of predictions of a surrogate model."
+  } ],
+  "setup" : {
+    "evoalVersion" : "${evoal.version}",
+    "seed" : "42",
+    "run" : 0
+  }
+}
