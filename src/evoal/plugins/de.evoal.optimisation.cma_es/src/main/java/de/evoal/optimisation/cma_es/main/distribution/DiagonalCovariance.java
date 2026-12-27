@@ -6,10 +6,20 @@ import java.util.Arrays;
  * A diagonal covariance matrix (sep-CMA-ES: R. Ros, N. Hansen: A simple modification in
  *   CMA-ES achieving linear time and space complexity. PPSN X, LNCS 5199, 2008,
  *   pp. 296-305, doi 10.1007/978-3-540-87700-4_30). Only the variances are adapted, so
- *   sampling and updating take linear time and space; the principal axes are the coordinate
+ *   sampling and updating take linear time and space. The principal axes are the coordinate
  *   axes and every correlation is 0.
+ * <p>
+ * After every update, variances of C below the largest one divided by
+ *   {@link #MAXIMUM_CONDITION} are raised to this value, so the condition number of C is at most
+ *   1e20. {@link FullCovariance} raises small eigenvalues of its decomposition instead and leaves
+ *   C unchanged, so the condition number of both models is at most 1e20.
  */
 public final class DiagonalCovariance implements CovarianceModel {
+    /**
+     * The largest condition number of the variances.
+     */
+    private static final double MAXIMUM_CONDITION = 1.0e20;
+
     /**
      * The variances C_ii.
      */
@@ -100,6 +110,12 @@ public final class DiagonalCovariance implements CovarianceModel {
             }
 
             variances[i] = decay * variances[i] + rankOneRate * path[i] * path[i] + rankMu;
+        }
+
+        final double largest = Arrays.stream(variances).max().orElseThrow();
+        final double smallest = largest / MAXIMUM_CONDITION;
+        for(int i = 0; i < variances.length; ++i) {
+            variances[i] = Math.max(variances[i], smallest);
         }
     }
 

@@ -30,12 +30,13 @@ public class TerminationCriteriaTest {
     }
 
     /**
-     * @return Criteria that check only the given one of the four criteria with a switch, with
+     * @return Criteria that check only the given ones of the criteria with a switch, with
      *   the other tolerances turned off or out of reach.
      */
     private static TerminationCriteria only(final boolean noEffectAxis, final boolean noEffectCoord,
                                             final boolean stagnation) {
-        return new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e300, noEffectAxis, noEffectCoord, false, stagnation);
+        return new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e14, false, noEffectAxis, noEffectCoord, false,
+                                       stagnation);
     }
 
     /**
@@ -104,8 +105,8 @@ public class TerminationCriteriaTest {
         @Test
         public void tolFunHoldsAfterTheHistoryLength() {
             // given: L = 10 + ceil(30 * 2 / 6) = 20
-            final TerminationCriteria criteria = new TerminationCriteria(1.0e-12, 0.0, 1.0e4, 1.0e14, false, false, false,
-                                                                         false);
+            final TerminationCriteria criteria = new TerminationCriteria(1.0e-12, 0.0, 1.0e4, 1.0e14, false, false,
+                                                                         false, false, false);
 
             // when
             final Optional<String> early = criteria.check(distribution(0.5), history(19, 3.0), 0.5);
@@ -119,7 +120,8 @@ public class TerminationCriteriaTest {
         @Test
         public void equalFunValuesHoldsForEqualBestValues() {
             // given
-            final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e14, false, false, true, false);
+            final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e14, false, false, false,
+                                                                         true, false);
 
             // when
             final Optional<String> criterion = criteria.check(distribution(0.5), history(20, 3.0), 0.5);
@@ -131,7 +133,8 @@ public class TerminationCriteriaTest {
         @Test
         public void stagnationHoldsWhenTheMediansDoNotImprove() {
             // given: at least 120 + 30 * 2 / 6 = 130 iterations
-            final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e14, false, false, false, true);
+            final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e14, false, false, false,
+                                                                         false, true);
             final RunHistory improving = new RunHistory();
             for(int i = 0; i < 130; ++i) {
                 improving.record(new double[] {100.0 - i, 101.0 - i});
@@ -205,8 +208,8 @@ public class TerminationCriteriaTest {
             // given: tol-x-up holds as well, sigma grew by 2e4
             final double[] mean = {1.0, 1.0e25};
             final Distribution distribution = distribution(CovarianceModel.full(DIMENSION, 1), mean, 2.0e4);
-            final TerminationCriteria tolXUpOnly = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e300, false, false, false,
-                                                                           false);
+            final TerminationCriteria tolXUpOnly = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e14, false, false,
+                                                                           false, false, false);
 
             // when
             final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution, new RunHistory(), 1.0);
@@ -221,8 +224,8 @@ public class TerminationCriteriaTest {
     @Nested
     @DisplayName("given a covariance matrix with a condition number of about 1e16")
     class IllConditioned {
-        private final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e14, false, false,
-                                                                             false, false);
+        private final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e14, true, false,
+                                                                             false, false, false);
 
         @Test
         public void conditionCovHoldsForTheFullModel() {
@@ -251,6 +254,23 @@ public class TerminationCriteriaTest {
             // then
             Assertions.assertEquals(Optional.of("condition-cov"), criterion);
         }
+
+        @Test
+        public void conditionCovIsNotCheckedWhenItIsTurnedOff() {
+            // given
+            final TerminationCriteria withoutCheck = new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e14, false, false,
+                                                                             false, false, false);
+            final double[][] matrix = {{1.0e16, 0.0}, {0.0, 1.0}};
+            final CovarianceModel covariance = new FullCovariance(matrix, 1);
+            final Distribution distribution = distribution(covariance, new double[] {1.0, 1.0}, 0.5);
+            final RunHistory history = new RunHistory();
+
+            // when
+            final Optional<String> criterion = withoutCheck.check(distribution, history, 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.empty(), criterion);
+        }
     }
 
     @Nested
@@ -259,8 +279,8 @@ public class TerminationCriteriaTest {
         @Test
         public void tolXHolds() {
             // given
-            final TerminationCriteria criteria = new TerminationCriteria(0.0, 1.0e-12, 1.0e4, 1.0e300, false, false,
-                                                                         false, false);
+            final TerminationCriteria criteria = new TerminationCriteria(0.0, 1.0e-12, 1.0e4, 1.0e14, false, false,
+                                                                         false, false, false);
 
             // when
             final Optional<String> criterion = criteria.check(distribution(1.0e-14), new RunHistory(), 1.0);

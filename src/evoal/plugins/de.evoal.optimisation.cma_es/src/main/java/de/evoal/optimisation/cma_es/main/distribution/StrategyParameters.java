@@ -7,18 +7,21 @@ import de.evoal.core.api.math.EvoalMath;
 import static de.evoal.core.api.utils.Requirements.requireTrue;
 
 /**
- * The strategy parameters of a (mu/mu_w, lambda)-CMA-ES. The defaults are those of table 1
- *   of N. Hansen: The CMA evolution strategy: a tutorial, arXiv:1604.00772v2, 2023,
- *   equations (48)-(58), with positive recombination weights only (no active update).
+ * The strategy parameters of a (mu/mu_w, lambda)-CMA-ES, resolved for one run. The defaults
+ *   are those of table 1 of N. Hansen: The CMA evolution strategy: a tutorial,
+ *   arXiv:1604.00772v2, 2023, equations (48)-(58), with positive recombination weights only
+ *   (no active update). The configured values are the {@link ConfiguredStrategyParameters}.
  *
  * @param dimension The number n of search variables.
  * @param populationSize The number lambda of candidates per iteration.
  * @param weights The positive recombination weights w_1 >= ... >= w_mu of the mu best
  *   candidates; they sum to 1.
  * @param effectiveSelectionMass The variance effective selection mass mu_eff = 1 / sum w_i^2.
- * @param cSigma The learning rate c_sigma of the evolution path of the step size.
- * @param dSigma The damping d_sigma of the step size update.
- * @param cC The learning rate c_c of the evolution path of the rank-one update.
+ * @param cSigma The decay rate c_sigma of the conjugate evolution path p_sigma for the step-size
+ *   control.
+ * @param dSigma The damping parameter d_sigma of the step size update.
+ * @param cC The decay rate c_c of the evolution path p_c for the rank-one update of the
+ *   covariance matrix.
  * @param c1 The learning rate c_1 of the rank-one update.
  * @param cMu The learning rate c_mu of the rank-mu update.
  * @param cM The learning rate c_m of the mean.
@@ -83,16 +86,16 @@ public record StrategyParameters(int dimension,
      * @throws IllegalArgumentException if the numbers do not fit.
      */
     public static StrategyParameters defaults(final int dimension, final int populationSize, final int parentNumber) {
-        return defaults(dimension, populationSize, parentNumber, LearningRates.DEFAULTS);
+        return defaults(dimension, populationSize, parentNumber, ConfiguredStrategyParameters.DEFAULTS);
     }
 
     /**
      * @param dimension The number n of search variables.
      * @param populationSize The number lambda of candidates per iteration, at least 2.
      * @param parentNumber The number mu of parents, in [1, lambda].
-     * @param configured The configured learning rates.
+     * @param configured The configured strategy parameters.
      * @return The parameters of table 1 with the weights of
-     *   {@link #defaults(int, int, int)}, in the order of the table. A configured rate is used
+     *   {@link #defaults(int, int, int)}, in the order of the table. A configured value is used
      *   as given, and the defaults that the table derives from it use the configured value:
      *   d_sigma uses the configured c_sigma and c_mu = min(1 - c_1, ...) the configured c_1.
      *   The derivation is the same for every population size, so c_1 + c_mu is at most 1 after
@@ -103,19 +106,19 @@ public record StrategyParameters(int dimension,
     public static StrategyParameters defaults(final int dimension,
                                               final int populationSize,
                                               final int parentNumber,
-                                              final LearningRates configured) {
+                                              final ConfiguredStrategyParameters configured) {
         return derive(dimension, populationSize, parentNumber, configured, 1.0);
     }
 
     /**
      * @param covarianceFactor The factor of the default c_1 and of the default rank-mu term of
      *   c_mu, 1 for the full model.
-     * @return The parameters of table 1 with the configured rates.
+     * @return The parameters of table 1 with the configured values.
      */
     private static StrategyParameters derive(final int dimension,
                                              final int populationSize,
                                              final int parentNumber,
-                                             final LearningRates configured,
+                                             final ConfiguredStrategyParameters configured,
                                              final double covarianceFactor) {
         requireTrue(populationSize >= 2,
                     () -> "The population size must be at least 2, but is " + populationSize + ".");
@@ -128,31 +131,31 @@ public record StrategyParameters(int dimension,
         final double n = dimension;
 
         final double defaultCSigma = (massOfSelection + 2.0) / (n + massOfSelection + 5.0);
-        final double cSigma = LearningRates.orDefault(configured.cSigma(), defaultCSigma);
+        final double cSigma = ConfiguredStrategyParameters.orDefault(configured.cSigma(), defaultCSigma);
 
         final double pathLengthRatio = Math.sqrt((massOfSelection - 1.0) / (n + 1.0)) - 1.0;
         final double defaultDSigma = 1.0 + 2.0 * Math.max(0.0, pathLengthRatio) + cSigma;
-        final double dSigma = LearningRates.orDefault(configured.dSigma(), defaultDSigma);
+        final double dSigma = ConfiguredStrategyParameters.orDefault(configured.dSigma(), defaultDSigma);
 
         final double defaultCC = (4.0 + massOfSelection / n) / (n + 4.0 + 2.0 * massOfSelection / n);
-        final double cC = LearningRates.orDefault(configured.cC(), defaultCC);
+        final double cC = ConfiguredStrategyParameters.orDefault(configured.cC(), defaultCC);
 
         final double c1Denominator = (n + 1.3) * (n + 1.3) + massOfSelection;
         final double defaultC1 = Math.min(1.0, covarianceFactor * ALPHA_COV / c1Denominator);
-        final double c1 = LearningRates.orDefault(configured.c1(), defaultC1);
+        final double c1 = ConfiguredStrategyParameters.orDefault(configured.c1(), defaultC1);
 
         final double rankMuNumerator = 0.25 + massOfSelection + 1.0 / massOfSelection - 2.0;
         final double rankMuDenominator = (n + 2.0) * (n + 2.0) + ALPHA_COV * massOfSelection / 2.0;
         final double rankMuTerm = covarianceFactor * ALPHA_COV * rankMuNumerator / rankMuDenominator;
         final double defaultCMu = Math.min(1.0 - c1, rankMuTerm);
-        final double cMu = LearningRates.orDefault(configured.cMu(), defaultCMu);
+        final double cMu = ConfiguredStrategyParameters.orDefault(configured.cMu(), defaultCMu);
 
         requireTrue(configured.cMu() == null || configured.c1() != null || c1 + cMu <= 1.0,
                     () -> "The configured c_mu = " + cMu + " and the default c_1 = " + c1 + " for lambda = "
                     + populationSize + " sum to more than 1. Configure a smaller 'c-mu', or a 'c-1' of at most "
                     + "1 - c_mu.");
 
-        final double cM = LearningRates.orDefault(configured.cM(), 1.0);
+        final double cM = ConfiguredStrategyParameters.orDefault(configured.cM(), 1.0);
 
         return new StrategyParameters(dimension, populationSize, weights, massOfSelection, cSigma, dSigma, cC, c1, cMu,
                                       cM);
@@ -211,20 +214,22 @@ public record StrategyParameters(int dimension,
      * @param dimension The number n of search variables.
      * @param populationSize The number lambda of candidates per iteration, at least 2.
      * @param parentNumber The number mu of parents, in [1, lambda].
-     * @param configured The configured learning rates.
-     * @return The parameters of {@link #defaults(int, int, int, LearningRates)} for the
-     *   diagonal model (sep-CMA-ES): the default c_1 and the default rank-mu term of c_mu are
-     *   multiplied by (n + 2) / 3, c_1 at most 1 and c_mu at most 1 - c_1 (R. Ros, N. Hansen:
-     *   A simple modification in CMA-ES achieving linear time and space complexity. PPSN X,
-     *   LNCS 5199, 2008, pp. 296-305, doi 10.1007/978-3-540-87700-4_30). Configured rates are
-     *   used as given.
+     * @param configured The configured strategy parameters.
+     * @return The parameters of {@link #defaults(int, int, int, ConfiguredStrategyParameters)}
+     *   for the diagonal model (sep-CMA-ES): the default c_1 and the default rank-mu term of
+     *   c_mu are multiplied by (n + 2) / 3, c_1 at most 1 and c_mu at most 1 - c_1 (R. Ros,
+     *   N. Hansen: A simple modification in CMA-ES achieving linear time and space complexity.
+     *   PPSN X, LNCS 5199, 2008, pp. 296-305, doi 10.1007/978-3-540-87700-4_30). This is the
+     *   factor of Ros and Hansen 2008, applied to the rates of table 1 of the 2016 tutorial.
+     *   Hansen's <tt>cmaes.m</tt> and the archived BBOB entry IPOP-SEP-CMA-ES 2009 (Ros 2009)
+     *   use (n + 1.5) / 3 instead. Configured values are used as given.
      * @throws IllegalArgumentException if the numbers do not fit, or if a configured c_mu and
      *   the default c_1 sum to more than 1.
      */
     public static StrategyParameters separableDefaults(final int dimension,
                                                        final int populationSize,
                                                        final int parentNumber,
-                                                       final LearningRates configured) {
+                                                       final ConfiguredStrategyParameters configured) {
         return derive(dimension, populationSize, parentNumber, configured, (dimension + 2.0) / 3.0);
     }
 

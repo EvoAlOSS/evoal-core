@@ -39,9 +39,9 @@ import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 
 import de.evoal.optimisation.cma_es.main.distribution.BoundTransform;
+import de.evoal.optimisation.cma_es.main.distribution.ConfiguredStrategyParameters;
 import de.evoal.optimisation.cma_es.main.distribution.CovarianceModel;
 import de.evoal.optimisation.cma_es.main.distribution.Distribution;
-import de.evoal.optimisation.cma_es.main.distribution.LearningRates;
 import de.evoal.optimisation.cma_es.main.distribution.StrategyParameters;
 import de.evoal.optimisation.cma_es.main.distribution.TerminationCriteria;
 import de.evoal.optimisation.cma_es.main.restart.RestartStrategy;
@@ -103,6 +103,11 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     private BoundTransform bounds;
 
     /**
+     * The configured strategy parameters.
+     */
+    private ConfiguredStrategyParameters configuredParameters = ConfiguredStrategyParameters.DEFAULTS;
+
+    /**
      * Whether the covariance matrix is diagonal.
      */
     private boolean diagonal;
@@ -120,11 +125,6 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
      * The initial step size sigma_0.
      */
     private double initialStepSize;
-
-    /**
-     * The learning rates of the configuration.
-     */
-    private LearningRates learningRates = LearningRates.DEFAULTS;
 
     @Inject
     private DistributionMetrics metrics;
@@ -233,7 +233,7 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
                                                           : configuredPopulationSize;
         parentNumber = optional(configuration, "parent-number");
         diagonal = isDiagonal(helper.lookup(configuration, "covariance-model"));
-        learningRates = readLearningRates(optional(configuration, "learning-rates"));
+        configuredParameters = readStrategyParameters(optional(configuration, "strategy-parameters"));
         termination = readTermination(helper.lookup(configuration, "termination"));
         final EObject restartConfiguration = helper.lookup(configuration, "restart-strategy");
         restartStrategy = BeanFactory.createComponent(RestartStrategy.class, restartConfiguration);
@@ -316,15 +316,15 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
 
     /**
      * @return The parameters of the run with the population size lambda, see
-     *   {@link #parametersFor(int, int, Integer, boolean, LearningRates)}. The configured number
-     *   of parents applies to the configured population size only.
+     *   {@link #parametersFor(int, int, Integer, boolean, ConfiguredStrategyParameters)}. The
+     *   configured number of parents applies to the configured population size only.
      * @throws IllegalArgumentException if the parameters do not fit.
      */
     private StrategyParameters parametersFor(final int lambda) {
         final int dimension = searchSpace.size();
         final Integer configuredParents = lambda == populationSize ? parentNumber : null;
 
-        return parametersFor(dimension, lambda, configuredParents, diagonal, learningRates);
+        return parametersFor(dimension, lambda, configuredParents, diagonal, configuredParameters);
     }
 
     /**
@@ -333,9 +333,10 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
      * @param configuredParents The configured number of parents, {@code null} for the default
      *   floor(lambda / 2), at least 1.
      * @param diagonal Whether the covariance matrix is diagonal (sep-CMA-ES).
-     * @param learningRates The configured learning rates.
-     * @return The parameters for the population size: the configured learning rates and the
-     *   defaults of the tutorial derived from them, those of sep-CMA-ES for the diagonal model.
+     * @param configured The configured strategy parameters.
+     * @return The parameters for the population size: the configured strategy parameters and
+     *   the defaults of the tutorial derived from them, those of sep-CMA-ES for the diagonal
+     *   model.
      *   Every run of a restart strategy derives them in the same way.
      * @throws IllegalArgumentException if the parameters do not fit.
      */
@@ -343,11 +344,11 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
                                             final int lambda,
                                             final Integer configuredParents,
                                             final boolean diagonal,
-                                            final LearningRates learningRates) {
+                                            final ConfiguredStrategyParameters configured) {
         final int parents = Math.max(1, configuredParents != null ? configuredParents : lambda / 2);
 
-        return diagonal ? StrategyParameters.separableDefaults(dimension, lambda, parents, learningRates)
-                        : StrategyParameters.defaults(dimension, lambda, parents, learningRates);
+        return diagonal ? StrategyParameters.separableDefaults(dimension, lambda, parents, configured)
+                        : StrategyParameters.defaults(dimension, lambda, parents, configured);
     }
 
     /**
@@ -360,20 +361,20 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
     }
 
     /**
-     * @param configuration The {@code 'learning-rates'}, {@code null} if not configured.
-     * @return The configured learning rates.
+     * @param configuration The {@code 'strategy-parameters'}, {@code null} if not configured.
+     * @return The configured strategy parameters.
      */
-    private LearningRates readLearningRates(final EObject configuration) {
+    private ConfiguredStrategyParameters readStrategyParameters(final EObject configuration) {
         if(configuration == null) {
-            return LearningRates.DEFAULTS;
+            return ConfiguredStrategyParameters.DEFAULTS;
         }
 
-        return new LearningRates(optional(configuration, "c-sigma"),
-                                 optional(configuration, "d-sigma"),
-                                 optional(configuration, "c-c"),
-                                 optional(configuration, "c-1"),
-                                 optional(configuration, "c-mu"),
-                                 optional(configuration, "c-m"));
+        return new ConfiguredStrategyParameters(optional(configuration, "c-sigma"),
+                                                optional(configuration, "d-sigma"),
+                                                optional(configuration, "c-c"),
+                                                optional(configuration, "c-1"),
+                                                optional(configuration, "c-mu"),
+                                                optional(configuration, "c-m"));
     }
 
     /**
@@ -397,6 +398,7 @@ public class CmaEsAlgorithm extends TemplateAlgorithm {
                                        helper.<Double>lookup(configuration, "tol-x"),
                                        helper.<Double>lookup(configuration, "tol-x-up"),
                                        helper.<Double>lookup(configuration, "condition-cov"),
+                                       helper.<Boolean>lookup(configuration, "condition-cov-check"),
                                        helper.<Boolean>lookup(configuration, "no-effect-axis"),
                                        helper.<Boolean>lookup(configuration, "no-effect-coord"),
                                        helper.<Boolean>lookup(configuration, "equal-fun-values"),

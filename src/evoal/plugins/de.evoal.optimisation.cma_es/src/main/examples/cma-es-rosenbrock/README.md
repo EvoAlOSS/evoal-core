@@ -34,8 +34,8 @@ compares it with the linkage that CMA-ES learned.
   - the search ends after 5000 evaluations, or when the best candidate is below 1e-10
     (`'target-value'`).
 
-  The population size (8) and the learning rates are the defaults of the tutorial, see the
-  log line `CMA-ES with lambda = 8, mu = 4, …`.
+  The population size (8) and the other strategy parameters are the defaults of the tutorial,
+  see the log line `CMA-ES with lambda = 8, mu = 4, …`.
 
 ## Run
 

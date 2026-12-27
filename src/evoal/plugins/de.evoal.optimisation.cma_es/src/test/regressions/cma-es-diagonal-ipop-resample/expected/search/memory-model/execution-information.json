@@ -87,7 +87,7 @@
           "maximum-restarts" : 1
         }
       },
-      "learning-rates" : null,
+      "strategy-parameters" : null,
       "termination" : {
         "type" : "de.evoal.optimisation.cma_es.optimisation.cma-es-termination",
         "attributes" : {
@@ -95,6 +95,7 @@
           "tol-x" : 0.4,
           "tol-x-up" : 10000.0,
           "condition-cov" : 1.0E14,
+          "condition-cov-check" : true,
           "no-effect-axis" : true,
           "no-effect-coord" : true,
           "equal-fun-values" : true,
@@ -119,7 +120,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "hansen2016cma", "hansen2001completely", "hansen2003reducing", "huang2023quantitative", "liang2006problem", "ros2008simple", "auger2005restart", "jamil2013literature", "pohlheim2006geatbx" ],
+  "citations" : [ "berger2024evoal", "hansen2016cma", "hansen2001completely", "hansen2003reducing", "hansen2019cma", "huang2023quantitative", "liang2006problem", "ros2008simple", "auger2005restart", "jamil2013literature", "pohlheim2006geatbx" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

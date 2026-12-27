@@ -5,7 +5,7 @@ import java.util.Optional;
 /**
  * The termination criteria of a CMA-ES run, as recommended in appendix B.3 of N. Hansen: The
  *   CMA evolution strategy: a tutorial, arXiv:1604.00772v2, 2023. A run that meets one of
- *   them ends; a restart strategy then starts the next run. With L = 10 + ceil(30 n / lambda):
+ *   them ends, and a restart strategy then starts the next run. With L = 10 + ceil(30 n / lambda):
  * <ul>
  *   <li>{@code no-effect-axis}: adding 0.1 standard deviations along the principal axis
  *     (g mod n) + 1 of C does not change m (footnote 31 of the tutorial, with the generation
@@ -26,10 +26,14 @@ import java.util.Optional;
  *     initial step size in every coordinate.</li>
  * </ul>
  *
- * @param tolFun The tolerance of 'tol-fun'; 0 turns the criterion off.
- * @param tolX The tolerance of 'tol-x' relative to the initial step size; 0 turns it off.
- * @param tolXUp The factor of 'tol-x-up'; infinity turns it off.
- * @param conditionCov The limit of 'condition-cov'; infinity turns it off.
+ * @param tolFun The tolerance of 'tol-fun', 0 turns the criterion off.
+ * @param tolX The tolerance of 'tol-x' relative to the initial step size, 0 turns it off.
+ * @param tolXUp The factor of 'tol-x-up', above 1.
+ * @param conditionCov The limit of 'condition-cov', above 1 and below 1e20: the condition
+ *   number of both covariance models is at most 1e20, so a higher limit would never hold. The
+ *   full model raises small eigenvalues of its decomposition and leaves C unchanged, the
+ *   diagonal model raises small variances of C.
+ * @param conditionCovCheck Whether 'condition-cov' is checked.
  * @param noEffectAxis Whether 'no-effect-axis' is checked.
  * @param noEffectCoord Whether 'no-effect-coord' is checked.
  * @param equalFunValues Whether 'equal-fun-values' is checked.
@@ -39,6 +43,7 @@ public record TerminationCriteria(double tolFun,
                                   double tolX,
                                   double tolXUp,
                                   double conditionCov,
+                                  boolean conditionCovCheck,
                                   boolean noEffectAxis,
                                   boolean noEffectCoord,
                                   boolean equalFunValues,
@@ -48,7 +53,7 @@ public record TerminationCriteria(double tolFun,
      *   'tol-x-up' 1e4, 'condition-cov' 1e14 and all other criteria.
      */
     public static final TerminationCriteria DEFAULTS = new TerminationCriteria(1.0e-12, 1.0e-12, 1.0e4, 1.0e14,
-                                                                               true, true, true, true);
+                                                                               true, true, true, true, true);
 
     /**
      * @param distribution The distribution of the run after its update.
@@ -68,7 +73,7 @@ public record TerminationCriteria(double tolFun,
         if(noEffectCoord && hasNoEffectCoordinate(distribution)) {
             return Optional.of("no-effect-coord");
         }
-        if(distribution.covariance().conditionNumber() > conditionCov) {
+        if(conditionCovCheck && distribution.covariance().conditionNumber() > conditionCov) {
             return Optional.of("condition-cov");
         }
         if(equalFunValues && hasEqualBestValues(history, historyLength)) {

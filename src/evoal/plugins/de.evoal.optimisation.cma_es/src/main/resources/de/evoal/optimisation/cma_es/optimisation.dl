@@ -43,7 +43,8 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   ('learned-within-building-block-<n>', 'learned-between-building-block-<n>') of the
      *   DDL. The sampled candidates have no predecessors.
      */
-    @Literature { keys := ["hansen2016cma", "hansen2001completely", "hansen2003reducing"]; }
+    @Literature { keys := ["hansen2016cma", "hansen2001completely", "hansen2003reducing",
+                           "hansen2019cma"]; }
     @RequiresRepresentation { representations := ['representation.real']; features := path "/algorithm/problem/searchSpace"; }
     @RequiresScale { minimum := 'measurement-scale.cardinal'; features := path "/algorithm/problem/searchSpace"; }
     @RequiresProperInterval { features := path "/algorithm/problem/searchSpace"; }
@@ -85,9 +86,12 @@ module de.evoal.optimisation.cma_es.optimisation {
         'restart-strategy' : instance 'restart-strategy';
 
         /**
-         * Learning rates that replace the defaults of the tutorial.
+         * Strategy parameters that replace the defaults of table 1 of the tutorial. The
+         *   population size lambda ('population-size'), the parent number mu ('parent-number')
+         *   and the recombination weights, which mu fixes, are strategy parameters too, but are
+         *   configured above.
          */
-        'learning-rates' : optional instance 'learning-rates';
+        'strategy-parameters' : optional instance 'strategy-parameters';
 
         /**
          * The termination criteria of a CMA-ES run (appendix B.3 of the tutorial).
@@ -97,7 +101,7 @@ module de.evoal.optimisation.cma_es.optimisation {
         /**
          * Whether the memory model records the correlation C implies for every pair of
          *   search features ('correlation-<f>-<g>', n (n - 1) / 2 metrics per iteration). The
-         *   diagonal model records none.
+         *   diagonal model records none. The name is EvoAl's.
          */
         'record-all-correlations' : boolean := false;
     }
@@ -108,7 +112,7 @@ module de.evoal.optimisation.cma_es.optimisation {
     abstract type 'covariance-model' extends configuration {}
 
     /**
-     * A full covariance matrix; it is decomposed every max(1, floor(1 / (10 n (c_1 + c_mu))))
+     * A full covariance matrix. It is decomposed every max(1, floor(1 / (10 n (c_1 + c_mu))))
      *   iterations (appendix B.2 of the tutorial).
      *   It is final: CMA-ES knows the covariance models by their names.
      */
@@ -116,10 +120,12 @@ module de.evoal.optimisation.cma_es.optimisation {
     final type 'full-covariance' extends 'covariance-model' {}
 
     /**
-     * A diagonal covariance matrix, sep-CMA-ES: only the variances are adapted, with c_1 and
-     *   c_mu multiplied by (n + 2) / 3, so an iteration takes linear time and space per
-     *   candidate (Ros and Hansen 2008). For many search features, e.g. the 1000 of CEC 2013
-     *   LSGO.
+     * A diagonal covariance matrix, sep-CMA-ES: only the variances are adapted, so an
+     *   iteration takes linear time and space per candidate (Ros and Hansen 2008). For many
+     *   search features, e.g. the 1000 of CEC 2013 LSGO. The default c_1 and the default
+     *   rank-mu term of c_mu are multiplied by (n + 2) / 3, the factor of Ros and Hansen 2008,
+     *   applied to the rates of table 1 of the 2016 tutorial. Hansen's <tt>cmaes.m</tt> and the
+     *   archived BBOB entry IPOP-SEP-CMA-ES 2009 (Ros 2009) use (n + 1.5) / 3 instead.
      *   It is final: CMA-ES knows the covariance models by their names.
      */
     @Literature { keys := ["ros2008simple"]; }
@@ -147,16 +153,18 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   sizes are those of the archived BBOB entries (pycma takes the real number 4 + 3 ln n,
      *   e.g. 21, 43, 87 instead of 20, 40, 80 for n = 10).
      */
-    @Literature { keys := ["auger2005restart"]; }
+    @Literature { keys := ["auger2005restart", "hansen2019cma"]; }
     type 'ipop-restart' extends 'restart-strategy' {
         /**
-         * The factor of the population size per restart.
+         * The factor of the population size per restart. Auger and Hansen 2005 call it the
+         *   increasing factor, <tt>cmaes.m</tt> <tt>IncPopSize</tt> and pycma
+         *   <tt>incpopsize</tt>.
          */
         @LowerBoundary { boundary := 1.0; inclusive := false; }
         'population-factor' : real := 2.0;
 
         /**
-         * The largest number of restarts; no limit by default.
+         * The largest number of restarts, no limit by default.
          */
         @LowerBoundary { boundary := 0; }
         'maximum-restarts' : optional integer;
@@ -183,16 +191,16 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   restarts, and the search ends after the last of them. Unlike Hansen's code, the first
      *   run counts once and no small restarts follow the last large one.
      */
-    @Literature { keys := ["hansen2009benchmarking"]; }
+    @Literature { keys := ["hansen2009benchmarking", "hansen2019cma"]; }
     type 'bipop-restart' extends 'restart-strategy' {
         /**
-         * The factor of the population size per large restart.
+         * The factor of the population size per large restart, the increasing factor of IPOP.
          */
         @LowerBoundary { boundary := 1.0; inclusive := false; }
         'population-factor' : real := 2.0;
 
         /**
-         * The largest number of large restarts; small restarts do not count. No limit by
+         * The largest number of large restarts, small restarts do not count. No limit by
          *   default.
          */
         @LowerBoundary { boundary := 0; }
@@ -200,9 +208,11 @@ module de.evoal.optimisation.cma_es.optimisation {
     }
 
     /**
-     * Learning rates that replace the defaults of table 1 of the tutorial. A configured rate
+     * The (external) strategy parameters of table 1 of the tutorial that replace its
+     *   defaults: the decay rates c_sigma and c_c of the evolution paths p_sigma and p_c, the
+     *   damping parameter d_sigma and the learning rates c_1, c_mu and c_m. A configured value
      *   is used unchanged with both covariance models. An attribute that is not set keeps its
-     *   default, which is derived from the configured rates where table 1 uses them, for the
+     *   default, which is derived from the configured values where table 1 uses them, for the
      *   population size of every run of a restart strategy. Only the default c_1 and c_mu of
      *   the diagonal model are multiplied by (n + 2) / 3 (sep-CMA-ES). If both are set,
      *   c_1 + c_mu is at most 1. A configured c_mu whose sum with the default c_1 exceeds 1 is
@@ -211,41 +221,55 @@ module de.evoal.optimisation.cma_es.optimisation {
     @Literature { keys := ["hansen2016cma"]; }
     @MultiVariateConstraint { 'expression' := !exists(path "c-1") OR !exists(path "c-mu")
                                               OR self.'c-1' + self.'c-mu' <= 1.0; }
-    type 'learning-rates' extends configuration {
+    type 'strategy-parameters' extends configuration {
         /**
-         * The learning rate c_sigma of the evolution path of the step size; default
+         * The decay rate c_sigma of the conjugate evolution path p_sigma for the step-size
+         *   control, in (0, 1). 1 / c_sigma is the backward time horizon of the path. Default
          *   (mu_eff + 2) / (n + mu_eff + 5).
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0; inclusive := false; }
         'c-sigma' : optional real;
 
         /**
-         * The damping d_sigma of the step size. Default
+         * The damping parameter d_sigma of the step size, positive. Default
          *   1 + 2 max(0, sqrt((mu_eff - 1) / (n + 1)) - 1) + c_sigma, with the configured
          *   c_sigma if it is set.
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
         'd-sigma' : optional real;
 
         /**
-         * The learning rate c_c of the evolution path of the rank-one update; default
-         *   (4 + mu_eff / n) / (n + 4 + 2 mu_eff / n).
+         * The decay rate c_c of the evolution path p_c for the rank-one update of the
+         *   covariance matrix, in (0, 1]. 1 / c_c is the backward time horizon of the path.
+         *   Default (4 + mu_eff / n) / (n + 4 + 2 mu_eff / n).
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0; inclusive := true; }
         'c-c' : optional real;
 
         /**
-         * The learning rate c_1 of the rank-one update; default 2 / ((n + 1.3)^2 + mu_eff).
+         * The learning rate c_1 of the rank-one update, in [0, 1]. Default
+         *   2 / ((n + 1.3)^2 + mu_eff).
          */
+        @LowerBoundary { boundary := 0.0; inclusive := true; }
+        @UpperBoundary { boundary := 1.0; inclusive := true; }
         'c-1' : optional real;
 
         /**
-         * The learning rate c_mu of the rank-mu update. Default
+         * The learning rate c_mu of the rank-mu update, in [0, 1]. Default
          *   min(1 - c_1, 2 (1/4 + mu_eff + 1 / mu_eff - 2) / ((n + 2)^2 + mu_eff)), with the
          *   configured c_1 if it is set.
          */
+        @LowerBoundary { boundary := 0.0; inclusive := true; }
+        @UpperBoundary { boundary := 1.0; inclusive := true; }
         'c-mu' : optional real;
 
         /**
-         * The learning rate c_m of the mean; default 1.
+         * The learning rate c_m of the mean, in (0, 1]. Default 1.
          */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0; inclusive := true; }
         'c-m' : optional real;
     }
 
@@ -273,13 +297,13 @@ module de.evoal.optimisation.cma_es.optimisation {
     @Literature { keys := ["hansen2016cma"]; }
     type 'cma-es-termination' extends configuration {
         /**
-         * The tolerance of 'tol-fun'; 0 turns it off.
+         * The tolerance of 'tol-fun', 0 turns it off.
          */
         @LowerBoundary { boundary := 0.0; inclusive := true; }
         'tol-fun' : real := 1.0e-12;
 
         /**
-         * The tolerance of 'tol-x', relative to the initial step size; 0 turns it off.
+         * The tolerance of 'tol-x', relative to the initial step size, 0 turns it off.
          */
         @LowerBoundary { boundary := 0.0; inclusive := true; }
         'tol-x' : real := 1.0e-12;
@@ -291,10 +315,21 @@ module de.evoal.optimisation.cma_es.optimisation {
         'tol-x-up' : real := 1.0e4;
 
         /**
-         * The limit of 'condition-cov'.
+         * The limit of 'condition-cov', below 1e20: the condition number of both covariance
+         *   models is at most 1e20 (the full model raises small eigenvalues of its
+         *   decomposition and leaves C unchanged, the diagonal model raises small variances of
+         *   C, both to the largest one divided by 1e20), so a higher limit would never hold.
+         *   The tutorial and Hansen's code use 1e14. 'condition-cov-check' := false turns the
+         *   criterion off.
          */
         @LowerBoundary { boundary := 1.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0e20; inclusive := false; }
         'condition-cov' : real := 1.0e14;
+
+        /**
+         * Whether 'condition-cov' is checked.
+         */
+        'condition-cov-check' : boolean := true;
 
         /**
          * Whether 'no-effect-axis' is checked.
@@ -317,7 +352,7 @@ module de.evoal.optimisation.cma_es.optimisation {
         stagnation : boolean := true;
 
         /**
-         * The largest number of iterations of a run; no limit by default. It is checked
+         * The largest number of iterations of a run, no limit by default. It is checked
          *   before the other criteria. A small restart of BIPOP ends after the smaller of this
          *   limit and its own one.
          */
@@ -329,7 +364,8 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   the population size lambda of that run. It is computed anew for every run, as
      *   <tt>cmaes.m</tt> does with <tt>MaxIter</tt> (pycma instead evaluates its
      *   <tt>maxiter</tt> once, with the default lambda of the first run). A run ends when its
-     *   number of iterations reaches L.
+     *   number of iterations reaches L. The sources give only the formulas and call the limit
+     *   MaxIter or <tt>maxiter</tt>, the names of the limits are EvoAl's.
      */
     abstract type 'iteration-limit' extends configuration {}
 
@@ -346,8 +382,8 @@ module de.evoal.optimisation.cma_es.optimisation {
 
     /**
      * L = a + b (n + 3)^2 / sqrt(lambda). The archived BBOB entries BIPOP-CMA-ES 2009
-     *   (Hansen 2009) and IPOP-CMA-ES 2010 (Ros 2010) use a = 100, b = 50; pycma's default is
-     *   a = 100, b = 150.
+     *   (Hansen 2009) and IPOP-CMA-ES 2010 (Ros 2010) use a = 100, b = 50. pycma's default is
+     *   a = 100, b = 150 and floors its second term, 100 + floor(150 (n + 3)^2 / sqrt(lambda)).
      */
     @Literature { keys := ["hansen2009benchmarking", "ros2010black"]; }
     type 'quadratic-iteration-limit' extends 'iteration-limit' {
@@ -366,7 +402,8 @@ module de.evoal.optimisation.cma_es.optimisation {
 
     /**
      * L = a + b n sqrt(n / lambda), for the diagonal model. The archived BBOB entry
-     *   IPOP-SEP-CMA-ES 2009 (Ros 2009) uses a = 100, b = 300.
+     *   IPOP-SEP-CMA-ES 2009 (Ros 2009) uses a = 100, b = 300. That entry was diagonal only for
+     *   the first 1 + 100 n / sqrt(lambda) iterations of its first run.
      */
     @Literature { keys := ["ros2009benchmarking"]; }
     type 'sep-iteration-limit' extends 'iteration-limit' {
@@ -396,7 +433,7 @@ module de.evoal.optimisation.cma_es.optimisation {
      * The covariance matrix describes the whole search space, so a ranged correlation is
      *   compared like an unranged one. A learned value is empty if the iteration has none
      *   (the diagonal model, another algorithm). A problem without building blocks and
-     *   correlations is rejected.
+     *   correlations is rejected. The name is EvoAl's.
      */
     @Literature { keys := ["berger2024evoal"]; }
     type 'learned-linkage' extends 'statistics-writer' {}

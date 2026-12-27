@@ -28,7 +28,7 @@ public class StrategyParametersTest {
         }
 
         @Test
-        public void learningRatesAreThoseOfTheTutorial() {
+        public void strategyParametersAreThoseOfTheTutorial() {
             final double massOfSelection = parameters.effectiveSelectionMass();
             final double expectedCSigma = (massOfSelection + 2.0) / (20.0 + massOfSelection + 5.0);
 
@@ -43,8 +43,8 @@ public class StrategyParametersTest {
         @Test
         public void separableParametersScaleTheCovarianceLearningRates() {
             // when
-            final StrategyParameters separable = StrategyParameters.separableDefaults(20, 12, 6,
-                                                                                      LearningRates.DEFAULTS);
+            final StrategyParameters separable
+                    = StrategyParameters.separableDefaults(20, 12, 6, ConfiguredStrategyParameters.DEFAULTS);
 
             // then
             Assertions.assertEquals(parameters.c1() * 22.0 / 3.0, separable.c1(), 1.0e-15);
@@ -54,16 +54,18 @@ public class StrategyParametersTest {
     }
 
     @Nested
-    @DisplayName("given configured learning rates")
+    @DisplayName("given configured strategy parameters")
     class ConfiguredRates {
-        private static final LearningRates C1 = new LearningRates(null, null, null, 0.5, null, null);
+        private static final ConfiguredStrategyParameters C1
+                = new ConfiguredStrategyParameters(null, null, null, 0.5, null, null);
 
         private static final int DIMENSION = 2;
 
         @Test
         public void aConfiguredCMuAboveOneMinusTheDefaultC1IsRejected() {
             // given
-            final LearningRates rates = new LearningRates(null, null, null, null, 0.99, null);
+            final ConfiguredStrategyParameters rates
+                    = new ConfiguredStrategyParameters(null, null, null, null, 0.99, null);
 
             // when
             final IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class,
@@ -88,9 +90,9 @@ public class StrategyParametersTest {
         }
 
         @Test
-        public void configuredRatesAreUsedUnchanged() {
+        public void configuredParametersAreUsedUnchanged() {
             // given
-            final LearningRates rates = new LearningRates(0.3, 2.0, 0.4, 0.1, 0.2, 0.9);
+            final ConfiguredStrategyParameters rates = new ConfiguredStrategyParameters(0.3, 2.0, 0.4, 0.1, 0.2, 0.9);
 
             // when
             final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, 6, 3, rates);
@@ -108,7 +110,8 @@ public class StrategyParametersTest {
         public void dSigmaIsDerivedFromTheConfiguredCSigma() {
             // given
             final StrategyParameters defaults = StrategyParameters.defaults(DIMENSION, 6, 3);
-            final LearningRates rates = new LearningRates(0.7, null, null, null, null, null);
+            final ConfiguredStrategyParameters rates
+                    = new ConfiguredStrategyParameters(0.7, null, null, null, null, null);
 
             // when
             final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, 6, 3, rates);
@@ -131,8 +134,10 @@ public class StrategyParametersTest {
         public void theDiagonalModelScalesOnlyTheDefaults() {
             // given
             final double factor = (DIMENSION + 2.0) / 3.0;
-            final LearningRates configuredC1 = new LearningRates(null, null, null, 0.1, null, null);
-            final LearningRates configuredC1AndCMu = new LearningRates(null, null, null, 0.1, 0.2, null);
+            final ConfiguredStrategyParameters configuredC1
+                    = new ConfiguredStrategyParameters(null, null, null, 0.1, null, null);
+            final ConfiguredStrategyParameters configuredC1AndCMu
+                    = new ConfiguredStrategyParameters(null, null, null, 0.1, 0.2, null);
 
             // when
             final StrategyParameters withC1 = StrategyParameters.separableDefaults(DIMENSION, 12, 6, configuredC1);

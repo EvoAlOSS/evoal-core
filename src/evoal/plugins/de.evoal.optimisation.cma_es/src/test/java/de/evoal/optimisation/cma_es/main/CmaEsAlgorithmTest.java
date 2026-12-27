@@ -20,12 +20,12 @@ import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.models.core.exceptions.InitializationException;
 
 import de.evoal.optimisation.cma_es.main.distribution.BoundTransform;
-import de.evoal.optimisation.cma_es.main.distribution.LearningRates;
+import de.evoal.optimisation.cma_es.main.distribution.ConfiguredStrategyParameters;
 import de.evoal.optimisation.cma_es.main.distribution.StrategyParameters;
 
 /**
- * Tests {@link CmaEsAlgorithm#parametersFor(int, int, Integer, boolean, LearningRates)}, the
- *   parameters that CMA-ES derives for the population size of every run of a restart
+ * Tests {@link CmaEsAlgorithm#parametersFor(int, int, Integer, boolean, ConfiguredStrategyParameters)},
+ *   the parameters that CMA-ES derives for the population size of every run of a restart
  *   strategy, and {@link CmaEsAlgorithm#boundsOf}, the bounds of its transformation.
  */
 public class CmaEsAlgorithmTest {
@@ -41,7 +41,8 @@ public class CmaEsAlgorithmTest {
     @Nested
     @DisplayName("given n = 2, the population sizes of IPOP and a configured c_1 = 0.5")
     class ConfiguredC1 {
-        private final LearningRates rates = new LearningRates(null, null, null, 0.5, null, null);
+        private final ConfiguredStrategyParameters rates
+                = new ConfiguredStrategyParameters(null, null, null, 0.5, null, null);
 
         @Test
         public void everyRestartHasValidParametersWithTheDiagonalModel() {
