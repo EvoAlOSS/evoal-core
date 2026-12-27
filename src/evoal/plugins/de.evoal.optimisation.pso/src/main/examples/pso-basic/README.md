@@ -27,7 +27,7 @@ minima, and its global minimum 0 at (0, 0).
   - `'basic-mover'`: the velocity update with `'inertia-start'`, `'inertia-end'`,
     `'inertia-iterations'` and the weights `'c1'` (personal best) and `'c2'`
     (neighbourhood best).
-  - `'boundary-type' := 'boundary-handling.bounce'`: a particle that leaves the
+  - `'boundary-handling' := 'boundary-handling.bounce'`: a particle that leaves the
     search space is reflected at the boundary.
   - `'topology' := 'global-topology' {}`: the neighbourhood of every particle is
     the whole swarm.

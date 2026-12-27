@@ -33,7 +33,7 @@ module 'search' {
         'swarm' := 'default-swarm' {};
         'mover' := 'fips-mover' {
             'phi' := 4.15;
-            'boundary-type' := 'boundary-handling.bounce';
+            'boundary-handling' := 'boundary-handling.bounce';
         };
         'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
         'initialisation' := 'random-population' {};

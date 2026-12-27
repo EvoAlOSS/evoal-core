@@ -37,7 +37,7 @@ module 'search' {
             'inertia-iterations' := 10;
             'c1' := 2.05;
             'c2' := 2.05;
-            'boundary-type' := 'boundary-handling.stick';
+            'boundary-handling' := 'boundary-handling.stick';
         };
         'topology' := 'global-topology' {};
         'initialisation' := 'random-population' {};

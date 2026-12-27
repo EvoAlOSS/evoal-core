@@ -34,7 +34,7 @@ module 'search' {
         'mover' := 'constriction-factor-mover' {
             'c1' := 2.05;
             'c2' := 2.05;
-            'boundary-type' := 'boundary-handling.bounce';
+            'boundary-handling' := 'boundary-handling.bounce';
         };
         // no 'topology': the run uses the default 'global-topology'
         'initialisation' := 'random-population' {};

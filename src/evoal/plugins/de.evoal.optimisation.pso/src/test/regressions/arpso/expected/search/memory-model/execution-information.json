@@ -73,7 +73,7 @@
       "mover" : {
         "type" : "de.evoal.optimisation.pso.optimisation.arpso-mover",
         "attributes" : {
-          "boundary-type" : "bounce",
+          "boundary-handling" : "bounce",
           "inertia-start" : 0.75,
           "inertia-end" : 0.25,
           "inertia-iterations" : 10,

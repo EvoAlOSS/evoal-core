@@ -23,17 +23,18 @@ import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
-import de.evoal.optimisation.pso.api.BoundaryType;
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.swarm.Particle;
@@ -60,7 +61,12 @@ public class BasicMover implements Mover {
     private SearchSpaceBounds searchSpaceBounds;
 
     @Inject
-    private BoundaryType boundaryType;
+    private AttributeHelper helper;
+
+    /**
+     * Keeps the particles within the boundaries, read in {@link #init}.
+     */
+    private BoundaryHandling boundaryHandling;
 
     @Inject
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.mover.inertia-start")
@@ -87,9 +93,30 @@ public class BasicMover implements Mover {
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.mover.c2")
     private double c2;
 
+    /**
+     * Creates the mover for CDI, which injects its fields.
+     */
+    public BasicMover() {
+    }
+
+    /**
+     * Creates the mover with its collaborators, for tests.
+     *
+     * @param boundaries The boundaries of the search variables.
+     * @param searchSpace The search space.
+     * @param helper Reads the configuration in {@link #init}.
+     */
+    BasicMover(final FeatureBoundaries boundaries, final Space searchSpace, final AttributeHelper helper) {
+        this.boundaries = boundaries;
+        this.searchSpace = searchSpace;
+        this.helper = helper;
+    }
+
     @Override
     public Mover init(final EObject configuration) {
         searchSpaceBounds = SearchSpaceBounds.of(searchSpace, boundaries);
+        final EEnumLiteral handling = helper.lookup(configuration, "boundary-handling");
+        boundaryHandling = BoundaryHandling.of(handling);
         inertia = new InertiaSchedule(wstart, wend, inertiaIterations);
 
         return this;
@@ -137,7 +164,7 @@ public class BasicMover implements Mover {
             double next_v = Math.max(-max_v, Math.min(max_v, w * v + c1 * rand1 * (personalBestPosition.eGetAsDouble(feature) - x) +
                 c2 * rand2 * (neighbourhoodBestPosition.eGetAsDouble(feature) - x)));
 
-            final BoundaryHandling.Moved moved = BoundaryHandling.apply(boundaryType, x + next_v, next_v, minimum, maximum);
+            final BoundaryHandling.Moved moved = boundaryHandling.apply(x + next_v, next_v, minimum, maximum);
             nextPosition.eSet(feature, moved.position());
             nextVelocity[i] = moved.velocity();
 

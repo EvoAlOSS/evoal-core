@@ -39,7 +39,7 @@ module 'search' {
 			'inertia-iterations' := 50;
 			'c1' := 2.0;
 			'c2' := 2.0;
-			'boundary-type' := 'boundary-handling.bounce';
+			'boundary-handling' := 'boundary-handling.bounce';
 		};
 
 		'topology' := 'global-topology' {};

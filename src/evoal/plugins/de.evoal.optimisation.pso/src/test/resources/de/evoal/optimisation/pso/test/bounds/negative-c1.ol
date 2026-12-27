@@ -21,6 +21,7 @@ module 'de.evoal.optimisation.pso.test.bounds.negative-c1' {
             'inertia-iterations' := 10;
             'c1' := -0.5;
             'c2' := 2.0;
+            'boundary-handling' := 'boundary-handling.wrap';
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};

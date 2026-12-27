@@ -35,7 +35,7 @@ module 'search' {
 			'inertia-iterations' := 100;
 			'c1' := 2.0;
 			'c2' := 2.0;
-			'boundary-type' := 'boundary-handling.bounce';
+			'boundary-handling' := 'boundary-handling.bounce';
 		};
 
 		// every particle is informed by the best particle of the whole swarm

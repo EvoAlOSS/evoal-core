@@ -5,14 +5,21 @@ import "definitions" from 'de.evoal.core.base';
 
 module de.evoal.optimisation.pso.optimisation {
     /**
-     * How a particle is kept within the boundaries of a variable after a move.
+     * How a particle is kept within the boundaries of a variable after a move. Each is a repair
+     *   of the position with an update of the velocity in the terms of Helwig 2010 (pp. 29-31,
+     *   87). The names are EvoAl's own, as in the 'boundary-handling' of the evolutionary
+     *   algorithm.
      *
-     *   wrap:   the position enters the range from the other side (periodic
-     *           boundaries). The velocity is kept.
-     *   bounce: the position is reflected at the boundary and the velocity
-     *           component is negated.
-     *   stick:  the position is set to the largest or smallest valid position
-     *           and the velocity component to 0. An excluded bound is no valid
+     *   wrap:   the position enters the range from the other side, a periodic repair, and the
+     *           velocity is kept (Unmodified). Helwig 2010 has no term for this repair of the
+     *           position, and it is not the Periodic mode of Zhang and Xie 2003 (analysed by
+     *           Zhang, Xie and Bi 2004), which evaluates the mapped position and leaves the
+     *           particle outside. Padhye, Deb and Mittal 2012 (section 2.1.2) call this repair
+     *           "Periodic", with the velocity unchanged.
+     *   bounce: the position is reflected at the boundary and the velocity component is
+     *           negated (Reflect with Invert, z = 1).
+     *   stick:  the position is set to the largest or smallest valid position and the velocity
+     *           component to 0 (Nearest with Zero, "Nearest-Z"). An excluded bound is no valid
      *           position.
      */
     nominal enum 'boundary-handling' ( wrap, bounce, stick );
@@ -153,9 +160,9 @@ module de.evoal.optimisation.pso.optimisation {
     abstract type 'pso-mover' extends configuration {
         /**
          * How a particle is kept within the boundaries of a variable after a move: wrap,
-         *   bounce or stick.
+         *   bounce or stick. It has no default, since every choice changes the moves.
          */
-        'boundary-type' : enum  'boundary-handling' := 'boundary-handling.wrap';
+        'boundary-handling' : enum 'boundary-handling';
     }
 
     /**

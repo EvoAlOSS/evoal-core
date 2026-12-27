@@ -15,7 +15,8 @@ module 'de.evoal.optimisation.pso.test.bounds.fips-phi-4' {
     configure 'particle-swarm-optimisation' for 'p' {
         'size-of-population' := 9;
         'swarm' := 'default-swarm' {};
-        'mover' := 'fips-mover' { 'phi' := 4.0; };
+        'mover' := 'fips-mover' { 'phi' := 4.0;
+                                  'boundary-handling' := 'boundary-handling.wrap'; };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};

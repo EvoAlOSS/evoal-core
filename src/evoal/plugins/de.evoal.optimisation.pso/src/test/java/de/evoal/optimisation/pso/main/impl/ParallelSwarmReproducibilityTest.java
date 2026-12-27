@@ -50,10 +50,10 @@ import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
 
-import de.evoal.optimisation.pso.api.BoundaryType;
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.main.mover.BasicMover;
+import de.evoal.optimisation.pso.main.mover.Movers;
 import de.evoal.optimisation.pso.main.topology.Topologies;
 
 /**
@@ -286,38 +286,24 @@ public class ParallelSwarmReproducibilityTest {
 
     private DefaultSwarm swarm(final Evaluator evaluator,
                                final RandomService randomService,
-                               final EvaluationExecutor executor) throws Exception {
-        final DefaultSwarm swarm = new DefaultSwarm();
+                               final EvaluationExecutor executor) {
+        final RandomPoints provider = new RandomPoints(randomService);
+        final DefaultSwarm swarm = new DefaultSwarm(evaluator, provider, randomService, executor);
         swarm.connect(mover(), Topologies.ring(NUMBER_OF_NEIGHBOURS), SIZE_OF_SWARM);
-        inject(swarm, DefaultSwarm.class, "evaluator", evaluator);
-        inject(swarm, DefaultSwarm.class, "provider", new RandomPoints(randomService));
-        inject(swarm, DefaultSwarm.class, "randomService", randomService);
-        inject(swarm, DefaultSwarm.class, "executor", executor);
 
         return swarm;
     }
 
     /**
-     * @return A mover with the default parameters of the DL type that bounces off the
-     *   boundaries [-5, 5].
+     * @return A mover with the inertia from 0.9 to 0.4 within 10 iterations and c1 = c2 = 2 that
+     *   bounces off the boundaries [-5, 5].
      */
-    private BasicMover mover() throws Exception {
+    private BasicMover mover() {
         final FeatureBoundaries boundaries = new FeatureBoundaries();
         final FeatureBoundaries.Boundaries interval = new FeatureBoundaries.Boundaries(-5.0, true, 5.0, true);
         searchFeatures.forEach(feature -> boundaries.add(feature, interval));
 
-        final BasicMover mover = new BasicMover();
-        inject(mover, BasicMover.class, "boundaries", boundaries);
-        inject(mover, BasicMover.class, "searchSpace", searchSpace);
-        inject(mover, BasicMover.class, "boundaryType", BoundaryType.BOUNCE);
-        inject(mover, BasicMover.class, "wstart", 0.9);
-        inject(mover, BasicMover.class, "wend", 0.4);
-        inject(mover, BasicMover.class, "inertiaIterations", 10);
-        inject(mover, BasicMover.class, "c1", 2.0);
-        inject(mover, BasicMover.class, "c2", 2.0);
-        mover.init(null);
-
-        return mover;
+        return Movers.basicMover(boundaries, searchSpace, "bounce", 0.9, 0.4, 10, 2.0, 2.0);
     }
 
     /**

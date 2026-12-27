@@ -36,7 +36,7 @@ module 'search-ring' {
 			'inertia-iterations' := 1;
 			'c1' := 1.49618;
 			'c2' := 1.49618;
-			'boundary-type' := 'boundary-handling.bounce';
+			'boundary-handling' := 'boundary-handling.bounce';
 		};
 
 		// every particle learns from itself and its 2 neighbours, one on each side, on a

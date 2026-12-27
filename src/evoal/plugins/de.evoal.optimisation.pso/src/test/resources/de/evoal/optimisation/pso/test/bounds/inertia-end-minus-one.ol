@@ -21,6 +21,7 @@ module 'de.evoal.optimisation.pso.test.bounds.inertia-end-minus-one' {
             'inertia-iterations' := 10;
             'c1' := 2.0;
             'c2' := 2.0;
+            'boundary-handling' := 'boundary-handling.wrap';
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};

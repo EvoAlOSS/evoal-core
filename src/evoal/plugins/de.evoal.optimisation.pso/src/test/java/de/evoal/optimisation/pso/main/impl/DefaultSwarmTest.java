@@ -1,6 +1,5 @@
 package de.evoal.optimisation.pso.main.impl;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -11,6 +10,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -31,15 +31,22 @@ import de.evoal.optimisation.pso.api.optimiser.Topology;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 
 public class DefaultSwarmTest {
-    private final DefaultSwarm swarm = new DefaultSwarm();
-
     private final Evaluator evaluator = Mockito.mock(Evaluator.class);
+
+    private final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
+
+    /**
+     * The threads of the run, shut down after every test.
+     */
+    private final EvaluationExecutor executor = EvaluationExecutor.withThreads(4);
+
+    private final DefaultSwarm swarm = new DefaultSwarm(evaluator, provider, RandomService.withSeed(42), executor);
 
     private final EvaluationBudgetExhaustedException exhaustion = new EvaluationBudgetExhaustedException(EvaluationSource.REAL, 2);
 
     private final Space space;
 
-    public DefaultSwarmTest() throws Exception {
+    public DefaultSwarmTest() {
         final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
         EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
         final EAttribute x = EcoreFactory.eINSTANCE.createEAttribute();
@@ -47,14 +54,11 @@ public class DefaultSwarmTest {
         x.setEType(EcorePackage.Literals.EDOUBLE);
         eClass.getEStructuralFeatures().add(x);
         space = new Space(eClass);
-
-        inject("evaluator", evaluator);
     }
 
-    private void inject(final String name, final Object value) throws Exception {
-        final Field field = DefaultSwarm.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(swarm, value);
+    @AfterEach
+    public void shutDown() {
+        executor.shutdown();
     }
 
     /**
@@ -110,17 +114,14 @@ public class DefaultSwarmTest {
     }
 
     @Test
-    public void theInitialSwarmConsistsOfTheEvaluatedParticles() throws Exception {
+    public void theInitialSwarmConsistsOfTheEvaluatedParticles() {
         // given
         final List<TypedEObject> positions = new ArrayList<>();
         for(int i = 0; i < 4; ++i) {
             positions.add(space.newEObject());
         }
-        final InitialCandidatesProvider provider = Mockito.mock(InitialCandidatesProvider.class);
         Mockito.when(provider.create()).thenAnswer(invocation -> positions.stream());
-        inject("provider", provider);
         swarm.connect(Mockito.mock(Mover.class), (particle, swarmSize) -> new int[] {particle}, 4);
-        inject("randomService", RandomService.withSeed(42));
         final List<Evaluation> evaluations = List.of(TestFitness.evaluation(1.0), TestFitness.evaluation(2.0));
         Mockito.when(evaluator.evaluateAll(positions)).thenReturn(new BatchEvaluation(evaluations, exhaustion));
 
@@ -137,13 +138,11 @@ public class DefaultSwarmTest {
     }
 
     @Test
-    public void everyParticleMovesOnceOnTheThreadsOfTheRun() throws Exception {
+    public void everyParticleMovesOnceOnTheThreadsOfTheRun() {
         // given
         final Particle[] particles = particles(20);
         swarm.setParticles(particles);
         swarm.connect(Mockito.mock(Mover.class), (particle, swarmSize) -> new int[0], 20);
-        final EvaluationExecutor executor = EvaluationExecutor.withThreads(4);
-        inject("executor", executor);
 
         final Set<String> threads = ConcurrentHashMap.newKeySet();
         for(final Particle particle : particles) {
@@ -152,22 +151,18 @@ public class DefaultSwarmTest {
                    .moveParticle(ArgumentMatchers.any(), ArgumentMatchers.eq(7));
         }
 
-        try {
-            // when
-            swarm.move(7);
+        // when
+        swarm.move(7);
 
-            // then
-            for(final Particle particle : particles) {
-                Mockito.verify(particle).moveParticle(ArgumentMatchers.any(), ArgumentMatchers.eq(7));
-            }
-            Assertions.assertTrue(threads.stream().allMatch(name -> name.startsWith("evoal-evaluation-")));
-        } finally {
-            executor.shutdown();
+        // then
+        for(final Particle particle : particles) {
+            Mockito.verify(particle).moveParticle(ArgumentMatchers.any(), ArgumentMatchers.eq(7));
         }
+        Assertions.assertTrue(threads.stream().allMatch(name -> name.startsWith("evoal-evaluation-")));
     }
 
     @Test
-    public void theNeighboursAreComputedOnceAndAgainForNewParticles() throws Exception {
+    public void theNeighboursAreComputedOnceAndAgainForNewParticles() {
         // given
         final List<Integer> swarmSizes = new ArrayList<>();
         final Topology topology = (particle, swarmSize) -> {
@@ -175,23 +170,17 @@ public class DefaultSwarmTest {
             return new int[] {particle};
         };
         swarm.connect(Mockito.mock(Mover.class), topology, 2);
-        final EvaluationExecutor executor = EvaluationExecutor.withThreads(1);
-        inject("executor", executor);
 
-        try {
-            // when
-            swarm.setParticles(particles(2));
-            swarm.move(1);
-            swarm.move(2);
-            final Particle[] replaced = particles(3);
-            swarm.setParticles(replaced);
-            swarm.move(3);
+        // when
+        swarm.setParticles(particles(2));
+        swarm.move(1);
+        swarm.move(2);
+        final Particle[] replaced = particles(3);
+        swarm.setParticles(replaced);
+        swarm.move(3);
 
-            // then
-            Assertions.assertEquals(List.of(2, 2, 3, 3, 3), swarmSizes);
-            Mockito.verify(replaced[2]).moveParticle(new Particle[] {replaced[2]}, 3);
-        } finally {
-            executor.shutdown();
-        }
+        // then
+        Assertions.assertEquals(List.of(2, 2, 3, 3, 3), swarmSizes);
+        Mockito.verify(replaced[2]).moveParticle(new Particle[] {replaced[2]}, 3);
     }
 }

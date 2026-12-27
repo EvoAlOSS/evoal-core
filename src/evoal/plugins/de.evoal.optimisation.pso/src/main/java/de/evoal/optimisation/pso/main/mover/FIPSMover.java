@@ -25,18 +25,19 @@ import jakarta.inject.Named;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
+import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.math.EvoalMath;
 import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
-import de.evoal.optimisation.pso.api.BoundaryType;
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.swarm.Particle;
@@ -63,16 +64,42 @@ public class FIPSMover implements Mover {
     private SearchSpaceBounds searchSpaceBounds;
 
     @Inject
-    private BoundaryType boundaryType;
+    private AttributeHelper helper;
+
+    /**
+     * Keeps the particles within the boundaries, read in {@link #init}.
+     */
+    private BoundaryHandling boundaryHandling;
 
     @Inject
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.mover.phi")
     private double phi;
 
 
+    /**
+     * Creates the mover for CDI, which injects its fields.
+     */
+    public FIPSMover() {
+    }
+
+    /**
+     * Creates the mover with its collaborators, for tests.
+     *
+     * @param boundaries The boundaries of the search variables.
+     * @param searchSpace The search space.
+     * @param helper Reads the configuration in {@link #init}.
+     */
+    FIPSMover(final FeatureBoundaries boundaries, final Space searchSpace, final AttributeHelper helper) {
+        this.boundaries = boundaries;
+        this.searchSpace = searchSpace;
+        this.helper = helper;
+    }
+
     @Override
     public Mover init(final EObject configuration) {
         searchSpaceBounds = SearchSpaceBounds.of(searchSpace, boundaries);
+        final EEnumLiteral handling = helper.lookup(configuration, "boundary-handling");
+        boundaryHandling = BoundaryHandling.of(handling);
 
         return this;
     }
@@ -121,7 +148,7 @@ public class FIPSMover implements Mover {
 
             double next_v = Math.clamp(k * (v + sum), -max_v, max_v);
 
-            final BoundaryHandling.Moved moved = BoundaryHandling.apply(boundaryType, x + next_v, next_v, minimum, maximum);
+            final BoundaryHandling.Moved moved = boundaryHandling.apply(x + next_v, next_v, minimum, maximum);
 
             if (moved.position() < minimum || moved.position() > maximum)
             {

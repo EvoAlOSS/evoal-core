@@ -123,6 +123,30 @@ public class DefaultSwarm implements Swarm {
      */
     private int sizeOfPopulation;
 
+    /**
+     * Creates the swarm for CDI, which injects its fields.
+     */
+    public DefaultSwarm() {
+    }
+
+    /**
+     * Creates the swarm with its collaborators, for tests.
+     *
+     * @param evaluator Evaluates the positions of the particles.
+     * @param provider Provides the start positions.
+     * @param randomService Gives every particle its random stream.
+     * @param executor The threads that move the particles.
+     */
+    DefaultSwarm(final Evaluator evaluator,
+                 final InitialCandidatesProvider provider,
+                 final RandomService randomService,
+                 final EvaluationExecutor executor) {
+        this.evaluator = evaluator;
+        this.provider = provider;
+        this.randomService = randomService;
+        this.executor = executor;
+    }
+
     @Override
     public void connect(final Mover mover, final Topology topology, final int sizeOfPopulation) {
         this.mover = mover;

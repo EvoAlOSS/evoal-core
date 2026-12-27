@@ -92,6 +92,9 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     [`${SWARM_BOUNDS_TEST}/arpso-zero-coefficients.ol`, [
         "18 'arpso-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
+    [`${SWARM_BOUNDS_TEST}/boundary-handling-missing.ol`, [
+        "18 The attribute 'boundary-handling' of 'basic-mover' needs a value."
+    ]],
     // constriction-4-1.ol has c1 + c2 = 4.1 and no error
     [`${SWARM_BOUNDS_TEST}/constriction-4.ol`, [
         "18 'constriction-factor-mover' violates 'self.'c1' + self.'c2' > 4.0'."
