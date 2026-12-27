@@ -1,10 +1,9 @@
-package de.evoal.surrogate.adaption.density.ea.surrogate.gof;
+package de.evoal.surrogate.adaption.density;
 
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Named;
 
 import de.evoal.core.api.utils.Requirements;
-import de.evoal.surrogate.adaption.density.model.KernelDensityData;
 
 /**
  * Estimates the density of each input and output feature of the surrogate by a kernel density
@@ -21,10 +20,15 @@ public class KernelDensityEstimation extends AbstractDensityEstimation {
     private double bandwidth;
 
     /**
-     * Creates the estimation that stores a Gaussian kernel density per input feature.
+     * Creates the estimation that stores a Gaussian kernel density per input and output feature.
      */
     public KernelDensityEstimation() {
         super("kernel-density-estimation");
+    }
+
+    @Override
+    protected KernelDensityData calculateDensityData(final double[] values) {
+        return new KernelDensityData(bandwidth, values);
     }
 
     @Override
@@ -32,10 +36,5 @@ public class KernelDensityEstimation extends AbstractDensityEstimation {
         Requirements.requireSize(arguments, 1);
 
         bandwidth = (Double) arguments[0];
-    }
-
-    @Override
-    protected KernelDensityData calculateDensityData(final double[] values) {
-        return new KernelDensityData(bandwidth, values);
     }
 }

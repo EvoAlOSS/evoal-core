@@ -35,7 +35,8 @@ interval fits best for an SVR trained on a standardised output.
 ## Files
 
 - `surrogate.ddl`: the variable `x:0` in [0, 1] and the prediction `y:0`.
-- `model.pson`: the SVR model with density and prediction-error information.
+- `model.pson`: the SVR model with density and prediction-error information,
+  the `output/model.pson` of the example `surrogate.adaption-training`.
 - `search.ol`: hill climbing that minimises the prediction `y:0` from `x:0` = 0.6
   with steps of 0.02, without adaption (`'fitness-pipeline' := []`).
 - `adapted-search.ol`: the same search with `'prediction-interval'` and a 90 %

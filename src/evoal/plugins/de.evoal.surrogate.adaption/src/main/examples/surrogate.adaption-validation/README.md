@@ -13,7 +13,7 @@ outliers (y = 10 at x = 0.72 and 0.76). The validation pipeline cuts the gap
 grid points 0.7, 0.75 and 0.8. The linear regression learns from the 18 rows that are left.
 
 The learning use case records the rows after `validation` with
-`'assessment-data' { 'data-set' := "training"; }`; the derived use case does this by itself.
+`'assessment-data' { 'data-set' := "training"; }`. The derived use case does this by itself.
 The goodness of fit on the training data and the density estimation use these rows:
 
 | Value | On the 18 rows after `validation` | On all 23 rows of `data.json` |

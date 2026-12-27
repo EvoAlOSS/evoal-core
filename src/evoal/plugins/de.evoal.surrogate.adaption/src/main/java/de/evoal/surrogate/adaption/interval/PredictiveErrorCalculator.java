@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.interval.ea.surrogate.gof;
+package de.evoal.surrogate.adaption.interval;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +27,6 @@ import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.io.ModelWriter;
 import de.evoal.surrogate.api.training.SurrogateInformationCalculator;
 import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
-
-import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
 
 /**
  * Calculates the prediction error data of an {@code 'epsilon-svr'} during training (DL function

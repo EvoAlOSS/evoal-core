@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.density.fitness;
+package de.evoal.surrogate.adaption.density;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -29,8 +29,7 @@ import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.io.ModelReader;
 import de.evoal.surrogate.api.io.pson.Parameter;
 
-import de.evoal.surrogate.adaption.AdaptionStep;
-import de.evoal.surrogate.adaption.density.model.DensityData;
+import de.evoal.surrogate.adaption.api.AdaptionStep;
 
 /**
  * Adapts the predicted objectives by the probability density of the candidate with respect

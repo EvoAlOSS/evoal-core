@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.interval.fitness;
+package de.evoal.surrogate.adaption.interval;
 
 import java.util.HashMap;
 import java.util.List;
@@ -33,8 +33,7 @@ import de.evoal.surrogate.api.function.PredictiveStandardDeviation;
 import de.evoal.surrogate.api.io.ModelReader;
 import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
 
-import de.evoal.surrogate.adaption.AdaptionStep;
-import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
+import de.evoal.surrogate.adaption.api.AdaptionStep;
 
 /**
  * Adapts the prediction of a surrogate by the width of its prediction interval (DL type

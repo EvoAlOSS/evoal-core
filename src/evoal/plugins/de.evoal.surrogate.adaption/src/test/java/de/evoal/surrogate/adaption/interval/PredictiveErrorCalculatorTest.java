@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.interval.ea.surrogate.gof;
+package de.evoal.surrogate.adaption.interval;
 
 import java.util.Arrays;
 import java.util.List;
@@ -28,8 +28,6 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.PredictionPipeline;
 import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
-
-import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
 
 /**
  * The prediction error data that {@link PredictiveErrorCalculator} computes during the training: the kernel values,

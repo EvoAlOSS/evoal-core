@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.density.model;
+package de.evoal.surrogate.adaption.density;
 
 import java.util.Collection;
 import java.util.Map;
@@ -61,31 +61,6 @@ public class GaussianDensityData implements DensityData {
         this.maximum = maximum;
     }
 
-    /**
-     * Restores the density from the information stored with a surrogate model.
-     *
-     * @param feature The feature.
-     * @param information The stored information of the feature.
-     * @return The density.
-     * @throws IllegalStateException naming the feature if μ, σ, the minimum or the maximum is
-     *   missing. A model file with μ and σ but without the minimum and the maximum was written
-     *   by an older EvoAl and has to be trained again.
-     */
-    public static GaussianDensityData restore(final EStructuralFeature feature,
-                                              final Collection<Parameter> information) {
-        final Map<String, Object> values = DensityData.require(information, feature, "gaussian-density",
-                                                               "gaussian-density-estimation", MU, SIGMA);
-        requireRange(values, feature);
-
-        final double mu = (double) values.get(MU);
-        final double sigma = (double) values.get(SIGMA);
-        final double minimum = (double) values.get(MINIMUM);
-        final double maximum = (double) values.get(MAXIMUM);
-        final GaussianDistribution distribution = new GaussianDistribution(mu, sigma);
-
-        return new GaussianDensityData(distribution, minimum, maximum);
-    }
-
     @Override
     public void attachTo(final Consumer<Parameter> appender) {
         DensityData.attach(appender, MU, distribution.mu);
@@ -118,5 +93,30 @@ public class GaussianDensityData implements DensityData {
                                         + " values ('" + MINIMUM + "', '" + MAXIMUM + "'), which 'gaussian-density'"
                                         + " needs for the range in its probability. Train the model again with"
                                         + " 'gaussian-density-estimation' in specify gof.");
+    }
+
+    /**
+     * Restores the density from the information stored with a surrogate model.
+     *
+     * @param feature The feature.
+     * @param information The stored information of the feature.
+     * @return The density.
+     * @throws IllegalStateException naming the feature if μ, σ, the minimum or the maximum is
+     *   missing. A model file with μ and σ but without the minimum and the maximum was written
+     *   before EvoAl 2027.4.0 and has to be trained again.
+     */
+    public static GaussianDensityData restore(final EStructuralFeature feature,
+                                              final Collection<Parameter> information) {
+        final Map<String, Object> values = DensityData.require(information, feature, "gaussian-density",
+                                                               "gaussian-density-estimation", MU, SIGMA);
+        requireRange(values, feature);
+
+        final double mu = (double) values.get(MU);
+        final double sigma = (double) values.get(SIGMA);
+        final double minimum = (double) values.get(MINIMUM);
+        final double maximum = (double) values.get(MAXIMUM);
+        final GaussianDistribution distribution = new GaussianDistribution(mu, sigma);
+
+        return new GaussianDensityData(distribution, minimum, maximum);
     }
 }

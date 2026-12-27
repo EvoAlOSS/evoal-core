@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.interval.model;
+package de.evoal.surrogate.adaption.interval;
 
 import java.util.ArrayList;
 import java.util.Arrays;

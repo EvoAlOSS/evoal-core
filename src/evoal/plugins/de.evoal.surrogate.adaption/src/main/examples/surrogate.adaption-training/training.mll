@@ -15,7 +15,7 @@ module 'training' {
         // the grid of training-data.generator without the gap (0.69, 0.81)
         learning from [ "output/training.csv" ]
 
-        // the gap (0.69, 0.81); the default testing use case assesses the model on it
+        // the gap (0.69, 0.81), on which the default testing use case assesses the model
         testing with [ "output/test.csv" ]
 
         serialise to "output/model.pson" and "output/gof.json"

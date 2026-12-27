@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Trains the linear regression output/model.pson on the rows of data.json that the validation
-# pipeline keeps; the goodness of fit on these rows is in output/gof.json.
+# pipeline keeps. The goodness of fit on these rows is in output/gof.json.
 
 set -e
 

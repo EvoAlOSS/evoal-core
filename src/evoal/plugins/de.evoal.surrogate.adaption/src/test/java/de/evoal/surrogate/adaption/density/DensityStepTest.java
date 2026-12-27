@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.density.fitness;
+package de.evoal.surrogate.adaption.density;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -35,9 +35,6 @@ import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.io.pson.Parameter;
 
-import de.evoal.surrogate.adaption.density.model.GaussianDensityData;
-import de.evoal.surrogate.adaption.density.model.KernelDensityData;
-
 /**
  * The density adaption: the formula (kept until #288 is decided), the probability in the form of Plump et al. (2022)
  *   with the range of the training values, the source-based probability over the inputs in the order of the model, the
@@ -45,8 +42,11 @@ import de.evoal.surrogate.adaption.density.model.KernelDensityData;
  */
 public class DensityStepTest {
     private final EAttribute x0 = attribute("x:0");
+
     private final EAttribute x1 = attribute("x:1");
+
     private final EAttribute y = attribute("y:0");
+
     private final Space space = space(x0, x1, y);
 
     private static EAttribute attribute(final String name) {
@@ -58,18 +58,6 @@ public class DensityStepTest {
         return attribute;
     }
 
-    private static Space space(final EAttribute... features) {
-        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
-        eClass.getEStructuralFeatures().addAll(List.of(features));
-        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
-
-        return new Space(eClass);
-    }
-
-    private static double normalPdf(final double x, final double mu, final double sigma) {
-        return Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2)) / (sigma * Math.sqrt(2.0 * Math.PI));
-    }
-
     /**
      * @return The context of a candidate whose prediction of {@code y:0} is the given value.
      */
@@ -79,6 +67,18 @@ public class DensityStepTest {
         objectives.eSet(y, prediction);
 
         return new FitnessContext(candidate, objectives, null);
+    }
+
+    private static double normalPdf(final double x, final double mu, final double sigma) {
+        return Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2)) / (sigma * Math.sqrt(2.0 * Math.PI));
+    }
+
+    private static Space space(final EAttribute... features) {
+        final EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+        eClass.getEStructuralFeatures().addAll(List.of(features));
+        EcoreFactory.eINSTANCE.createEPackage().getEClassifiers().add(eClass);
+
+        return new Space(eClass);
     }
 
     /**
@@ -95,8 +95,11 @@ public class DensityStepTest {
     class Formula {
         @Test
         public void aProbabilityOfOneKeepsThePrediction() {
-            // when / then
-            Assertions.assertEquals(4.0, DensityStep.adapt(4.0, 1.0, 1.0, 1.0));
+            // when
+            final double adapted = DensityStep.adapt(4.0, 1.0, 1.0, 1.0);
+
+            // then
+            Assertions.assertEquals(4.0, adapted);
         }
 
         @Test

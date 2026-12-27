@@ -2,7 +2,7 @@
 // adapted by the width of its prediction interval ŷ ± z · σ, with the predictive standard
 // deviation σ of the model. #288 revises the formula 2 · v² / width.
 // model.pson is the Gaussian process of the example training.gaussianprocess (Forrester
-// function, training data with a gap (0.6, 0.9)); the search starts in the gap.
+// function, training data with a gap (0.6, 0.9)). The search starts in the gap.
 import "definitions" from 'de.evoal.core.math';
 
 import "definitions" from 'de.evoal.optimisation.core';

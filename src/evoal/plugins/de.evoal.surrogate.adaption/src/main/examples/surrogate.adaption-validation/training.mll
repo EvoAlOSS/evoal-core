@@ -11,34 +11,34 @@ import "data" from 'surrogate';
 // training data. The model learns from the 18 rows that are left, and the goodness of fit on
 // the training data and the density of the inputs describe the same 18 rows.
 module 'training' {
-	specify learning-task {
-		input features 'x:0'
-		output features 'y:0'
+    specify learning-task {
+        input features 'x:0'
+        output features 'y:0'
 
-		learning from [ "data.json" ]
+        learning from [ "data.json" ]
 
-		serialise to "output/model.pson" and "output/gof.json"
-	}
+        serialise to "output/model.pson" and "output/gof.json"
+    }
 
-	specify validation steps [
-		step {
-			component 'condition-filter' {
-				// the filter drops at most three rows one after the other
-				'maximum-consecutive-rejections' := 5;
-				'condition' := data 'x:0' < 0.7 OR data 'x:0' > 0.8;
-			}
+    specify validation steps [
+        step {
+            component 'condition-filter' {
+                // the filter drops at most three rows one after the other
+                'maximum-consecutive-rejections' := 5;
+                'condition' := data 'x:0' < 0.7 OR data 'x:0' > 0.8;
+            }
 
-			reads [data 'x:0'];
-		}
-	]
+            reads [data 'x:0'];
+        }
+    ]
 
-	specify model 'linear-regression' {}
+    specify model 'linear-regression' {}
 
-	specify gof begin
-		'rmse'();
-		'R²'();
-		// the mean and standard deviation of the inputs, stored with the model for the
-		// density adaption
-		'gaussian-density-estimation'();
-	end
+    specify gof begin
+        'rmse'();
+        'R²'();
+        // the mean and standard deviation of the inputs, stored with the model for the
+        // density adaption
+        'gaussian-density-estimation'();
+    end
 }

@@ -1,8 +1,8 @@
 // Regression: hill climbing on a gradient boosting surrogate whose minimised prediction is
 // adapted by the width of the prediction interval that the model predicts (coverage 0.9).
 // model.onnx is the model of the example training.gradient-boosting (Forrester function with
-// noise that grows with x:0; z-score of y:0, so both bounds go through the steps after the
-// prediction). The search starts at 0.5, where the interval widens to the right.
+// noise that grows with x:0, and a z-score of y:0, so both bounds go through the steps after
+// the prediction). The search starts at 0.5, where the interval widens to the right.
 import "definitions" from 'de.evoal.core.math';
 
 import "definitions" from 'de.evoal.optimisation.core';

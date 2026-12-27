@@ -1,6 +1,6 @@
 // Regression: hill climbing on an SVR surrogate whose minimised prediction is adapted by
 // the width of its prediction interval. #288 revises the formula 2 · v² / width.
-// model.pson is the nearly constant SVR of the former adaption example; #288 chooses a new
+// model.pson is the nearly constant SVR of the former adaption example. #288 chooses a new
 // model together with the new formulas.
 import "definitions" from 'de.evoal.core.math';
 

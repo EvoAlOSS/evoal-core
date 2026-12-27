@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption;
+package de.evoal.surrogate.adaption.api;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,51 +51,23 @@ import de.evoal.surrogate.api.function.SurrogateModelProvider;
  *   of the run. An output that is no goal does not matter.
  */
 public abstract class AdaptionStep implements RequiresObjectiveUnits {
-    @Inject
-    private EvaluationService evaluations;
-
     /**
      * The positions of the adapted components in {@link #resolvedLayout}.
      */
     private int[] adaptedIndices;
 
     /**
-     * The objectives this step adapts, by name; {@code null} until the step is prepared.
+     * The objectives this step adapts, by name, {@code null} until the step is prepared.
      */
     private Set<String> adaptedObjectives;
 
+    @Inject
+    private EvaluationService evaluations;
+
     /**
-     * The layout {@link #adaptedIndices} was resolved for; all candidates of a run share it.
+     * The layout {@link #adaptedIndices} was resolved for. All candidates of a run share it.
      */
     private FitnessLayout resolvedLayout;
-
-    @Override
-    public Fitness apply(final FitnessContext context, final Fitness current) {
-        final FitnessLayout layout = current.layout();
-        final int[] indices = adaptedIndicesOf(layout);
-        final double[] values = current.values();
-
-        for(final int index : indices) {
-            final FitnessComponent component = layout.component(index);
-            final Goal goal = component.goal().orElseThrow();
-
-            values[index] = adaptCanonical(context, goal, values[index]);
-        }
-
-        return new Fitness(layout, values);
-    }
-
-    /**
-     * @throws IllegalArgumentException if the step cannot adapt one of the goals, naming it.
-     * @throws IllegalStateException if the surrogate model lacks the information the step
-     *   needs for a goal, or if the step finds no surrogate it supports.
-     */
-    @Override
-    public FitnessLayout layout(final FitnessLayout input) {
-        adaptedIndicesOf(input);
-
-        return input;
-    }
 
     /**
      * Adapts the value of a goal.
@@ -125,52 +97,10 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
     }
 
     /**
-     * Reads the information the step needs for the goals among the outputs of the surrogate
-     *   model. It is called once, when the pipeline is built, with the goals of the first
-     *   layout.
+     * Prepares the step at the first call and resolves the positions of the adapted components in the layout.
      *
-     * @param goals The goals of the fitness, in the order of its components.
-     * @return The names of the objectives the step adapts: the goals among the outputs of the
-     *   surrogate.
-     * @throws IllegalArgumentException if the step cannot adapt one of these goals, e.g. because of the distance of a
-     *   target goal, naming the goal.
-     * @throws IllegalStateException if the surrogate model lacks the information for one of
-     *   these goals, naming the goal.
+     * @return The positions of the components whose goal the step adapts.
      */
-    protected abstract Set<String> prepare(List<Goal> goals);
-
-    /**
-     * @return The surrogate model of the current run.
-     * @throws IllegalStateException if the optimisation function is not backed by a
-     *   surrogate model that the step supports (see {@link #surrogateOf}).
-     */
-    protected ModelFunctionData surrogate() {
-        final OptimisationFunction function = evaluations.optimisationFunction();
-
-        return surrogateOf(function);
-    }
-
-    /**
-     * Finds the surrogate model behind an optimisation function: the function itself, or the
-     *   first surrogate among the delegates of a function that wraps others, depth first in
-     *   the order of the delegates.
-     *
-     * @param function The optimisation function of the run.
-     * @return The surrogate model.
-     * @throws IllegalStateException if the function reaches no surrogate, or if a function
-     *   other than a {@code 'problem-function'} or a subtype of it wraps it, e.g. a
-     *   {@code 'noisy-function'} or a {@code 'mixed-function'}, naming that function.
-     */
-    static ModelFunctionData surrogateOf(final OptimisationFunction function) {
-        final List<OptimisationFunction> path = pathToSurrogate(function).orElseThrow(() -> noSurrogate(function));
-        final List<OptimisationFunction> wrappers = path.subList(0, path.size() - 1);
-        wrappers.forEach(AdaptionStep::requireSupportedWrapper);
-
-        final SurrogateModelProvider provider = (SurrogateModelProvider) path.getLast();
-
-        return provider.getModelFunctionData();
-    }
-
     private int[] adaptedIndicesOf(final FitnessLayout layout) {
         if(layout == resolvedLayout) {
             return adaptedIndices;
@@ -178,7 +108,8 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
 
         if(adaptedObjectives == null) {
             final List<Goal> goals = goalsOf(layout);
-            adaptedObjectives = Set.copyOf(prepare(goals));
+            final Set<String> prepared = prepare(goals);
+            adaptedObjectives = Set.copyOf(prepared);
         }
 
         final List<Integer> indices = new ArrayList<>();
@@ -200,6 +131,22 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
         resolvedLayout = layout;
 
         return adaptedIndices;
+    }
+
+    @Override
+    public Fitness apply(final FitnessContext context, final Fitness current) {
+        final FitnessLayout layout = current.layout();
+        final int[] indices = adaptedIndicesOf(layout);
+        final double[] values = current.values();
+
+        for(final int index : indices) {
+            final FitnessComponent component = layout.component(index);
+            final Goal goal = component.goal().orElseThrow();
+
+            values[index] = adaptCanonical(context, goal, values[index]);
+        }
+
+        return new Fitness(layout, values);
     }
 
     /**
@@ -240,6 +187,21 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
                      .toList();
     }
 
+    /**
+     * @throws IllegalArgumentException if the step cannot adapt one of the goals, naming it.
+     * @throws IllegalStateException if the surrogate model lacks the information the step
+     *   needs for a goal, or if the step finds no surrogate it supports.
+     */
+    @Override
+    public FitnessLayout layout(final FitnessLayout input) {
+        adaptedIndicesOf(input);
+
+        return input;
+    }
+
+    /**
+     * @return The error for an optimisation function that reaches no surrogate, naming the function.
+     */
     private static IllegalStateException noSurrogate(final OptimisationFunction function) {
         final String type = typeNameOf(function);
 
@@ -276,6 +238,21 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
     }
 
     /**
+     * Reads the information the step needs for the goals among the outputs of the surrogate
+     *   model. It is called once, when the pipeline is built, with the goals of the first
+     *   layout.
+     *
+     * @param goals The goals of the fitness, in the order of its components.
+     * @return The names of the objectives the step adapts: the goals among the outputs of the
+     *   surrogate.
+     * @throws IllegalArgumentException if the step cannot adapt one of these goals, e.g. because of the distance of a
+     *   target goal, naming the goal.
+     * @throws IllegalStateException if the surrogate model lacks the information for one of
+     *   these goals, naming the goal.
+     */
+    protected abstract Set<String> prepare(List<Goal> goals);
+
+    /**
      * @throws IllegalStateException if the function is no {@code 'problem-function'} or subtype of it, i.e. its class
      *   neither is nor extends {@link ProblemOptimisationFunction}, naming it.
      */
@@ -288,6 +265,38 @@ public abstract class AdaptionStep implements RequiresObjectiveUnits {
         throw new IllegalStateException("The surrogate adaption does not support a 'surrogate' inside " + type
                                         + " yet. Use the 'surrogate' as optimisation function or as the function of a"
                                         + " 'problem-function'.");
+    }
+
+    /**
+     * @return The surrogate model of the current run.
+     * @throws IllegalStateException if the optimisation function is not backed by a
+     *   surrogate model that the step supports (see {@link #surrogateOf}).
+     */
+    protected ModelFunctionData surrogate() {
+        final OptimisationFunction function = evaluations.optimisationFunction();
+
+        return surrogateOf(function);
+    }
+
+    /**
+     * Finds the surrogate model behind an optimisation function: the function itself, or the
+     *   first surrogate among the delegates of a function that wraps others, depth first in
+     *   the order of the delegates.
+     *
+     * @param function The optimisation function of the run.
+     * @return The surrogate model.
+     * @throws IllegalStateException if the function reaches no surrogate, or if a function
+     *   other than a {@code 'problem-function'} or a subtype of it wraps it, e.g. a
+     *   {@code 'noisy-function'} or a {@code 'mixed-function'}, naming that function.
+     */
+    static ModelFunctionData surrogateOf(final OptimisationFunction function) {
+        final List<OptimisationFunction> path = pathToSurrogate(function).orElseThrow(() -> noSurrogate(function));
+        final List<OptimisationFunction> wrappers = path.subList(0, path.size() - 1);
+        wrappers.forEach(AdaptionStep::requireSupportedWrapper);
+
+        final SurrogateModelProvider provider = (SurrogateModelProvider) path.getLast();
+
+        return provider.getModelFunctionData();
     }
 
     /**

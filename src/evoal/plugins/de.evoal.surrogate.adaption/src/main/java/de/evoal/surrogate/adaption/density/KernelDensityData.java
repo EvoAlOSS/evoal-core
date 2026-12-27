@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.density.model;
+package de.evoal.surrogate.adaption.density;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -53,22 +53,6 @@ public class KernelDensityData implements DensityData {
         this.range = rangeOf(trainingData);
     }
 
-    /**
-     * Restores the density from the information stored with a surrogate model.
-     *
-     * @param feature The feature.
-     * @param information The stored information of the feature.
-     * @return The density.
-     * @throws IllegalStateException naming the feature if the bandwidth or the training
-     *   values are missing.
-     */
-    public static KernelDensityData restore(final EStructuralFeature feature, final Collection<Parameter> information) {
-        final Map<String, Object> values = DensityData.require(information, feature, "kernel-density",
-                                                               "kernel-density-estimation", BANDWIDTH, TRAINING);
-
-        return new KernelDensityData((double) values.get(BANDWIDTH), (double[]) values.get(TRAINING));
-    }
-
     @Override
     public void attachTo(final Consumer<Parameter> appender) {
         DensityData.attach(appender, BANDWIDTH, bandwidth);
@@ -93,5 +77,24 @@ public class KernelDensityData implements DensityData {
                                                          .summaryStatistics();
 
         return statistics.getMax() - statistics.getMin();
+    }
+
+    /**
+     * Restores the density from the information stored with a surrogate model.
+     *
+     * @param feature The feature.
+     * @param information The stored information of the feature.
+     * @return The density.
+     * @throws IllegalStateException naming the feature if the bandwidth or the training
+     *   values are missing.
+     */
+    public static KernelDensityData restore(final EStructuralFeature feature, final Collection<Parameter> information) {
+        final Map<String, Object> values = DensityData.require(information, feature, "kernel-density",
+                                                               "kernel-density-estimation", BANDWIDTH, TRAINING);
+
+        final double bandwidth = (double) values.get(BANDWIDTH);
+        final double[] trainingData = (double[]) values.get(TRAINING);
+
+        return new KernelDensityData(bandwidth, trainingData);
     }
 }

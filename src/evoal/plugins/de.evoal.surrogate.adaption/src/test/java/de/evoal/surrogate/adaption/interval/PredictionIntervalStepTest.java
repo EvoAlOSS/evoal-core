@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.interval.fitness;
+package de.evoal.surrogate.adaption.interval;
 
 import java.util.Arrays;
 import java.util.List;
@@ -42,24 +42,11 @@ import de.evoal.surrogate.api.function.PredictionPipeline;
 import de.evoal.surrogate.api.function.PredictiveStandardDeviation;
 import de.evoal.surrogate.smile.api.KernelBasedSVRFunction;
 
-import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
-
 /**
  * The interval formula is kept from the former decorator until #288 is decided. The widths of the three sources of the
  *   interval, the quantile of the attribute {@code 'confidence-level'} and the goals the step adapts.
  */
 public class PredictionIntervalStepTest {
-    @Test
-    public void theFormulaDividesTwiceTheSquareByTheWidth() {
-        // 2 * 3^2 / 4
-        Assertions.assertEquals(4.5, PredictionIntervalStep.adapt(3.0, 4.0));
-    }
-
-    @Test
-    public void theSignOfTheValueIsLost() {
-        Assertions.assertEquals(PredictionIntervalStep.adapt(3.0, 4.0), PredictionIntervalStep.adapt(-3.0, 4.0));
-    }
-
     private static EAttribute attribute(final String name) {
         final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
         attribute.setName(name);
@@ -79,6 +66,29 @@ public class PredictionIntervalStepTest {
         pkg.getEClassifiers().add(type);
 
         return new Space(type);
+    }
+
+    @Nested
+    @DisplayName("given the value 3 and the width 4")
+    class Formula {
+        @Test
+        public void theFormulaDividesTwiceTheSquareByTheWidth() {
+            // when
+            final double adapted = PredictionIntervalStep.adapt(3.0, 4.0);
+
+            // then: 2 * 3^2 / 4
+            Assertions.assertEquals(4.5, adapted);
+        }
+
+        @Test
+        public void theSignOfTheValueIsLost() {
+            // when
+            final double adaptedPositive = PredictionIntervalStep.adapt(3.0, 4.0);
+            final double adaptedNegative = PredictionIntervalStep.adapt(-3.0, 4.0);
+
+            // then
+            Assertions.assertEquals(adaptedPositive, adaptedNegative);
+        }
     }
 
     @Nested

@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.density.model;
+package de.evoal.surrogate.adaption.density;
 
 import java.util.ArrayList;
 import java.util.Arrays;

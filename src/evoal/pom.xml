@@ -34,7 +34,6 @@
         <protobuf.version>4.36.2</protobuf.version>
         <slf4j.api.version>2.0.17</slf4j.api.version>
         <smile.version>5.0.1</smile.version>
-        <smile.mkl.version>3.0.3</smile.mkl.version>
 
         <mockito.version>5.21.0</mockito.version>
 

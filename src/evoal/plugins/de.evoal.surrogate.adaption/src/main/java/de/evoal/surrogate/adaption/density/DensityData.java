@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption.density.model;
+package de.evoal.surrogate.adaption.density;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -15,6 +15,15 @@ import de.evoal.surrogate.api.io.pson.Parameter;
  *   estimation and stored with the surrogate model as information of the feature.
  */
 public interface DensityData {
+    /**
+     * Adds one parameter to the information of a feature.
+     */
+    static void attach(final Consumer<Parameter> appender, final String name, final Object value) {
+        appender.accept(Parameter.builder()
+                                 .name(name)
+                                 .value(value)
+                                 .build());
+    }
 
     /**
      * Stores the density as information of the feature.
@@ -33,16 +42,6 @@ public interface DensityData {
      * @return The range {@code max − min} of the training values of the feature, never negative.
      */
     double range();
-
-    /**
-     * Adds one parameter to the information of a feature.
-     */
-    static void attach(final Consumer<Parameter> appender, final String name, final Object value) {
-        appender.accept(Parameter.builder()
-                                 .name(name)
-                                 .value(value)
-                                 .build());
-    }
 
     /**
      * Reads the stored information of a feature and checks that it has the keys a density

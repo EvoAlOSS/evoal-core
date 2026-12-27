@@ -1,4 +1,4 @@
-package de.evoal.surrogate.adaption;
+package de.evoal.surrogate.adaption.api;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +39,71 @@ import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.function.SurrogateModelProvider;
 
+/**
+ * The conversion of the goals by the base class of the adaptions, the goals it prepares the step with and the lookup
+ *   of the surrogate.
+ */
 public class AdaptionStepTest {
+    /**
+     * The test adaption does not look at the candidate.
+     */
+    private static final FitnessContext CONTEXT = new FitnessContext(null, null, null);
+
+    private static final EStructuralFeature Y = feature("y");
+
+    private static final EStructuralFeature Z = feature("z");
+
+    private static double adaptedFitnessOf(final Goal goal, final double canonical) {
+        final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(goal)));
+        final Fitness fitness = new Fitness(layout, new double[] {canonical});
+
+        final Fitness adapted = new AddingOne().apply(CONTEXT, fitness);
+
+        return adapted.value(0);
+    }
+
+    /**
+     * @return A feature of the name, without a type.
+     */
+    private static EStructuralFeature feature(final String name) {
+        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
+        feature.setName(name);
+
+        return feature;
+    }
+
+    /**
+     * @return A problem function whose function of the problem is the given one.
+     */
+    private static ProblemOptimisationFunction problemFunctionOf(final OptimisationFunction function) {
+        return new ProblemOptimisationFunction() {
+            @Override
+            public List<OptimisationFunction> delegates() {
+                return List.of(function);
+            }
+        };
+    }
+
+    /**
+     * @return A space with one real feature of the name.
+     */
+    private static Space space(final String name) {
+        final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
+        attribute.setName(name);
+        attribute.setEType(EcorePackage.Literals.EDOUBLE);
+
+        final EClass type = EcoreFactory.eINSTANCE.createEClass();
+        type.setName("data");
+        type.getEStructuralFeatures().add(attribute);
+
+        final EPackage pkg = EcoreFactory.eINSTANCE.createEPackage();
+        pkg.setName("test");
+        pkg.setNsURI("http://www.evoal.de/test/adaption-step");
+        pkg.getEClassifiers().add(type);
+
+        return new Space(type);
+    }
+
     /**
      * An adaption of the objective {@code y} that adds 1 to its value.
      */
@@ -106,99 +170,69 @@ public class AdaptionStepTest {
         }
     }
 
-    /**
-     * @return A problem function whose function of the problem is the given one.
-     */
-    private static ProblemOptimisationFunction problemFunctionOf(final OptimisationFunction function) {
-        return new ProblemOptimisationFunction() {
-            @Override
-            public List<OptimisationFunction> delegates() {
-                return List.of(function);
-            }
-        };
+    @Nested
+    @DisplayName("given a minimise goal of an adapted objective")
+    class MinimiseGoal {
+        @Test
+        public void theObjectiveValueIsAdapted() {
+            // when: the fitness 2 is the objective value 2, which becomes 3
+            final double adapted = adaptedFitnessOf(new Goal.Minimise(Y), 2.0);
+
+            // then: the fitness 3
+            Assertions.assertEquals(3.0, adapted);
+        }
     }
 
-    /**
-     * @return A space with one real feature of the name.
-     */
-    private static Space space(final String name) {
-        final EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
-        attribute.setName(name);
-        attribute.setEType(EcorePackage.Literals.EDOUBLE);
+    @Nested
+    @DisplayName("given a maximise goal of an adapted objective")
+    class MaximiseGoal {
+        @Test
+        public void theObjectiveValueIsAdaptedAndTurnedBackIntoTheFitness() {
+            // when: the fitness -2 is the objective value 2, which becomes 3
+            final double adapted = adaptedFitnessOf(new Goal.Maximise(Y), -2.0);
 
-        final EClass type = EcoreFactory.eINSTANCE.createEClass();
-        type.setName("data");
-        type.getEStructuralFeatures().add(attribute);
-
-        final EPackage pkg = EcoreFactory.eINSTANCE.createEPackage();
-        pkg.setName("test");
-        pkg.setNsURI("http://www.evoal.de/test/adaption-step");
-        pkg.getEClassifiers().add(type);
-
-        return new Space(type);
+            // then: the fitness -3
+            Assertions.assertEquals(-3.0, adapted);
+        }
     }
 
-    private static EStructuralFeature feature(final String name) {
-        final EAttribute feature = EcoreFactory.eINSTANCE.createEAttribute();
-        feature.setName(name);
+    @Nested
+    @DisplayName("given a layout with an adapted objective, another objective and a component without a goal")
+    class OtherComponents {
+        @Test
+        public void theComponentsOfTheOtherObjectivesStayUnchanged() {
+            // given
+            final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(new Goal.Minimise(Y)),
+                                                                   FitnessComponent.of(new Goal.Minimise(Z)),
+                                                                   FitnessComponent.named("helper")));
+            final Fitness fitness = new Fitness(layout, new double[] {1.0, 1.0, 1.0});
 
-        return feature;
+            // when
+            final Fitness adapted = new AddingOne().apply(CONTEXT, fitness);
+
+            // then
+            Assertions.assertArrayEquals(new double[] {2.0, 1.0, 1.0}, adapted.values());
+            Assertions.assertSame(layout, adapted.layout());
+        }
     }
 
-    /**
-     * The test adaption does not look at the candidate.
-     */
-    private static final FitnessContext CONTEXT = new FitnessContext(null, null, null);
+    @Nested
+    @DisplayName("given a target goal of an objective that the step does not adapt")
+    class TargetGoalOfAnotherObjective {
+        @Test
+        public void theLayoutIsAccepted() {
+            // given
+            final TargetDistance absolute = (value, target) -> Math.abs(value - target);
+            final Goal target = new Goal.Target(Z, 1.0, absolute);
+            final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(target)));
+            final AddingOne step = new AddingOne();
 
-    private static final EStructuralFeature Y = feature("y");
+            // when
+            final FitnessLayout resolved = step.layout(layout);
 
-    private static final EStructuralFeature Z = feature("z");
-
-    private static double adaptedFitnessOf(final Goal goal, final double canonical) {
-        final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(goal)));
-        final Fitness fitness = new Fitness(layout, new double[] {canonical});
-
-        return new AddingOne().apply(CONTEXT, fitness).value(0);
-    }
-
-    @Test
-    public void aMinimisedObjectiveIsAdaptedAsObjectiveValue() {
-        // the objective value 2 becomes 3, which is the fitness 3
-        Assertions.assertEquals(3.0, adaptedFitnessOf(new Goal.Minimise(Y), 2.0));
-    }
-
-    @Test
-    public void aMaximisedObjectiveIsAdaptedAsObjectiveValue() {
-        // the fitness -2 is the objective value 2, which becomes 3, i.e. the fitness -3
-        Assertions.assertEquals(-3.0, adaptedFitnessOf(new Goal.Maximise(Y), -2.0));
-    }
-
-    @Test
-    public void componentsOfOtherObjectivesStayUnchanged() {
-        // given
-        final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(new Goal.Minimise(Y)),
-                                                               FitnessComponent.of(new Goal.Minimise(Z)),
-                                                               FitnessComponent.named("helper")));
-        final Fitness fitness = new Fitness(layout, new double[] {1.0, 1.0, 1.0});
-
-        // when
-        final Fitness adapted = new AddingOne().apply(CONTEXT, fitness);
-
-        // then
-        Assertions.assertArrayEquals(new double[] {2.0, 1.0, 1.0}, adapted.values());
-        Assertions.assertSame(layout, adapted.layout());
-    }
-
-    @Test
-    public void aTargetGoalOfAnotherObjectiveIsAccepted() {
-        // given
-        final TargetDistance absolute = (value, target) -> Math.abs(value - target);
-        final Goal target = new Goal.Target(Z, 1.0, absolute);
-        final FitnessLayout layout = new FitnessLayout(List.of(FitnessComponent.of(target)));
-        final AddingOne step = new AddingOne();
-
-        // when, then
-        Assertions.assertSame(layout, step.layout(layout));
+            // then
+            Assertions.assertSame(layout, resolved);
+        }
     }
 
     @Nested
