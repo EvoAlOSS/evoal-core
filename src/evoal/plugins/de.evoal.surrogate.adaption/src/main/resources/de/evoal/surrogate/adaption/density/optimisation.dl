@@ -1,3 +1,5 @@
+import "definitions" from 'de.evoal.core.constraints';
+
 import "definitions" from 'de.evoal.optimisation.core';
 
 module de.evoal.surrogate.adaption.density.optimisation {
@@ -19,7 +21,17 @@ module de.evoal.surrogate.adaption.density.optimisation {
      *   to the training data: {@code ŷ · p^'root-exponent' + (1 − p) / p^exponent}. The
      *   density information has to be calculated during training. Only objectives with a
      *   minimise or maximise goal can be adapted, and the step must run before 'scaling'.
+     *
+     * The formula is the one of Plump et al. (2022, eq. 4 and 5), f̂ · √(p^r) + (1 − p) / p^s,
+     *   with these differences: the prediction is weighted with p^'root-exponent' instead of
+     *   √(p^r), and p is min(1, density + 1/range) with the range of the feature in the data
+     *   description, where the paper takes min(density · (max − min), 1) with the range of the
+     *   training outputs (p. 6). Plump et al. (2022) adapt the distance of the prediction to a
+     *   target with the target-based density. The source-based density, 'both',
+     *   'gaussian-density', the adaption of the value of a minimise or maximise goal and
+     *   chaining several adaptions are EvoAl's extensions.
      */
+    @Literature { keys := ["plump2022using"]; }
     abstract type density extends 'fitness-step' {
         /**
          * How the probability is calculated.

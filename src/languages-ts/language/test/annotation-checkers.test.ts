@@ -1041,6 +1041,75 @@ describe('given the kernels of smile (de.evoal.surrogate.smile.ml)', () => {
     });
 });
 
+describe("given the bounds of 'prediction-interval' (de.evoal.surrogate.adaption.interval.optimisation)", () => {
+    /**
+     * @returns The diagnostics of a search whose fitness pipeline adapts the prediction with the confidence level.
+     */
+    async function searchDiagnostics(confidenceLevel: string): Promise<string[]> {
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'de/evoal/surrogate/adaption/interval/optimisation.dl':
+                coreDefinitions('plugins/de.evoal.surrogate.adaption',
+                                'de/evoal/surrogate/adaption/interval/optimisation.dl'),
+            'other.dl': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                module 'other' {
+                    type 'other-algorithm' extends algorithm {}
+                }`,
+            'interval.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'interval' {
+                    data:
+                        @LowerBoundary { boundary := 0.0; }
+                        @UpperBoundary { boundary := 1.0; }
+                        quotient real data 'x';
+                        quotient real data 'y';
+                }`,
+            'test.ol': `
+                import "definitions" from 'de.evoal.optimisation.core';
+                import "definitions" from 'de.evoal.surrogate.adaption.interval.optimisation';
+                import "definitions" from 'other';
+                import "data" from 'interval';
+                module 'test' {
+                    specify problem 'p' {
+                        search for data 'x'
+                        map with 'unknown-function' {}
+                        and minimise data 'y'
+                    }
+                    configure 'other-algorithm' for 'p' {
+                        'comparator' := 'numeric-comparator' {};
+                        'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                        'initialisation' := 'random-population' {};
+                        'optimisation-function' := 'problem-function' {};
+                        'fitness-pipeline' := ['prediction-interval' { 'confidence-level' := ${confidenceLevel}; }];
+                    }
+                }`
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    test.each(['0.95', '1.0e-9', '0.999999999'])("the 'confidence-level' %s is accepted", async confidenceLevel => {
+        // when
+        const diagnostics = await searchDiagnostics(confidenceLevel);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each([
+        ['0.0', "error: 'confidence-level' is 0.0, but must be > 0.0."],
+        ['1.0', "error: 'confidence-level' is 1.0, but must be < 1.0."]
+    ])("the 'confidence-level' %s is rejected", async (confidenceLevel, error) => {
+        // when
+        const diagnostics = await searchDiagnostics(confidenceLevel);
+
+        // then
+        expect(diagnostics).toEqual([error]);
+    });
+});
+
 describe('given data without a name', () => {
     test.each([
         '@MultiVariateConstraint { \'expression\' := !exists(path "features"); }',

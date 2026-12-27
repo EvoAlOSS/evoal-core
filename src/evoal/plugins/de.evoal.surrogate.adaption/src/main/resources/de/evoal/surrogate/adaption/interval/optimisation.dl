@@ -1,16 +1,41 @@
+import "definitions" from 'de.evoal.core.constraints';
+
 import "definitions" from 'de.evoal.optimisation.core';
 
 module de.evoal.surrogate.adaption.interval.optimisation {
     /**
-     * Fitness step that adapts the prediction of a surrogate by the width of its prediction
-     *   interval: {@code 2 · ŷ² / (upper − lower)}. A surrogate that predicts its own interval
-     *   (e.g. 'gradient-boosting') gives it for every output, with the coverage of the model.
-     *   Otherwise, for a surrogate with a predictive standard deviation σ (e.g.
-     *   'gaussian-process'), the interval is ŷ ± z · σ with the 95 % quantile z of the standard
-     *   normal distribution, for every output. For an SVR surrogate, the prediction error data
-     *   has to be calculated during training ('predictive-error'); it exists for the first
-     *   output of the surrogate only. Only objectives with a minimise or maximise goal can be
-     *   adapted, and the step must run before 'scaling'.
+     * Fitness step that adapts the prediction ŷ of a surrogate by the width of its prediction
+     *   interval: {@code 2 · ŷ² / (upper − lower)}, eq. (24) of Plump et al. (2021). The
+     *   interval comes from the surrogate:
+     *   - A surrogate that predicts its own interval (e.g. 'gradient-boosting') gives it for
+     *     every output, with the coverage of the model.
+     *   - Otherwise, for a surrogate with a predictive standard deviation σ (e.g.
+     *     'gaussian-process'), the interval is ŷ ± z · σ for every output.
+     *   - Otherwise, for an 'epsilon-svr', it is the approximate prediction interval of
+     *     De Brabanter et al. (2011, eq. 16) from the prediction error data that
+     *     'predictive-error' calculates during training.
+     *
+     * Plump et al. (2021) adapt the distance of the prediction of an SVR to a target. The
+     *   sources 'gradient-boosting' and 'gaussian-process', the adaption of the value of a
+     *   minimise or maximise goal and chaining several adaptions are EvoAl's extensions. Only
+     *   objectives with a minimise or maximise goal can be adapted, and the step must run
+     *   before 'scaling'.
      */
-    type 'prediction-interval' extends 'fitness-step' {}
+    @Literature { keys := ["debrabanter2011approximate", "plump2021improving"]; }
+    type 'prediction-interval' extends 'fitness-step' {
+        /**
+         * The confidence level of the interval of a surrogate with a predictive standard
+         *   deviation and of an 'epsilon-svr', in (0, 1): the quantile is
+         *   z = Φ⁻¹((1 + 'confidence-level') / 2) of the standard normal distribution. The
+         *   default 0.95 is the α = 0.05 of De Brabanter et al. (2011). A surrogate that predicts
+         *   its own interval ignores it and keeps the coverage of its model.
+         *
+         * Before EvoAl 2027.4.0 'prediction-interval' {} gave a two-sided 90 % interval with
+         *   z = Φ⁻¹(0.95) ≈ 1.645. The default 0.95 gives wider intervals, and
+         *   'confidence-level' := 0.9 keeps the former width.
+         */
+        @LowerBoundary { boundary := 0.0; inclusive := false; }
+        @UpperBoundary { boundary := 1.0; inclusive := false; }
+        'confidence-level' : real := 0.95;
+    }
 }

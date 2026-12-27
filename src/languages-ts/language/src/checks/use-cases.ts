@@ -23,6 +23,9 @@ import { SURROGATE_PIPELINE_MODULE } from './type-checker.js';
 /** The function that assesses the learning with a resampling scheme. */
 export const RESAMPLE = `${SURROGATE_PIPELINE_MODULE}.resample`;
 
+/** The function that runs the statements of `specify gof`. */
+export const GOF_CALCULATOR = `${SURROGATE_PIPELINE_MODULE}.gof-calculator`;
+
 /** The data set of the training rows, as `GoodnessOfFit.TRAINING` of Java. */
 export const TRAINING_DATA_SET = 'training';
 
@@ -120,6 +123,13 @@ export function resampleCallsOf(module: MachineLearningModule): Call[] {
 }
 
 /**
+ * @returns The steps that a call of `'execute'` runs, also those of the pipelines that it names.
+ */
+export function stepsOfExecute(call: Call, module: MachineLearningModule): readonly ExecutedStep[] {
+    return stepsOfArgument(call.parameters[0], module);
+}
+
+/**
  * @returns The steps that the pipeline runs, also those of the pipelines that it names.
  */
 export function stepsOfPipeline(pipeline: PipelineDefinition | undefined,
@@ -212,7 +222,7 @@ function callsIn(block: Block, module: MachineLearningModule): { calls: Call[]; 
     const ownCalls = AstUtils.streamAllContents(block)
                              .filter(isCall)
                              .toArray();
-    const goodnessOfFit = ownCalls.find(call => calls(call, `${SURROGATE_PIPELINE_MODULE}.gof-calculator`));
+    const goodnessOfFit = ownCalls.find(call => calls(call, GOF_CALCULATOR));
     const callsOfGoodnessOfFit = goodnessOfFit === undefined || module.gof === undefined
                                  ? []
                                  : AstUtils.streamAllContents(module.gof)

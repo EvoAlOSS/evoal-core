@@ -1,12 +1,34 @@
+import "definitions" from 'de.evoal.core.constraints';
+
 module de.evoal.surrogate.adaption.interval.ml {
     /**
      * Stores the prediction error data of an 'epsilon-svr' with the model, for the adaption
-     *   'prediction-interval'. It evaluates the kernel of the SVR on the training inputs as the
-     *   preparation steps of the model leave them, the same kernel values that the SVR uses, and
-     *   adds 1/C to the diagonal of the kernel matrix, with the soft margin C of the SVR. This
-     *   assumes an SVR trained on an output with a spread of about 1, e.g. after a
-     *   'z-score-normalisation': with the output in its own unit and a large C the kernel matrix
-     *   is nearly singular.
+     *   'prediction-interval': the approximate prediction interval of De Brabanter et al.
+     *   (2011, eq. 16) for least-squares SVR. Plump et al. (2021) use it for an SVR surrogate
+     *   with the soft margin as γ. De Brabanter et al. derive it for LS-SVR only, so its
+     *   coverage for an ε-SVR is unknown.
+     *
+     * It evaluates the kernel of the SVR on the training inputs as the preparation steps of
+     *   the model leave them, the same kernel values that the SVR uses, and adds 1/C to the
+     *   diagonal of the kernel matrix. As Plump et al. (2021), it uses the soft margin C of the
+     *   'epsilon-svr' as the regularisation γ of the LS-SVR. C is chosen for the scale of the
+     *   prepared output, so the transfer fits best for an SVR trained on a standardised output,
+     *   e.g. after a 'z-score-normalisation'. The kernel matrix has to be positive definite,
+     *   which every positive semi-definite kernel gives. The residuals are those of the
+     *   'epsilon-svr', in the original unit of the output.
+     *
+     * The variance of the estimator follows De Brabanter et al. (2011, eq. 11). Plump et al.
+     *   (2021) square the noise variance once more in eq. (15), which EvoAl does not follow.
+     *   Eq. (10) smooths the squared residuals with a smoother S of its own, which only has to
+     *   preserve constant vectors, and EvoAl takes the smoother L of the SVR as S.
+     *   The numerator of the noise variance of eq. (10) is clipped at 0, as LS-SVMlab does,
+     *   and a denominator that is not positive stops the training or the search.
+     *
+     * It needs an 'epsilon-svr' as model, not a 'multi-model' with an SVR part: the model
+     *   that the last 'model-learner' before it learned, the 'model' of the step or the model
+     *   of specify model if the step leaves it out. It runs only while the training rows are
+     *   assessed. The model file stores n² numbers for n training rows.
      */
+    @Literature { keys := ["debrabanter2011approximate", "plump2021improving"]; }
     def void 'predictive-error'();
 }

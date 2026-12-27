@@ -9,7 +9,7 @@
     "output" : {
       "y:0" : -1.800000001763065E-8
     },
-    "fitness" : [ 4.938389903142828E-16 ],
+    "fitness" : [ 4.873405570297713E-16 ],
     "relationships" : [ {
       "kind" : "mutation",
       "targets" : [ 0 ]

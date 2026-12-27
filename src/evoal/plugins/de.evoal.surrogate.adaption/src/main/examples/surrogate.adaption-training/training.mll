@@ -8,42 +8,44 @@ import "definitions" from 'de.evoal.surrogate.adaption.interval.ml';
 import "data" from 'surrogate';
 
 module 'training' {
-	specify learning-task {
-		input features 'x:0'
-		output features 'y:0'
+    specify learning-task {
+        input features 'x:0'
+        output features 'y:0'
 
-		// the grid of training-data.generator without the gap (0.69, 0.81)
-		learning from [ "output/training.csv" ]
+        // the grid of training-data.generator without the gap (0.69, 0.81)
+        learning from [ "output/training.csv" ]
 
-		// the gap (0.69, 0.81); the default testing use case assesses the model on it
-		testing with [ "output/test.csv" ]
+        // the gap (0.69, 0.81); the default testing use case assesses the model on it
+        testing with [ "output/test.csv" ]
 
-		serialise to "output/model.pson" and "output/gof.json"
-	}
+        serialise to "output/model.pson" and "output/gof.json"
+    }
 
-	// x:0 and y:0 with mean 0 and standard deviation 1: the interval of 'predictive-error' assumes
-	// an SVR on a z-scored output, and ε and σ are in standard deviations of the prepared data
-	specify preparation steps [
-		step {
-			component 'z-score-normalisation' {
-				'features' := [data 'x:0', data 'y:0'];
-			}
-		}
-	]
+    // x:0 and y:0 with mean 0 and standard deviation 1: 'predictive-error' uses the soft margin C of
+    // the SVR as the regularisation γ of the LS-SVR (Plump et al. 2021), and C is chosen for the
+    // scale of the prepared output. 'ε' and the 'σ' of the kernel are in standard deviations of the
+    // prepared data
+    specify preparation steps [
+        step {
+            component 'z-score-normalisation' {
+                'features' := [data 'x:0', data 'y:0'];
+            }
+        }
+    ]
 
-	specify model 'epsilon-svr' {
-		'ε' := 0.05;
-		'soft-margin' := 100.0;
-		tolerance := 0.001;
-		'kernel' := gaussian { 'σ' := 0.2; };
-	}
+    specify model 'epsilon-svr' {
+        'ε' := 0.05;
+        'soft-margin' := 100.0;
+        tolerance := 0.001;
+        'kernel' := gaussian { 'σ' := 0.2; };
+    }
 
-	specify gof begin
-	    'rmse'();
-	    'R²'();
-	    // information for the adaption steps, stored with the model
-	    'kernel-density-estimation'(0.05);
-	    'gaussian-density-estimation'();
-	    'predictive-error'();
-	end
+    specify gof begin
+        'rmse'();
+        'R²'();
+        // information for the adaption steps, stored with the model
+        'kernel-density-estimation'(0.05);
+        'gaussian-density-estimation'();
+        'predictive-error'();
+    end
 }

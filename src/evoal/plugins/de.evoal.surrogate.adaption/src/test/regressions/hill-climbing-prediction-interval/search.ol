@@ -1,5 +1,5 @@
 // Regression: hill climbing on an SVR surrogate whose minimised prediction is adapted by
-// the width of its prediction interval (former formula, see #288).
+// the width of its prediction interval. #288 revises the formula 2 · v² / width.
 // model.pson is the nearly constant SVR of the former adaption example; #288 chooses a new
 // model together with the new formulas.
 import "definitions" from 'de.evoal.core.math';
@@ -44,7 +44,8 @@ module 'search' {
             'output-space' := [data 'y:0'];
         };
 
-        'fitness-pipeline' := ['prediction-interval' {}];
+        // a 90 % interval, z = 1.645, with which the references were made
+        'fitness-pipeline' := ['prediction-interval' { 'confidence-level' := 0.9; }];
 
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
     }

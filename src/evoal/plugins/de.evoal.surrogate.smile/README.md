@@ -122,10 +122,11 @@ itself.
 
 The adaption step `'prediction-interval'` with `'predictive-error'` (plugin
 `de.evoal.surrogate.adaption`) evaluates the kernel of an SVR on the prepared inputs and adds 1/C to
-the diagonal of its kernel matrix. This assumes C on an output with a spread of about 1, so the
-interval expects an SVR trained on such an output, e.g. after a `'z-score-normalisation'`. With a raw
-output and a large C the matrix is nearly singular. A Gaussian process gives its predictive standard
-deviation itself.
+the diagonal of its kernel matrix. As Plump et al. (2021), it uses the soft margin C of the
+`'epsilon-svr'` as the regularisation γ of the least-squares SVR of De Brabanter et al. (2011). C is
+chosen for the scale of the prepared output, so the transfer fits best for an SVR trained on a
+standardised output, e.g. after a `'z-score-normalisation'`. A Gaussian process gives its predictive
+standard deviation itself.
 
 ## Numbers and threads
 

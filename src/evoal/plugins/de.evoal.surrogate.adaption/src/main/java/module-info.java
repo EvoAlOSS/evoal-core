@@ -1,8 +1,4 @@
 module de.evoal.surrogate.adaption {
-    requires static lombok;
-
-    requires org.slf4j;
-
     requires jakarta.inject;
     requires jakarta.cdi;
 

@@ -37,6 +37,7 @@ import { registerFileNameChecks } from './checks/file-name-checks.js';
 import { registerFitnessComponentChecks } from './checks/fitness-component-checks.js';
 import { registerModelFileChecks } from './checks/model-file-checks.js';
 import { registerPipelineValueChecks } from './checks/pipeline-value-checks.js';
+import { registerPredictiveErrorChecks } from './checks/predictive-error-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
@@ -211,6 +212,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerFitnessComponentChecks(language);
         registerModelFileChecks(language);
         registerPipelineValueChecks(language);
+        registerPredictiveErrorChecks(language);
         registerProblemChecks(language, evaluator);
         registerSectionChecks(language);
         registerStepDataChecks(language);

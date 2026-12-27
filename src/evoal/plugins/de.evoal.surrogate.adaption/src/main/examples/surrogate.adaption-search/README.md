@@ -23,8 +23,10 @@ whose global minimum is f(0.757) = −6.02. The training data (example
 0.01 that leaves out (0.69, 0.81): the model has never seen the region around
 the minimum. It fits the training data closely (R² = 0.998), but inside the gap
 it predicts a shallower valley than the true one. The SVR learns on x and y with
-`'z-score-normalisation'`, which the interval of `'prediction-interval'` assumes
-for the output.
+`'z-score-normalisation'`. As Plump et al. (2021), the interval of
+`'prediction-interval'` uses the soft margin C of the SVR as the regularisation γ
+of an LS-SVR, and C is chosen for the scale of the prepared output, so the
+interval fits best for an SVR trained on a standardised output.
 
 ## Files
 
@@ -32,7 +34,8 @@ for the output.
 - `model.pson`: the SVR model with density and prediction-error information.
 - `search.ol`: hill climbing that minimises the prediction `y:0` from `x:0` = 0.6
   with steps of 0.02, without adaption (`'fitness-pipeline' := []`).
-- `adapted-search.ol`: the same search with `'prediction-interval'`.
+- `adapted-search.ol`: the same search with `'prediction-interval'` and a 90 %
+  interval (`'confidence-level' := 0.9`).
 
 ## Run
 
@@ -41,10 +44,7 @@ for the output.
 ./02-run-adapted-search.sh
 ```
 
-The output is written to `output/search/` and `output/adapted-search/`. The
-prediction interval uses native numeric libraries, whose results can differ
-slightly between platforms. The log warns about it, and the memory model records
-it in `setup.reproducibility` of `execution-information.json`.
+The output is written to `output/search/` and `output/adapted-search/`.
 
 ## What to look at
 

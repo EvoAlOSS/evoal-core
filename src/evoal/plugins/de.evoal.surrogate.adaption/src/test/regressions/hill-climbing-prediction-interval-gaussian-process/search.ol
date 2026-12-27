@@ -1,6 +1,6 @@
 // Regression: hill climbing on a Gaussian process surrogate whose minimised prediction is
 // adapted by the width of its prediction interval ŷ ± z · σ, with the predictive standard
-// deviation σ of the model (former formula, see #288).
+// deviation σ of the model. #288 revises the formula 2 · v² / width.
 // model.pson is the Gaussian process of the example training.gaussianprocess (Forrester
 // function, training data with a gap (0.6, 0.9)); the search starts in the gap.
 import "definitions" from 'de.evoal.core.math';
@@ -45,7 +45,8 @@ module 'search' {
             'output-space' := [data 'y:0'];
         };
 
-        'fitness-pipeline' := ['prediction-interval' {}];
+        // a 90 % interval, z = 1.645, with which the references were made
+        'fitness-pipeline' := ['prediction-interval' { 'confidence-level' := 0.9; }];
 
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
     }

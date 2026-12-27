@@ -52,7 +52,9 @@
       } ],
       "fitness-pipeline" : [ {
         "type" : "de.evoal.surrogate.adaption.interval.optimisation.prediction-interval",
-        "attributes" : { }
+        "attributes" : {
+          "confidence-level" : 0.95
+        }
       } ],
       "candidate-checks" : [ ],
       "constraint-measure" : {
@@ -102,7 +104,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "friedman2001greedy", "friedman2002stochastic", "koenker1978regression", "chernozhukov2010quantile", "borchani2015survey", "spyromitrosxioufis2016multi", "hastie2009elements", "mccullagh1980regression", "han2012datapreprocessing", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls" ],
+  "citations" : [ "berger2024evoal", "friedman2001greedy", "friedman2002stochastic", "koenker1978regression", "chernozhukov2010quantile", "borchani2015survey", "spyromitrosxioufis2016multi", "hastie2009elements", "mccullagh1980regression", "han2012datapreprocessing", "debrabanter2011approximate", "plump2021improving", "zaitsev2017generalized", "lewis1999pattern", "hoos2005sls" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",
@@ -128,7 +130,9 @@
     } ],
     "steps" : [ {
       "type" : "de.evoal.surrogate.adaption.interval.optimisation.prediction-interval",
-      "attributes" : { }
+      "attributes" : {
+        "confidence-level" : 0.95
+      }
     } ]
   },
   "metricDefinitions" : [ {

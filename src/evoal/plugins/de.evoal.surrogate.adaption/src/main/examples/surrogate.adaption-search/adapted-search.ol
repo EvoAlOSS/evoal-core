@@ -39,7 +39,8 @@ module 'adapted-search' {
             'output-space' := [data 'y:0'];
         };
 
-        'fitness-pipeline' := ['prediction-interval' {}];
+        // a 90 % interval, z = 1.645, with which the references were made
+        'fitness-pipeline' := ['prediction-interval' { 'confidence-level' := 0.9; }];
 
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 20; } ];
     }

@@ -292,6 +292,13 @@ name can be the misspelled one of the attribute.
   file and in the `'model-file'` of `surrogate`, `'trained-model'` and `'model-learner'`
   (`src/checks/model-file-checks.ts`). A dot in the name of a folder starts no extension. An unknown
   extension is found only by Java, which knows the formats of the installed plugins.
+- A call of `'predictive-error'` (`de.evoal.surrogate.adaption.interval.ml`) in an MLL file needs an
+  `'epsilon-svr'` as the model that the last `'model-learner'` before it learned, the `'model'` of the step or the
+  model of `specify model` if the step leaves it out, as Java takes it. Another model and a `'multi-model'` with an
+  SVR part get the message of `PredictiveErrorCalculator` of Java. The check follows the use cases in the order of
+  the run and counts only the calls while the training rows are assessed, as Java runs it only then. A call whose
+  model only the run knows, e.g. in a loop or after a step whose type links to nothing, is not reported
+  (`src/checks/predictive-error-checks.ts`).
 - The rules for one DL type that apply only in an MLL file (also in `src/checks/type-checkers.ts`):
   - A standard step of `de.evoal.surrogate.pipeline`, e.g. `'model-learner'` or a preparation step,
     names only features of the learning task in `reads`, `writes`, `'input-features'`,
