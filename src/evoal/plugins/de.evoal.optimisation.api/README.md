@@ -1271,8 +1271,7 @@ The number of threads is logged, but not recorded in the memory model.
   swarm and every iteration), the replacements of `CheckPopulation` (`evaluator.evaluateAll`)
   and the re-evaluated population of `'re-evaluation'` (`ReEvaluatePopulation`). Genetic
   programming runs as an evolutionary algorithm and evaluates the same way. The particles
-  also move in parallel (ARPSO moves them one after the other). Local search evaluates one
-  neighbour after the other.
+  also move in parallel. Local search evaluates one neighbour after the other.
 - Samples: if the evaluation strategy takes several samples of a new candidate (noisy
   evaluation), the `Evaluator` evaluates them in parallel, the samples of a single candidate
   (`evaluateAll(nCopies(samples, …))`) as well as those of all candidates of a batch.

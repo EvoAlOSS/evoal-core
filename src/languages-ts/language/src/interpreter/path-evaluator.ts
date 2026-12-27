@@ -86,7 +86,7 @@ export const SELECTS_NOTHING = 'that selects nothing: ';
  *   note, e.g. `that selects nothing: [3] finds no value, the step finds 2`. A position in the first paths of an
  *   `otherwise` gives no note, since they may select nothing.
  *
- * @param text The text of the path, e.g. `../mover[arpso-mover]`.
+ * @param text The text of the path, e.g. `../mover[attractive-repulsive-mover]`.
  * @param start The node the path starts at.
  * @param knownTypes The types that a type filter can name.
  * @returns The selected nodes and values. The path is invalid with a syntax error or an unknown type. A path

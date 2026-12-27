@@ -81,16 +81,27 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     // none.ol no iteration count, and neither has an error
     [`${LINEAR_DECREASE_TEST}/top-level.ol`, [LINEAR_DECREASE]],
     // the bounds of the swarms, movers and topologies of 'particle-swarm-optimisation', read only here. valid.ol is the
-    // configuration of the 'inertia-weight-mover' within its bounds, arpso-valid.ol the one of the 'arpso-mover', and
-    // ring-valid.ol the one of the 'ring-topology' with the largest number of neighbours of a swarm of 9. None of them
-    // has an error, and valid.ol sets no topology, so the default 'global-topology' loads. Each file below without a
-    // note of its own differs from one of them only where its error is
+    // configuration of the 'inertia-weight-mover' within its bounds, arpso-valid.ol the one of the
+    // 'attractive-repulsive-mover', and ring-valid.ol the one of the 'ring-topology' with the largest number of
+    // neighbours of a swarm of 9. None of them has an error, valid.ol sets no topology, so the default
+    // 'global-topology' loads, and arpso-default-thresholds.ol sets no thresholds, so their defaults load. Each file
+    // below without a note of its own differs from one of them only where its error is
     [`${SWARM_BOUNDS_TEST}/arpso-diversity-order.ol`, [
-        "17 'arpso-swarm' violates 'self.'diversity-low' < self.'diversity-high''."
+        "17 'attractive-repulsive-swarm' violates 'self.'diversity-low' < self.'diversity-high''."
     ]],
     [`${SWARM_BOUNDS_TEST}/arpso-diversity-range.ol`, ["17 'diversity-high' is 0.5, but must be < 0.5."]],
     [`${SWARM_BOUNDS_TEST}/arpso-zero-coefficients.ol`, [
-        "18 'arpso-mover' violates 'self.'c1' + self.'c2' > 0.0'."
+        "18 'attractive-repulsive-mover' violates 'self.'c1' + self.'c2' > 0.0'."
+    ]],
+    // the mover in a 'default-swarm', which never switches its direction
+    [`${SWARM_BOUNDS_TEST}/attractive-repulsive-mover-without-swarm.ol`, [
+        "18 'attractive-repulsive-mover' requires path "
+        + '"../swarm[attractive-repulsive-swarm]" to select something, but it selects nothing.'
+    ]],
+    // the swarm with the 'inertia-weight-mover', whose direction it cannot switch
+    [`${SWARM_BOUNDS_TEST}/attractive-repulsive-swarm-without-mover.ol`, [
+        "17 'attractive-repulsive-swarm' requires path "
+        + '"../mover[attractive-repulsive-mover]" to select something, but it selects nothing.'
     ]],
     [`${SWARM_BOUNDS_TEST}/boundary-handling-missing.ol`, [
         "18 The attribute 'boundary-handling' of 'inertia-weight-mover' needs a value."

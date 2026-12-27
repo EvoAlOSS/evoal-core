@@ -22,12 +22,12 @@ public final class Movers {
     }
 
     /**
-     * @return An ARPSO mover initialised with the values of the attributes.
+     * @return An attractive and repulsive mover initialised with the values of the attributes.
      */
-    static ARPSOMover arpsoMover(final FeatureBoundaries boundaries,
-                                 final Space searchSpace,
-                                 final Map<String, Object> values) {
-        return initialised(values, helper -> new ARPSOMover(boundaries, searchSpace, helper));
+    public static AttractiveRepulsiveMover attractiveRepulsiveMover(final FeatureBoundaries boundaries,
+                                                                    final Space searchSpace,
+                                                                    final Map<String, Object> values) {
+        return initialised(values, helper -> new AttractiveRepulsiveMover(boundaries, searchSpace, helper));
     }
 
     /**

@@ -311,7 +311,7 @@ module 'de.evoal.core.constraints' {
 
     /**
      * The path must select at least one object, e.g.
-     *   {@code @Requires { selection := path "../mover[arpso-mover]"; }} on a component that only
+     *   {@code @Requires { selection := path "../mover[attractive-repulsive-mover]"; }} on a component that only
      *   works with a particular sibling. Alternatives are a union in the path
      *   ({@code path "../mover[a] | ../mover[b]"}) or an "or else" that takes the second path only
      *   if the first selects nothing ({@code path "../mover[a] otherwise /mover[a]"}), and several

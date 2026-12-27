@@ -14,8 +14,8 @@ module 'de.evoal.optimisation.pso.test.bounds.arpso-diversity-order' {
 
     configure 'particle-swarm-optimisation' for 'p' {
         'size-of-population' := 9;
-        'swarm' := 'arpso-swarm' { 'diversity-low' := 0.3; 'diversity-high' := 0.25; };
-        'mover' := 'arpso-mover' {
+        'swarm' := 'attractive-repulsive-swarm' { 'diversity-low' := 0.3; 'diversity-high' := 0.25; };
+        'mover' := 'attractive-repulsive-mover' {
             'inertia-start' := 0.75;
             'inertia-end' := 0.25;
             'inertia-iterations' := 10;

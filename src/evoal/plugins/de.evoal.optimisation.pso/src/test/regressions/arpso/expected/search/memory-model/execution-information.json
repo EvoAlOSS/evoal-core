@@ -63,15 +63,15 @@
         "attributes" : { }
       },
       "swarm" : {
-        "type" : "de.evoal.optimisation.pso.optimisation.arpso-swarm",
+        "type" : "de.evoal.optimisation.pso.optimisation.attractive-repulsive-swarm",
         "attributes" : {
-          "diversity-low" : 5.0E-6,
+          "diversity-low" : 0.16,
           "diversity-high" : 0.25
         }
       },
       "size-of-population" : 9,
       "mover" : {
-        "type" : "de.evoal.optimisation.pso.optimisation.arpso-mover",
+        "type" : "de.evoal.optimisation.pso.optimisation.attractive-repulsive-mover",
         "attributes" : {
           "boundary-handling" : "bounce",
           "maximum-velocity-fraction" : 1.0,

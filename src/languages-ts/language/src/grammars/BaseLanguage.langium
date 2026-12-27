@@ -94,7 +94,7 @@ ArrayRule returns ArrayExpression:
 ;
 
 /*
- * A path expression, e.g. path "../mover[arpso-mover]". The path is a string because '//'
+ * A path expression, e.g. path "../mover[attractive-repulsive-mover]". The path is a string because '//'
  *   starts a comment and '/' is the division. The interpreter parses it.
  */
 PathExpressionRule returns PathExpression:

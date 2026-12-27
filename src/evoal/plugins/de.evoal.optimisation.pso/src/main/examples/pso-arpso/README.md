@@ -1,11 +1,11 @@
-# Attractive-repulsive particle swarm optimisation (ARPSO)
+# Attractive and repulsive particle swarm optimisation (ARPSO)
 
 ## What it shows
 
 A swarm that contracts around a local minimum stops exploring: all particles
-are close together and none of them finds a better region. The
-attractive-repulsive PSO (Riget and Vesterstrøm) measures the diversity of the
-swarm, i.e., the mean distance of the particles to their mean position,
+are close together and none of them finds a better region. The attractive and
+repulsive PSO (ARPSO) of Riget and Vesterstrøm 2002 measures the diversity of
+the swarm, i.e., the mean distance of the particles to their mean position,
 relative to the diagonal of the search space:
 
 - If the diversity falls below `'diversity-low'`, the swarm switches to
@@ -22,11 +22,13 @@ minimum 0 at (0, 0).
 
 - `search.ddl`: the variables `x:0`, `x:1` with their bounds and the function value `y:0`.
 - `search.ol`: the configuration of the swarm:
-  - `'arpso-swarm'` with `'diversity-low' := 0.02` and `'diversity-high' := 0.25`.
-  - `'arpso-mover'`: the velocity update of the `'inertia-weight-mover'`, whose
-    attraction is reversed while the swarm repels. The inertia falls from 0.9 to
-    0.4 within the first 50 iterations, so the swarm contracts early and the
-    switches happen during the 200 iterations.
+  - `'attractive-repulsive-swarm'` with `'diversity-low' := 0.02` and
+    `'diversity-high' := 0.25`.
+  - `'attractive-repulsive-mover'`: the velocity update of the
+    `'inertia-weight-mover'`, whose attraction is reversed while the swarm
+    repels. The inertia falls from 0.9 to 0.4 within the first 50 iterations,
+    so the swarm contracts early and the switches happen during the 200
+    iterations.
 
 ## Run
 
@@ -57,7 +59,9 @@ EVOAL_SEED=42 ./01-run-search.sh
 ## Try next
 
 - Raise `'diversity-low'` (e.g., 0.05): the swarm repels earlier and more often.
-- Lower `'diversity-low'` to 0.000005: the swarm never repels and behaves like
-  the PSO with inertia weight.
-- Replace the swarm and mover with `'default-swarm' {}` and the
-  `'inertia-weight-mover'` of `pso-basic` and compare.
+- Remove `'diversity-low'`: its default 0.000005, the value of Riget and
+  Vesterstrøm, applies, and the swarm never repels and behaves like the PSO
+  with inertia weight.
+- Replace the swarm and the mover, which require each other, with
+  `'default-swarm' {}` and the `'inertia-weight-mover'` of `pso-basic` and
+  compare.

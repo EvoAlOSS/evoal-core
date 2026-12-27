@@ -1,4 +1,4 @@
-// Regression: attractive-repulsive PSO (swarm and mover), global topology.
+// Regression: attractive and repulsive PSO (ARPSO, swarm and mover), global topology.
 import "definitions" from 'de.evoal.core.math';
 
 import "definitions" from 'de.evoal.optimisation.core';
@@ -30,11 +30,14 @@ module 'search' {
 
     configure 'particle-swarm-optimisation' for 'regression' {
         'size-of-population' := 9;
-        'swarm' := 'arpso-swarm' {
-            'diversity-low' := 0.000005;
+        // the thresholds are chosen so that both switches happen in a short run: with seed 42 the swarm
+        // repels from iteration 2 and attracts again from iteration 6. The values of the literature are
+        // 0.000005 and 0.25 (Riget and Vesterstroem 2002), the defaults of the swarm.
+        'swarm' := 'attractive-repulsive-swarm' {
+            'diversity-low' := 0.16;
             'diversity-high' := 0.25;
         };
-        'mover' := 'arpso-mover' {
+        'mover' := 'attractive-repulsive-mover' {
             'inertia-start' := 0.75;
             'inertia-end' := 0.25;
             'inertia-iterations' := 10;

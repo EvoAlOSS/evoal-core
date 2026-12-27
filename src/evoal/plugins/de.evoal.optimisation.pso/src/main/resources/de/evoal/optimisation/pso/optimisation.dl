@@ -139,34 +139,40 @@ module de.evoal.optimisation.pso.optimisation {
     }
 
     /**
-     * Swarm that switches between attraction and repulsion depending on its
-     *   diversity (Riget and Vesterstroem 2002). Requires the 'arpso-mover'. The diversity is
-     *   the mean distance of the particles from their mean position, relative to the diagonal
-     *   of the box that the boundaries of the search variables span. It is at most 0.5,
-     *   because the particles lie in the box and their mean distance from their mean position
-     *   is at most half the diagonal. Both thresholds are therefore less than 0.5. A higher
-     *   'diversity-high' would never be reached, and the swarm would repel to the end of the
-     *   run.
+     * The swarm of the attractive and repulsive PSO (ARPSO) of Riget and Vesterstroem 2002
+     *   (pp. 1-2): before every move it lets the 'attractive-repulsive-mover' repel the particles
+     *   from their bests when its diversity falls below 'diversity-low' and attract them again
+     *   when it rises above 'diversity-high'. The particles move in parallel as in the
+     *   'default-swarm'. The diversity is the mean distance of the particles from their mean
+     *   position, relative to the diagonal of the box that the boundaries of the search
+     *   variables span. It is at most 0.5, because the particles lie in the box and their mean
+     *   distance from their mean position is at most half the diagonal. Both thresholds are
+     *   therefore less than 0.5, a bound that EvoAl derives. A higher 'diversity-high' would
+     *   never be reached, and the swarm would repel to the end of the run.
      */
-    @Requires { selection := path "../mover[arpso-mover]"; }
+    @Requires { selection := path "../mover[attractive-repulsive-mover]"; }
     @MultiVariateConstraint { 'expression' := self.'diversity-low' < self.'diversity-high'; }
     @Literature { keys := ["riget2002diversity"]; }
-    type 'arpso-swarm' extends 'swarm' {
+    type 'attractive-repulsive-swarm' extends 'swarm' {
         /**
-         * The swarm switches to repulsion when its diversity falls below this value, for
-         *   example 0.000005. It is less than 'diversity-high'.
+         * The swarm switches to repulsion when its diversity falls below this value. It is less
+         *   than 'diversity-high', which defaults to 0.25, so a 'diversity-low' of 0.25 or more
+         *   needs a larger 'diversity-high' too. The default 0.000005 is the value of Riget and
+         *   Vesterstroem 2002 (p. 5), who took it from Ursem 2002 and found it reasonable in
+         *   preliminary tests.
          */
         @LowerBoundary { boundary := 0.0; }
         @UpperBoundary { boundary := 0.5; inclusive := false; }
-        'diversity-low' : real;
+        'diversity-low' : real := 0.000005;
 
         /**
-         * The swarm switches back to attraction when its diversity rises above this value,
-         *   for example 0.25.
+         * The swarm switches back to attraction when its diversity rises above this value. The
+         *   default 0.25 is the value of Riget and Vesterstroem 2002 (p. 5), who took it from
+         *   Ursem 2002 and found it reasonable in preliminary tests.
          */
         @LowerBoundary { boundary := 0.0; }
         @UpperBoundary { boundary := 0.5; inclusive := false; }
-        'diversity-high' : real;
+        'diversity-high' : real := 0.25;
     }
 
     /**
@@ -298,13 +304,15 @@ module de.evoal.optimisation.pso.optimisation {
     }
 
     /**
-     * The mover of the attractive and repulsive PSO of Riget and Vesterstroem 2002: the
-     *   'inertia-weight-mover' whose personal and neighbourhood best attract the particles or
-     *   repel them. The velocity of a variable is w v + d (c1 r1 (p - x) + c2 r2 (g - x)) with the
-     *   direction d, 1 for attraction and -1 for repulsion, which the 'arpso-swarm' switches by
-     *   the diversity of the particles.
+     * The mover of the attractive and repulsive PSO (ARPSO) of Riget and Vesterstroem 2002
+     *   (pp. 1-2): the 'inertia-weight-mover' whose personal and neighbourhood best attract the
+     *   particles or repel them. The velocity of a variable is
+     *   w v + d (c1 r1 (p - x) + c2 r2 (g - x)) with the direction d, 1 for attraction and -1 for
+     *   repulsion, which the 'attractive-repulsive-swarm' switches by the diversity of the
+     *   particles. It requires that swarm, since no other swarm switches the direction.
      */
+    @Requires { selection := path "../swarm[attractive-repulsive-swarm]"; }
     @Literature { keys := ["riget2002diversity"]; }
-    type 'arpso-mover' extends 'inertia-weight-mover' {
+    type 'attractive-repulsive-mover' extends 'inertia-weight-mover' {
     }
 }

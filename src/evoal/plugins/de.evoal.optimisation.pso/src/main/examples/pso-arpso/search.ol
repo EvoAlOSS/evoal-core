@@ -28,12 +28,12 @@ module 'search' {
 		'size-of-population' := 20;
 		// switches to repulsion if the diversity falls below 'diversity-low' and back to
 		// attraction if it rises above 'diversity-high'
-		'swarm' := 'arpso-swarm' {
+		'swarm' := 'attractive-repulsive-swarm' {
 			'diversity-low' := 0.02;
 			'diversity-high' := 0.25;
 		};
 		// like the inertia weight mover, but the attraction is reversed while the swarm repels
-		'mover' := 'arpso-mover' {
+		'mover' := 'attractive-repulsive-mover' {
 			'inertia-start' := 0.9;
 			'inertia-end' := 0.4;
 			'inertia-iterations' := 50;

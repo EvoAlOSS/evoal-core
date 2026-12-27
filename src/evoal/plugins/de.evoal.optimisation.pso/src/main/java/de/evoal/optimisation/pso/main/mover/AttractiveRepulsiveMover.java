@@ -28,15 +28,16 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 
 /**
- * The mover of the attractive and repulsive particle swarm optimisation of Riget and
- *   Vesterstroem 2002: the {@link InertiaWeightMover} whose personal and neighbourhood best
- *   attract the particle in the direction 1 and repel it in the direction -1. The velocity of a
- *   variable is {@code w v + d (c1 r1 (p - x) + c2 r2 (g - x))} with the direction d, which the
- *   swarm switches by the diversity of the particles.
+ * The mover of the attractive and repulsive PSO (ARPSO) of Riget and Vesterstroem 2002: the
+ *   {@link InertiaWeightMover} whose personal and neighbourhood best attract the particle in the
+ *   direction 1 and repel it in the direction -1. The velocity of a variable is
+ *   {@code w v + d (c1 r1 (p - x) + c2 r2 (g - x))} with the direction d, which the
+ *   {@code 'attractive-repulsive-swarm'} switches by the diversity of the particles before the
+ *   particles move.
  */
 @Dependent
-@Named("de.evoal.optimisation.pso.optimisation.arpso-mover")
-public class ARPSOMover extends InertiaWeightMover {
+@Named("de.evoal.optimisation.pso.optimisation.attractive-repulsive-mover")
+public class AttractiveRepulsiveMover extends InertiaWeightMover {
     /**
      * 1 if the bests attract the particles, -1 if they repel them.
      */
@@ -46,7 +47,7 @@ public class ARPSOMover extends InertiaWeightMover {
     /**
      * Creates the mover for CDI, which injects its fields.
      */
-    public ARPSOMover() {
+    public AttractiveRepulsiveMover() {
     }
 
     /**
@@ -56,7 +57,7 @@ public class ARPSOMover extends InertiaWeightMover {
      * @param searchSpace The search space.
      * @param helper Reads the configuration in {@link #init}.
      */
-    ARPSOMover(final FeatureBoundaries boundaries, final Space searchSpace, final AttributeHelper helper) {
+    AttractiveRepulsiveMover(final FeatureBoundaries boundaries, final Space searchSpace, final AttributeHelper helper) {
         super(boundaries, searchSpace, helper);
     }
 

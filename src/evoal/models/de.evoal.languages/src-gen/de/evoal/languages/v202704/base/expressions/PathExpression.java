@@ -10,7 +10,7 @@ package de.evoal.languages.v202704.base.expressions;
  * <!-- end-user-doc -->
  *
  * <!-- begin-model-doc -->
- * A path expression, e.g. path "../mover[arpso-mover]": selects objects of the configuration tree, starting at the object the expression is evaluated for.
+ * A path expression, e.g. path "../mover[attractive-repulsive-mover]": selects objects of the configuration tree, starting at the object the expression is evaluated for.
  * <!-- end-model-doc -->
  *
  * <p>

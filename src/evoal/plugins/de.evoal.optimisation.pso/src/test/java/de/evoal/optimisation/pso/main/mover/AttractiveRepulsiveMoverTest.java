@@ -10,16 +10,21 @@ import org.junit.jupiter.api.Test;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
 
-public class ARPSOMoverTest {
+public class AttractiveRepulsiveMoverTest {
     private final MoverFixture fixture = new MoverFixture();
 
-    private final ARPSOMover mover = mover();
+    private final AttractiveRepulsiveMover mover = mover();
 
-    private ARPSOMover mover() {
+    private AttractiveRepulsiveMover mover() {
         final Map<String, Object> values = MoverFixture.configuration("wrap", 1.0);
-        values.putAll(Map.of("inertia-start", 0.5, "inertia-end", 0.5, "inertia-iterations", 1, "c1", 1.0, "c2", 1.0));
+        final Map<String, Object> inertiaWeightValues = Map.of("inertia-start", 0.5,
+                                                               "inertia-end", 0.5,
+                                                               "inertia-iterations", 1,
+                                                               "c1", 1.0,
+                                                               "c2", 1.0);
+        values.putAll(inertiaWeightValues);
 
-        return Movers.arpsoMover(fixture.boundaries, fixture.space, values);
+        return Movers.attractiveRepulsiveMover(fixture.boundaries, fixture.space, values);
     }
 
     /**

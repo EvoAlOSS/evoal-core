@@ -277,7 +277,7 @@
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="PathExpression" eSuperTypes="#//Expression">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-      <details key="documentation" value="A path expression, e.g. path &quot;../mover[arpso-mover]&quot;: selects objects of the configuration tree, starting at the object the expression is evaluated for."/>
+      <details key="documentation" value="A path expression, e.g. path &quot;../mover[attractive-repulsive-mover]&quot;: selects objects of the configuration tree, starting at the object the expression is evaluated for."/>
     </eAnnotations>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="path" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
