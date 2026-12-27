@@ -1,5 +1,6 @@
 package de.evoal.optimisation.main.fitness;
 
+import java.util.List;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
@@ -27,6 +28,7 @@ import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionI
 
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
+import de.evoal.optimisation.api.evaluation.WrappingFunction;
 
 /**
  * An optimisation function with noise (DL type {@code 'noisy-function'}): evaluates the
@@ -41,7 +43,7 @@ import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
  */
 @Dependent
 @Named("de.evoal.optimisation.core.noisy-function")
-public class NoisyFunction extends OptimisationFunctionImpl implements EvaluationSourceProvider {
+public class NoisyFunction extends OptimisationFunctionImpl implements EvaluationSourceProvider, WrappingFunction {
     /**
      * The name of the task stream.
      */
@@ -79,6 +81,14 @@ public class NoisyFunction extends OptimisationFunctionImpl implements Evaluatio
      * The name of the task stream of this instance ({@link RandomService#streamName}).
      */
     private String streamName;
+
+    /**
+     * @return The function whose objectives get the noise.
+     */
+    @Override
+    public List<OptimisationFunction> delegates() {
+        return List.of(delegate);
+    }
 
     @Override
     public TypedEObject evaluate(final TypedEObject candidate) {

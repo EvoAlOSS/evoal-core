@@ -23,6 +23,7 @@ import de.evoal.core.api.math.EvoalMath;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.surrogate.adaption.AdaptionStep;
 import de.evoal.surrogate.adaption.density.model.DensityData;
 import de.evoal.surrogate.api.function.ModelFunction;
@@ -37,6 +38,10 @@ import de.evoal.surrogate.api.io.pson.Parameter;
  *   {@code r = 'root-exponent'} and {@code e = exponent}. The density information has to be
  *   calculated during training (see the goodness-of-fit calculators
  *   {@code kernel-density-estimation} and {@code gaussian-density-estimation}).
+ * <p>
+ * The step adapts the goals among the outputs of the surrogate, which it finds as the optimisation function or as the
+ *   function of a {@code 'problem-function'} (see {@link AdaptionStep}). It reads the densities of all inputs and
+ *   outputs of the model.
  * <p>
  * The probability {@code p} is {@code min(1, density + 1/range)}, computed from the inputs
  *   ({@code source-based}), the prediction ({@code target-based}) or both. The source-based
@@ -155,11 +160,12 @@ public abstract class DensityStep extends AdaptionStep {
     /**
      * Restores the densities of the model's inputs and outputs and computes their offsets once.
      *
+     * @return The goals among the outputs of the model.
      * @throws IllegalStateException if the surrogate model lacks the density information of
      *   the step, naming the feature and the estimation that stores it.
      */
     @Override
-    protected Set<String> prepare() {
+    protected Set<String> prepare(final List<Goal> goals) {
         final ModelFunctionData surrogate = surrogate();
         final ModelFunction function = surrogate.function();
         final ModelReader reader = surrogate.reader()
@@ -178,10 +184,10 @@ public abstract class DensityStep extends AdaptionStep {
             targetDensities.put(density.feature().getName(), density);
         }
 
-        return function.getOutput()
-                       .stream()
-                       .map(EStructuralFeature::getName)
-                       .collect(Collectors.toSet());
+        return goals.stream()
+                    .map(Goal::name)
+                    .filter(targetDensities::containsKey)
+                    .collect(Collectors.toSet());
     }
 
     /**

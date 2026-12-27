@@ -1,6 +1,7 @@
 package de.evoal.surrogate.adaption.interval.fitness;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.ToDoubleBiFunction;
@@ -17,9 +18,11 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import de.evoal.core.api.math.EvoalMath;
+import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.surrogate.api.function.ModelFunction;
 import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.function.PredictionInterval;
@@ -45,6 +48,12 @@ import de.evoal.surrogate.adaption.interval.model.PredictiveErrorData;
  * </ul>
  * The quantile is {@code z = Φ⁻¹((1 + confidenceLevel) / 2)} of the standard normal distribution, with the attribute
  *   {@code 'confidence-level'}. A model that predicts its own interval ignores it.
+ * <p>
+ * The step adapts the goals among the outputs of the surrogate, which it finds as the optimisation function or as the
+ *   function of a {@code 'problem-function'} (see {@link AdaptionStep}). Every such goal needs an interval: a goal
+ *   without one stops the run at its start. An output that is no goal does not matter, e.g. the k-nearest-neighbour
+ *   part of a {@code 'multi-model'}. If a goal uses σ, the step reports the native numeric libraries in the
+ *   description of the run: the σ of a Gaussian process uses LAPACK.
  */
 @Dependent
 @Named("de.evoal.surrogate.adaption.interval.optimisation.prediction-interval")
@@ -61,6 +70,12 @@ public class PredictionIntervalStep extends AdaptionStep {
      * The quantile {@code z} of the standard normal distribution for the configured confidence level.
      */
     private double quantile;
+
+    /**
+     * The protocol of the parts of the run that may not be reproducible on other platforms.
+     */
+    @Inject
+    private ReproducibilityProtocol reproducibility;
 
     /**
      * The width of the prediction interval of an objective at a candidate.
@@ -83,6 +98,16 @@ public class PredictionIntervalStep extends AdaptionStep {
         return (2 * EvoalMath.square(value)) / width;
     }
 
+    /**
+     * @return The names of the goals that are outputs of the model.
+     */
+    static Set<String> goalsAmongOutputs(final List<Goal> goals, final Space output) {
+        return goals.stream()
+                    .map(Goal::name)
+                    .filter(name -> output.find(name).isPresent())
+                    .collect(Collectors.toSet());
+    }
+
     @Override
     public PredictionIntervalStep init(final EObject configuration) {
         final double confidenceLevel = attributes.lookup(configuration, "confidence-level");
@@ -98,7 +123,9 @@ public class PredictionIntervalStep extends AdaptionStep {
      */
     static IntervalWidth intervalWidth(final ModelFunction function, final PredictionInterval interval,
                                        final PredictionPipeline pipeline) {
-        return intervalWidth(function.getOutput(), interval, pipeline::prepare, pipeline::restore);
+        final Space outputs = function.getOutput();
+
+        return intervalWidth(outputs, interval, pipeline::prepare, pipeline::restore);
     }
 
     /**
@@ -122,41 +149,46 @@ public class PredictionIntervalStep extends AdaptionStep {
         };
     }
 
-    private static Set<String> namesOf(final Space output) {
-        return output.stream()
-                     .map(EStructuralFeature::getName)
-                     .collect(Collectors.toSet());
-    }
-
     /**
+     * The step checks the type of the surrogate also without an adapted goal, but then reads none of its stored
+     *   information.
+     *
      * @throws IllegalStateException if the surrogate predicts no interval, provides no predictive standard deviation
-     *   and is no SVR with prediction error data.
+     *   and is no SVR, or if a goal is adapted and the SVR has no prediction error data or the surrogate has neither
+     *   an interval nor σ for an adapted goal.
      */
     @Override
-    protected Set<String> prepare() {
+    protected Set<String> prepare(final List<Goal> goals) {
         final ModelFunctionData surrogate = surrogate();
         final ModelFunction function = surrogate.function();
         final PredictionPipeline pipeline = surrogate.pipeline();
-
-        if(function instanceof PredictionInterval || function instanceof PredictiveStandardDeviation) {
-            width = widthPerOutput(function, pipeline, quantile);
-
-            return namesOf(function.getOutput());
-        }
-
-        if(!(function instanceof KernelBasedSVRFunction svrFunction)) {
+        final Set<String> adaptedGoals = goalsAmongOutputs(goals, function.getOutput());
+        final boolean ownWidth = function instanceof PredictionInterval
+                                 || function instanceof PredictiveStandardDeviation;
+        if(!ownWidth && !(function instanceof KernelBasedSVRFunction)) {
             throw new IllegalStateException("The prediction-interval adaption requires a surrogate with a prediction"
                                             + " interval (e.g. gradient boosting), a predictive standard deviation"
                                             + " (e.g. a Gaussian process) or an SVR surrogate, but the surrogate is '"
                                             + function.getClass().getName() + "'.");
         }
 
+        if(adaptedGoals.isEmpty()) {
+            return adaptedGoals;
+        }
+
+        if(ownWidth) {
+            width = widthPerGoal(function, pipeline, quantile, adaptedGoals, reproducibility);
+
+            return adaptedGoals;
+        }
+
+        final KernelBasedSVRFunction svrFunction = (KernelBasedSVRFunction) function;
         final ModelReader<?, ?> reader = surrogate.reader()
                                                   .orElseThrow(() -> new IllegalStateException(NO_READER));
         final PredictiveErrorData errorData = PredictiveErrorData.from(reader);
         width = (candidate, objective) -> errorData.width(candidate, objective, svrFunction, pipeline, quantile);
 
-        return namesOf(svrFunction.getOutput());
+        return adaptedGoals;
     }
 
     /**
@@ -171,6 +203,24 @@ public class PredictionIntervalStep extends AdaptionStep {
     }
 
     /**
+     * @param function The model.
+     * @param slope The slope of the steps after the prediction for an output, at a value of the model itself.
+     * @param point The prepared candidate, as the model sees it.
+     * @param feature The output.
+     * @return The slope at the model's prediction for the output at the prepared candidate.
+     */
+    static double slopeAtPrediction(final ModelFunction function,
+                                    final ToDoubleBiFunction<EStructuralFeature, Double> slope,
+                                    final TypedEObject point, final EStructuralFeature feature) {
+        final Space output = function.getOutput();
+        final TypedEObject predicted = output.newEObject();
+        function.apply(point, predicted);
+        final double prediction = predicted.eGetAsDouble(feature);
+
+        return slope.applyAsDouble(feature, prediction);
+    }
+
+    /**
      * @param quantile The quantile {@code z} of the standard normal distribution.
      * @return The width {@code 2 · z · σ} of the interval ŷ ± z · σ, in the original unit: the model computes σ' at the
      *   prepared candidate in its own unit, and σ = |dy/dy'| · σ' with the slope of the steps after the prediction at
@@ -180,19 +230,34 @@ public class PredictionIntervalStep extends AdaptionStep {
                                                 final PredictiveStandardDeviation deviation,
                                                 final PredictionPipeline pipeline,
                                                 final double quantile) {
-        final Space output = function.getOutput();
+        final ToDoubleBiFunction<TypedEObject, EStructuralFeature> slope = pipeline.hasPostparation()
+                ? (point, feature) -> slopeAtPrediction(function, pipeline::slope, point, feature)
+                : (point, feature) -> 1.0;
 
+        final Space outputs = function.getOutput();
+
+        return standardDeviationWidth(outputs, deviation, pipeline::prepare, slope, quantile);
+    }
+
+    /**
+     * @param output The outputs of the model.
+     * @param deviation The predictive standard deviation of the model.
+     * @param prepare The steps before the prediction.
+     * @param slope The slope dy/dy' of the steps after the prediction for an output at the prepared candidate.
+     * @param quantile The quantile {@code z} of the standard normal distribution.
+     * @return The width {@code 2 · z · |dy/dy'| · σ'} with σ' of the model at the prepared candidate.
+     */
+    static IntervalWidth standardDeviationWidth(final Space output, final PredictiveStandardDeviation deviation,
+                                                final UnaryOperator<TypedEObject> prepare,
+                                                final ToDoubleBiFunction<TypedEObject, EStructuralFeature> slope,
+                                                final double quantile) {
         return (candidate, objective) -> {
             final EStructuralFeature feature = output.find(objective).orElseThrow();
-            final TypedEObject point = pipeline.prepare(candidate);
-            double slope = 1.0;
-            if(pipeline.hasPostparation()) {
-                final TypedEObject predicted = output.newEObject();
-                function.apply(point, predicted);
-                slope = pipeline.slope(feature, predicted.eGetAsDouble(feature));
-            }
+            final TypedEObject point = prepare.apply(candidate);
+            final double slopeAtPoint = slope.applyAsDouble(point, feature);
+            final double standardDeviation = deviation.standardDeviation(point, feature);
 
-            return 2 * quantile * Math.abs(slope) * deviation.standardDeviation(point, feature);
+            return 2 * quantile * Math.abs(slopeAtPoint) * standardDeviation;
         };
     }
 
@@ -203,12 +268,16 @@ public class PredictionIntervalStep extends AdaptionStep {
 
     /**
      * @param quantile The quantile {@code z} of the standard normal distribution for a predictive standard deviation.
-     * @return For every output, the width of the model's prediction interval if the model predicts one for the output,
-     *   otherwise the width from its predictive standard deviation.
-     * @throws IllegalStateException if an output has neither, e.g. a part of a multi-model without both.
+     * @param goals The names of the adapted goals, outputs of the model.
+     * @param reproducibility Gets the report of the native numeric libraries if a goal uses σ.
+     * @return For every goal, the width of the model's prediction interval if the model predicts one for the goal,
+     *   otherwise the width from its predictive standard deviation. The other outputs have no width.
+     * @throws IllegalStateException if a goal has neither, e.g. the output of a part of a multi-model without both,
+     *   naming the goal.
      */
-    static IntervalWidth widthPerOutput(final ModelFunction function, final PredictionPipeline pipeline,
-                                        final double quantile) {
+    static IntervalWidth widthPerGoal(final ModelFunction function, final PredictionPipeline pipeline,
+                                      final double quantile, final Set<String> goals,
+                                      final ReproducibilityProtocol reproducibility) {
         final IntervalWidth byInterval = function instanceof PredictionInterval interval
                                          ? intervalWidth(function, interval, pipeline)
                                          : null;
@@ -218,17 +287,23 @@ public class PredictionIntervalStep extends AdaptionStep {
 
         final Map<String, IntervalWidth> widths = new HashMap<>();
         for(final EStructuralFeature output : function.getOutput()) {
+            final String name = output.getName();
+            if(!goals.contains(name)) {
+                continue;
+            }
+
             final boolean hasInterval = byInterval != null && ((PredictionInterval) function).providesInterval(output);
             final boolean hasDeviation = byDeviation != null
                                          && ((PredictiveStandardDeviation) function).providesStandardDeviation(output);
             if(hasInterval) {
-                widths.put(output.getName(), byInterval);
+                widths.put(name, byInterval);
             } else if(hasDeviation) {
-                widths.put(output.getName(), byDeviation);
+                widths.put(name, byDeviation);
+                reproducibility.reportNativeLibraries("prediction-interval");
             } else {
                 throw new IllegalStateException("The prediction-interval adaption requires a prediction interval or a"
-                                                + " predictive standard deviation of every output, but the surrogate"
-                                                + " has none for '" + output.getName() + "'.");
+                                                + " predictive standard deviation of every adapted goal, but the"
+                                                + " surrogate has none for the goal '" + name + "'.");
             }
         }
 

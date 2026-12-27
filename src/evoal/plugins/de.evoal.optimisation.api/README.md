@@ -1264,6 +1264,13 @@ counted. A `cut-off` budget reserves as many evaluations per call as it counts s
 calls. `IndividualEvaluated` carries the sources of the call. Regressions:
 `random-search-mixed-function`, `random-search-mixed-function-counted-as` (random search plugin).
 
+`'problem-function'`, `'noisy-function'` and `'mixed-function'` implement `WrappingFunction`:
+`delegates()` returns the functions they evaluate a candidate with, in the order in which they call
+them (the function of the problem, the function with noise, the functions of the parts). A
+component that needs a certain function behind the optimisation function follows the delegates,
+e.g. the surrogate adaptions find their `surrogate` through a `'problem-function'`
+(surrogate.adaption).
+
 ## Parallel evaluation
 
 The `EvaluationService` evaluates a batch of candidates (`evaluateAll`) on the threads of
@@ -1325,9 +1332,10 @@ and the result is the same. Thread-safe are `'search-space-distance'`, `'random-
 (`SymbolicRegressionFitness` of the genetic programming plugin). A `'benchmark-function'` is
 thread-safe only if every one of its benchmarks is (`PipelineComponent.isThreadSafe()`, `true`
 for the benchmarks of EvoAl), so one with a benchmark of a plugin without an override is
-evaluated sequentially. `'problem-function'` and `'noisy-function'` (`NoisyFunction.isThreadSafe`) are
-thread-safe if the function they delegate to is, and a `'mixed-function'` is thread-safe if
-all its parts are. A `'surrogate'` is thread-safe if its prediction pipeline is: the model
+evaluated sequentially. The functions that wrap others (`WrappingFunction`) are thread-safe if
+all their delegates are: `'problem-function'` and `'noisy-function'` (`NoisyFunction.isThreadSafe`)
+if the function they delegate to is, and a `'mixed-function'` if all its parts are. A
+`'surrogate'` is thread-safe if its prediction pipeline is: the model
 (`ModelFunction.isThreadSafe()`, `true` for every model of EvoAl: identity, linear and
 polynomial regression, k-nearest neighbours, ε-SVR, Gaussian process, ONNX) and every step
 of the pipeline (`PipelineComponent.isThreadSafe()`, `true` for the preparation steps with

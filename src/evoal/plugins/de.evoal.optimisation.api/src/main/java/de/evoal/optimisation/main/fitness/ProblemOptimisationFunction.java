@@ -1,5 +1,6 @@
 package de.evoal.optimisation.main.fitness;
 
+import java.util.List;
 import java.util.Set;
 
 import jakarta.enterprise.context.Dependent;
@@ -21,6 +22,7 @@ import de.evoal.models.v202704.optimisation.model.Problem;
 import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
+import de.evoal.optimisation.api.evaluation.WrappingFunction;
 
 /**
  * The optimisation function of the problem, as the algorithm names it (DL type
@@ -30,7 +32,8 @@ import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
 @Dependent
 @Named("de.evoal.optimisation.core.problem-function")
 @Slf4j
-public class ProblemOptimisationFunction extends OptimisationFunctionImpl implements EvaluationSourceProvider {
+public class ProblemOptimisationFunction extends OptimisationFunctionImpl
+                                         implements EvaluationSourceProvider, WrappingFunction {
     /**
      * The optimisation function of the problem.
      */
@@ -39,6 +42,14 @@ public class ProblemOptimisationFunction extends OptimisationFunctionImpl implem
     @Inject
     @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "problem")
     private EObject problemConfiguration;
+
+    /**
+     * @return The optimisation function of the problem.
+     */
+    @Override
+    public List<OptimisationFunction> delegates() {
+        return List.of(delegate);
+    }
 
     @Override
     public TypedEObject evaluate(final TypedEObject candidate) {

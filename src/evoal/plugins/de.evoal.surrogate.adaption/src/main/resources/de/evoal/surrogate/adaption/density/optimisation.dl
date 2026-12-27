@@ -22,6 +22,10 @@ module de.evoal.surrogate.adaption.density.optimisation {
      *   density information has to be calculated during training. Only objectives with a
      *   minimise or maximise goal can be adapted, and the step must run before 'scaling'.
      *
+     * The step finds the surrogate as the optimisation function or as the function of a
+     *   'problem-function'. A 'noisy-function' or a 'mixed-function' around the surrogate is
+     *   not supported yet. The step adapts the goals among the outputs of the surrogate.
+     *
      * The formula is the one of Plump et al. (2022, eq. 4 and 5), f̂ · √(p^r) + (1 − p) / p^s,
      *   with these differences: the prediction is weighted with p^'root-exponent' instead of
      *   √(p^r), and p is min(1, density + 1/range) with the range of the feature in the data

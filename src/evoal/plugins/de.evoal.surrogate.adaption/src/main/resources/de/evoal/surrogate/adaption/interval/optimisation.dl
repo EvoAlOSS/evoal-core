@@ -20,6 +20,12 @@ module de.evoal.surrogate.adaption.interval.optimisation {
      *   minimise or maximise goal and chaining several adaptions are EvoAl's extensions. Only
      *   objectives with a minimise or maximise goal can be adapted, and the step must run
      *   before 'scaling'.
+     *
+     * The step finds the surrogate as the optimisation function or as the function of a
+     *   'problem-function'. A 'noisy-function' or a 'mixed-function' around the surrogate is
+     *   not supported yet. The step adapts the goals among the outputs of the surrogate, and
+     *   every one of them needs an interval: a goal without one stops the run at its start.
+     *   An output that is no goal does not matter.
      */
     @Literature { keys := ["debrabanter2011approximate", "plump2021improving"]; }
     type 'prediction-interval' extends 'fitness-step' {

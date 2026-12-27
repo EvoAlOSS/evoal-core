@@ -1,6 +1,7 @@
 package de.evoal.optimisation.main.fitness;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
@@ -76,6 +77,19 @@ public class ProblemOptimisationFunctionTest {
 
             // then: the evaluations count as surrogate predictions, not as real evaluations
             Assertions.assertEquals(surrogate, sources);
+        }
+
+        @Test
+        public void itsOnlyDelegateIsTheFunctionOfTheProblem() throws ReflectiveOperationException {
+            // given
+            final OptimisationFunction delegate = Mockito.mock(OptimisationFunction.class);
+            final ProblemOptimisationFunction function = delegatingTo(delegate);
+
+            // when
+            final List<OptimisationFunction> delegates = function.delegates();
+
+            // then
+            Assertions.assertEquals(List.of(delegate), delegates);
         }
     }
 }

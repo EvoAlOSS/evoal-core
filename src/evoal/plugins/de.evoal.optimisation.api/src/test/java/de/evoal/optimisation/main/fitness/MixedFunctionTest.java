@@ -88,9 +88,13 @@ public class MixedFunctionTest {
     @Nested
     @DisplayName("given two parts that write one output each")
     class TwoParts {
+        private OptimisationFunction first;
+
         private MixedFunction function;
 
         private final List<String> order = new ArrayList<>();
+
+        private OptimisationFunction second;
 
         @Test
         public void eachPartDeliversOnlyTheOutputsItWrites() {
@@ -107,11 +111,22 @@ public class MixedFunctionTest {
 
         @BeforeEach
         public void setUp() {
-            final OptimisationFunction first = function(1.0, 100.0, order, "first");
-            final OptimisationFunction second = function(50.0, 2.0, order, "second");
+            first = function(1.0, 100.0, order, "first");
+            second = function(50.0, 2.0, order, "second");
             final List<MixedFunction.Part> parts = List.of(new MixedFunction.Part(first, List.of("y0")),
                                                            new MixedFunction.Part(second, List.of("y1")));
             function = new MixedFunction(space, parts);
+        }
+
+        @Test
+        public void theDelegatesAreTheFunctionsOfThePartsInTheirOrder() {
+            // when
+            final List<OptimisationFunction> delegates = function.delegates();
+
+            // then
+            final List<OptimisationFunction> expected = List.of(first, second);
+
+            Assertions.assertEquals(expected, delegates);
         }
 
         @Test

@@ -151,6 +151,10 @@
   "setup" : {
     "evoalVersion" : "${evoal.version}",
     "seed" : "42",
-    "run" : 0
+    "run" : 0,
+    "reproducibility" : [ {
+      "component" : "prediction-interval",
+      "reason" : "uses native numeric libraries (BLAS/LAPACK); results may differ slightly between platforms"
+    } ]
   }
 }

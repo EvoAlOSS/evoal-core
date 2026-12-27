@@ -24,6 +24,7 @@ import de.evoal.models.v202704.optimisation.execution.impl.OptimisationFunctionI
 
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
+import de.evoal.optimisation.api.evaluation.WrappingFunction;
 
 /**
  * An optimisation function whose parts compute different outputs of the same candidate,
@@ -42,7 +43,7 @@ import de.evoal.optimisation.api.evaluation.EvaluationSourceProvider;
  */
 @Dependent
 @Named("de.evoal.optimisation.core.mixed-function")
-public class MixedFunction extends OptimisationFunctionImpl implements EvaluationSourceProvider {
+public class MixedFunction extends OptimisationFunctionImpl implements EvaluationSourceProvider, WrappingFunction {
     @Inject
     private AttributeHelper helper;
 
@@ -95,6 +96,16 @@ public class MixedFunction extends OptimisationFunctionImpl implements Evaluatio
         final Set<EvaluationSource> sources = toSources(source);
 
         return new Part(function, names, sources);
+    }
+
+    /**
+     * @return The functions of the parts, in the order in which they run.
+     */
+    @Override
+    public List<OptimisationFunction> delegates() {
+        return parts.stream()
+                    .map(Part::function)
+                    .toList();
     }
 
     @Override

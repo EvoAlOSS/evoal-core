@@ -3,6 +3,9 @@ package de.evoal.surrogate.adaption.interval.fitness;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.ToDoubleBiFunction;
 
 import lombok.NonNull;
 
@@ -17,14 +20,19 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import smile.base.svm.SVR;
 import smile.math.kernel.GaussianKernel;
 import smile.regression.KernelMachine;
 
+import de.evoal.core.api.reproducibility.ReproducibilityNote;
+import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.surrogate.api.function.ModelFunction;
+import de.evoal.surrogate.api.function.ModelFunctionData;
 import de.evoal.surrogate.api.function.PredictionInterval;
 import de.evoal.surrogate.api.function.PredictionPipeline;
 import de.evoal.surrogate.api.function.PredictiveStandardDeviation;
@@ -111,6 +119,256 @@ public class PredictionIntervalStepTest {
 
             // then
             Assertions.assertEquals(2 * 2.0 * 3.0, width, 1e-12);
+        }
+
+        @Test
+        public void theNativeLibrariesAreReported() {
+            // given
+            final Deviating model = new Deviating();
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(model);
+            final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
+            final Set<String> goals = Set.of("y");
+
+            // when
+            PredictionIntervalStep.widthPerGoal(model, pipeline, 2.0, goals, reproducibility);
+
+            // then
+            final String reason = ReproducibilityProtocol.NATIVE_LIBRARIES;
+            final ReproducibilityNote nativeLibraries = new ReproducibilityNote("prediction-interval", reason);
+
+            Assertions.assertEquals(List.of(nativeLibraries), reproducibility.notes());
+        }
+    }
+
+    @Nested
+    @DisplayName("given steps after the prediction")
+    class StepsAfterThePrediction {
+        private final EAttribute x = attribute("x");
+
+        private final EAttribute y = attribute("y");
+
+        private final Space data = space(x, y);
+
+        /**
+         * A model with input x and output y that predicts 3 · x and whose standard deviation at x is 2 + x.
+         */
+        private final class Deviating extends ModelFunction implements PredictiveStandardDeviation {
+            private Deviating() {
+                super("deviating", data.subSpace(List.of(x)), data.subSpace(List.of(y)));
+            }
+
+            @Override
+            public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
+                final double prediction = 3.0 * input.eGetAsDouble(x);
+                output.eSet(y, prediction);
+            }
+
+            @Override
+            public double standardDeviation(final @NonNull TypedEObject input,
+                                            final @NonNull EStructuralFeature output) {
+                return 2.0 + input.eGetAsDouble(x);
+            }
+        }
+
+        /**
+         * @return The candidate with x doubled, as the steps before the prediction.
+         */
+        private TypedEObject doubled(final TypedEObject candidate) {
+            final double doubledX = 2.0 * candidate.eGetAsDouble(x);
+            final TypedEObject prepared = data.newEObject();
+            prepared.eSet(x, doubledX);
+
+            return prepared;
+        }
+
+        @Test
+        public void theDeviationIsScaledByTheSlopeAtThePredictionOfThePreparedCandidate() {
+            // given: the preparation doubles x, the slope of the steps after the prediction at y' is −y'
+            final Deviating model = new Deviating();
+            final ToDoubleBiFunction<EStructuralFeature, Double> negativeSlope = (output, value) -> -value;
+            final ToDoubleBiFunction<TypedEObject, EStructuralFeature> slope =
+                    (point, feature) -> PredictionIntervalStep.slopeAtPrediction(model, negativeSlope, point, feature);
+            final TypedEObject candidate = data.newEObject();
+            candidate.eSet(x, 0.5);
+
+            // when: the model sees x' = 1, predicts y' = 3 with σ' = 3, and the slope there is −3
+            final double width = PredictionIntervalStep.standardDeviationWidth(model.getOutput(), model, this::doubled,
+                                                                               slope, 2.0)
+                                                       .of(candidate, "y");
+
+            // then: 2 · z · |−3| · 3
+            Assertions.assertEquals(2 * 2.0 * 3.0 * 3.0, width, 1e-12);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a multi-model whose k-nearest-neighbour output is no goal")
+    class OutputWithoutInterval {
+        private final EAttribute x = attribute("x");
+
+        private final EAttribute y = attribute("y");
+
+        private final EAttribute k = attribute("k");
+
+        private final Space data = space(x, y, k);
+
+        private final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
+
+        /**
+         * A model with input x and outputs y and k that gives the standard deviation 2 only for y, as a multi-model
+         *   of a Gaussian process for y and k-nearest neighbours for k.
+         */
+        private final class Partial extends ModelFunction implements PredictiveStandardDeviation {
+            private Partial() {
+                super("partial", data.subSpace(List.of(x)), data.subSpace(List.of(y, k)));
+            }
+
+            @Override
+            public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
+            }
+
+            @Override
+            public boolean providesStandardDeviation(final @NonNull EStructuralFeature output) {
+                return output == y;
+            }
+
+            @Override
+            public double standardDeviation(final @NonNull TypedEObject input,
+                                            final @NonNull EStructuralFeature output) {
+                return 2.0;
+            }
+        }
+
+        @Test
+        public void onlyTheGoalsAmongTheOutputsAreAdapted() {
+            // given
+            final Partial model = new Partial();
+            final List<Goal> goals = List.of(new Goal.Minimise(y), new Goal.Minimise(x));
+
+            // when
+            final Set<String> adapted = PredictionIntervalStep.goalsAmongOutputs(goals, model.getOutput());
+
+            // then
+            Assertions.assertEquals(Set.of("y"), adapted);
+        }
+
+        @Test
+        public void theOutputWithoutIntervalIsIgnored() {
+            // given
+            final Partial model = new Partial();
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(model);
+            final TypedEObject candidate = data.newEObject();
+            candidate.eSet(x, 1.0);
+            final Set<String> goals = Set.of("y");
+
+            // when
+            final double width = PredictionIntervalStep.widthPerGoal(model, pipeline, 2.0, goals, reproducibility)
+                                                       .of(candidate, "y");
+
+            // then
+            Assertions.assertEquals(2 * 2.0 * 2.0, width, 1e-12);
+        }
+
+        @Test
+        public void theStartStopsNamingTheGoal() {
+            // given: k is a goal too
+            final Partial model = new Partial();
+            final PredictionPipeline pipeline = PredictionPipeline.implicit(model);
+            final Set<String> goals = Set.of("y", "k");
+
+            // when
+            final Executable start = () -> PredictionIntervalStep.widthPerGoal(model, pipeline, 2.0, goals,
+                                                                               reproducibility);
+
+            // then
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, start);
+            final String message = e.getMessage();
+
+            Assertions.assertTrue(message.contains("none for the goal 'k'"), message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a surrogate without stored information whose output is no goal")
+    class NoAdaptedGoal {
+        private final EAttribute x = attribute("x");
+
+        private final EAttribute y = attribute("y");
+
+        private final EAttribute z = attribute("z");
+
+        private final Space data = space(x, y, z);
+
+        private final List<Goal> goals = List.of(new Goal.Minimise(z));
+
+        /**
+         * A model with input x and output y that gives no interval.
+         */
+        private final class Plain extends ModelFunction {
+            private Plain() {
+                super("plain", data.subSpace(List.of(x)), data.subSpace(List.of(y)));
+            }
+
+            @Override
+            public void apply(final @NonNull TypedEObject input, final @NonNull TypedEObject output) {
+            }
+        }
+
+        @Test
+        public void anSvrAdaptsNoGoalAndReadsNothing() {
+            // given: the goal z is no output of the SVR, and the surrogate has no reader for prediction error data
+            final PredictionIntervalStep step = stepOn(svr());
+
+            // when
+            final Set<String> adaptedGoals = step.prepare(goals);
+
+            // then
+            Assertions.assertEquals(Set.of(), adaptedGoals);
+        }
+
+        @Test
+        public void aSurrogateWithoutIntervalStopsTheStart() {
+            // given: the surrogate predicts no interval, provides no standard deviation and is no SVR
+            final Plain model = new Plain();
+            final PredictionIntervalStep step = stepOn(model);
+
+            // when
+            final Executable start = () -> step.prepare(goals);
+
+            // then
+            final IllegalStateException e = Assertions.assertThrows(IllegalStateException.class, start);
+            final String message = e.getMessage();
+
+            Assertions.assertTrue(message.contains("requires a surrogate with a prediction interval"), message);
+            Assertions.assertTrue(message.contains("'" + model.getClass().getName() + "'"), message);
+        }
+
+        /**
+         * @return A step on the model without stored information.
+         */
+        private PredictionIntervalStep stepOn(final ModelFunction model) {
+            final ModelFunctionData surrogate = new ModelFunctionData(model, Optional.empty(), Optional.empty());
+
+            return new PredictionIntervalStep() {
+                @Override
+                protected ModelFunctionData surrogate() {
+                    return surrogate;
+                }
+            };
+        }
+
+        /**
+         * @return An SVR with the input x and the output y.
+         */
+        private KernelBasedSVRFunction svr() {
+            final double[][] inputs = {{0.0}, {0.5}, {1.0}};
+            final double[] outputs = {0.0, 1.0, 0.0};
+            final SVR<double[]> learner = new SVR<>(new GaussianKernel(0.5), 0.1, 10.0, 0.001);
+            final KernelMachine<double[]> machine = learner.fit(inputs, outputs);
+            final Space input = data.subSpace(List.of(x));
+            final Space output = data.subSpace(List.of(y));
+
+            return new KernelBasedSVRFunction(input, output, Map.of(), machine, 10.0);
         }
     }
 
@@ -207,15 +465,35 @@ public class PredictionIntervalStepTest {
                 final double lowQuantile = PredictionIntervalStep.quantileOf(0.5);
                 final double highQuantile = PredictionIntervalStep.quantileOf(0.99);
 
+                final Set<String> goals = Set.of("y");
+                final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
+
                 // when
-                final double lowWidth = PredictionIntervalStep.widthPerOutput(model, pipeline, lowQuantile)
+                final double lowWidth = PredictionIntervalStep.widthPerGoal(model, pipeline, lowQuantile, goals,
+                                                                            reproducibility)
                                                               .of(candidate(1.0), "y");
-                final double highWidth = PredictionIntervalStep.widthPerOutput(model, pipeline, highQuantile)
+                final double highWidth = PredictionIntervalStep.widthPerGoal(model, pipeline, highQuantile, goals,
+                                                                             reproducibility)
                                                                .of(candidate(1.0), "y");
 
                 // then
                 Assertions.assertEquals(3.0, lowWidth);
                 Assertions.assertEquals(3.0, highWidth);
+            }
+
+            @Test
+            public void theNativeLibrariesAreNotReported() {
+                // given
+                final Bounded model = new Bounded();
+                final PredictionPipeline pipeline = PredictionPipeline.implicit(model);
+                final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
+                final Set<String> goals = Set.of("y");
+
+                // when
+                PredictionIntervalStep.widthPerGoal(model, pipeline, 2.0, goals, reproducibility);
+
+                // then
+                Assertions.assertEquals(List.of(), reproducibility.notes());
             }
         }
     }

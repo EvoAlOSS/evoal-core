@@ -1,6 +1,7 @@
 package de.evoal.optimisation.main.fitness;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Set;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -88,6 +89,15 @@ public class NoisyFunctionTest {
     @Nested
     @DisplayName("given a function that returns the objective y = 10")
     class TenAsObjective {
+        @Test
+        public void itsOnlyDelegateIsTheWrappedFunction() {
+            // when
+            final List<OptimisationFunction> delegates = function.delegates();
+
+            // then
+            Assertions.assertEquals(List.of(delegate), delegates);
+        }
+
         @Test
         public void multiplicativeNoiseScalesTheObjective() throws ReflectiveOperationException {
             // given
