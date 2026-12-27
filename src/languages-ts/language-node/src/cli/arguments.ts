@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { access, stat } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -18,7 +18,10 @@ Options:
   --search-path <folder>  a folder that is searched for imported files, after the current folder
   --jar <file>            a jar that is searched for imported files, after the installation
   --module <name>         a DL module that is checked or exported as well, found as an import finds it
-Each option except --home can be repeated. With --module, the file can be left out.`;
+  --override <text>       changes a value of the file before its checks, e.g. "/algorithm/'size-of-population' := 40"
+  --override-file <file>  a JSON array of strings, each an override, applied after those of --override
+Each option except --home and --override-file can be repeated, the overrides apply in their order.
+With --module and without overrides, the file can be left out.`;
 
 /**
  * Wrong arguments of the tool, e.g. a file that cannot be read. The message says what is wrong.
@@ -50,6 +53,11 @@ export interface Arguments {
     readonly jars: readonly string[];
     /** The names of the DL modules that are checked or exported with the file, e.g. `de.evoal.core.math`. */
     readonly modules: readonly string[];
+    /**
+     * The overrides of values of the file, in their order, e.g. `/algorithm/'size-of-population' := 40`: those of
+     *   `--override`, then those of the file of `--override-file`.
+     */
+    readonly overrides: readonly string[];
 }
 
 /**
@@ -71,6 +79,8 @@ export async function argumentsOf(args: readonly string[]): Promise<Arguments> {
         await checkFile(file, `The file ${given.file} cannot be read.`);
     }
 
+    const overrideFile = given.overrideFile === undefined ? [] : await overridesOfFile(given.overrideFile);
+
     for(const [index, jar] of jars.entries()) {
         await checkFile(jar, `The jar ${given.jars[index]} of --jar cannot be read.`);
     }
@@ -88,7 +98,15 @@ export async function argumentsOf(args: readonly string[]): Promise<Arguments> {
         await checkOutput(output, given.output!);
     }
 
-    return { file, home, output, searchPath: [process.cwd(), ...searchPath], jars, modules: given.modules };
+    return {
+        file,
+        home,
+        output,
+        searchPath: [process.cwd(), ...searchPath],
+        jars,
+        modules: given.modules,
+        overrides: [...given.overrides, ...overrideFile]
+    };
 }
 
 /**
@@ -101,13 +119,15 @@ interface GivenArguments {
     readonly searchPath: readonly string[];
     readonly jars: readonly string[];
     readonly modules: readonly string[];
+    readonly overrides: readonly string[];
+    readonly overrideFile: string | undefined;
 }
 
 /**
  * @returns The arguments as they are given. The output folder is given if the command is `export`, and the file
  *   or at least one module is given. No path and no name is empty, but the files and folders can be missing.
  * @throws ArgumentError If the command is missing, the file and the modules are missing, an option is unknown, a
- *   path or a name is empty, `export` has no `--output` or `check` has one.
+ *   path or a name is empty, `export` has no `--output` or `check` has one, or there are overrides without a file.
  */
 function parse(args: readonly string[]): GivenArguments {
     const { positionals, values } = parseOptions(args);
@@ -118,8 +138,15 @@ function parse(args: readonly string[]): GivenArguments {
     }
 
     const { home, output, 'search-path': searchPath = [], jar: jars = [], module: modules = [] } = values;
+    const overrides = values.override ?? [];
+    const overrideFile = values['override-file'];
     if(file === undefined && modules.length === 0) {
         throw new ArgumentError('The file is missing.', true);
+    }
+
+    if(file === undefined && (overrides.length > 0 || overrideFile !== undefined)) {
+        const option = overrides.length > 0 ? '--override' : '--override-file';
+        throw new ArgumentError(`The file is missing: ${option} changes a value of the file.`, true);
     }
 
     if(more.length > 0) {
@@ -137,8 +164,9 @@ function parse(args: readonly string[]): GivenArguments {
     searchPath.forEach(folder => checkNotEmpty('A folder of --search-path', folder));
     jars.forEach(jar => checkNotEmpty('A file of --jar', jar));
     modules.forEach(name => checkNotEmpty('A name of --module', name));
+    checkNotEmpty('The file of --override-file', overrideFile);
 
-    return { file, home, output, searchPath, jars, modules };
+    return { file, home, output, searchPath, jars, modules, overrides, overrideFile };
 }
 
 /**
@@ -155,12 +183,47 @@ function parseOptions(args: readonly string[]) {
                 'output': { type: 'string' },
                 'search-path': { type: 'string', multiple: true },
                 'jar': { type: 'string', multiple: true },
-                'module': { type: 'string', multiple: true }
+                'module': { type: 'string', multiple: true },
+                'override': { type: 'string', multiple: true },
+                'override-file': { type: 'string' }
             }
         });
     } catch(error) {
         throw new ArgumentError((error as Error).message, true);
     }
+}
+
+/**
+ * Reads the overrides of `--override-file`: a JSON array of strings, each one override, in their order, e.g.
+ *   `["/algorithm/'size-of-population' := 40"]`. The file spares a program that starts the tool the quoting of the
+ *   overrides for the command line of its platform.
+ *
+ * @param givenFile The file as it is given, for the messages.
+ * @returns The overrides.
+ * @throws ArgumentError If the file cannot be read, is no valid JSON or no array of strings.
+ */
+async function overridesOfFile(givenFile: string): Promise<string[]> {
+    const file = resolve(givenFile);
+    const text = await readFile(file, 'utf-8').catch(() => {
+        throw new ArgumentError(`The file ${givenFile} of --override-file cannot be read.`);
+    });
+    let overrides: unknown;
+    try {
+        overrides = JSON.parse(text);
+    } catch(error) {
+        throw new ArgumentError(`The file ${givenFile} of --override-file is no valid JSON: ${(error as Error).message}`);
+    }
+
+    if(!Array.isArray(overrides)) {
+        throw new ArgumentError(`The file ${givenFile} of --override-file has no JSON array of strings.`);
+    }
+
+    const index = overrides.findIndex(override => typeof override !== 'string');
+    if(index >= 0) {
+        throw new ArgumentError(`The element ${index + 1} of the file ${givenFile} of --override-file is no string.`);
+    }
+
+    return overrides as string[];
 }
 
 /**

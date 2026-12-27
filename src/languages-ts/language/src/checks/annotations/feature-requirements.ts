@@ -80,6 +80,10 @@ function checkFrom(start: AstNode,
         return notCheckable(selection.reason);
     }
 
+    if(selection.note !== undefined) {
+        context.warn(`has a 'features' ${selection.note}`);
+    }
+
     for(const selected of selection.value) {
         const result = isDataDescription(selected)
                        ? checkData(selected, filter, check)

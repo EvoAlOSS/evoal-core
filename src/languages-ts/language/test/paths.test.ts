@@ -10,6 +10,7 @@ import {
     type Instance
 } from '../src/generated/ast.js';
 import {
+    evaluateCompletePath,
     evaluatePath,
     InstanceEvaluator,
     isNode,
@@ -293,7 +294,8 @@ describe('given a malformed path', () => {
         ["''", 1, 'the quoted name is empty'],
         ['../mover/', 10, 'expected a step'],
         ['../?', 4, "expected a step, but found '?'"],
-        ['..[1]', 4, "expected a name, but found '1'"],
+        ['..[1]', 4, 'the step selects at most the object itself, so [1] counts nothing: write the selection in '
+                     + 'parentheses for the n-th of all of it, e.g. (//[T])[1]'],
         ['..[', 4, 'expected a name'],
         ['', 1, 'expected a step'],
         ['a |', 4, 'expected a step'],
@@ -520,8 +522,238 @@ describe('given a condition on an instance', () => {
         ['min(path "l")', "'T' {}", 'not computable'],
         ['max(path "p")', "'T' {}", 'not computable'],
         ['count(1)', "'T' {}", 'not computable'],
-        ['exists(path "[")', "'T' {}", 'invalid: Invalid path "[" at position 2: expected a name.']
+        ['exists(path "[")', "'T' {}", 'invalid: Invalid path "[" at position 2: expected a name.'],
+        ['count(path "l[2]")', "'T' { 'l' := [1.0, 3.0]; }", 'int 1'],
+        ['max(path "l[3]")', "'T' { 'l' := [1.0, 3.0]; }", 'not computable']
     ])('%s on %s is %s', async (condition, instance, expected) => {
         expect(await evaluateOn(condition, instance)).toBe(expected);
+    });
+
+    test.each([
+        ['max(path "l[3]")', ['path "l[3]" that selects nothing: [3] finds no value, the step finds 2']],
+        ['count(path "l[3]") = 0', []],
+        ['exists(path "l[3]")', []]
+    ])('the notes of the paths of %s are %j: count and exists may select nothing', async (condition, expected) => {
+        // given
+        await evaluateOn(condition, "'T' { 'l' := [1.0, 3.0]; }");
+        const module = (await workspace.update('condition.dl')).parseResult.value;
+        if(!isDefinitionModule(module)) {
+            throw new Error('condition.dl has no definitions.');
+        }
+
+        const evaluator = new InstanceEvaluator(module.constants[0].value as Instance, KNOWN_TYPES);
+
+        // when
+        evaluator.evaluate(valueOf(module.types[1].constraints[0], 'expression'));
+
+        // then
+        expect(evaluator.notes).toEqual(expected);
+    });
+});
+
+describe('given a path with a position', () => {
+    /** A position after the primary `x`, at the offset. */
+    const x = { kind: 'child', name: 'x' };
+
+    test.each([
+        ['x[2]', { kind: 'step', primary: x, postfixes: [{ kind: 'position', index: 2, offset: 2 }] }],
+        ['x[ 2 ]', { kind: 'step', primary: x, postfixes: [{ kind: 'position', index: 2, offset: 3 }] }],
+        ['x[01]', { kind: 'step', primary: x, postfixes: [{ kind: 'position', index: 1, offset: 2 }] }],
+        ['x[T][2]', { kind: 'step', primary: x, postfixes: [
+            { kind: 'typeFilter', typeName: 'T', exactly: false, offset: 2 }, { kind: 'position', index: 2, offset: 5 }
+        ] }],
+        ['x[2][T]', { kind: 'step', primary: x, postfixes: [
+            { kind: 'position', index: 2, offset: 2 }, { kind: 'typeFilter', typeName: 'T', exactly: false, offset: 5 }
+        ] }],
+        ['(//x)[1]', { kind: 'step',
+                       primary: { kind: 'sequence', steps: [{ kind: 'root' }, { kind: 'descendants' }, x] },
+                       postfixes: [{ kind: 'position', index: 1, offset: 6 }] }],
+        ["x['2']", { kind: 'sequence', steps: [x, { kind: 'typeFilter', typeName: '2', exactly: false, offset: 2 }] }],
+        ['c([a]/c)*[2]', { kind: 'step', primary: { kind: 'child', name: 'c' }, postfixes: [
+            { kind: 'repetition', atLeastOnce: false, path: { kind: 'sequence', steps: [
+                { kind: 'typeFilter', typeName: 'a', exactly: false, offset: 3 }, { kind: 'child', name: 'c' }
+            ] } },
+            { kind: 'position', index: 2, offset: 10 }
+        ] }],
+        ['*[1]', { kind: 'step', primary: { kind: 'allChildren' }, postfixes: [{ kind: 'position', index: 1, offset: 2 }] }]
+    ])('%j parses to the step with the position', (path, expected) => {
+        expect(parsePath(path)).toEqual({ kind: 'value', value: expected });
+    });
+
+    test('a step without a position stays a sequence of the primary and its postfixes', () => {
+        expect(parsePath('x[T]')).toEqual({ kind: 'value', value: { kind: 'sequence', steps: [
+            x, { kind: 'typeFilter', typeName: 'T', exactly: false, offset: 2 }
+        ] } });
+    });
+
+    /** The problem of a position in a step that selects at most the object itself. */
+    const itself = 'the step selects at most the object itself, so [1] counts nothing: write the selection in '
+                   + 'parentheses for the n-th of all of it, e.g. (//[T])[1]';
+
+    test.each([
+        ['x[0]', 3, 'positions start at 1'],
+        ['x[00]', 3, 'positions start at 1'],
+        ['x[-1]', 3, 'positions start at 1'],
+        ['x[+1]', 3, 'positions start at 1'],
+        ['x[9007199254740992]', 3, 'the position is too large'],
+        ['x[\u0662]', 3, "expected a name, but found '\u0662'"],
+        ['x[exactly 2]', 11, "'exactly' takes a type, not a position"],
+        ['x[2x]', 4, "expected ']'"],
+        ['/2', 2, "a name does not start with a digit, a position is written as '[2]'"],
+        ['//2', 3, "a name does not start with a digit, a position is written as '[2]'"],
+        ['a/2', 3, "a name does not start with a digit, a position is written as '[2]'"],
+        ['12/a', 1, "a name does not start with a digit, a position is written as '[12]'"],
+        ['.[1]', 3, itself],
+        ['..[1]', 4, itself],
+        ['/[1]', 3, itself],
+        ['a/[1]', 4, itself],
+        ['[T][1]', 5, itself],
+        ['//[T][1]', 7, itself]
+    ])('%j is invalid at position %d: %s', (path, position, problem) => {
+        expect(parsePath(path)).toEqual({
+            kind: 'invalid', message: `Invalid path "${path}" at position ${position}: ${problem}.`
+        });
+    });
+
+    test.each([
+        ['../criteria[1]/maximum', ['100']],
+        ['//criteria[1]/maximum', ['100', '50', '10', '1']],
+        ['(//criteria)[1]/maximum', ['100']],
+        ['(//[count-criterion])[2]/maximum', ['50']],
+        ['../criteria[criterion][2]', ["'any-of'"]],
+        ['../criteria[2][any-of]', ["'any-of'"]],
+        ['../criteria[2][all-of]', []],
+        ['../criteria[all-of][1]/criteria[1]/maximum', ['1']],
+        ['(//[count-criterion])[3]/(..)+[any-of][1]/criteria[1]/maximum', ['10']],
+        ['(//[count-criterion])[3]/(..)+[any-of][2]/criteria[1]/maximum', ['50']],
+        ['../criteria([any-of]/criteria)*[2]', ["'any-of'"]],
+        ['../criteria([any-of]/criteria)*[6]/maximum', ['10']],
+        ['../decreases[3]', []],
+        ['(../swarm | ../mover)[2]', ["'special-mover'"]],
+        ['(../mover | ../swarm)[2]', ["'swarm'"]],
+        ['(../unknown otherwise ../decreases)[2]/iterations', ['11']],
+        ['../features[2]', ["'y'"]],
+        ['/algorithm/*[1]', ["'swarm'"]]
+    ])('%s selects %j', (path, expected) => {
+        expect(select(path)).toEqual(expected);
+    });
+
+    test('an unknown type in a step with a position is invalid', () => {
+        expect(select('../criteria[unknown][1]'))
+            .toBe('invalid: Invalid path "../criteria[unknown][1]" at position 13: unknown type \'unknown\'.');
+    });
+
+    test('a path that selects nothing since a position finds no value has a note with the count', () => {
+        expect(evaluatePath('../decreases[3]', mover, KNOWN_TYPES)).toEqual({
+            kind: 'value',
+            value: [],
+            note: 'path "../decreases[3]" that selects nothing: [3] finds no value, the step finds 2'
+        });
+    });
+
+    test.each([
+        ['a type filter that empties the selection', '../decreases[criterion]'],
+        ['an unset optional attribute', '../swarm/limit[1]'],
+        ['a position that empties only the selection of one object', '//criteria[2]'],
+        ["a position in the first path of an 'otherwise'", '../decreases[3] otherwise ../unknown'],
+        ['a position in a path that selects something', '../decreases[3] | ../swarm']
+    ])('%s gives no note', (_, path) => {
+        const evaluation = evaluatePath(path, mover, KNOWN_TYPES);
+
+        expect(evaluation.kind === 'value' && evaluation.note).toBeFalsy();
+    });
+
+    test("a position in the last path of an 'otherwise' gives the note", () => {
+        const evaluation = evaluatePath('../unknown otherwise ../decreases[3]', mover, KNOWN_TYPES);
+
+        expect(evaluation.kind === 'value' && evaluation.note).toBe(
+            'path "../unknown otherwise ../decreases[3]" that selects nothing: [3] finds no value, the step finds 2');
+    });
+});
+
+describe('given an algorithm that sets its attributes in another order than its type declares them', () => {
+    let reordered: Instance;
+
+    beforeAll(async () => {
+        workspace.write({ 'reordered.ol': `
+            import "definitions" from 'types';
+            import "data" from 'data';
+            module reordered {
+                specify 'test-problem' 'q' {
+                    search for data 'x'
+                    map with 'basic-mover' {}
+                    and minimise data 'z'
+                }
+                configure 'test-algorithm' for 'q' {
+                    'decreases' := [ 'decrease' { 'iterations' := 3; } ];
+                    'mover' := 'basic-mover' {};
+                    'swarm' := 'swarm' {};
+                    'features' := [];
+                    'criteria' := [];
+                }
+            }` });
+        reordered = algorithmOf(await workspace.build('reordered.ol'));
+    });
+
+    test('its children come in the order of the file, the unset attributes after them', () => {
+        expect(select('*', reordered)).toEqual(["'decrease'", "'basic-mover'", "'swarm'"]);
+        expect(select('*[1]/iterations', reordered)).toEqual(['3']);
+    });
+
+    test('the first instance of a type in the file is the one of the problem, which the file writes first', () => {
+        expect(select('(//[basic-mover])[1]/..', reordered)).toEqual(["'test-problem'"]);
+        expect(select('(//[basic-mover])[2]/..', reordered)).toEqual(["'test-algorithm'"]);
+    });
+});
+
+describe('given a position in the values of an instance', () => {
+    /** The definitions before the types of a test. */
+    const PREFIX = "import \"definitions\" from 'types'; module 'counted' {";
+
+    /**
+     * @returns The evaluation of the path from the instance of the type `C`, or of the condition with `self` as the
+     *   instance, as {@link describeEvaluation} writes it.
+     */
+    async function selectIn(instance: string, path: string, complete = false): Promise<string> {
+        const text = `${PREFIX}
+            type 'C' { 'm' : array array real := []; 'l' : array real := []; }
+            const array real 'pair' := [5.0, 6.0];
+            const instance 'C' 'i' := ${instance};
+        }`;
+        workspace.write({ 'counted.dl': text });
+        await workspace.build('counted.dl');
+        const module = (await workspace.update('counted.dl')).parseResult.value;
+        if(!isDefinitionModule(module)) {
+            throw new Error('counted.dl has no definitions.');
+        }
+
+        const self = module.constants[1].value as Instance;
+        const evaluation = complete ? evaluateCompletePath(path, self, KNOWN_TYPES)
+                                    : evaluatePath(path, self, KNOWN_TYPES);
+
+        return evaluation.kind === 'value' ? evaluation.value.map(textOfValue).join(', ')
+                                           : describeEvaluation(evaluation);
+    }
+
+    test.each([
+        ['an array of arrays counts its innermost values', "'C' { 'm' := [[1.0, 2.0], [3.0]]; }", 'm[2]', '2.0'],
+        ['a constant with a list counts its elements', "'C' { 'm' := ['pair', [3.0]]; }", 'm[2]', '6.0']
+    ])('%s', async (_, instance, path, expected) => {
+        expect(await selectIn(instance, path)).toBe(expected);
+    });
+
+    test('two references to one node count once', async () => {
+        workspace.write({ 'repeated.ol': configuration("'features' := [ data 'x', data 'x', data 'y' ];") });
+        const repeated = algorithmOf(await workspace.build('repeated.ol'));
+
+        expect(select('features[2]', repeated)).toEqual(["'y'"]);
+    });
+
+    test('a position over a value of the run is incomplete', async () => {
+        const instance = "'C' { 'l' := ['limit-of-the-run'(), 5.0]; }";
+
+        expect(await selectIn(instance, 'l[1]')).toBe('incomplete');
+        expect(await selectIn(instance, 'l[1]', true)).toBe('incomplete');
+        expect(await selectIn(instance, 'l')).toBe('5.0');
     });
 });

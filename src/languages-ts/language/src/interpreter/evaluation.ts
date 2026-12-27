@@ -4,6 +4,12 @@ import type { Value } from './values.js';
 export interface Computed<V> {
     readonly kind: 'value';
     readonly value: V;
+
+    /**
+     * A warning about the value, e.g. that a path selects nothing since a position finds no value: `that selects nothing:
+     *   [3] finds no value, the step finds 2`. The check that uses the value reports it.
+     */
+    readonly note?: string;
 }
 
 /** The expression has no value before the run, or the file is not finished. */
@@ -30,10 +36,11 @@ export interface Invalid {
 export type Evaluation<V = Value> = Computed<V> | NotComputable | Invalid;
 
 /**
+ * @param note A warning about the value, see {@link Computed.note}.
  * @returns The evaluation of an expression with the value.
  */
-export function computed<V>(value: V): Computed<V> {
-    return { kind: 'value', value };
+export function computed<V>(value: V, note?: string): Computed<V> {
+    return note === undefined ? { kind: 'value', value } : { kind: 'value', value, note };
 }
 
 /**

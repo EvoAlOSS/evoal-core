@@ -1,6 +1,7 @@
 package de.evoal.core.arff.main;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,11 +21,15 @@ import org.mockito.Mockito;
 
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.cdi.BeanFactory;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.ecore.io.EObjectWriter;
+import de.evoal.core.api.languages.DataDescriptionModuleLoader;
 import de.evoal.core.api.literature.CitationList;
 import de.evoal.core.api.provenance.RunRecord;
+import de.evoal.core.api.utils.EvoAlShutDownException;
 import de.evoal.models.core.ecore.TypedEObject;
 
 import de.evoal.core.arff.MissingValuesData;
@@ -41,6 +46,13 @@ public class ConvertArffTest {
 
     @TempDir
     private Path folder;
+
+    private static void inject(final Object target, final String field, final Object value)
+            throws ReflectiveOperationException {
+        final Field declared = target.getClass().getDeclaredField(field);
+        declared.setAccessible(true);
+        declared.set(target, value);
+    }
 
     private static Path normalised(final File file) {
         final Path path = file.toPath();
@@ -127,6 +139,38 @@ public class ConvertArffTest {
             Assertions.assertEquals(expected, record);
             Assertions.assertEquals(record.toAbsolutePath().normalize(), named);
             Assertions.assertTrue(citations.contains("@misc{frank2016weka,"), citations);
+        }
+    }
+
+    @Nested
+    @DisplayName("given overrides on the command line")
+    class Overrides {
+        @Test
+        void theOverridesArePassedWithTheDdlFileToTheLoader() throws Exception {
+            // given
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            final List<String> overrides = List.of("/data[1]/name := 'x'");
+            Mockito.when(board.getOrNull(CoreBlackboardEntries.OVERRIDES)).thenReturn(overrides);
+            final DataDescriptionModuleLoader loader = Mockito.mock(DataDescriptionModuleLoader.class);
+            final File ddl = folder.resolve("data.ddl").toFile();
+            final String ddlPath = ddl.getPath();
+            Mockito.when(loader.load(ddlPath, overrides)).thenThrow(new EvoAlShutDownException(3));
+            final File output = folder.resolve("out.arff").toFile();
+            final ConvertArff application = new ConvertArff();
+            inject(application, "board", board);
+            inject(application, "ddlFile", ddl);
+            inject(application, "loader", loader);
+            inject(application, "outputFile", output);
+
+            // when: the record of the run is not written into the module folder
+            final EvoAlShutDownException e;
+            try(final MockedStatic<ArffRunRecord> record = Mockito.mockStatic(ArffRunRecord.class)) {
+                e = Assertions.assertThrows(EvoAlShutDownException.class, application::run);
+            }
+
+            // then
+            Assertions.assertEquals(3, e.getErrorCode());
+            Mockito.verify(loader).load(ddlPath, overrides);
         }
     }
 }

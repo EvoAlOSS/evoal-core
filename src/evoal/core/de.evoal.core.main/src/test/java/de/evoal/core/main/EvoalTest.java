@@ -17,7 +17,7 @@ public class EvoalTest {
     public class GivenInstalledApplications {
         private final SortedSet<String> applications = new TreeSet<>(List.of("surrogate-training", "heuristic-search"));
 
-        private final SequencedMap<String, String> arguments = new LinkedHashMap<>();
+        private final SequencedMap<String, Object> arguments = new LinkedHashMap<>();
 
         @Test
         public void theNamedInstalledApplicationIsChosen() {

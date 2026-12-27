@@ -15,7 +15,8 @@ import java.util.stream.Stream;
  * A folder with a stub of {@code node/bin/node} and an empty {@code language-server/evoal-lang.cjs}, so that
  *   {@link EvoalLang} can be tested without Node.js. The stub is a shell script: {@code node --version}
  *   counts its calls and prints the version, and a call of the tool counts its calls, waits for a process
- *   of its own if it {@link #hangs()}, writes its arguments into {@code arguments}, prints the files
+ *   of its own if it {@link #hangs()}, writes its arguments into {@code arguments}, copies the file of
+ *   {@code --override-file} ({@link #overrideFile()}), prints the files
  *   {@code stdout} and {@code stderr}, copies the folder {@code export} into the output folder, with the
  *   sources {@code file:/work/} of its {@code index.json} replaced by the folder of {@link #work(Path)}, and
  *   exits with the code of {@link #exitCode(int)}.
@@ -49,10 +50,12 @@ public final class StubTool {
             fi
             : > "$here/arguments"
             for argument in "$@"; do printf '%s\\n' "$argument" >> "$here/arguments"; done
+            rm -f "$here/override-file"
             output=""
             previous=""
             for argument in "$@"; do
               if [ "$previous" = "--output" ]; then output="$argument"; fi
+              if [ "$previous" = "--override-file" ]; then cp "$argument" "$here/override-file"; fi
               previous="$argument"
             done
             if [ -f "$here/stdout" ]; then cat "$here/stdout"; fi
@@ -200,6 +203,20 @@ public final class StubTool {
             Files.writeString(tool, "");
 
             return new StubTool(home);
+        } catch(final IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * @return The content of the file of {@code --override-file} of the last call of the tool, nothing if that call
+     *   had none.
+     */
+    public Optional<String> overrideFile() {
+        try {
+            final Path file = home.resolve("override-file");
+
+            return Files.exists(file) ? Optional.of(Files.readString(file)) : Optional.empty();
         } catch(final IOException e) {
             throw new UncheckedIOException(e);
         }

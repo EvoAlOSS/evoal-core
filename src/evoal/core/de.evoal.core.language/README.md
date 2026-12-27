@@ -21,9 +21,10 @@ core.language.
 `EvoalLang` starts `language-server/evoal-lang.cjs` with the Node.js of a folder that has `node/`
 and `language-server/` (`node/bin/node`, `node.exe` on Windows) as
 `evoal-lang export [<file>] [--module <name>]... --output <temporary folder>`, with the folders of the
-search path and then the module folders it is given as `--search-path`, and the jars it is given as
-`--jar`. The caller chooses the folder, the jars and the module folders: core.main builds the tool of
-a run once from the installation or the folder of the environment variable `EVOAL_LANG_HOME`
+search path and then the module folders it is given as `--search-path`, the jars it is given as
+`--jar`, and with overrides of the file `--override-file <file>`. The caller chooses
+the folder, the jars and the module folders: core.main builds the tool of a run once from the
+installation or the folder of the environment variable `EVOAL_LANG_HOME`
 (`EvoalLang.HOME_VARIABLE`).
 
 - Before the first call, it makes the checks of `bin/evoal-lang.sh` with the same messages, once per
@@ -32,7 +33,11 @@ a run once from the installation or the folder of the environment variable `EVOA
   error, once per process (`EvoalLang.entriesOf` splits the value of `core:search-path`).
 - `export` returns the exit code, the messages of the tool and the output folder. Closing the
   result deletes the temporary folder. The exit code 0 means that the folder has the models, the
-  exit code 1 that the files have errors.
+  exit code 1 that the files or the overrides have errors.
+- The overrides are written in their order as a JSON array of strings into `overrides.json` of the
+  temporary folder, which the tool reads with `--override-file`. No override is an argument of the
+  command line, so none needs to be quoted for the command line of a platform, e.g. a `"` on
+  Windows or a leading `-`. Overrides need a file.
 - A missing or broken Node.js, a temporary folder that cannot be created, any other exit code and an
   interrupt are an `EvoalLangException` with a message that names the folder, the Node.js or the
   exit code and the standard error of the tool. An interrupt also ends the tool.

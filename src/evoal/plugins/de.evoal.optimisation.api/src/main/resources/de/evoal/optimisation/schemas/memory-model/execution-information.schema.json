@@ -147,6 +147,12 @@
           "type": "integer",
           "minimum": 1
         },
+        "overrides": {
+          "description": "The overrides of values of the configuration file (-Bcore:override) that the run applied, in their order, e.g. \"/algorithm/'size-of-population' := 40\". An absolute path in a string literal is written as the run record writes paths: relative to the execution folder, below ~ or ${EVOAL_HOME}, or as <absolute>/<file name>, e.g. \"/problem/'file' := \\\"data.csv\\\"\". The problem, the algorithm and the documentation of this file already have the overridden values. Missing if there are none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
         "reproducibility": {
           "description": "The components whose results may not be reproducible on other platforms, even with the same seed, e.g. because they use native numeric libraries. Missing if the run is fully reproducible.",
           "type": "array",

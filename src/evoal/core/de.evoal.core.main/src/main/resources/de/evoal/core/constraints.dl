@@ -263,9 +263,9 @@ module 'de.evoal.core.constraints' {
         'data' : path;
 
         /**
-         * The list is only checked if this path selects something, from the annotated instance,
-         *   e.g. {@code path "strategy[fixed]"} for a list that only one strategy has. Without it,
-         *   the list is always checked.
+         * The list is only checked if this path selects something, from the annotated instance, e.g. {@code path
+         *   "strategy[fixed]"} for a list that only one strategy has. Without it, the list is always checked. An empty
+         *   selection means that the annotation does not apply, so a position here gives no warning.
          */
         when : optional path;
     }

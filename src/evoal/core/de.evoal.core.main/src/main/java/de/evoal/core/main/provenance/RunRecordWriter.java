@@ -23,6 +23,9 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
+import de.evoal.core.api.provenance.RecordedOverrides;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.core.main.credits.InstalledJars;
 import de.evoal.core.main.credits.InstalledJars.InstalledJar;
@@ -31,7 +34,9 @@ import de.evoal.core.main.credits.InstalledJars.InstalledJar;
  * Writes the provenance of an execution ({@link RunRecord}) into its folder:
  * <ul>
  *   <li>{@value #ENVIRONMENT}: EvoAl's version and build identity, the application and its
- *     arguments, the seed, start and end, Java, the Node.js that read the configuration (its version,
+ *     arguments, the overrides that the application applied to its configuration file ({@link RecordedOverrides},
+ *     missing without applied overrides),
+ *     the seed, start and end, Java, the Node.js that read the configuration (its version,
  *     {@code null} if none did), the operating system, the {@code EVOAL_*}
  *     environment variables and every jar of the installation with its module, version and
  *     SHA-256.</li>
@@ -40,7 +45,8 @@ import de.evoal.core.main.credits.InstalledJars.InstalledJar;
  *   <li>{@value #CONFIGURATION}: copies of the configuration files.</li>
  * </ul>
  * Paths are relative to the execution folder (the working directory) and the jars relative to
- *   the installation, so the record holds no absolute paths, which could contain a user name.
+ *   the installation, so the record holds no absolute paths, which could contain a user name. In an override only
+ *   the string literals are rewritten, since its path of the path language may start with {@code /}.
  *   For the same reason, the user and host name and {@code EVOAL_HOME} are not recorded.
  */
 @Slf4j
@@ -71,6 +77,11 @@ public final class RunRecordWriter {
     public static final String FILES = "files.json";
 
     private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
+
+    /**
+     * The start of an argument with an override.
+     */
+    private static final String OVERRIDE_ARGUMENT = "-B" + CoreBlackboardEntries.OVERRIDES + "=";
 
     private RunRecordWriter() {
     }
@@ -112,11 +123,12 @@ public final class RunRecordWriter {
     }
 
     /**
+     * @param overrides The applied overrides as {@link RecordedOverrides} gives them, empty for none.
      * @return The environment of the execution.
      */
     static ObjectNode environment(final RunRecord record, final String application, final List<String> arguments,
-                                  final String seed, final Map<String, String> variables, final RecordedPaths paths,
-                                  final List<InstalledJar> jars) {
+                                  final List<String> overrides, final String seed, final Map<String, String> variables,
+                                  final RecordedPaths paths, final List<InstalledJar> jars) {
         final ObjectNode root = NODES.objectNode();
 
         final ObjectNode evoal = root.putObject("evoal");
@@ -136,8 +148,12 @@ public final class RunRecordWriter {
         root.put("application", application);
         final ArrayNode argumentsNode = root.putArray("arguments");
         arguments.stream()
-                 .map(paths::rewrite)
+                 .map(argument -> recordedArgument(argument, paths))
                  .forEach(argumentsNode::add);
+        if(!overrides.isEmpty()) {
+            final ArrayNode overridesNode = root.putArray("overrides");
+            overrides.forEach(overridesNode::add);
+        }
         root.put("seed", seed);
         root.put("start", record.start().toString());
         root.put("end", record.now().toString());
@@ -205,6 +221,20 @@ public final class RunRecordWriter {
     }
 
     /**
+     * @return The argument without absolute paths: for an override only in its string literals, see
+     *   {@link RecordedPaths#rewriteOverride(String)}.
+     */
+    private static String recordedArgument(final String argument, final RecordedPaths paths) {
+        if(!argument.startsWith(OVERRIDE_ARGUMENT)) {
+            return paths.rewrite(argument);
+        }
+
+        final String override = argument.substring(OVERRIDE_ARGUMENT.length());
+
+        return OVERRIDE_ARGUMENT + paths.rewriteOverride(override);
+    }
+
+    /**
      * @return The SHA-256 of the file as lower-case hex.
      */
     static String sha256(final Path file) {
@@ -235,27 +265,28 @@ public final class RunRecordWriter {
      * @param application The name of the application ({@code core:main}).
      * @param arguments The command line arguments of EvoAl.
      * @param seed The seed of the execution, {@code null} if none was chosen.
+     * @param board The blackboard of the execution, with the applied overrides ({@link RecordedOverrides}),
+     *   {@code null} for none.
      */
     public static void write(final @NonNull RunRecord record, final String application,
-                             final @NonNull List<String> arguments, final String seed) {
+                             final @NonNull List<String> arguments, final String seed, final Blackboard board) {
         if(record.folder().isEmpty()) {
             return;
         }
 
         final Path folder = record.folder().get();
-        final Path executionFolder = Path.of("").toAbsolutePath();
 
         try {
-            final Path installation = InstalledJars.coreFolder().getParent();
-            final Path userHome = Path.of(System.getProperty("user.home"));
-            final RecordedPaths paths = new RecordedPaths(executionFolder, installation, userHome);
+            final RecordedPaths paths = RecordedPaths.ofThisExecution();
+            final List<String> overrides = RecordedOverrides.of(board);
             final Map<String, String> variables = System.getenv();
             final List<InstalledJar> jars = InstalledJars.bootLayerJars();
 
             Files.createDirectories(folder);
             final JsonMapper mapper = JsonMapper.builder().build();
 
-            final ObjectNode environment = environment(record, application, arguments, seed, variables, paths, jars);
+            final ObjectNode environment = environment(record, application, arguments, overrides, seed, variables,
+                                                       paths, jars);
             final File environmentFile = folder.resolve(ENVIRONMENT).toFile();
             mapper.writerWithDefaultPrettyPrinter().writeValue(environmentFile, environment);
 

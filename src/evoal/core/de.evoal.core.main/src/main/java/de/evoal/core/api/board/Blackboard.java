@@ -142,11 +142,12 @@ public class Blackboard {
      * Binds the command line arguments. The logging level is set first, so that binding the
      *   other entries is logged at the chosen level.
      *
-     * @param arguments The values by key, in the order of the command line.
+     * @param arguments The values by key, in the order of the command line: a {@code String}, or for a repeatable
+     *   key the {@code List<String>} of its values, e.g. of {@link CoreBlackboardEntries#OVERRIDES}.
      * @throws IllegalArgumentException if the logging level is unknown.
      */
-    public void bindArguments(final @NonNull SequencedMap<String, String> arguments) {
-        final String levelName = arguments.get(CoreBlackboardEntries.LOGGING_LEVEL);
+    public void bindArguments(final @NonNull SequencedMap<String, ?> arguments) {
+        final String levelName = (String) arguments.get(CoreBlackboardEntries.LOGGING_LEVEL);
         if(levelName != null) {
             final Level level = loggingLevelOf(levelName);
             final Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);

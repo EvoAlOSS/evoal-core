@@ -6,7 +6,8 @@ with the TypeScript types of their syntax trees and the TextMate grammars in `sy
 package imports neither Node nor VS Code, so it also runs in a browser. `createEvoalServices`
 creates the services for a program, `createEvoalLspServices` those for a language server. The files
 of imported modules come from a `DefinitionSource`: `@evoal/language-node` provides one that
-searches folders and the jars of an EvoAl installation in Node.
+searches folders and the jars of an EvoAl installation in Node. `applyOverrides` changes values of a
+configuration before its checks, as `-Bcore:override` of a run does, without changing the file.
 
 `exportModels` of `@evoal/language/export` translates a configuration and the files that it imports
 into the models of `@evoal/models` and writes them as XMI, which EMF loads. It is an entry point of

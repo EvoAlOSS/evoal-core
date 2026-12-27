@@ -155,6 +155,20 @@ public class SearchRunner {
     }
 
     /**
+     * Sets the configuration up as {@link #setUp(String)} does, after the overrides changed values of the OL file in
+     *   their order. The applications pass the overrides of the command line for their own configuration file
+     *   ({@link de.evoal.core.api.languages.Overrides}), every other configuration, e.g. of an experiment, is set up
+     *   without overrides.
+     *
+     * @param configurationFile The OL file.
+     * @param overrides The overrides of values of the file, e.g. {@code /algorithm/'size-of-population' := 40}.
+     * @return The runtime model of the configuration, with the overridden values.
+     */
+    public OptimisationModule setUp(final String configurationFile, final @NonNull List<String> overrides) {
+        return configurationSetup.setUp(configurationFile, overrides);
+    }
+
+    /**
      * States the parameters of the run in its scope, logs its start, prepares the data of the
      *   problem with its provider, if it has one, and executes the run. The data is prepared
      *   before the fitness pipeline and the algorithm are created, so their components can use

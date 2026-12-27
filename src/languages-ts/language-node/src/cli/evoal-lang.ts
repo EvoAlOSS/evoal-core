@@ -1,4 +1,13 @@
-import { createEvoalServices, firstOf, pathOfModule, type DefinitionSource } from '@evoal/language';
+import {
+    applyOverrides,
+    createEvoalServices,
+    firstOf,
+    parseOverride,
+    pathOfModule,
+    TextOverlayFileSystemProvider,
+    type DefinitionSource,
+    type OverrideResult
+} from '@evoal/language';
 import { exportModels } from '@evoal/language/export';
 import { URI, type LangiumDocument, type LangiumSharedCoreServices } from 'langium';
 
@@ -23,7 +32,9 @@ export const EXIT_CODES = {
 
 /**
  * Checks a configuration and the files that it imports, or exports their models, as the arguments say. The
- *   DL modules of `--module` are checked or exported with it, before it.
+ *   DL modules of `--module` are checked or exported with it, before it. The overrides of `--override`, then those of
+ *   the file of `--override-file`, change the text of the configuration before its checks, in their order (see
+ *   `applyOverrides`), and the messages name the override in which they are by its number in that order.
  *   Prints the errors and warnings on the standard output, and wrong arguments and the files of the
  *   installation at which a run stops (see {@link scanInstallation}) on the standard error. With
  *   {@link HELP} among the arguments, it only prints the {@link USAGE} on the standard output.
@@ -59,7 +70,7 @@ export async function runEvoalLang(args: readonly string[]): Promise<number> {
  * @throws ArgumentError If the arguments are wrong.
  */
 async function run(args: readonly string[]): Promise<number> {
-    const { file, home, output, searchPath, jars, modules } = await argumentsOf(args);
+    const { file, home, output, searchPath, jars, modules, overrides } = await argumentsOf(args);
     const scan = home === undefined ? undefined : scanInstallation(home);
     scan?.problems.forEach(problem => console.error(`evoal-lang: ${problem}`));
     const scanOf = (installation: string) => scan ?? scanInstallation(installation);
@@ -67,22 +78,30 @@ async function run(args: readonly string[]): Promise<number> {
     const searchPathSource = createDefinitionSourceWith({ folders: [...searchPath], home }, scanOf);
     // the jars of --jar are read at the same time, as those of --home, and asked in their order
     const definitionSource = firstOf(searchPathSource, createJarSource(jars));
-    const { shared } = createEvoalServices({
-        fileSystemProvider: () => new EvoalFileSystemProvider(),
-        definitionSource
-    });
+    // the overrides change the text of the configuration in the overlay, not in the file
+    const fileSystem = new TextOverlayFileSystemProvider(new EvoalFileSystemProvider());
+    const { shared } = createEvoalServices({ fileSystemProvider: () => fileSystem, definitionSource });
     const moduleDocuments = await documentsOfModules(modules, definitionSource, shared);
-    const configuration = file === undefined ? [] : [await documentOfFile(file, shared)];
-    const roots = [...moduleDocuments, ...configuration];
-    await shared.workspace.DocumentBuilder.build(roots, { validation: true });
-    const messages = messagesOf(shared.workspace.LangiumDocuments.all.toArray());
+    const configuration = file === undefined ? undefined : await documentOfFile(file, shared);
+    const roots = configuration === undefined ? moduleDocuments : [...moduleDocuments, configuration];
+    const overridden = new Map<LangiumDocument, OverrideResult>();
+    if(configuration !== undefined && overrides.length > 0) {
+        // the targets need the types and attributes, so the documents are linked first
+        await shared.workspace.DocumentBuilder.build(roots, { validation: false });
+        overridden.set(configuration, await applyOverrides(configuration, overrides.map(parseOverride), shared));
+    }
+
+    const documents = overridden.size === 0 ? roots : shared.workspace.LangiumDocuments.all.toArray();
+    await shared.workspace.DocumentBuilder.build(documents, { validation: true });
+    const messages = messagesOf(shared.workspace.LangiumDocuments.all.toArray(), overridden);
     messages.map(describeMessage).forEach(message => console.log(message));
     if(messages.some(({ severity }) => severity === 'error')) {
         return EXIT_CODES.errors;
     }
 
     if(output !== undefined) {
-        const models = await exportModels(roots, shared.imports.ImportedModules);
+        const lines = new Map([...overridden].map(([document, result]) => [document, result.lineOf] as const));
+        const models = await exportModels(roots, shared.imports.ImportedModules, lines);
         await writeExportedFolder(models, output);
     }
 

@@ -289,9 +289,10 @@ public final class LanguageHelper {
         final Path inputFile = input.file();
         final Optional<Path> file = Optional.ofNullable(inputFile);
         final List<String> modules = input.modules();
+        final List<String> overrides = input.overrides();
         final Path temporary = input.temporary();
 
-        try(EvoalLang.Export export = tool.export(file, modules, searchPath)) {
+        try(EvoalLang.Export export = tool.export(file, modules, searchPath, overrides)) {
             final String errorOutput = export.errorOutput();
             final List<String> messages = export.messages()
                                                 .stream()
@@ -509,7 +510,7 @@ public final class LanguageHelper {
             final Path file = classPathFolder.resolve(name);
             final List<Path> folders = List.of(classPathFolder);
             final SearchPlaces places = placesOf(folders, entries, jvm);
-            final Input input = Input.ofFile(name, file);
+            final Input input = Input.ofFile(name, file, List.of());
             final List<Resource> resources = export(input, places);
             final Resource resource = resources.getLast();
 
@@ -595,6 +596,23 @@ public final class LanguageHelper {
      * @throws IllegalStateException if a loaded file has errors, see {@link #loadFromClasspath(String)}.
      */
     public static <T extends EObject> T loadFromFile(final Path file) {
+        return loadFromFile(file, List.of());
+    }
+
+    /**
+     * Loads a DSL file from the file system as {@link #loadFromFile(Path)} does, after the overrides changed values
+     *   of the file in their order, as {@code -Bcore:override} does for a run.
+     *
+     * @param file The file.
+     * @param overrides The overrides, e.g. {@code /algorithm/'size-of-population' := 40}.
+     * @return The module of the file, with the overridden values.
+     * @param <T> The type of the module.
+     *
+     * @throws IllegalArgumentException if the extension is unknown or the file cannot be read.
+     * @throws IllegalStateException if a loaded file or an override has errors, see
+     *   {@link #loadFromClasspath(String)}.
+     */
+    public static <T extends EObject> T loadFromFile(final Path file, final List<String> overrides) {
         final String name = file.toString();
         requireKnownExtension(name);
         if(!Files.isRegularFile(file) || !Files.isReadable(file)) {
@@ -603,7 +621,7 @@ public final class LanguageHelper {
 
         final Path absolute = file.toAbsolutePath().normalize();
         final SearchPlaces places = placesOfTheJvm();
-        final Input input = Input.ofFile(name, absolute);
+        final Input input = Input.ofFile(name, absolute, overrides);
         final List<Resource> resources = export(input, places);
         final Resource resource = resources.getLast();
 
@@ -918,20 +936,29 @@ public final class LanguageHelper {
      * @param temporary A folder whose path the messages leave out, e.g. the folder of a text, or {@code null}.
      * @param identity The input as the key of the cache, e.g. the path and the hash of the content of a file.
      */
-    private record Input(String name, Path file, List<String> modules, Path temporary, String identity) {
+    private record Input(String name, Path file, List<String> modules, List<String> overrides, Path temporary,
+                         String identity) {
         /**
          * @param name The file name for messages.
          * @param file The absolute file.
-         * @return The export of the file, identified by its path and content.
+         * @param overrides The overrides of values of the file, in their order.
+         * @return The export of the file, identified by its path, its content and the overrides.
          * @throws IllegalArgumentException If the file cannot be read.
          */
-        static Input ofFile(final String name, final Path file) {
+        static Input ofFile(final String name, final Path file, final List<String> overrides) {
             final String hash = hashOfFile(file).orElseThrow(
                     () -> new IllegalArgumentException("Unable to read the model file '" + name + "'."));
-            final String identity = "file " + file + " " + hash;
+            final List<String> copies = List.copyOf(overrides);
+            // an override can contain a line break, so each is hashed
+            final String overrideHashes = copies.stream()
+                                                .map(override -> override.getBytes(StandardCharsets.UTF_8))
+                                                .map(LanguageHelper::hashOf)
+                                                .map(overrideHash -> " override " + overrideHash)
+                                                .collect(Collectors.joining());
+            final String identity = "file " + file + " " + hash + overrideHashes;
             final List<String> modules = List.of();
 
-            return new Input(name, file, modules, null, identity);
+            return new Input(name, file, modules, copies, null, identity);
         }
 
         /**
@@ -943,7 +970,7 @@ public final class LanguageHelper {
             final List<String> modules = List.of(module);
             final String identity = "module " + module;
 
-            return new Input(name, null, modules, null, identity);
+            return new Input(name, null, modules, List.of(), null, identity);
         }
 
         /**
@@ -958,7 +985,7 @@ public final class LanguageHelper {
             final String identity = "text " + name + " " + hashOf(bytes);
             final List<String> modules = List.of();
 
-            return new Input(name, file, modules, folder, identity);
+            return new Input(name, file, modules, List.of(), folder, identity);
         }
     }
 

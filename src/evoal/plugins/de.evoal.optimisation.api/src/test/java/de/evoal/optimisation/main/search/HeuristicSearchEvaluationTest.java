@@ -19,6 +19,7 @@ import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 
 import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.cdi.ScopeControl;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 
@@ -150,7 +151,7 @@ public class HeuristicSearchEvaluationTest {
 
             Mockito.<Object>when(board.get(OptimisationBlackboardEntries.EVALUATION_OUTPUT_FOLDER))
                    .thenReturn("output");
-            Mockito.when(runner.setUp("configurations/search.ol"))
+            Mockito.when(runner.setUp("configurations/search.ol", List.of()))
                    .thenReturn(configuration);
             Mockito.doAnswer(this::runBody)
                    .when(runner)
@@ -168,11 +169,28 @@ public class HeuristicSearchEvaluationTest {
             // then
             final InOrder order = Mockito.inOrder(runner);
             order.verify(runner)
-                 .setUp("configurations/search.ol");
+                 .setUp("configurations/search.ol", List.of());
             order.verify(runner)
                  .evaluate(Mockito.eq(OUTPUT_FOLDER), Mockito.any());
             order.verify(runner, Mockito.times(3))
                  .run(Mockito.any(), Mockito.any());
+        }
+
+        @Test
+        public void theOverridesOfTheBlackboardChangeTheConfiguration() throws Throwable {
+            // given
+            final List<String> overrides = List.of("/algorithm/'size' := 40");
+            Mockito.<Object>when(board.getOrNull(CoreBlackboardEntries.OVERRIDES))
+                   .thenReturn(overrides);
+            Mockito.when(runner.setUp("configurations/search.ol", overrides))
+                   .thenReturn(configuration);
+
+            // when
+            evaluation.run();
+
+            // then
+            Mockito.verify(runner)
+                   .setUp("configurations/search.ol", overrides);
         }
 
         @Test

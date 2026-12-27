@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.URI;
@@ -24,6 +25,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.language.main.EvoalLang;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 
@@ -125,6 +128,59 @@ public class ModuleLoaderBaseTest {
         }
 
         @Test
+        void theAppliedOverridesAreRecordedOnTheBlackboard() {
+            // given
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            loader.board = board;
+            final List<String> overrides = List.of("/data[1]/name := 'z'");
+
+            // when
+            loader.load(main.toString(), overrides);
+
+            // then
+            Mockito.verify(board).bind(CoreBlackboardEntries.APPLIED_OVERRIDES, overrides);
+        }
+
+        @Test
+        void theOverridesOfALoadArePassedToTheToolInAFileAndEveryOtherLoadPassesNone() {
+            // given
+            final List<String> overrides = List.of("/data[1]/name := 'z'", "-x := 1");
+
+            // when
+            loader.load(main.toString(), overrides);
+            final List<String> withOverrides = stub.arguments();
+            final Optional<String> file = stub.overrideFile();
+            loader.load(main.toString());
+            final List<String> byName = stub.arguments();
+            final Optional<String> fileByName = stub.overrideFile();
+            loader.load(URI.createFileURI(main.toString()));
+            final Optional<String> fileByUri = stub.overrideFile();
+
+            // then
+            Assertions.assertTrue(withOverrides.contains("--override-file"), withOverrides.toString());
+            Assertions.assertEquals(Optional.of("[\"/data[1]/name := 'z'\",\"-x := 1\"]"), file);
+            Assertions.assertFalse(byName.contains("--override-file"), byName.toString());
+            Assertions.assertEquals(Optional.empty(), fileByName);
+            Assertions.assertEquals(Optional.empty(), fileByUri);
+        }
+
+        @Test
+        void overridesThatTheCommandLineGivesButNoLoadAppliesAreNotRecorded() {
+            // given
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            final List<String> given = List.of("/data[1]/name := 'z'");
+            Mockito.when(board.getOrNull(CoreBlackboardEntries.OVERRIDES)).thenReturn(given);
+            loader.board = board;
+
+            // when
+            loader.load(main.toString());
+
+            // then
+            Mockito.verify(board, Mockito.never()).bind(ArgumentMatchers.eq(CoreBlackboardEntries.APPLIED_OVERRIDES),
+                                                        ArgumentMatchers.any());
+        }
+
+        @Test
         void theVersionOfNodeJsIsRecorded() {
             // when
             loader.load(main.toString());
@@ -198,6 +254,23 @@ public class ModuleLoaderBaseTest {
     @Nested
     @DisplayName("given a failure of the tool")
     class Failure {
+        @Test
+        void theOverridesOfAFailedLoadAreNotRecorded() {
+            // given
+            stub.exitCode(2).standardError("evoal-lang: something broke\n");
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            loader.board = board;
+            final List<String> overrides = List.of("/data[1]/name := 'z'");
+
+            // when
+            final String printed = standardErrorOf(() -> loader.load(main.toString(), overrides));
+
+            // then
+            Assertions.assertTrue(printed.contains("thrown: "), printed);
+            Mockito.verify(board, Mockito.never()).bind(ArgumentMatchers.eq(CoreBlackboardEntries.APPLIED_OVERRIDES),
+                                                        ArgumentMatchers.any());
+        }
+
         @Test
         void theLoadEndsWithExitCode1AndTheMessage() {
             // given

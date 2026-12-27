@@ -41,6 +41,19 @@ search.ol:12:5: error: 'rate' expects a real, but the value is the string "a".
 The exit code is 0 without errors, 1 with errors and 2 for wrong arguments or a failure of the tool
 itself. `evoal-lang --help` prints all options.
 
+`--override` checks the configuration with a changed value, as `-Bcore:override` of a run does, and
+leaves the file as it is. It can be given several times:
+
+```bash
+npx @evoal/language-node@develop check search.ol --home ~/evoal \
+    --override "/algorithm/'size-of-population' := 40"
+```
+
+`--override-file <file>` reads more overrides from a JSON array of strings, e.g.
+`["/algorithm/'size-of-population' := 40"]`, and applies them after those of `--override` in the
+order of the file. A program that starts the tool, as EvoAl does for a run, passes its overrides so
+and needs no quoting for the command line of its platform.
+
 `evoal-lang export search.ol --output models --home ~/evoal` also writes the models of the
 configuration as XMI into the folder `models`, which must be missing or empty. The documentation
 below describes the files of this folder.

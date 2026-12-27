@@ -32,6 +32,8 @@ import de.evoal.languages.v202704.base.Module;
 import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.base.expressions.Expression;
 import de.evoal.languages.v202704.dl.DefinitionModule;
+import de.evoal.languages.v202704.generator.GeneratorModule;
+import de.evoal.languages.v202704.generator.WriteStatement;
 
 public class LanguageHelperTest {
     private static final String FIXTURES = "de/evoal/core/junit/dsl/";
@@ -777,6 +779,67 @@ public class LanguageHelperTest {
 
             // then
             Assertions.assertInstanceOf(Module.class, module);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a file with overrides")
+    class FileWithOverrides {
+        private static final String GENERATOR = """
+                module run {
+                    pipeline 'p' [ ]
+                    begin
+                        write "a.csv" with 10 samples from executing ['p'];
+                    end
+                }
+                """;
+
+        @TempDir
+        Path folder;
+
+        /**
+         * @return The text of the count of the first statement of the generator, e.g. {@code 10}.
+         */
+        private static Optional<String> countOf(final GeneratorModule module) {
+            final WriteStatement write = (WriteStatement) module.getBody()
+                                                                .getStatements()
+                                                                .getFirst();
+            final Expression count = write.getCount();
+
+            return ExportedSources.textOf(count);
+        }
+
+        @Test
+        public void theOverridesChangeTheValuesOfTheFile() throws IOException {
+            // given
+            final Path file = folder.resolve("run.generator");
+            Files.writeString(file, GENERATOR);
+            final List<String> overrides = List.of("/body/statements[1]/count := 20");
+
+            // when
+            final GeneratorModule module = LanguageHelper.loadFromFile(file, overrides);
+
+            // then
+            Assertions.assertEquals(Optional.of("20"), countOf(module));
+        }
+
+        @Test
+        public void theSameFileWithOtherOverridesIsExportedAgain() throws IOException {
+            // given
+            final Path file = folder.resolve("run.generator");
+            Files.writeString(file, GENERATOR);
+            final List<String> twenty = List.of("/body/statements[1]/count := 20");
+            final List<String> thirty = List.of("/body/statements[1]/count := 30");
+
+            // when
+            final GeneratorModule withTwenty = LanguageHelper.loadFromFile(file, twenty);
+            final GeneratorModule withThirty = LanguageHelper.loadFromFile(file, thirty);
+            final GeneratorModule withoutOverrides = LanguageHelper.loadFromFile(file);
+
+            // then
+            Assertions.assertEquals(Optional.of("20"), countOf(withTwenty));
+            Assertions.assertEquals(Optional.of("30"), countOf(withThirty));
+            Assertions.assertEquals(Optional.of("10"), countOf(withoutOverrides));
         }
     }
 

@@ -47,13 +47,17 @@ export interface ExportedModel {
  * @param roots The document of the configuration, which is built without errors, or several such documents,
  *   e.g. modules that a run loads by name.
  * @param importedModules The modules that the documents import.
+ * @param lines The lines of the file, from 1 on, by the offsets of a document whose text is not that of its file, e.g.
+ *   one that overrides changed (see `OverrideResult.lineOf`). Every other document has the lines of its text.
  * @returns The models, each once and after those of the files that it imports, as far as cycles allow. The
  *   model of the configuration is the last one. Of several documents, each comes after the models of the
  *   documents before it, unless one of them imports it.
  * @throws Error If a name links to nothing or the file of an import is not found.
  */
 export async function exportModels(roots: LangiumDocument | readonly LangiumDocument[],
-                                   importedModules: ImportedModules): Promise<ExportedModel[]> {
+                                   importedModules: ImportedModules,
+                                   lines: ReadonlyMap<LangiumDocument, (offset: number) => number> = new Map())
+                                   : Promise<ExportedModel[]> {
     const files = filesOf(roots, importedModules);
     const names = new Map(files.map(({ document }, index) => [document, `${index}.xmi`]));
     const objects = translate(files.map(({ document }) => document.parseResult.value));
@@ -81,32 +85,37 @@ export async function exportModels(roots: LangiumDocument | readonly LangiumDocu
         imports,
         root,
         xmi: await resource.getSerializer().serialize([root], resource),
-        elements: elementsOf(document.parseResult.value, objects)
+        elements: elementsOf(document.parseResult.value, objects, lines.get(document))
     })));
 }
 
 /**
  * @param objects The object of each node.
+ * @param lineOf The line of the file of an offset in the document, `undefined` for the lines of its text.
  * @returns The line and the text of each element that is in the file, by the URI fragment of its object.
  */
-function elementsOf(root: AstNode, objects: ReadonlyMap<AstNode, EObject>): Record<string, ElementSource> {
+function elementsOf(root: AstNode,
+                    objects: ReadonlyMap<AstNode, EObject>,
+                    lineOf: ((offset: number) => number) | undefined): Record<string, ElementSource> {
     const roots = [objects.get(root)!];
     const elements = AstUtils.streamAst(root)
                              .filter(node => node.$cstNode !== undefined)
                              .map(node => {
                                  const fragment = computeEmfFragment(objects.get(node)!, roots);
 
-                                 return [fragment, sourceOf(node)] as const;
+                                 return [fragment, sourceOf(node, lineOf)] as const;
                              });
 
     return Object.fromEntries(elements);
 }
 
 /**
+ * @param lineOf The line of the file of an offset in the document, `undefined` for the lines of its text.
  * @returns The line of the node, and the text of an expression.
  */
-function sourceOf(node: AstNode): ElementSource {
-    const line = node.$cstNode!.range.start.line + 1;
+function sourceOf(node: AstNode, lineOf: ((offset: number) => number) | undefined): ElementSource {
+    const cst = node.$cstNode!;
+    const line = lineOf === undefined ? cst.range.start.line + 1 : lineOf(cst.offset);
 
     return isExpression(node) ? [line, textOfExpression(node)] : [line];
 }

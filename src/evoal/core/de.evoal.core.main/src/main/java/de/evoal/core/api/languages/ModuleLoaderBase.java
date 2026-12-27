@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import jakarta.inject.Inject;
 
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.common.util.URI;
@@ -30,6 +31,12 @@ import de.evoal.core.main.language.EvoalLangOfRun;
  *   the editor. A configuration with an error ends EvoAl with the exit code 3, a missing Node.js or a failure
  *   of the tool with the exit code 1. The loaded models are recorded in the provenance of the run and kept
  *   for the DL modules that the run loads by name ({@link DefinitionModules}).
+ * <p>
+ * The entry point of an application loads its configuration file with the overrides of the command line
+ *   ({@link #load(String, List)}, {@link Overrides}), which the tool applies to the text of the file before its
+ *   checks. Every other load passes none, and the loader reads nothing about overrides from the blackboard. A load
+ *   with overrides records them on the blackboard as applied ({@value CoreBlackboardEntries#APPLIED_OVERRIDES}), for
+ *   the provenance of the run.
  *
  * @param <T> The type of the module of the configuration file.
  */
@@ -57,16 +64,17 @@ public abstract class ModuleLoaderBase<T extends EObject> {
     EvoalLang tool;
 
     /**
+     * @param overrides The overrides of values of the file, in their order.
      * @return The resources of the file and its imports, the imports first and the file last.
      */
-    private List<Resource> export(final Path file) {
+    private List<Resource> export(final Path file, final List<String> overrides) {
         final EvoalLang evoalLang = tool == null ? EvoalLangOfRun.get() : tool;
         try {
             final String nodeVersion = evoalLang.nodeVersion();
             RunRecord.current().setNodeVersion(nodeVersion);
             final String searchPath = board == null ? null : board.getOrNull(CoreBlackboardEntries.SEARCH_PATH);
             final List<String> entries = EvoalLang.entriesOf(searchPath);
-            try(EvoalLang.Export export = evoalLang.export(Optional.of(file), List.of(), entries)) {
+            try(EvoalLang.Export export = evoalLang.export(Optional.of(file), List.of(), entries, overrides)) {
                 print(export);
                 if(!export.isValid()) {
                     log.error("An error was found while validating '{}'. Please fix the shown errors and rerun EvoAl.",
@@ -91,6 +99,24 @@ public abstract class ModuleLoaderBase<T extends EObject> {
      *   or {@value #TOOL_FAILURE} if Node.js is missing, the tool fails or its export cannot be read.
      */
     public T load(final String filename) {
+        return load(filename, List.of());
+    }
+
+    /**
+     * Loads a configuration file with the files that it imports, after the overrides changed values of the file,
+     *   see the class. The tool checks the overrides with the file: an override that cannot be applied is an error
+     *   of the configuration. After a load without errors, the overrides are the applied ones
+     *   ({@value CoreBlackboardEntries#APPLIED_OVERRIDES}), unless there are none.
+     *
+     * @param filename The path of the configuration file, relative to the working folder or absolute.
+     * @param overrides The overrides of values of the file in their order, e.g.
+     *   {@code /algorithm/'size-of-population' := 40}, see {@link Overrides#of}.
+     * @return The module of the file, with the overridden values.
+     * @throws IllegalArgumentException If the file does not exist, is no file or cannot be read.
+     * @throws EvoAlShutDownException With the exit code {@value #INVALID_CONFIGURATION} if a file or an override has
+     *   an error, or {@value #TOOL_FAILURE} if Node.js is missing, the tool fails or its export cannot be read.
+     */
+    public T load(final String filename, final @NonNull List<String> overrides) {
         final String workingFolder = new File(".").getAbsolutePath();
         log.info("Loading DSL configuration from file '{}' in '{}'.", filename, workingFolder);
 
@@ -109,7 +135,7 @@ public abstract class ModuleLoaderBase<T extends EObject> {
 
         final Path file = configurationFile.toPath();
 
-        return read(file);
+        return read(file, overrides);
     }
 
     /**
@@ -145,15 +171,17 @@ public abstract class ModuleLoaderBase<T extends EObject> {
      * Exports the configuration file with its imports and returns the module.
      *
      * @param file The configuration file.
+     * @param overrides The overrides of values of the file, in their order.
      * @return The module of the configuration file.
      * @throws EvoAlShutDownException With the exit code {@value #INVALID_CONFIGURATION} if a file has an error,
      *   or {@value #TOOL_FAILURE} if Node.js is missing, the tool fails or its export cannot be read.
      */
-    private T read(final Path file) {
+    private T read(final Path file, final List<String> overrides) {
         log.debug("Reading model file {}.", file);
 
-        final List<Resource> resources = export(file);
+        final List<Resource> resources = export(file, overrides);
         final Resource root = resources.getLast();
+        recordApplied(overrides);
 
         // the files of the configuration (with their imports) belong to the provenance of the run
         final RunRecord record = RunRecord.current();
@@ -185,6 +213,19 @@ public abstract class ModuleLoaderBase<T extends EObject> {
 
             throw unreadableExport(exported, e);
         }
+    }
+
+    /**
+     * Records the overrides of a load without errors on the blackboard, as {@link #load(String, List)} says. Nothing is
+     *   recorded without overrides or without a blackboard, e.g. in a test.
+     */
+    private void recordApplied(final List<String> overrides) {
+        if(board == null || overrides.isEmpty()) {
+            return;
+        }
+
+        final List<String> applied = List.copyOf(overrides);
+        board.bind(CoreBlackboardEntries.APPLIED_OVERRIDES, applied);
     }
 
     /**

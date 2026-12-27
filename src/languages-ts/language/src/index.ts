@@ -6,6 +6,7 @@ export * from './generated/ast.js';
 export * from './imports.js';
 export * from './interpreter/index.js';
 export * from './names.js';
+export * from './overrides/index.js';
 export * from './services.js';
 export * from './types/index.js';
 export * from './validator.js';

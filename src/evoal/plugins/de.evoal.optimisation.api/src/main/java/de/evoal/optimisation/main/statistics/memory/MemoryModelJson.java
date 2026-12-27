@@ -979,7 +979,8 @@ public class MemoryModelJson {
     /**
      * @return The setup of the run: EvoAl version, seed (as a string, since it may exceed the
      *   integers that every JSON reader represents exactly), run and, in the evaluation setup,
-     *   repetition and target with their planned numbers.
+     *   repetition and target with their planned numbers, and the applied overrides of the configuration file,
+     *   missing without applied overrides.
      */
     private static ObjectNode toSetup(final RunSetup setup) {
         final ObjectNode setupNode = NODES.objectNode();
@@ -996,6 +997,12 @@ public class MemoryModelJson {
         final EvaluationPosition position = setup.evaluationPosition();
         if(position != null) {
             addEvaluationPosition(setupNode, position);
+        }
+
+        final List<String> overrides = setup.overrides();
+        if(!overrides.isEmpty()) {
+            final ArrayNode overridesNode = setupNode.putArray("overrides");
+            overrides.forEach(overridesNode::add);
         }
 
         return setupNode;

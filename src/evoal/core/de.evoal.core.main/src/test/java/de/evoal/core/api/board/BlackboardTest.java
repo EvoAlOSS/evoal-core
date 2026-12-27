@@ -1,6 +1,7 @@
 package de.evoal.core.api.board;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.SequencedMap;
 
 import jakarta.enterprise.event.Event;
@@ -69,6 +70,20 @@ public class BlackboardTest {
             Assertions.assertEquals("42", blackboard.get(CoreBlackboardEntries.SEED));
             Assertions.assertEquals("heuristic-search", blackboard.get(CoreBlackboardEntries.MAIN));
             Mockito.verify(event, Mockito.times(2)).fire(Mockito.any());
+        }
+
+        @Test
+        public void aRepeatableArgumentIsBoundAsItsList() {
+            // given
+            final SequencedMap<String, Object> arguments = new LinkedHashMap<>();
+            arguments.put(CoreBlackboardEntries.OVERRIDES, List.of("/algorithm/'a' := 1", "/algorithm/'b' := 2"));
+
+            // when
+            blackboard.bindArguments(arguments);
+
+            // then
+            Assertions.assertEquals(List.of("/algorithm/'a' := 1", "/algorithm/'b' := 2"),
+                                    blackboard.get(CoreBlackboardEntries.OVERRIDES));
         }
 
         @Test

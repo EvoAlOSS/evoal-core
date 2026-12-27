@@ -19,6 +19,7 @@ import de.evoal.core.api.cdi.BlackboardValue;
 import de.evoal.core.api.cdi.MainClass;
 import de.evoal.core.api.ecore.EObjectPair;
 import de.evoal.core.api.ecore.stream.EObjectPairStreamSupplier;
+import de.evoal.core.api.languages.Overrides;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.v202704.optimisation.model.OptimisationModule;
 
@@ -192,7 +193,8 @@ public class HeuristicSearchEvaluation implements MainClass {
         final File configurationFile = new File(olFile);
         outputBaseDir = HeuristicSearchUtils.calculateOutputBaseDir(outputFolderFile, configurationFile);
 
-        algorithmConfiguration = runner.setUp(olFile);
+        final List<String> overrides = Overrides.of(board);
+        algorithmConfiguration = runner.setUp(olFile, overrides);
 
         if(targetFile != null) {
             final TargetPointLoader loader = BeanFactory.create(TargetPointLoader.class);

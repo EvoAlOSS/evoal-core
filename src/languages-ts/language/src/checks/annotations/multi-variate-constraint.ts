@@ -47,7 +47,9 @@ export const MULTI_VARIATE_CONSTRAINT: AnnotationChecker = {
                 return notCheckable('a value of the instance has a wrong type');
             }
 
-            const evaluation = new InstanceEvaluator(value, context.knownTypes).evaluate(condition);
+            const evaluator = new InstanceEvaluator(value, context.knownTypes);
+            const evaluation = evaluator.evaluate(condition);
+            evaluator.notes.forEach(note => context.warn(`has a constraint with a ${note}`));
             if(evaluation.kind === 'invalid') {
                 const text = textOfExpression(condition);
 

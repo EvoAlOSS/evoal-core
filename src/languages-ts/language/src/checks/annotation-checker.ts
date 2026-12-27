@@ -45,6 +45,15 @@ export interface CheckContext {
      *   their errors are reported already.
      */
     hasWellTypedValues(instance: Instance): boolean;
+
+    /**
+     * Reports a warning of the check at the place where it reports a violation, e.g. the note of a path that selects
+     *   nothing since a position finds no value.
+     *
+     * @param warning The message after the subject, without a full stop, e.g. `has a 'features' path "x[3]" that
+     *   selects nothing: [3] finds no value, the step finds 2`.
+     */
+    warn(warning: string): void;
 }
 
 /** A checker with the settings of one annotation. */

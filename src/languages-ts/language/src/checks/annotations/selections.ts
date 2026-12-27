@@ -15,7 +15,8 @@ import {
 import type { Settings } from '../settings.js';
 
 /**
- * Evaluates the path in the `selection` of `@Requires` or `@Excludes` from the annotated instance.
+ * Evaluates the path in the `selection` of `@Requires` or `@Excludes` from the annotated instance. A path that selects
+ *   nothing gives no warning, since both report or mean an empty selection.
  *
  * @param check Checks what the path selects.
  */

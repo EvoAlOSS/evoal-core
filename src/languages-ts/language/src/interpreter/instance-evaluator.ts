@@ -29,12 +29,21 @@ const SELECTION_FUNCTIONS: ReadonlyMap<string, (selection: readonly Value[]) => 
     ['de.evoal.core.constraints.min', (selection: readonly Value[]) => extremeOf('min', selection, -1)]
 ]);
 
+/** The functions whose path may select nothing, so that it gives no warning. */
+const SIZE_FUNCTIONS: ReadonlySet<string> = new Set(['de.evoal.core.constraints.count',
+                                                     'de.evoal.core.constraints.exists']);
+
 /**
  * Evaluates the condition of a constraint on an instance, as Java's `MultiVariateChecker`: `self` is the
  *   instance, and an attribute has its value in the instance, or its DL default if the instance does not
  *   set it. A path starts at the instance, and `count`, `exists`, `min` and `max` work on what it selects.
+ *   The notes of the paths, e.g. that a path selects nothing since a position finds no value, are collected in
+ *   {@link notes}, except for the paths of `count` and `exists`, which may select nothing.
  */
 export class InstanceEvaluator extends ConstantEvaluator {
+    /** The notes of the paths that the condition evaluated, e.g. `path "x[3]" that selects nothing: …`. */
+    readonly notes: string[] = [];
+
     /**
      * @param self The instance that is checked.
      * @param knownTypes The types that the filters of the paths can name.
@@ -73,7 +82,11 @@ export class InstanceEvaluator extends ConstantEvaluator {
             return notComputable(`'${definition.name}' takes one path expression`);
         }
 
+        const notesBefore = this.notes.length;
         const argument = this.evaluate(call.parameters[0]);
+        if(SIZE_FUNCTIONS.has(qualifiedNameOf(definition) ?? '')) {
+            this.notes.splice(notesBefore);
+        }
 
         return andThen(argument, selection => {
             return isList(selection)
@@ -87,7 +100,12 @@ export class InstanceEvaluator extends ConstantEvaluator {
             return incomplete('a path is missing');
         }
 
-        return evaluatePath(expression.path, this.self, this.knownTypes);
+        const selection = evaluatePath(expression.path, this.self, this.knownTypes);
+        if(selection.kind === 'value' && selection.note !== undefined) {
+            this.notes.push(selection.note);
+        }
+
+        return selection;
     }
 
     override caseValueDefinitionReference(reference: ValueDefinitionReference): Evaluation {

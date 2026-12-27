@@ -129,7 +129,20 @@ public class OptimisationConfigurationSetup {
      * @return The runtime model of the configuration.
      */
     public OptimisationModule setUp(final String configurationFile) {
-        final de.evoal.languages.v202704.ol.OptimisationModule configurationModel = loader.load(configurationFile);
+        return setUp(configurationFile, List.of());
+    }
+
+    /**
+     * Loads and prepares the configuration after the overrides changed values of the file.
+     *
+     * @param configurationFile The OL file.
+     * @param overrides The overrides of values of the file in their order, see
+     *   {@link de.evoal.core.api.languages.ModuleLoaderBase#load(String, List)}.
+     * @return The runtime model of the configuration.
+     */
+    public OptimisationModule setUp(final String configurationFile, final List<String> overrides) {
+        final de.evoal.languages.v202704.ol.OptimisationModule configurationModel = loader.load(configurationFile,
+                                                                                                overrides);
         final ProblemInstance problem = problemOf(configurationModel);
         setupSpaces(problem);
         final AlgorithmInstance algorithm = configurationModel.getAlgorithm();

@@ -11,6 +11,8 @@ import java.util.stream.StreamSupport;
 
 import lombok.NonNull;
 
+import de.evoal.core.main.credits.InstalledJars;
+
 /**
  * Writes paths into the record of a run without absolute paths, which could contain a user
  *   name. A path below the execution folder becomes relative to it, a path below the
@@ -18,8 +20,11 @@ import lombok.NonNull;
  *   other absolute path {@code <absolute>/<file name>}. The paths of files may also be relative
  *   above the execution folder ({@code ../shared/data.ddl}), unless that would name the folders
  *   of the user's home or the installation from outside.
+ * <p>
+ * It is public for {@link de.evoal.core.api.provenance.RecordedOverrides}, whose overrides the memory model of a
+ *   search records as the run record does. The package is not exported.
  */
-final class RecordedPaths {
+public final class RecordedPaths {
     /**
      * The start of an absolute path that is below no known folder.
      */
@@ -62,6 +67,13 @@ final class RecordedPaths {
      * The start of a path below the installation.
      */
     static final String INSTALLATION = "${EVOAL_HOME}";
+
+    /**
+     * A string literal of the languages with its content (group 1), or a quoted name, which is skipped, so that a
+     *   {@code "} inside it starts no string ({@code STRING} and {@code QUOTED_ID} of {@code BaseLanguage.langium}).
+     */
+    private static final Pattern QUOTED = Pattern.compile("\"((?:\\\\[\\s\\S]|[^\"\\\\])*)\""
+                                                          + "|'(?:\\\\[\\s\\S]|[^'\\\\])*'");
 
     /**
      * The start of a path below the user's home.
@@ -212,6 +224,19 @@ final class RecordedPaths {
     }
 
     /**
+     * @return The paths of the record of this execution: its working folder as the execution folder, the folder
+     *   above core.main's jar as the installation and the user's home of the JVM.
+     * @throws IllegalStateException If the jar of core.main cannot be found, see {@link InstalledJars#coreFolder()}.
+     */
+    public static RecordedPaths ofThisExecution() {
+        final Path executionFolder = Path.of("").toAbsolutePath();
+        final Path installation = InstalledJars.coreFolder().getParent();
+        final Path userHome = Path.of(System.getProperty("user.home"));
+
+        return new RecordedPaths(executionFolder, installation, userHome);
+    }
+
+    /**
      * @param path A path, e.g. of a file of the run.
      * @return The path relative to the execution folder, also above it ({@code ../data.csv}),
      *   or as {@link #of} writes it if it {@link #enters} the installation or the user's home
@@ -252,6 +277,28 @@ final class RecordedPaths {
         while(matcher.find()) {
             final String word = matcher.group();
             final String replacement = rewriteWord(word);
+            matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(result);
+
+        return result.toString();
+    }
+
+    /**
+     * Rewrites the absolute paths in an override of a configuration value, e.g.
+     *   {@code /problem/'file' := "/home/someone/data.csv"}: only the content of each string literal, as one path. The
+     *   rest stays as it is, so a path of the path language that starts with {@code /} or {@code //} is kept.
+     *
+     * @param override The text of the override.
+     * @return The text without absolute paths in its string literals.
+     */
+    public String rewriteOverride(final @NonNull String override) {
+        final Matcher matcher = QUOTED.matcher(override);
+        final StringBuilder result = new StringBuilder();
+
+        while(matcher.find()) {
+            final String content = matcher.group(1);
+            final String replacement = content == null ? matcher.group() : "\"" + rewriteWord(content) + "\"";
             matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
         }
         matcher.appendTail(result);

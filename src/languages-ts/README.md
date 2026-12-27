@@ -432,6 +432,17 @@ Where these checks differ from Java:
 - `ConstantEvaluator` evaluates literals, operators and constants. `InstanceEvaluator` evaluates the
   condition of an annotation for an instance, with `self`, paths and `count`, `exists`, `min` and
   `max`. `evaluatePath` evaluates a path such as `path "../features"`.
+- The children of a node come in the order of the file: the attributes that an instance sets and the
+  features of a construct by their places, then the attributes that the instance does not set in the
+  order of its type. `//` walks the tree in this order.
+- A position `[n]` keeps the n-th value that the step selected from one object, from 1 on, after the
+  filters before it, so `//x[1]` is the first `x` of each object and `(//x)[1]` the first of the whole
+  selection. It counts values: an array of arrays its innermost values, a constant with a list its
+  elements. A position in a step that selects at most the object itself, e.g. `.[1]`, is an error. A
+  path that selects nothing since a position found too few values has a note, which the annotation
+  checks add to their warning: `that selects nothing: [3] finds no value, the step finds 2`.
+- `evaluateWrittenPath` evaluates a path as `evaluatePath`, but `*` and `//` walk only what the file
+  writes, not the copies of constants and defaults. The overrides use it (see "Overrides of values").
 - The value of a constant is computed once and kept until a file changes. A constant with an instance or
   a list of instances is evaluated in the place of each use, see "The place of use".
 - The result is an `Evaluation`: a value, `notComputable` (only known during the run, or the file is
@@ -473,6 +484,10 @@ not set it (`defaultInPlace`), if they hold instances.
 
 A checker that needs the value of an attribute asks an evaluator or `Settings` for it. The expression of an
 attribute can be a reference to a constant, which `writtenValueOf` follows, e.g. for a `path`.
+
+An override (see "Overrides of values") never targets a copy: its place has to be written in the configuration
+file itself, not in a constant, in a DL default or in another file. An override with `:=` at an attribute whose value
+is a reference to a constant replaces the reference in this place, the constant stays as it is.
 
 ### Types
 
@@ -602,6 +617,36 @@ program and stops the export.
   element in line 12 and `"//@constants.0/@value": [3, "(1 + 2) * 3"]` for an expression. The text
   is the one of Java's `ExpressionText`: without comments, with the parentheses, and one space for
   each gap. A section that an MLL file leaves out is an object of its model, but has no key.
+- For a configuration that overrides changed, the lines are those of the file
+  (`OverrideResult.lineOf`): an element that an override wrote has the line of the place that it
+  replaced, and the text of an expression is the one of the override.
+
+### Overrides of values
+
+`@evoal/language` applies overrides of `-Bcore:override` and `evoal-lang --override` to the text of
+the configuration file (`src/overrides/`), so that every check sees the result:
+
+- `parseOverride` reads `<path> := <expression>`, `<path> += <expression>` or `<path> -= <filters>`.
+  The path is one of the path language with positions.
+- `findTarget` finds the one place of the path in the document as it is. The steps before the last
+  one walk only what the file writes (`evaluateWrittenPath`). A last name is an attribute or a
+  single-valued feature whose value is an expression. The places that the file writes count first,
+  an attribute that an instance does not set only if no written place matches, and `:=` then adds
+  it. A last type filter selects the instance itself, a last position an element of an array, also
+  of the array of `document`. No place or several places are an error at the column of the last
+  step, with the reason, e.g. "it is not written in the file", how many values a position of any
+  step found, or that the last name is no attribute of the type of the one instance before it. An
+  array of steps of a call (`execute([step { … }])`) and its steps are no target: a step of a
+  pipeline is no value, but the values inside a step are.
+- `applyOverrides` applies the overrides one after the other, each to the result of the ones before
+  it. It parses the expression alone with the grammar rule of the place, splices the text
+  (`spliceOf`) and puts it into a `TextOverlayFileSystemProvider`, so the file itself stays as it is.
+  An override with a problem is skipped, the later ones still apply. It needs a workspace of its
+  own, as in `evoal-lang`: it refuses a document that is open in the text documents of the
+  workspace, whose text would win over the overlay.
+- The caller validates the documents afterwards. `OverrideResult.placeOf` maps a position of the
+  changed text back to the file or to the text of an override (`PositionMap`), so a message at an
+  overridden value names the override.
 
 ## Command-line tool
 
@@ -617,8 +662,22 @@ Options:
   --search-path <folder>  a folder that is searched for imported files, after the current folder
   --jar <file>            a jar that is searched for imported files, after the installation
   --module <name>         a DL module that is checked or exported as well, found as an import finds it
-Each option except --home can be repeated. With --module, the file can be left out.
+  --override <text>       changes a value of the file before its checks, e.g. "/algorithm/'size-of-population' := 40"
+  --override-file <file>  a JSON array of strings, each an override, applied after those of --override
+Each option except --home and --override-file can be repeated, the overrides apply in their order.
+With --module and without overrides, the file can be left out.
 ```
+
+- `--override` changes the configuration file only, not the files that it imports, and not the file
+  on disk (see "Overrides of values"). `--override-file` reads more overrides from a JSON array of
+  strings and applies them after those of `--override` in the order of the file, numbered after
+  them. A missing file, invalid JSON and an element that is no string are wrong arguments. A run of
+  EvoAl passes its overrides in such a file, so that no override needs quoting for a command line. A message at a place that an override wrote, and every
+  problem of an override itself, names the override and its line and column in its text:
+  `search.ol (override 1):1:12: error: The path "/algorithm/unknown" selects no place: 'unknown' is
+  no attribute of 'particle-swarm-optimisation'.` An override ends without `;`. The messages
+  of the file come before those of the overrides. A problem of an override is an error of the
+  configuration (exit code 1). `export` writes the overridden models.
 
 - An imported file is searched in the current folder, then in the folders of `--search-path` in
   their order, then in the jars of the installation `--home` (`modules/*.jar` and

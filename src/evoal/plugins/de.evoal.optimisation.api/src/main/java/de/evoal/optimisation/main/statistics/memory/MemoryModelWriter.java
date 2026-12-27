@@ -22,11 +22,13 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.ComponentProducer;
 import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.provenance.RecordedOverrides;
 import de.evoal.core.api.random.RandomService;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.core.api.utils.EvoalIOException;
@@ -123,6 +125,12 @@ public class MemoryModelWriter implements StatisticsWriter {
      * The ids of the best individuals (rank 0) of the last written iteration.
      */
     private List<Integer> best = List.of();
+
+    /**
+     * The blackboard with the overrides that the run applied, {@code null} in a test.
+     */
+    @Inject
+    private Blackboard board;
 
     /**
      * Provides the number, the output folder and the position of the run.
@@ -479,8 +487,9 @@ public class MemoryModelWriter implements StatisticsWriter {
         final long run = currentRun.number();
         final EvaluationPosition position = currentRun.position()
                                                       .orElse(null);
+        final List<String> overrides = RecordedOverrides.of(board);
 
-        return new RunSetup(version, seed, run, position);
+        return new RunSetup(version, seed, run, position, overrides);
     }
 
     /**

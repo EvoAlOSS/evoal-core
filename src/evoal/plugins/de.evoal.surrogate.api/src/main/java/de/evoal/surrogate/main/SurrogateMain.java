@@ -23,6 +23,7 @@ import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.interpreter.ProgramExecutionSwitch;
 import de.evoal.core.api.interpreter.ProgramInterpreter;
 import de.evoal.core.api.languages.AttributeEvaluator;
+import de.evoal.core.api.languages.Overrides;
 import de.evoal.core.api.literature.ConfigurationLiterature;
 import de.evoal.core.api.provenance.RunRecord;
 import de.evoal.languages.v202704.base.definitions.Definition;
@@ -109,7 +110,8 @@ public class SurrogateMain implements MainClass {
     @Override
     public void run() {
         log.info("Loading model from configuration.");
-        final MachineLearningModule module = mlLoader.load();
+        final List<String> overrides = Overrides.of(board);
+        final MachineLearningModule module = mlLoader.load(overrides);
         final List<DataDescriptionModule> importedModules = ImportedDataModules.of(module);
         board.bind(PipelineBlackboardEntries.IMPORTED_DATA_MODULES, importedModules);
 

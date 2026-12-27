@@ -23,6 +23,9 @@ import java.util.concurrent.FutureTask;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+
 /**
  * Starts the command-line tool {@code evoal-lang} ({@code language-server/evoal-lang.cjs}) with the Node.js of
  *   a folder with {@code node/} and {@code language-server/} ({@code node/bin/node}, {@code node.exe} on
@@ -60,6 +63,11 @@ public final class EvoalLang {
     private static final Set<String> LEFT_OUT_ENTRIES = ConcurrentHashMap.newKeySet();
 
     /**
+     * Writes the file of the overrides.
+     */
+    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
+    /**
      * The message of {@code evoal-lang.sh} for an installation without Node.js or the tool. {@code %s} is the
      *   folder.
      */
@@ -78,6 +86,11 @@ public final class EvoalLang {
                                       + "package of your platform (linux-x86_64, linux-arm64, macosx-arm64, "
                                       + "macosx-x86_64 or windows-x86_64). On Linux, Node.js needs the library "
                                       + "libatomic1 (e.g. apt-get install libatomic1).";
+
+    /**
+     * The name of the file of the overrides in the temporary folder of an export, see {@link #writeOverrides}.
+     */
+    static final String OVERRIDE_FILE = "overrides.json";
 
     /**
      * The folder with {@code node/} and {@code language-server/}.
@@ -161,11 +174,14 @@ public final class EvoalLang {
     }
 
     /**
+     * @param overrideFile The file with the overrides of values of the file, see {@link #writeOverrides}, nothing
+     *   without overrides. No override is passed on the command line itself, so that no text of an override needs
+     *   to be quoted for the command line of a platform.
      * @return The command that exports the file and the modules into the output folder. The folders of the
      *   module path follow the folders of the search path.
      */
     List<String> command(final Optional<Path> file, final List<String> modules, final List<Path> searchPath,
-                         final Path output) {
+                         final Optional<Path> overrideFile, final Path output) {
         final Path node = node();
         final Path tool = tool();
         final List<String> command = new ArrayList<>();
@@ -193,6 +209,11 @@ public final class EvoalLang {
             command.add("--jar");
             command.add(jar.toString());
         }
+
+        overrideFile.ifPresent(overrides -> {
+            command.add("--override-file");
+            command.add(overrides.toString());
+        });
 
         return command;
     }
@@ -297,6 +318,27 @@ public final class EvoalLang {
      */
     public Export export(final @NonNull Optional<Path> file, final @NonNull List<String> modules,
                          final @NonNull List<String> searchPath) {
+        return export(file, modules, searchPath, List.of());
+    }
+
+    /**
+     * Exports the models as {@link #export(Optional, List, List)} does, after the overrides changed values of the
+     *   configuration in their order. The overrides go to the tool in a file of the temporary folder
+     *   ({@code --override-file}, see {@link #writeOverrides}). The tool checks each override with the file: one
+     *   that cannot be applied is an error of the configuration (exit code {@value #ERRORS}), with a message that
+     *   names the override, e.g. {@code search.ol (override 2):1:38: error: ...}.
+     *
+     * @param overrides The overrides of values of the file, e.g. {@code /algorithm/'size-of-population' := 40},
+     *   empty for none. They need a file.
+     * @throws IllegalArgumentException If there are overrides but no file.
+     * @throws EvoalLangException Also if the file of the overrides cannot be written.
+     */
+    public Export export(final @NonNull Optional<Path> file, final @NonNull List<String> modules,
+                         final @NonNull List<String> searchPath, final @NonNull List<String> overrides) {
+        if(file.isEmpty() && !overrides.isEmpty()) {
+            throw new IllegalArgumentException("Overrides change values of a configuration, but no file is given.");
+        }
+
         nodeVersion();
 
         final String systemTemporary = System.getProperty("java.io.tmpdir");
@@ -304,7 +346,10 @@ public final class EvoalLang {
         try {
             final Path output = temporary.resolve("export");
             final List<Path> folders = existingFolders(searchPath);
-            final List<String> command = command(file, modules, folders, output);
+            final Optional<Path> overrideFile = overrides.isEmpty()
+                                                ? Optional.empty()
+                                                : Optional.of(writeOverrides(overrides, temporary));
+            final List<String> command = command(file, modules, folders, overrideFile, output);
 
             return run(command, output);
         } catch(final RuntimeException e) {
@@ -467,6 +512,30 @@ public final class EvoalLang {
             System.err.println("Warning: The folder '" + entry + "' of core:search-path is missing or no folder "
                                + "and is left out.");
         }
+    }
+
+    /**
+     * Writes the overrides into the file {@value #OVERRIDE_FILE} of the folder as a JSON array of strings, in their
+     *   order, which the tool reads with {@code --override-file}. The folder is the temporary folder of the export, so
+     *   that closing the export deletes the file as well.
+     *
+     * @param overrides The overrides of values of the configuration, e.g. {@code /algorithm/'size-of-population' :=
+     *   40}.
+     * @param folder The temporary folder of the export.
+     * @return The file.
+     * @throws EvoalLangException If the file cannot be written, so that the run ends as for a failure of the tool.
+     */
+    static Path writeOverrides(final List<String> overrides, final Path folder) {
+        final Path file = folder.resolve(OVERRIDE_FILE);
+        try {
+            final String json = MAPPER.writeValueAsString(overrides);
+            Files.writeString(file, json, StandardCharsets.UTF_8);
+        } catch(final IOException | JacksonException e) {
+            throw new EvoalLangException("Cannot write the overrides of the configuration into " + file + ": "
+                                         + e.getMessage(), e);
+        }
+
+        return file;
     }
 
     /**

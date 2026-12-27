@@ -124,6 +124,10 @@ public final class Evoal {
         System.out.println();
         System.out.println(" ".repeat(indentation) + "-B" + parameter.name() + "=");
         printIndented(indentation + 2, parameter.doc());
+        if(parameter.repeatable()) {
+            // a line of its own: the line of the key ends with '=', which the help regression reads
+            printIndented(indentation + 2, "(repeatable)");
+        }
     }
 
     private static void printUsage() {
@@ -180,12 +184,13 @@ public final class Evoal {
     /**
      * Checks that the arguments name an installed application.
      *
+     * @param arguments The values by key, see {@link CommandlineArguments#parse}.
      * @throws IllegalArgumentException with a message for the user otherwise.
      */
-    static String requireApplication(final SequencedMap<String, String> arguments,
+    static String requireApplication(final SequencedMap<String, Object> arguments,
                                      final SortedSet<String> applications) {
         final String installed = String.join(", ", applications);
-        final String name = arguments.get(CoreBlackboardEntries.MAIN);
+        final String name = (String) arguments.get(CoreBlackboardEntries.MAIN);
         if(name == null) {
             throw new IllegalArgumentException("No application given. Pass -B"
                                                + CoreBlackboardEntries.MAIN + "=<name>. "
@@ -206,11 +211,12 @@ public final class Evoal {
      */
     private static int run(final List<String> args) {
         final String applicationName;
-        final SequencedMap<String, String> arguments;
+        final SequencedMap<String, Object> arguments;
         try {
             final Map<String, List<Commandline>> parameters = parameters();
             final Set<String> knownKeys = CommandlineParameters.keys(parameters);
-            arguments = CommandlineArguments.parse(args, knownKeys);
+            final Set<String> repeatableKeys = CommandlineParameters.repeatableKeys(parameters);
+            arguments = CommandlineArguments.parse(args, knownKeys, repeatableKeys);
 
             final SortedSet<String> applications = applications();
             applicationName = requireApplication(arguments, applications);
@@ -236,7 +242,7 @@ public final class Evoal {
             final Object seed = board.getOrNull(CoreBlackboardEntries.SEED);
             final String seedText = seed == null ? null : seed.toString();
             final RunRecord record = RunRecord.current();
-            RunRecordWriter.write(record, applicationName, args, seedText);
+            RunRecordWriter.write(record, applicationName, args, seedText, board);
 
             return 0;
         } catch(final EvoAlShutDownException e) {

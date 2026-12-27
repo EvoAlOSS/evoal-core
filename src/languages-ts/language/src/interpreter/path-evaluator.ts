@@ -19,9 +19,17 @@ import {
 import { attributesOf, supertypesOf } from '../scope-provider.js';
 import { attributeExpressionOf } from './attribute-values.js';
 import { ConstantEvaluator } from './constant-evaluator.js';
-import { andThen, computed, incomplete, type Evaluation } from './evaluation.js';
-import { definitionWithValue } from './placed-values.js';
-import { invalidPath, parsePath, typeFiltersOf, type Path, type TypeFilter } from './path-parser.js';
+import { andThen, computed, incomplete, notComputable, type Evaluation } from './evaluation.js';
+import { definitionWithValue, outermostPlacedValueAround } from './placed-values.js';
+import {
+    invalidPath,
+    parsePath,
+    typeFiltersOf,
+    type Path,
+    type Position,
+    type PositionStep,
+    type TypeFilter
+} from './path-parser.js';
 import { isList, isNode, type Value } from './values.js';
 
 /**
@@ -41,6 +49,12 @@ export interface KnownTypes {
 const MAXIMUM_REPETITIONS = 10_000;
 
 /**
+ * The start of the note of a selection that a position emptied, followed by the count, e.g. `that selects nothing: [3]
+ *   finds no value, the step finds 2` (see `Computed.note`).
+ */
+export const SELECTS_NOTHING = 'that selects nothing: ';
+
+/**
  * Evaluates the path from the node. The file is seen as one tree of objects:
  *
  * - An instance has its DL attributes as children. An attribute that the instance does not set has its DL
@@ -57,9 +71,20 @@ const MAXIMUM_REPETITIONS = 10_000;
  *   each place that uses it: every use has objects of its own, `..` leads from them to the place of the use and `/` to
  *   its module. The place of a constant or of a default itself is not known, so a path that leaves it is incomplete.
  * - `*` and `//` follow only what a node contains, not references such as `problem`.
+ * - The children of a node come in the order of the file: the attributes that an instance sets and the values of the
+ *   features of a construct by their places in the file, then the attributes that the instance does not set in the
+ *   order of its type. A node that the file does not write, e.g. a section that the document factory adds to an MLL
+ *   module, counts as not set. `//` walks the tree in this order, before the children of a node come those of its
+ *   first child. A union keeps the order of its alternatives.
+ * - A position `[n]` counts what the step selected from one object, after the filters and groups before it: the
+ *   values as above, so an array of arrays counts its innermost values, a constant with a list its elements, and a node
+ *   that several elements reach once. A value that is only known during the run is left out, so a position over a
+ *   selection that lost such a value is incomplete.
  *
  * The result keeps the order of the selection. A node is selected at most once, a value as often as it is
- *   reached.
+ *   reached. If the whole path selects nothing since a position found fewer values than its number, the result has a
+ *   note, e.g. `that selects nothing: [3] finds no value, the step finds 2`. A position in the first paths of an
+ *   `otherwise` gives no note, since they may select nothing.
  *
  * @param text The text of the path, e.g. `../mover[arpso-mover]`.
  * @param start The node the path starts at.
@@ -68,7 +93,7 @@ const MAXIMUM_REPETITIONS = 10_000;
  *   that meets an unresolved name or a missing value selects nothing reliable, so it is incomplete as a whole.
  */
 export function evaluatePath(text: string, start: AstNode, knownTypes: KnownTypes): Evaluation<readonly Value[]> {
-    return evaluateWith(new PathEvaluator(false), text, start, knownTypes);
+    return evaluateWith(new PathEvaluator(false, false), text, start, knownTypes);
 }
 
 /**
@@ -79,7 +104,26 @@ export function evaluatePath(text: string, start: AstNode, knownTypes: KnownType
 export function evaluateCompletePath(text: string,
                                      start: AstNode,
                                      knownTypes: KnownTypes): Evaluation<readonly Value[]> {
-    return evaluateWith(new PathEvaluator(true), text, start, knownTypes);
+    return evaluateWith(new PathEvaluator(true, false), text, start, knownTypes);
+}
+
+/**
+ * Evaluates the parsed path as {@link evaluatePath}, for the target of an override: `*` and `//` walk only what the
+ *   file of the node writes, not into the DL defaults of the attributes that an instance does not set, not into the
+ *   values of constants and not into the constants of a module. A name step still gives the default or the value of a
+ *   constant, whose nodes are no targets. The type filters of the path have to be known.
+ */
+export function evaluateWrittenPath(path: Path, start: AstNode): Evaluation<readonly Value[]> {
+    return new PathEvaluator(false, true).evaluate(path, start);
+}
+
+/**
+ * @param type The type of the attribute whose array has the element, none for a feature.
+ * @returns The values that a path gives for an element of an array or of a list feature, e.g. each element of the list
+ *   of a constant. It is not computable if a value is only known during the run.
+ */
+export function valuesOfElement(element: unknown, type?: Type): Evaluation<readonly Value[]> {
+    return new PathEvaluator(false, false).valuesOf(element, type);
 }
 
 /**
@@ -97,7 +141,12 @@ function evaluateWith(evaluator: PathEvaluator,
                    : incomplete(`the type '${unknown.typeName}' can be in a module that is not found`);
         }
 
-        return evaluator.evaluate(path, start);
+        const selection = evaluator.evaluate(path, start);
+        if(selection.kind !== 'value' || selection.note === undefined) {
+            return selection;
+        }
+
+        return computed(selection.value, `path "${text}" ${selection.note}`);
     });
 }
 
@@ -112,27 +161,40 @@ class PathEvaluator {
     /** What the path met first that it leaves out, since it is only known during the run or is wrong. */
     private leftOut: string | undefined;
 
+    /** Why a position emptied a selection first, e.g. `[3] finds no value, the step finds 2`. */
+    private emptied: string | undefined;
+
     /**
      * @param needsAllValues Whether a value that is only known during the run is missing, see
      *   {@link evaluateCompletePath}.
+     * @param walksWrittenOnly Whether `*` and `//` walk only what the file writes, see {@link evaluateWrittenPath}.
      */
-    constructor(private readonly needsAllValues: boolean) {
+    constructor(private readonly needsAllValues: boolean, private readonly walksWrittenOnly: boolean) {
     }
 
+    /**
+     * @returns The children of the node in the order of the file, see {@link evaluatePath}.
+     */
     private allChildren(node: Value): Value[] {
         if(!isNode(node)) {
             return [];
         }
 
-        const attributes = isInstance(node) ? this.attributesIn(node) : [];
-        const attributeValues = attributes.flatMap(attribute => this.valueOf(node as Instance, attribute));
         const holder = featureHolderOf(node);
         const isAttributeList = (feature: AstFeature) => isInstance(holder) && feature.name === 'attributes';
+        const isSkipped = (feature: AstFeature) => this.walksWrittenOnly && feature.name === 'constants';
         const containments = featuresOf(holder).filter(feature => feature.isContainment)
-                                               .filter(feature => !isAttributeList(feature));
-        const contained = containments.flatMap(feature => this.valuesOfFeature(holder, feature));
+                                               .filter(feature => !isAttributeList(feature) && !isSkipped(feature));
+        const attributes = isInstance(node) ? this.attributesIn(node).map(attribute => this.childOf(node, attribute))
+                                            : [];
+        const contained = containments.flatMap(feature => this.childrenOfFeature(holder, feature));
+        const children = [...attributes, ...contained];
+        const written = children.filter(child => child.offset !== undefined)
+                                .toSorted((first, second) => first.offset! - second.offset!);
+        const unset = this.walksWrittenOnly ? [] : children.filter(child => child.offset === undefined);
+        const values = [...written, ...unset].flatMap(child => child.values());
 
-        return [...attributeValues, ...contained];
+        return this.walksWrittenOnly ? values.filter(value => isWrittenBeside(value, node)) : values;
     }
 
     private apply(path: Path, selection: readonly Value[]): readonly Value[] {
@@ -148,7 +210,25 @@ class PathEvaluator {
             case 'sequence': return path.steps.reduce((current, step) => this.apply(step, current), selection);
             case 'union': return distinct(path.alternatives.flatMap(alternative => this.apply(alternative, selection)));
             case 'otherwise': return distinct(selection.flatMap(node => this.otherwise(path.paths, node)));
+            case 'step': return distinct(selection.flatMap(node => this.applyStep(path, node)));
         }
+    }
+
+    /**
+     * Applies the primary of the step and its postfixes to one object, so that a position counts what the step
+     *   selected from this object.
+     */
+    private applyStep(step: PositionStep, node: Value): Value[] {
+        const leftOutBefore = this.leftOut;
+        this.leftOut = undefined;
+        let selection = this.apply(step.primary, [node]);
+        for(const postfix of step.postfixes) {
+            selection = postfix.kind === 'position' ? this.pick(postfix, selection) : this.apply(postfix, selection);
+        }
+
+        this.leftOut = leftOutBefore ?? this.leftOut;
+
+        return [...selection];
     }
 
     /**
@@ -163,6 +243,33 @@ class PathEvaluator {
         this.requireResolvedSupertypes(type);
 
         return attributesOf(type);
+    }
+
+    /**
+     * @returns The values of the attribute in the instance, with the place of the attribute in the file if the instance
+     *   sets it.
+     */
+    private childOf(instance: Instance, attribute: AttributeDefinition): Child {
+        const assignment = instance.attributes.find(candidate => candidate.definition?.ref?.name === attribute.name);
+
+        return { offset: assignment?.$cstNode?.offset, values: () => this.valueOf(instance, attribute) };
+    }
+
+    /**
+     * @returns The values of each element of the feature, with the place of the element in the file.
+     */
+    private childrenOfFeature(node: AstNode, feature: AstFeature): Child[] {
+        const value = (node as unknown as Record<string, unknown>)[feature.name] ?? feature.defaultValue;
+        if(value === undefined) {
+            return [{ offset: undefined, values: () => this.valuesOfFeature(node, feature) }];
+        }
+
+        const elements: unknown[] = Array.isArray(value) ? value : [value];
+
+        return elements.map(element => ({
+            offset: isAstNode(element) ? element.$cstNode?.offset : undefined,
+            values: () => this.toNodes(element)
+        }));
     }
 
     private childrenNamed(node: Value, name: string): Value[] {
@@ -233,8 +340,14 @@ class PathEvaluator {
 
     evaluate(path: Path, start: AstNode): Evaluation<readonly Value[]> {
         const selection = this.apply(path, [start]);
+        if(this.missing !== undefined) {
+            return incomplete(this.missing);
+        }
 
-        return this.missing === undefined ? computed(selection) : incomplete(this.missing);
+        const note = selection.length === 0 && this.emptied !== undefined ? `${SELECTS_NOTHING}${this.emptied}`
+                                                                          : undefined;
+
+        return computed(selection, note);
     }
 
     private hasType(instance: Instance, filter: TypeFilter): boolean {
@@ -286,10 +399,13 @@ class PathEvaluator {
         const last = paths.length - 1;
         for(let i = 0; i < last; ++i) {
             const leftOutBefore = this.leftOut;
+            const emptiedBefore = this.emptied;
             this.leftOut = undefined;
             const selection = this.apply(paths[i], [node]);
             const leftOutHere = this.leftOut;
             this.leftOut = leftOutBefore ?? leftOutHere;
+            // the first paths may select nothing
+            this.emptied = emptiedBefore;
             if(selection.length > 0) {
                 return selection;
             }
@@ -318,6 +434,26 @@ class PathEvaluator {
             if(!isValueExpression && !isPartOfValue) {
                 return [container];
             }
+        }
+
+        return [];
+    }
+
+    /**
+     * @returns The value at the position in the selection, none if the selection has fewer values. If a value that is
+     *   only known during the run is left out of the selection, the count can be off, so the path is incomplete.
+     */
+    private pick(position: Position, selection: readonly Value[]): Value[] {
+        if(this.leftOut !== undefined) {
+            this.miss(`[${position.index}] counts values of which one is only known during the run: ${this.leftOut}`);
+        }
+
+        if(position.index <= selection.length) {
+            return [selection[position.index - 1]];
+        }
+
+        if(selection.length > 0) {
+            this.emptied ??= `[${position.index}] finds no value, the step finds ${selection.length}`;
         }
 
         return [];
@@ -432,6 +568,19 @@ class PathEvaluator {
         return [];
     }
 
+    /**
+     * @returns The values of the element, not computable if one of them is only known during the run or the element is
+     *   incomplete.
+     */
+    valuesOf(element: unknown, type?: Type): Evaluation<readonly Value[]> {
+        const values = this.toNodes(element, type);
+        if(this.missing !== undefined) {
+            return incomplete(this.missing);
+        }
+
+        return this.leftOut === undefined ? computed(values) : notComputable(this.leftOut);
+    }
+
     private valuesOfFeature(node: AstNode, feature: AstFeature): Value[] {
         const value = (node as unknown as Record<string, unknown>)[feature.name] ?? feature.defaultValue;
         if(value === undefined) {
@@ -446,6 +595,15 @@ class PathEvaluator {
 
         return elements.flatMap(element => this.toNodes(element));
     }
+}
+
+/** A child of a node, with its place in the file, see {@link PathEvaluator.allChildren}. */
+interface Child {
+    /** Where the attribute or the element is written, `undefined` if the file does not write it. */
+    readonly offset: number | undefined;
+
+    /** Computes the values of the child. */
+    values(): Value[];
 }
 
 /**
@@ -478,6 +636,20 @@ function elementsOf(value: Value): Value[] {
  */
 function featureHolderOf(node: AstNode): AstNode {
     return isCallStatement(node) && node.call !== undefined ? node.call : node;
+}
+
+/**
+ * @returns Whether the value is a node that the file of the parent writes, not a value of a constant or of a default,
+ *   not a node of another file and not a node without a place in the file.
+ */
+function isWrittenBeside(value: Value, parent: AstNode): boolean {
+    if(!isNode(value) || outermostPlacedValueAround(value) !== undefined) {
+        return false;
+    }
+
+    const root = value.$cstNode?.root;
+
+    return root !== undefined && root === parent.$cstNode?.root;
 }
 
 /**

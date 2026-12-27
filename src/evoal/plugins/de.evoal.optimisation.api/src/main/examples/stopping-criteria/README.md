@@ -53,6 +53,26 @@ Repeat a run with its seed, for example:
 EVOAL_SEED=42 ./01-run-search.sh
 ```
 
+The second script runs the same search with a budget of 150 evaluations, without a change of
+`search.ol`: an override on the command line sets the value.
+
+```sh
+./02-run-with-override.sh
+```
+
+It passes
+
+```sh
+"-Bcore:override=/algorithm/'stopping-criteria'[evaluation-budget]/'maximum-evaluations' := 150"
+```
+
+to the search. The path selects `'maximum-evaluations'` of the criterion of the type
+`'evaluation-budget'` in the `'stopping-criteria'` of the algorithm, and `:=` sets it. The output goes
+to `output/with-override/search/`, a folder of its own, since a second run into `output` would
+overwrite the first one. The record of the run lists the override as `overrides` in
+`output/with-override/search/provenance/environment.json`, while its copy of `search.ol` is the file
+as it is.
+
 ## What to look at
 
 - `output/search/metrics-per-iteration.csv`: `evaluations.real` is the number of
@@ -64,6 +84,8 @@ EVOAL_SEED=42 ./01-run-search.sh
   `Check termination 320 >= 310.` of the `EvaluationBudgetCriterion`.
 - `output/search/best-candidate-per-iteration.csv`: the best particle of each of
   the 16 iterations (0 to 15).
+- `output/with-override/search/metrics-per-iteration.csv`: with the budget of 150,
+  iteration 7 reaches 160 evaluations and ends the run, after 8 iterations (0 to 7).
 
 ## Try next
 

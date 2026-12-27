@@ -35,6 +35,9 @@ public class CommandlineParametersTest {
 
         @Commandline(main = "", name = "core:seed", doc = "The seed.")
         static final String SEED = "core:seed";
+
+        @Commandline(main = "", name = "core:override", repeatable = true, doc = "An override.")
+        static final String OVERRIDES = "core:override";
     }
 
     @Nested
@@ -72,8 +75,20 @@ public class CommandlineParametersTest {
 
             // then
             Assertions.assertEquals(Set.of("search:configuration-file", "search:output-folder", "core:seed",
-                                           "search:misspelt", "core:main"),
+                                           "search:misspelt", "core:override", "core:main"),
                                     keys);
+        }
+
+        @Test
+        public void theRepeatableKeysAreThoseOfTheRepeatableParameters() {
+            // given
+            final Map<String, List<Commandline>> parameters = CommandlineParameters.byApplication(entries);
+
+            // when
+            final Set<String> keys = CommandlineParameters.repeatableKeys(parameters);
+
+            // then
+            Assertions.assertEquals(Set.of("core:override"), keys);
         }
 
         @Test
@@ -90,7 +105,7 @@ public class CommandlineParametersTest {
             final List<String> general = names(generalParameters);
             Assertions.assertEquals(List.of("search:configuration-file", "search:output-folder"), search);
             Assertions.assertEquals(List.of("search:output-folder"), evaluation);
-            Assertions.assertEquals(List.of("core:seed"), general);
+            Assertions.assertEquals(List.of("core:override", "core:seed"), general);
         }
     }
 

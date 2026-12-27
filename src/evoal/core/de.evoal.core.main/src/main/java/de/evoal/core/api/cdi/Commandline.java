@@ -31,4 +31,10 @@ public @interface Commandline {
      * @return The documentation.
      */
     @Nonbinding String doc();
+
+    /**
+     * @return Whether the parameter can be given several times: its value is then the list of the values in the order
+     *   of the command line. Every other parameter keeps the value of its last argument.
+     */
+    @Nonbinding boolean repeatable() default false;
 }

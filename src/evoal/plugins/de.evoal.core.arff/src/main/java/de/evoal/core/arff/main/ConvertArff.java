@@ -2,6 +2,7 @@ package de.evoal.core.arff.main;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -10,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.eclipse.emf.ecore.EClass;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.Application;
 import de.evoal.core.api.cdi.BlackboardValue;
 import de.evoal.core.api.cdi.MainClass;
@@ -18,6 +20,7 @@ import de.evoal.core.api.ecore.io.EObjectIOFactory;
 import de.evoal.core.api.ecore.io.EObjectReader;
 import de.evoal.core.api.ecore.io.EObjectWriter;
 import de.evoal.core.api.languages.DataDescriptionModuleLoader;
+import de.evoal.core.api.languages.Overrides;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
@@ -50,6 +53,9 @@ public class ConvertArff implements MainClass {
     @Inject
     @BlackboardValue(ArffBlackboardEntries.ARFF_INPUT)
     private File arffFile;
+
+    @Inject
+    private Blackboard board;
 
     @Inject
     @BlackboardValue(ArffBlackboardEntries.DDL_SPECIFICATION)
@@ -97,7 +103,8 @@ public class ConvertArff implements MainClass {
 
         // outside the try, so that the exit code 3 of an invalid DDL file is kept
         final String ddlPath = ddlFile.getPath();
-        final DataDescriptionModule model = loader.load(ddlPath);
+        final List<String> overrides = Overrides.of(board);
+        final DataDescriptionModule model = loader.load(ddlPath, overrides);
         final EClass eClass = dynamicEClassProvider.eClassFor(model);
         final Space space = new Space(eClass);
 

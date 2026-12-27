@@ -292,6 +292,38 @@ const OPERATORS_AND_KERNELS = Object.fromEntries([
     ['plugins/de.evoal.surrogate.smile', 'de/evoal/surrogate/smile/ml.dl']
 ].map(([folder, path]) => [path, coreDefinitions(folder, path)]));
 
+describe('given a path with a position that finds no value', () => {
+    /** The instance with two children and one data. */
+    const instance = "'component' { 'children' := ['part' {}, 'part' {}]; 'features' := [data 'plain']; }";
+
+    test.each([
+        ["@RequiresScale { minimum := 'measurement-scale.nominal'; features := path \"features[2]\"; }",
+         "has a 'features' path \"features[2]\" that selects nothing: [2] finds no value, the step finds 1"],
+        ['@MultiVariateConstraint { \'expression\' := max(path "children[3]/n") > 0; }',
+         'has a constraint with a path "children[3]/n" that selects nothing: [3] finds no value, the step finds 2']
+    ])('%s gives a warning at the instance', async (annotation, warning) => {
+        // when
+        const diagnostics = await stepDiagnostics(annotation, instance);
+
+        // then
+        expect(diagnostics).toContain(`warning: 'component' ${warning}.`);
+    });
+
+    test.each([
+        '@Excludes { selection := path "children[3]"; }',
+        '@Requires { selection := path "children[2]"; }',
+        '@MultiVariateConstraint { \'expression\' := !exists(path "children[3]"); }',
+        '@MultiVariateConstraint { \'expression\' := count(path "children[3]") = 0; }',
+        '@MultiVariateConstraint { \'expression\' := exists(path "children[3] otherwise children"); }'
+    ])('%s gives no warning, since its path may select nothing', async annotation => {
+        // when
+        const diagnostics = await stepDiagnostics(annotation, instance);
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+});
+
 describe("given the @Requires of the correlation-aware operators (de.evoal.optimisation.ea.optimisation)", () => {
     /**
      * @returns The errors of an evolutionary algorithm whose only chromosome is of the type, with the features, a

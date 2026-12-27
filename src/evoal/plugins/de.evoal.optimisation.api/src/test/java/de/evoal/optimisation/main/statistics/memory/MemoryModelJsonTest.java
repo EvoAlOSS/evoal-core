@@ -481,6 +481,33 @@ public class MemoryModelJsonTest {
         }
 
         @Test
+        public void theOverridesAreWrittenInTheSetupInTheirOrderAndTheDocumentIsValid() throws Exception {
+            // given
+            final List<String> overrides = List.of("/algorithm/'size-of-population' := 40",
+                                                   "/algorithm/'stopping-criteria' -= [1]");
+            final RunSetup setup = new RunSetup("2027.4.0", 1, 0, null, overrides);
+            final Execution execution = MemoryModels.execution();
+
+            // when
+            final ObjectNode document = toSphereExecutionInformation(execution, setup);
+
+            // then
+            Assertions.assertEquals("[\"/algorithm/'size-of-population' := 40\","
+                                    + "\"/algorithm/'stopping-criteria' -= [1]\"]",
+                                    document.get("setup").get("overrides").toString());
+            Assertions.assertEquals(NONE, violationsOf(document, "execution-information.json"));
+        }
+
+        @Test
+        public void withoutOverridesTheSetupHasNoOverrides() {
+            // when
+            final ObjectNode document = toSphereExecutionInformation(MemoryModels.execution(), SINGLE_RUN);
+
+            // then
+            Assertions.assertFalse(document.get("setup").has("overrides"));
+        }
+
+        @Test
         public void theFitnessComponentsAndConfiguredStepsAreDescribed() {
             // given
             final Execution execution = MemoryModels.execution();

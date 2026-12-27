@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,16 @@ public class RunRecordWriterTest {
 
     private static RunRecord record() {
         return new RunRecord(Clock.fixed(Instant.parse("2026-11-23T10:00:00Z"), ZoneOffset.UTC));
+    }
+
+    /**
+     * @return The texts of the array.
+     */
+    private static List<String> texts(final JsonNode array) {
+        final List<String> texts = new ArrayList<>();
+        array.forEach(element -> texts.add(element.asString()));
+
+        return texts;
     }
 
     @Nested
@@ -71,7 +82,7 @@ public class RunRecordWriterTest {
 
             // then
             Assertions.assertEquals(Optional.empty(), record.folder());
-            Assertions.assertDoesNotThrow(() -> RunRecordWriter.write(record, "app", List.of(), null));
+            Assertions.assertDoesNotThrow(() -> RunRecordWriter.write(record, "app", List.of(), null, null));
         }
     }
 
@@ -225,8 +236,9 @@ public class RunRecordWriterTest {
             // when
             final RecordedPaths paths = new RecordedPaths(folder.resolve("execution"), folder,
                                                           Path.of("/home/someone"));
-            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", List.of("-Bcore:seed=42"), "42",
-                                                                       variables, paths,
+            final List<String> arguments = List.of("-Bcore:seed=42");
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
+                                                                       List.of(), "42", variables, paths,
                                                                        List.of(new InstalledJar(jar, "x", Optional.of("1.0"))));
 
             // then
@@ -313,14 +325,58 @@ public class RunRecordWriterTest {
         }
 
         @Test
+        public void theAppliedOverridesAreRecordedAndTheOverridesOfTheArgumentsKeepTheirPaths() {
+            // given
+            final List<String> arguments = List.of("-Bcore:seed=1",
+                                                   "-Bcore:override=//'size-of-population' := 40",
+                                                   "-Bcore:override=/problem/'file' := \"" + home.resolve("d b.csv")
+                                                   + "\"",
+                                                   "-Bcore:override=/x/'a\"b' := \"" + home.resolve("y") + "\"");
+            final List<String> applied = List.of("//'size-of-population' := 40", "/problem/'file' := \"~/d b.csv\"");
+
+            // when
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
+                                                                       applied, null, Map.of(), paths, List.of());
+
+            // then
+            Assertions.assertEquals(applied, texts(environment.get("overrides")));
+            Assertions.assertEquals(List.of("-Bcore:seed=1", "-Bcore:override=//'size-of-population' := 40",
+                                            "-Bcore:override=/problem/'file' := \"~/d b.csv\"",
+                                            "-Bcore:override=/x/'a\"b' := \"~/y\""),
+                                    texts(environment.get("arguments")));
+        }
+
+        @Test
+        public void anOverrideKeepsItsPathAndOnlyItsStringsAreRewritten() {
+            // when
+            final String recorded = paths.rewriteOverride("/x/'a\"b' := [\"" + home.resolve("y") + "\", \"z\"]");
+
+            // then
+            Assertions.assertEquals("/x/'a\"b' := [\"~/y\", \"z\"]", recorded);
+        }
+
+        @Test
+        public void withoutAppliedOverridesTheRecordHasNoOverrides() {
+            // given
+            final List<String> arguments = List.of("-Bcore:seed=1", "-Bcore:override=//'size-of-population' := 40");
+
+            // when
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
+                                                                       List.of(), null, Map.of(), paths, List.of());
+
+            // then
+            Assertions.assertFalse(environment.has("overrides"));
+        }
+
+        @Test
         public void theRecordHoldsNoUserName() {
             // given
             final Map<String, String> variables = Map.of("EVOAL_VM", "-Dx=" + home.resolve("x"));
             final List<String> arguments = List.of("-Boptimisation:evaluation-output-folder=" + home.resolve("out"));
 
             // when
-            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments, null,
-                                                                       variables, paths, List.of());
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
+                                                                       List.of(), null, variables, paths, List.of());
 
             // then
             Assertions.assertFalse(environment.toString().contains("someone"), environment.toString());
@@ -378,7 +434,7 @@ public class RunRecordWriterTest {
             record.configuration(configurationUri);
 
             // when
-            RunRecordWriter.write(record, "heuristic-search", List.of(), "42");
+            RunRecordWriter.write(record, "heuristic-search", List.of(), "42", null);
 
             // then
             Assertions.assertTrue(Files.isRegularFile(recordFolder.resolve(RunRecordWriter.ENVIRONMENT)));

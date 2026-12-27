@@ -38,6 +38,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.cdi.ComponentProducer;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
@@ -461,6 +463,49 @@ public class MemoryModelWriterTest {
 
             // then
             Assertions.assertThrows(IllegalStateException.class, adding);
+        }
+
+        @Test
+        public void overridesThatNoLoadAppliedAreNotDescribed() throws Exception {
+            // given
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            final List<String> given = List.of("/algorithm/'size-of-population' := 40");
+            Mockito.when(board.getOrNull(CoreBlackboardEntries.OVERRIDES)).thenReturn(given);
+            inject(writer, "board", board);
+
+            // when
+            writer.start();
+
+            // then
+            final Path information = memoryModel.resolve("execution-information.json");
+            final JsonNode setup = readJson(information).get("setup");
+            Assertions.assertFalse(setup.has("overrides"), setup.toString());
+        }
+
+        @Test
+        public void theAppliedOverridesAreDescribedWithThePathsOfTheRunRecord() throws Exception {
+            // given: an absolute path of the execution folder in a string literal
+            final Path executionFolder = Path.of("").toAbsolutePath();
+            final Path data = executionFolder.resolve("data.csv");
+            final List<String> applied = List.of("/algorithm/'size-of-population' := 40",
+                                                 "/problem/'file' := \"" + data + "\"");
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            Mockito.when(board.getOrNull(CoreBlackboardEntries.APPLIED_OVERRIDES)).thenReturn(applied);
+            inject(writer, "board", board);
+
+            // when
+            writer.start();
+
+            // then
+            final Path information = memoryModel.resolve("execution-information.json");
+            final List<String> violations = MemoryModelSchemas.violationsOf(information);
+            final JsonNode overrides = readJson(information).get("setup").get("overrides");
+            final List<String> recorded = overrides.valueStream()
+                                                   .map(JsonNode::asString)
+                                                   .toList();
+            Assertions.assertEquals(NONE, violations);
+            Assertions.assertEquals(List.of("/algorithm/'size-of-population' := 40", "/problem/'file' := \"data.csv\""),
+                                    recorded);
         }
 
         @Test

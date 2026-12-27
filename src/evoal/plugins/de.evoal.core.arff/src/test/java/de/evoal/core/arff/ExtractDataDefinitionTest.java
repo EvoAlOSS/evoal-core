@@ -1,6 +1,7 @@
 package de.evoal.core.arff;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -12,14 +13,19 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.mockito.Mockito;
+
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import weka.core.Attribute;
 import weka.core.Instances;
 
+import de.evoal.core.api.board.Blackboard;
+import de.evoal.core.api.board.CoreBlackboardEntries;
 import de.evoal.core.api.dynamic.EClassProvider;
 import de.evoal.core.api.ecore.io.EObjectReader;
+import de.evoal.core.api.utils.EvoAlShutDownException;
 import de.evoal.core.junit.dsl.LanguageHelper;
 import de.evoal.languages.v202704.ddl.DataDescriptionModule;
 import de.evoal.models.core.ecore.Space;
@@ -38,6 +44,13 @@ public class ExtractDataDefinitionTest {
         final Instances structure = new Instances("demo", list, 0);
 
         return ExtractDataDefinition.ddlOf(structure);
+    }
+
+    private static void inject(final Object target, final String field, final Object value)
+            throws ReflectiveOperationException {
+        final Field declared = target.getClass().getDeclaredField(field);
+        declared.setAccessible(true);
+        declared.set(target, value);
     }
 
     @Nested
@@ -165,6 +178,34 @@ public class ExtractDataDefinitionTest {
             Assertions.assertEquals(false, valueOf(rows.get(1), space, "b"));
             Assertions.assertEquals("field", valueOf(rows.get(1), space, "s"));
             Assertions.assertEquals(-2.0, valueOf(rows.get(1), space, "x"));
+        }
+    }
+
+    @Nested
+    @DisplayName("given overrides on the command line")
+    class Overrides {
+        @TempDir
+        private Path folder;
+
+        @Test
+        void theApplicationStopsWithExitCode3BeforeItWritesTheDdlFile() throws Exception {
+            // given
+            final Blackboard board = Mockito.mock(Blackboard.class);
+            final List<String> overrides = List.of("/data[1]/name := 'x'");
+            Mockito.when(board.getOrNull(CoreBlackboardEntries.OVERRIDES)).thenReturn(overrides);
+            final File arff = folder.resolve("data.arff").toFile();
+            final File ddl = folder.resolve("data.ddl").toFile();
+            final ExtractDataDefinition application = new ExtractDataDefinition();
+            inject(application, "arffFile", arff);
+            inject(application, "board", board);
+            inject(application, "ddlFile", ddl);
+
+            // when
+            final EvoAlShutDownException e = Assertions.assertThrows(EvoAlShutDownException.class, application::run);
+
+            // then
+            Assertions.assertEquals(3, e.getErrorCode());
+            Assertions.assertFalse(ddl.exists());
         }
     }
 }

@@ -39,8 +39,9 @@ interface Entry {
 
 /**
  * `@RequiresOneEntryPerData` on a type: the list that `entries` selects has exactly one entry for each data that
- *   `features` selects, and no other entry. With `when`, it is only checked if that path selects something. Nothing is
- *   reported as long as the data of an entry is not known.
+ *   `features` selects, and no other entry. With `when`, it is only checked if that path selects something. An empty
+ *   selection of `when` means that the annotation does not apply, so a position in it that finds no value gives no
+ *   warning, as for `@Requires` and `@Excludes`. Nothing is reported as long as the data of an entry is not known.
  */
 export const REQUIRES_ONE_ENTRY_PER_DATA: AnnotationChecker = {
     annotation: `${CONSTRAINTS_MODULE}.RequiresOneEntryPerData`,

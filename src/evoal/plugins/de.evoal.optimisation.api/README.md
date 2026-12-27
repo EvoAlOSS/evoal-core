@@ -90,7 +90,7 @@ The applications that search (`heuristic-search`, `heuristic-search-evaluation`,
 experiment of the benchmark suites) drive their runs with the `SearchRunner`:
 
 ```java
-final OptimisationModule configuration = runner.setUp(olFile);
+final OptimisationModule configuration = runner.setUp(olFile, Overrides.of(board));
 runner.evaluate(outputFolder, () -> {
     for(int i = 0; i < repetitions; ++i) {
         runner.run(configuration, new RunParameters(i, outputFolder, position, target));
@@ -98,6 +98,12 @@ runner.evaluate(outputFolder, () -> {
 });
 ```
 
+- `setUp(olFile, overrides)` loads the OL file after the overrides of `core:override` changed its
+  values (see the README of `de.evoal.core.main`) and sets the runtime model up. `Overrides.of(board)`
+  of core gives them, an empty list if there are none. `setUp(olFile)` loads the file as it is, e.g.
+  for the configurations of the COCO experiment, which get no overrides. An application that applies
+  no overrides calls `Overrides.rejectIfGiven(board, name)` at its start, so that it stops if the
+  command line gives some.
 - `evaluate(outputFolder, body)` opens an **evaluation** (`@EvaluationScoped`, core): the
   state that the runs of an application share, e.g. the CSV files that every run appends to
   (`CsvStrategy`) and the columns of the `WriterContext`. The folder is the
@@ -1401,6 +1407,8 @@ final Iterator<MemoryModelCandidate> candidates =
   `target`) and the planned numbers (`numberOfRepetitions`, `numberOfTargets`), so a missing run is an
   error, also if the evaluation stopped between two runs. An evaluation that an earlier version of
   EvoAl wrote has no planned numbers and has to be repeated. A folder `target-<m>` is neither of both.
+  `setup` also lists the overrides of `core:override` that the run applied (`overrides`), with the
+  paths of their string literals as in the record of the run, missing without applied overrides.
 - `candidates` delivers a `MemoryModelCandidate` with the numbers of the target, the repetition, the
   iteration and the individual and the values of the requested search data and objectives, ordered by
   these runs, then by iteration, rank and position in the rank. `CandidateSelection` has the literals

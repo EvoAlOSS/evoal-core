@@ -15,9 +15,11 @@ import jakarta.inject.Inject;
 import weka.core.Attribute;
 import weka.core.Instances;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.cdi.Application;
 import de.evoal.core.api.cdi.BlackboardValue;
 import de.evoal.core.api.cdi.MainClass;
+import de.evoal.core.api.languages.Overrides;
 import de.evoal.core.api.provenance.RunRecord;
 
 import de.evoal.core.arff.cdi.ArffBlackboardEntries;
@@ -31,7 +33,8 @@ import de.evoal.core.arff.io.ArffFiles;
  *   data, they are the starting point of a review.
  * <p>
  * Only the header of the ARFF file is read. The record of the run goes to
- *   {@code provenance/<output file name>}.
+ *   {@code provenance/<output file name>}. The application has no configuration file, so it
+ *   rejects the overrides of {@code core:override}.
  */
 @ApplicationScoped
 @Application(
@@ -58,6 +61,9 @@ public class ExtractDataDefinition implements MainClass {
     @Inject
     @BlackboardValue(ArffBlackboardEntries.ARFF_INPUT)
     private File arffFile;
+
+    @Inject
+    private Blackboard board;
 
     @Inject
     @BlackboardValue(ArffBlackboardEntries.OUTPUT_FILE)
@@ -135,12 +141,16 @@ public class ExtractDataDefinition implements MainClass {
     /**
      * Writes the DDL file.
      *
+     * @throws de.evoal.core.api.utils.EvoAlShutDownException With exit code 3 if the command line
+     *   gives overrides, before anything is read or written.
      * @throws IllegalStateException if the ARFF file cannot be read or has an attribute that a
      *   DDL file cannot describe, so the application ends with an error code. No DDL file is
      *   written then.
      */
     @Override
     public void run() {
+        Overrides.rejectIfGiven(board, NAME);
+
         final Path executionFolder = Path.of("");
         final Path arffPath = arffFile.toPath();
         final Path ddlPath = ddlFile.toPath();

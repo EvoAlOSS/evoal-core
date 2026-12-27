@@ -64,7 +64,8 @@ All files are in `output/search/`.
     algorithm and of the statistics writers (`documentation`) with all
     attributes, the search and optimisation space, the components of the fitness
     (`fitness`), the definitions of the metrics, and what is needed to repeat the
-    run (EvoAl version, seed).
+    run (EvoAl version, seed, and the applied overrides of the command line in
+    `setup.overrides` if the run had any).
   - `iteration-<n>.json`: the individuals of iteration `n` with their values
     (`input`, `output`), their fitness (`fitness`, one value per component of
     `execution-information.json`, where smaller is better and a maximised

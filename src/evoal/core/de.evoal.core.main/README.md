@@ -24,7 +24,10 @@ on [evoal.de](https://evoal.de/docs/user/running-evoal/).
 - Otherwise every argument has the form `-B<key>=<value>`. The key must be declared by a
   `@Commandline` field of an installed plugin or be `core:main`, which names the application.
   A malformed argument, an unknown key, an unknown logging level, a missing or an unknown
-  application stop EvoAl with exit code 2 and a message on standard error.
+  application stop EvoAl with exit code 2 and a message on standard error. A key given twice keeps
+  its last value, unless its `@Commandline` is `repeatable`: then the blackboard holds the list of
+  all of its values in the order of the command line, and the help prints "(repeatable)" after its
+  doc.
 - An error of the configuration ends EvoAl with exit code 3, an error of the application with
   exit code 1. After a successful run, EvoAl writes the record of the run.
 
@@ -59,6 +62,22 @@ files and report the same messages:
 - The tool prints its messages (errors, warnings, information) as for `evoal-lang check`. An error
   ends the run with exit code 3 before the run starts. These are all checks of the configuration,
   the DL constraint annotations included. Java checks only the values of a run (`RuntimeChecker`).
+- The entry point of an application loads its own configuration file with the overrides of
+  `core:override` (`Overrides.of(Blackboard)`, `ModuleLoaderBase.load(file, overrides)`), which the
+  tool gets in a file of `--override-file`, in their order. The tool applies them to the
+  text of the file before its checks, so an overridden value goes through every check, and an
+  override that cannot be applied is an error of the configuration (exit code 3) with a message
+  that names it, e.g. `search.ol (override 2):1:38: error: ...`. Every other load (the files that
+  the configuration imports, DL modules by name, a configuration of an experiment) gets none. A
+  load with overrides records them as applied (`core:applied-overrides`). The record of the run
+  lists the applied overrides as `overrides` in `environment.json`, missing if none was applied.
+  The record holds no absolute path, but a path of the path language starts with `/`, so in an
+  override, also in `arguments`, only the content of its string literals is rewritten
+  (`RecordedOverrides.of(Blackboard)`, which the memory model of a search uses as well).
+- An application without a configuration file, e.g. `extract-data-definition-from-arff`, applies
+  no overrides and calls `Overrides.rejectIfGiven(board, name)` at its start: with `core:override`
+  it stops with exit code 3 and the error `<name> applies no overrides, but core:override is
+  given.`
 - `ExportedModels` of core.language (`de.evoal.core.language.api`) reads the exported XMI files
   into one resource set, in the order of the tool (the imports before the files that import them),
   with the line and the text of each object and the imports of each file as adapters
@@ -88,6 +107,29 @@ General parameters:
 | `core:seed` | The seed of all random numbers. Without it, EvoAl chooses one and prints it. |
 | `core:search-path` | More folders for the imports of DSL files, passed to `evoal-lang`. |
 | `core:evaluation-threads` | The threads that evaluate candidates or run other parallel work, such as the Kennard-Stone split, the results do not depend on it. |
+| `core:override` | An override of a value of the configuration file of the application, repeatable, applied in the order of the command line (see below). |
+
+Overrides change values of the configuration file of the application for one run, without a copy
+of the file, e.g. for a series of runs:
+
+```sh
+evoal-search.sh . search.ol output/budget-150 \
+    "-Bcore:override=/algorithm/'stopping-criteria'[evaluation-budget]/'maximum-evaluations' := 150"
+```
+
+- `<path> := <expression>` sets the value that the path selects, or adds the attribute if the
+  instance does not set it. `<path> += <expression>` appends one element to an array, `<path> -=
+  <filters>` removes the one element of an array that the filters select, e.g. `-= [2]` or `-=
+  [iteration-count]`. `-=` never unsets an attribute.
+- The path is one of the path language (`path "..."` of the DSL, with the position `[n]`). It has
+  to select exactly one place that the file writes, or one attribute that an instance of the file
+  does not set. The places that the file writes count first.
+- A step of a pipeline is no value: an override cannot replace, add or remove one, but it can
+  change a value inside a step.
+- Only the configuration file of the application gets the overrides, not the files that it
+  imports. An application without a configuration file rejects them. The output folder of a
+  search is named after the file only, so each variant needs an output folder of its own.
+- The text is one argument: quote it in the shell, and write a `"` of a string as `\"`.
 
 The start scripts of the plugins (`bin/evoal-*.sh`) source `bin/paths.env`, which builds the
 module path and the JVM options of `modules/` and every plugin. They accept EvoAl parameters

@@ -52,10 +52,15 @@ export class AnnotationPath {
     }
 
     /**
-     * @returns What the path selects from the node. It is not checkable if one of the values is not known.
+     * @returns What the path selects from the node. It is not checkable if one of the values is not known. A path that
+     *   selects nothing since a position finds no value gives a warning.
      */
     select(start: AstNode, context: CheckContext): NotCheckable | Selected<Value> | Violated {
         const selection = evaluateCompletePath(this.text, start, context.knownTypes);
+        if(selection.kind === 'value' && selection.note !== undefined) {
+            context.warn(`has a '${this.attribute}' ${selection.note}`);
+        }
+
         switch(selection.kind) {
             case 'invalid': return violated(`has an invalid '${this.attribute}' path: ${selection.message}`);
             case 'notComputable': return notCheckable(selection.reason);

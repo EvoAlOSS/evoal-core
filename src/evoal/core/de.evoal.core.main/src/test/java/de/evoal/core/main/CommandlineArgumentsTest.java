@@ -12,8 +12,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 public class CommandlineArgumentsTest {
-    private static final Set<String> KNOWN = Set.of("core:main", "core:seed", "core:logging",
+    private static final Set<String> KNOWN = Set.of("core:main", "core:seed", "core:logging", "core:override",
                                                     "optimisation:evaluation-output-folder");
+
+    private static final Set<String> REPEATABLE = Set.of("core:override");
 
     @Nested
     @DisplayName("given well-formed arguments with known keys")
@@ -25,7 +27,7 @@ public class CommandlineArgumentsTest {
                                                    "-Boptimisation:evaluation-output-folder=a=b");
 
             // when
-            final SequencedMap<String, String> values = CommandlineArguments.parse(arguments, KNOWN);
+            final SequencedMap<String, Object> values = CommandlineArguments.parse(arguments, KNOWN, REPEATABLE);
 
             // then
             Assertions.assertEquals(List.of("core:main", "core:seed", "optimisation:evaluation-output-folder"),
@@ -39,9 +41,28 @@ public class CommandlineArgumentsTest {
             final List<String> arguments = List.of("-Bcore:seed=1", "-Bcore:seed=42");
 
             // when
-            final SequencedMap<String, String> values = CommandlineArguments.parse(arguments, KNOWN);
+            final SequencedMap<String, Object> values = CommandlineArguments.parse(arguments, KNOWN, REPEATABLE);
 
             // then
+            Assertions.assertEquals("42", values.get("core:seed"));
+        }
+
+        @Test
+        public void aRepeatableKeyKeepsAllValuesInTheirOrderAndTheOtherKeysTheirLastValue() {
+            // given
+            final List<String> arguments = List.of("-Bcore:override=/algorithm/'a' := 1", "-Bcore:seed=1",
+                                                   "-Bcore:override=/algorithm/'b' += 'x' {}",
+                                                   "-Bcore:override=/algorithm/'c' -= [2]", "-Bcore:seed=42",
+                                                   "-Bcore:override=/algorithm/'d' := \"a=b\"");
+
+            // when
+            final SequencedMap<String, Object> values = CommandlineArguments.parse(arguments, KNOWN, REPEATABLE);
+
+            // then
+            Assertions.assertEquals(List.of("core:override", "core:seed"), List.copyOf(values.keySet()));
+            Assertions.assertEquals(List.of("/algorithm/'a' := 1", "/algorithm/'b' += 'x' {}",
+                                            "/algorithm/'c' -= [2]", "/algorithm/'d' := \"a=b\""),
+                                    values.get("core:override"));
             Assertions.assertEquals("42", values.get("core:seed"));
         }
 
@@ -51,7 +72,7 @@ public class CommandlineArgumentsTest {
             final List<String> arguments = List.of("-Bcore:logging=");
 
             // when
-            final SequencedMap<String, String> values = CommandlineArguments.parse(arguments, KNOWN);
+            final SequencedMap<String, Object> values = CommandlineArguments.parse(arguments, KNOWN, REPEATABLE);
 
             // then
             Assertions.assertEquals("", values.get("core:logging"));
@@ -67,7 +88,7 @@ public class CommandlineArgumentsTest {
             // when
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> CommandlineArguments.parse(List.of(argument), KNOWN));
+                    () -> CommandlineArguments.parse(List.of(argument), KNOWN, REPEATABLE));
 
             // then
             Assertions.assertEquals("The argument '" + argument + "' is not of the form -B<key>=<value>.",
@@ -83,7 +104,7 @@ public class CommandlineArgumentsTest {
             // when
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> CommandlineArguments.parse(List.of("-Bcore:sed=42"), KNOWN));
+                    () -> CommandlineArguments.parse(List.of("-Bcore:sed=42"), KNOWN, REPEATABLE));
 
             // then
             Assertions.assertEquals("The parameter 'core:sed' is unknown. Did you mean 'core:seed', 'core:main'?",
@@ -95,7 +116,7 @@ public class CommandlineArgumentsTest {
             // when
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> CommandlineArguments.parse(List.of("-Bsurrogate:training-data=x"), KNOWN));
+                    () -> CommandlineArguments.parse(List.of("-Bsurrogate:training-data=x"), KNOWN, REPEATABLE));
 
             // then
             Assertions.assertEquals("The parameter 'surrogate:training-data' is unknown. "
@@ -112,7 +133,7 @@ public class CommandlineArgumentsTest {
             // when
             final IllegalArgumentException exception = Assertions.assertThrows(
                     IllegalArgumentException.class,
-                    () -> CommandlineArguments.parse(List.of("-Bcore:logging=verbose"), KNOWN));
+                    () -> CommandlineArguments.parse(List.of("-Bcore:logging=verbose"), KNOWN, REPEATABLE));
 
             // then
             Assertions.assertTrue(exception.getMessage().startsWith("The logging level 'verbose'"),

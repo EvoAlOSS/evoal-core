@@ -1,6 +1,7 @@
 package de.evoal.optimisation.api.run;
 
 import java.io.File;
+import java.util.List;
 
 import jakarta.inject.Provider;
 
@@ -191,6 +192,20 @@ public class SearchRunnerTest {
 
             // when
             final OptimisationModule setUp = runner.setUp("search.ol");
+
+            // then
+            Assertions.assertSame(configuration, setUp);
+        }
+
+        @Test
+        public void setUpPassesTheOverridesToTheConfigurationSetup() {
+            // given
+            final OptimisationModule configuration = Mockito.mock(OptimisationModule.class);
+            final List<String> overrides = List.of("/algorithm/'size' := 40");
+            Mockito.when(configurationSetup.setUp("search.ol", overrides)).thenReturn(configuration);
+
+            // when
+            final OptimisationModule setUp = runner.setUp("search.ol", overrides);
 
             // then
             Assertions.assertSame(configuration, setUp);

@@ -24,12 +24,19 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
+import tools.jackson.databind.json.JsonMapper;
+
 /**
  * Starting {@code evoal-lang} ({@link EvoalLang}) with a stub of Node.js ({@link StubTool}), so that the test
  *   needs no Node.js.
  */
 @DisabledOnOs(value = OS.WINDOWS, disabledReason = "the stub of Node.js is a shell script")
 public class EvoalLangTest {
+    /**
+     * Reads the file of the overrides.
+     */
+    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
     private Path configuration;
 
     @TempDir
@@ -104,6 +111,21 @@ public class EvoalLangTest {
                                                       "--output", export.folder().toString());
                 Assertions.assertEquals(expected, stub.arguments());
             }
+        }
+
+        @Test
+        void overridesWithoutAFileAreRejected() {
+            // given
+            final EvoalLang tool = stub.tool();
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> tool.export(Optional.empty(), List.of("a.b"), List.of(), List.of("/algorithm/'a' := 1")));
+
+            // then
+            Assertions.assertEquals("Overrides change values of a configuration, but no file is given.",
+                                    exception.getMessage());
         }
 
         @BeforeEach
@@ -181,6 +203,27 @@ public class EvoalLangTest {
         }
 
         @Test
+        void theOverridesArePassedInAFileAndNotOnTheCommandLine() {
+            // given
+            final EvoalLang tool = stub.tool();
+            final List<String> overrides = List.of("/algorithm/'a' := 1", "-x := \"a \\\" b\"",
+                                                   "/x := \"C:\\data\\\"", "/y := [1,\n2] // two", "//'c' -= [2]");
+
+            // when
+            try(EvoalLang.Export export = tool.export(Optional.of(configuration), List.of(), List.of(), overrides)) {
+                // then
+                final Path overrideFile = export.folder().resolveSibling(EvoalLang.OVERRIDE_FILE);
+                final List<String> expected = List.of("export", configuration.toAbsolutePath().toString(),
+                                                      "--output", export.folder().toString(),
+                                                      "--override-file", overrideFile.toString());
+                Assertions.assertEquals(expected, stub.arguments());
+                final String json = stub.overrideFile().orElseThrow();
+                final List<String> written = List.of(MAPPER.readValue(json, String[].class));
+                Assertions.assertEquals(overrides, written);
+            }
+        }
+
+        @Test
         void theVersionOfNodeJsIsCheckedOncePerProcess() {
             // given
             final EvoalLang tool = stub.tool();
@@ -195,6 +238,17 @@ public class EvoalLangTest {
             Assertions.assertEquals("v26.0.0-stub", version);
             Assertions.assertEquals(1, stub.versionChecks());
             Assertions.assertEquals(2, stub.calls());
+        }
+
+        @Test
+        void withoutOverridesNoFileIsPassed() {
+            // when
+            stub.tool().export(Optional.of(configuration), List.of(), List.of()).close();
+
+            // then
+            final List<String> arguments = stub.arguments();
+            Assertions.assertFalse(arguments.contains("--override-file"), arguments.toString());
+            Assertions.assertEquals(Optional.empty(), stub.overrideFile());
         }
     }
 

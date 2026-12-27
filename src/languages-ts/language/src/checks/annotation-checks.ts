@@ -58,7 +58,9 @@ const CHECKERS: ReadonlyMap<string | undefined, AnnotationChecker> =
  * - an annotation on a parameter of a function against the argument of a call.
  *
  * A violation is reported at the value, or at the type of the instance for an annotation on a type, with the
- *   `severity` of the annotation. A violation by an entry of a list in the instance is reported at the entry. A value
+ *   `severity` of the annotation, and a warning of a check, e.g. about a path that selects nothing since a position
+ *   finds no value, as a warning at the same place. A violation by an entry of a list in the instance is reported at
+ *   the entry. A value
  *   that is only known during the run is not reported. An annotation whose settings cannot be used is reported once,
  *   where it is written, and is not checked. The instances of a constant are checked in each place that uses the
  *   constant (see `constant-use-checks.ts`).
@@ -93,7 +95,8 @@ export class AnnotationChecks {
                   subject: string,
                   place: DiagnosticInfo<AstNode>,
                   accept: ValidationAcceptor): boolean {
-        const context = this.contextOf(place.node);
+        const warnings = new Set<string>();
+        const context = this.contextOf(place.node, warnings);
         let isOpen = false;
         for(const annotation of annotations) {
             const check = this.checkOf(annotation);
@@ -110,6 +113,8 @@ export class AnnotationChecks {
 
             isOpen ||= result.kind === 'notCheckable';
         }
+
+        warnings.forEach(warning => accept('warning', `${subject} ${warning}.`, place));
 
         return isOpen;
     }
@@ -237,16 +242,18 @@ export class AnnotationChecks {
     }
 
     /**
+     * @param warnings Collects the warnings of the checks, each once.
      * @returns What the checks know of the file of the node. The types are collected when a check asks for them.
      */
-    private contextOf(node: AstNode): CheckContext {
+    private contextOf(node: AstNode, warnings: Set<string>): CheckContext {
         const typesOf = () => this.knownTypesOf(AstUtils.getDocument(node));
 
         return {
             get knownTypes(): KnownTypes {
                 return typesOf();
             },
-            hasWellTypedValues: instance => this.hasWellTypedValues(instance)
+            hasWellTypedValues: instance => this.hasWellTypedValues(instance),
+            warn: warning => warnings.add(warning)
         };
     }
 

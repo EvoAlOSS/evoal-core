@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import type { ExportedIndex } from '../src/cli/exported-folder.js';
 import { TestFolder } from './files.js';
+import { RELEASE_SEARCH_PATH, REPOSITORY } from './repository.js';
 
 /** The folder of the package, where the bundle script is. */
 const PACKAGE_FOLDER = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -464,6 +465,128 @@ describe('given modules of --module', () => {
     }, TIMEOUT);
 });
 
+describe('given overrides of --override and --override-file', () => {
+    /** The example of the stopping criteria, whose configuration the overrides change. */
+    const EXAMPLE = join(REPOSITORY, 'src/evoal/plugins/de.evoal.optimisation.api/src/main/examples/stopping-criteria');
+
+    /**
+     * The folder of the example, for its DDL file, and the folders of main resources of the repository as the search
+     *   path, instead of the jars of a release.
+     */
+    const SEARCH_PATH = ['stopping', ...RELEASE_SEARCH_PATH].flatMap(path => ['--search-path', path]);
+
+    /** The override of the evaluation budget of the example. */
+    const BUDGET = "/algorithm/'stopping-criteria'[evaluation-budget]/'maximum-evaluations' := 150";
+
+    beforeAll(() => {
+        const configuration = readFileSync(join(EXAMPLE, 'search.ol'), 'utf-8');
+        folder.write({
+            'work/stopping/search.ol': configuration,
+            'work/stopping/search.ddl': readFileSync(join(EXAMPLE, 'search.ddl'), 'utf-8'),
+            'work/wrong/search.ol': configuration.replace("'c1' := 2.0;", "'c1' := true;"),
+            'work/overrides/valid.json': JSON.stringify([BUDGET, "/algorithm/'stopping-criteria' -= [iteration-count]"]),
+            'work/overrides/unknown.json': JSON.stringify(['/algorithm/unknown := 1']),
+            'work/overrides/invalid.json': '["/algorithm/unknown := 1"',
+            'work/overrides/object.json': '{ "override": "/algorithm/unknown := 1" }',
+            'work/overrides/number.json': '["/algorithm/unknown := 1", 2]'
+        });
+    });
+
+    test.each([
+        ['--override', BUDGET],
+        [`--override=${BUDGET}`]
+    ])('a valid override in %s gives no message', async (...override) => {
+        // when
+        const result = await run('check', 'stopping/search.ol', ...override, ...SEARCH_PATH);
+
+        // then
+        expect(result).toEqual({ code: 0, stderr: '', stdout: [] });
+    }, TIMEOUT);
+
+    test('the messages of the file keep their lines after an override over several lines', async () => {
+        // when
+        const result = await run('check', 'wrong/search.ol',
+                                 "--override=/algorithm/'size-of-population' := 2 *\n\n10",
+                                 "--override=/algorithm/'size-of-population' := 2.5", ...SEARCH_PATH);
+
+        // then
+        expect(result).toEqual({
+            code: 1,
+            stderr: '',
+            stdout: [
+                "wrong/search.ol:37:12: error: 'c1' expects a real, but the value is a boolean.",
+                "wrong/search.ol (override 2):1:36: error: 'size-of-population' expects an integer, but the value is 2.5."
+            ]
+        });
+    }, TIMEOUT);
+
+    test('an override that cannot be applied is an error, the overrides after it still apply', async () => {
+        // when
+        const result = await run('check', 'stopping/search.ol', '--override', '/algorithm/unknown := 1',
+                                 '--override', "/algorithm/'stopping-criteria' -= [iteration-count]", ...SEARCH_PATH);
+
+        // then
+        expect(result).toEqual({
+            code: 1,
+            stderr: '',
+            stdout: ['stopping/search.ol (override 1):1:12: error: The path "/algorithm/unknown" selects no place: '
+                     + "'unknown' is no attribute of 'particle-swarm-optimisation'."]
+        });
+    }, TIMEOUT);
+
+    test('the overrides of a file apply after those of --override and are numbered after them', async () => {
+        // when
+        const valid = await run('check', 'stopping/search.ol', '--override-file', 'overrides/valid.json', ...SEARCH_PATH);
+        const unknown = await run('check', 'stopping/search.ol', '--override', BUDGET, '--override-file',
+                                  'overrides/unknown.json', ...SEARCH_PATH);
+
+        // then
+        expect(valid).toEqual({ code: 0, stderr: '', stdout: [] });
+        expect(unknown).toEqual({
+            code: 1,
+            stderr: '',
+            stdout: ['stopping/search.ol (override 2):1:12: error: The path "/algorithm/unknown" selects no place: '
+                     + "'unknown' is no attribute of 'particle-swarm-optimisation'."]
+        });
+    }, TIMEOUT);
+
+    test.each([
+        ['missing.json', 'The file overrides/missing.json of --override-file cannot be read.'],
+        ['invalid.json', 'The file overrides/invalid.json of --override-file is no valid JSON: '],
+        ['object.json', 'The file overrides/object.json of --override-file has no JSON array of strings.'],
+        ['number.json', 'The element 2 of the file overrides/number.json of --override-file is no string.']
+    ])('the file %s of --override-file is named', async (name, message) => {
+        // when
+        const { code, stderr, stdout } = await run('check', 'stopping/search.ol', '--override-file', `overrides/${name}`,
+                                                   ...SEARCH_PATH);
+
+        // then
+        expect(stderr).toContain(`evoal-lang: ${message}`);
+        expect(stderr).not.toContain('Usage:');
+        expect({ code, stdout }).toEqual({ code: 2, stdout: [] });
+    }, TIMEOUT);
+
+    test('the export has the overridden values, the index names the file as without overrides', async () => {
+        // when
+        const plain = await run('export', 'stopping/search.ol', '--output', '../output/plain', ...SEARCH_PATH);
+        const overridden = await run('export', 'stopping/search.ol', '--output', '../output/overridden',
+                                     '--override', BUDGET, '--override',
+                                     "/algorithm/'stopping-criteria' -= [iteration-count]", ...SEARCH_PATH);
+
+        // then
+        expect(plain.code).toBe(0);
+        expect(overridden).toEqual({ code: 0, stderr: '', stdout: [] });
+        const index = readFileSync(folder.pathOf('output/overridden/index.json'), 'utf-8');
+        expect(index).toBe(readFileSync(folder.pathOf('output/plain/index.json'), 'utf-8'));
+        const configuration = (JSON.parse(index) as ExportedIndex).files.at(-1)!.texts;
+        const sources = JSON.parse(readFileSync(folder.pathOf(`output/overridden/${configuration}`), 'utf-8')) as object;
+        const texts = Object.values(sources as Record<string, unknown[]>).filter(source => source.length === 2);
+        expect(texts).toContainEqual([52, '150']);
+        expect(texts).not.toContainEqual([50, '1000']);
+        expect(texts).toContainEqual([37, '2.0']);
+    }, TIMEOUT);
+});
+
 describe('given the option --help', () => {
     test.each([
         ['alone', ['--help']],
@@ -488,7 +611,11 @@ describe('given the option --help', () => {
                 '  --search-path <folder>  a folder that is searched for imported files, after the current folder',
                 '  --jar <file>            a jar that is searched for imported files, after the installation',
                 '  --module <name>         a DL module that is checked or exported as well, found as an import finds it',
-                'Each option except --home can be repeated. With --module, the file can be left out.'
+                '  --override <text>       changes a value of the file before its checks, e.g. '
+                + '"/algorithm/\'size-of-population\' := 40"',
+                '  --override-file <file>  a JSON array of strings, each an override, applied after those of --override',
+                'Each option except --home and --override-file can be repeated, the overrides apply in their order.',
+                'With --module and without overrides, the file can be left out.'
             ]
         });
         expect(existsSync(folder.pathOf('output/help'))).toBe(false);
@@ -558,6 +685,11 @@ describe('given wrong arguments', () => {
         ['an empty jar', ['check', 'valid.dl', '--jar', ''], 'A file of --jar is empty.'],
         ['an empty module', ['check', '--module', ''], 'A name of --module is empty.'],
         ['no file and no module', ['export', '--output', 'x', '--jar', '../jars/a.jar'], 'The file is missing.'],
+        ['an override without a file', ['check', '--module', 'de.x.m', '--override', "/algorithm/'a' := 1"],
+         'The file is missing: --override changes a value of the file.'],
+        ['an override file without a file', ['check', '--module', 'de.x.m', '--override-file', 'o.json'],
+         'The file is missing: --override-file changes a value of the file.'],
+        ['an empty override file', ['check', 'valid.dl', '--override-file', ''], 'The file of --override-file is empty.'],
         ['an unknown option', ['check', 'valid.dl', '--hom', 'x'], "Unknown option '--hom'"],
         ['an export without an output folder', ['export', 'valid.dl'], 'The command export needs --output.'],
         ['a check with an output folder', ['check', 'valid.dl', '--output', 'x'], 'Only export has --output.']

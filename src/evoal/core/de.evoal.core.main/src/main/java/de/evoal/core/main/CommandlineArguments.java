@@ -1,5 +1,6 @@
 package de.evoal.core.main;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -71,17 +72,24 @@ final class CommandlineArguments {
     }
 
     /**
-     * Reads the arguments. A key given twice keeps the value of its last argument.
+     * Reads the arguments. A repeatable key keeps the values of all of its arguments in their order, every other key
+     *   given twice the value of its last argument. A value is everything after the first {@code =}, so it can
+     *   contain {@code =} itself, e.g. {@code -Bcore:override=/algorithm/x := 1}.
      *
      * @param arguments The command line arguments.
      * @param knownKeys The keys of the installed plugins.
-     * @return The values by key, in the order of the arguments.
+     * @param repeatableKeys The keys that can be given several times, see
+     *   {@link de.evoal.core.api.cdi.Commandline#repeatable()}.
+     * @return The values by key, in the order of the first argument of each key: a {@code String} for a key, an
+     *   unmodifiable {@code List<String>} for a repeatable key.
      * @throws IllegalArgumentException with a message for the user if an argument has the wrong
      *   form, names an unknown key or an unknown logging level.
      */
-    static SequencedMap<String, String> parse(final @NonNull List<String> arguments,
-                                              final @NonNull Set<String> knownKeys) {
-        final SequencedMap<String, String> values = new LinkedHashMap<>();
+    static SequencedMap<String, Object> parse(final @NonNull List<String> arguments,
+                                              final @NonNull Set<String> knownKeys,
+                                              final @NonNull Set<String> repeatableKeys) {
+        final SequencedMap<String, Object> values = new LinkedHashMap<>();
+        final SequencedMap<String, List<String>> repeated = new LinkedHashMap<>();
 
         for(final String argument : arguments) {
             final int separator = argument.indexOf('=');
@@ -97,10 +105,20 @@ final class CommandlineArguments {
                 throw new IllegalArgumentException(unknownKeyMessage(key, knownKeys));
             }
 
-            values.put(key, value);
+            if(repeatableKeys.contains(key)) {
+                repeated.computeIfAbsent(key, name -> {
+                            values.put(name, List.of());
+                            return new ArrayList<>();
+                        })
+                        .add(value);
+            } else {
+                values.put(key, value);
+            }
         }
 
-        final String level = values.get(CoreBlackboardEntries.LOGGING_LEVEL);
+        repeated.forEach((key, list) -> values.put(key, List.copyOf(list)));
+
+        final String level = (String) values.get(CoreBlackboardEntries.LOGGING_LEVEL);
         if(level != null) {
             Blackboard.loggingLevelOf(level);
         }

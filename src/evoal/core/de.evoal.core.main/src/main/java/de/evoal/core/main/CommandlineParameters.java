@@ -71,6 +71,19 @@ final class CommandlineParameters {
 
     /**
      * @param parameters The parameters by application, see {@link #byApplication(Collection)}.
+     * @return The keys of the parameters that can be given several times ({@link Commandline#repeatable()}).
+     */
+    static Set<String> repeatableKeys(final Map<String, List<Commandline>> parameters) {
+        return parameters.values()
+                         .stream()
+                         .flatMap(List::stream)
+                         .filter(Commandline::repeatable)
+                         .map(Commandline::name)
+                         .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * @param parameters The parameters by application, see {@link #byApplication(Collection)}.
      * @param applications The names of the installed applications.
      * @return The names of the parameters by the application they name that is not installed,
      *   sorted by application, or empty if every parameter names an installed application or is

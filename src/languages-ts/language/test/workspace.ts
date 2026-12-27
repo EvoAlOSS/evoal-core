@@ -3,6 +3,7 @@ import { VirtualFileSystemProvider } from 'langium/test';
 
 import type { DefinitionFile, DefinitionSource } from '../src/definition-source.js';
 import { qualifiedNameOf } from '../src/names.js';
+import { TextOverlayFileSystemProvider } from '../src/overrides/text-overlay.js';
 import { createEvoalLspServices, type EvoalLspServices } from '../src/services.js';
 
 /** A diagnostic of a document, e.g. of a check. */
@@ -24,9 +25,14 @@ export class Workspace {
 
     readonly services: EvoalLspServices;
 
-    constructor() {
+    /**
+     * @param withOverlay Whether Langium reads the files through a {@link TextOverlayFileSystemProvider}, as overrides
+     *   need it.
+     */
+    constructor(withOverlay = false) {
         const source = this.sourceIn('');
-        this.services = createEvoalLspServices({ fileSystemProvider: () => this.files, definitionSource: source });
+        const provider = withOverlay ? new TextOverlayFileSystemProvider(this.files) : this.files;
+        this.services = createEvoalLspServices({ fileSystemProvider: () => provider, definitionSource: source });
     }
 
     /**
