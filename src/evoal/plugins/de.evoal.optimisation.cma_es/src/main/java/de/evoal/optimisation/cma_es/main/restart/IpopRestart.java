@@ -19,8 +19,10 @@ import de.evoal.models.core.exceptions.InitializationException;
  *   A. Auger, N. Hansen: A restart CMA evolution strategy with increasing population size.
  *   IEEE Congress on Evolutionary Computation 2005, pp. 1769-1776,
  *   doi 10.1109/CEC.2005.1554902): the population size of restart r is
- *   lambda_default * factor^r with the initial step size of the configuration. The schedule
- *   follows {@code cma.fmin} of pycma 4.6.0 ({@code incpopsize}, {@code restarts}).
+ *   floor(lambda_def factor^r) with the initial step size of the configuration. The schedule
+ *   is that of {@code cma.fmin} of pycma 4.6.0 ({@code incpopsize}, {@code restarts}), with the
+ *   integer default population size lambda_def = 4 + floor(3 ln n) of Hansen's MATLAB code
+ *   instead of pycma's real 4 + 3 ln n. lambda_def is the configured population size.
  */
 @Dependent
 @Named("de.evoal.optimisation.cma_es.optimisation.ipop-restart")

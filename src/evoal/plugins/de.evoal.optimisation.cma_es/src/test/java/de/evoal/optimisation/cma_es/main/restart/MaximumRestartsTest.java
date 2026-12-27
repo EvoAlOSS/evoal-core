@@ -1,11 +1,17 @@
 package de.evoal.optimisation.cma_es.main.restart;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.SplittableRandom;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import de.evoal.core.api.dynamic.DynamicEClassProvider;
@@ -21,7 +27,7 @@ import de.evoal.languages.v202704.dl.DlFactory;
 /**
  * Tests how IPOP and BIPOP read the optional attribute {@code 'maximum-restarts'} from a
  *   configuration whose class is created from the DL type, as in a run: unset means no limit,
- *   0 means no restart.
+ *   0 means no restart. BIPOP counts only its large restarts and ends after the last of them.
  */
 public class MaximumRestartsTest {
     /**
@@ -66,6 +72,7 @@ public class MaximumRestartsTest {
         if(maximum != null) {
             configuration.eSet(restartType.getEStructuralFeature("maximum-restarts"), maximum);
         }
+
         return configuration;
     }
 
@@ -74,6 +81,7 @@ public class MaximumRestartsTest {
         inject(AttributeHelper.class, helper, "evaluator", new AttributeEvaluator());
         inject(strategy.getClass(), strategy, "helper", helper);
         strategy.init(configuration);
+
         return strategy;
     }
 
@@ -96,31 +104,116 @@ public class MaximumRestartsTest {
         while(restarts < MANY && schedule.next(100, random).isPresent()) {
             ++restarts;
         }
+
         return restarts;
     }
 
-    @Test
-    public void unsetMaximumMeansNoLimitForIpop() throws Exception {
-        Assertions.assertEquals(MANY, restarts(init(new IpopRestart(), configuration(null))));
+    /**
+     * @return The regimes of the restarts of the schedule, at most {@link #MANY}. Every run
+     *   samples ten populations.
+     */
+    private static List<Regime> regimesOfRestarts(final RestartStrategy strategy) {
+        final RestartSchedule schedule = strategy.schedule(4);
+        final SplittableRandom random = new SplittableRandom(1);
+        final List<Regime> regimes = new ArrayList<>();
+
+        Optional<RunSetting> next = Optional.of(schedule.first());
+        while(regimes.size() < MANY && next.isPresent()) {
+            final long candidates = 10L * next.get().populationSize();
+            next = schedule.next(candidates, random);
+            next.map(RunSetting::regime)
+                .ifPresent(regimes::add);
+        }
+
+        return regimes;
     }
 
-    @Test
-    public void zeroMaximumMeansNoRestartForIpop() throws Exception {
-        Assertions.assertEquals(0, restarts(init(new IpopRestart(), configuration(0))));
+    @Nested
+    @DisplayName("given IPOP read from a configuration")
+    class Ipop {
+        @Test
+        public void anUnsetMaximumMeansNoLimit() throws Exception {
+            // given
+            final RestartStrategy strategy = init(new IpopRestart(), configuration(null));
+
+            // when
+            final int restarts = restarts(strategy);
+
+            // then
+            Assertions.assertEquals(MANY, restarts);
+        }
+
+        @Test
+        public void aMaximumOfZeroMeansNoRestart() throws Exception {
+            // given
+            final RestartStrategy strategy = init(new IpopRestart(), configuration(0));
+
+            // when
+            final int restarts = restarts(strategy);
+
+            // then
+            Assertions.assertEquals(0, restarts);
+        }
+
+        @Test
+        public void theConfiguredMaximumIsUsed() throws Exception {
+            // given
+            final RestartStrategy strategy = init(new IpopRestart(), configuration(3));
+
+            // when
+            final int restarts = restarts(strategy);
+
+            // then
+            Assertions.assertEquals(3, restarts);
+        }
     }
 
-    @Test
-    public void configuredMaximumIsUsedByIpop() throws Exception {
-        Assertions.assertEquals(3, restarts(init(new IpopRestart(), configuration(3))));
-    }
+    @Nested
+    @DisplayName("given BIPOP read from a configuration")
+    class Bipop {
+        @Test
+        public void anUnsetMaximumMeansNoLimit() throws Exception {
+            // given
+            final RestartStrategy strategy = init(new BipopRestart(), configuration(null));
 
-    @Test
-    public void unsetMaximumMeansNoLimitForBipop() throws Exception {
-        Assertions.assertEquals(MANY, restarts(init(new BipopRestart(), configuration(null))));
-    }
+            // when
+            final int restarts = restarts(strategy);
 
-    @Test
-    public void zeroMaximumMeansNoRestartForBipop() throws Exception {
-        Assertions.assertEquals(0, restarts(init(new BipopRestart(), configuration(0))));
+            // then
+            Assertions.assertEquals(MANY, restarts);
+        }
+
+        @Test
+        public void aMaximumOfZeroMeansNoRestart() throws Exception {
+            // given
+            final RestartStrategy strategy = init(new BipopRestart(), configuration(0));
+
+            // when
+            final int restarts = restarts(strategy);
+
+            // then
+            Assertions.assertEquals(0, restarts);
+        }
+
+        @Test
+        public void smallRestartsRunBetweenTheLargeOnesAndTheSearchEndsAfterTheSecondLargeOne() throws Exception {
+            // given
+            final RestartStrategy strategy = init(new BipopRestart(), configuration(2));
+
+            // when
+            final List<Regime> regimes = regimesOfRestarts(strategy);
+
+            // then
+            final long large = regimes.stream()
+                                      .filter(regime -> regime == Regime.LARGE)
+                                      .count();
+            final int lastLarge = regimes.lastIndexOf(Regime.LARGE);
+            final List<Regime> between = regimes.subList(1, lastLarge);
+            Assertions.assertEquals(2, large);
+            Assertions.assertEquals(Regime.LARGE, regimes.getFirst());
+            Assertions.assertEquals(regimes.size() - 1, lastLarge);
+            Assertions.assertFalse(between.isEmpty(), "regimes " + regimes);
+            Assertions.assertTrue(between.stream().allMatch(regime -> regime == Regime.SMALL), "regimes " + regimes);
+        }
     }
 }

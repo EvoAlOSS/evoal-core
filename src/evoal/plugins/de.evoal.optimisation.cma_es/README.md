@@ -99,8 +99,27 @@ C = I.
 - `'ipop-restart'`: the population size is multiplied by `'population-factor'` per restart
   (Auger and Hansen 2005).
 - `'bipop-restart'`: alternates between large restarts (as IPOP) and small restarts with a
-  random population size and step size (Hansen 2009). The schedule follows
-  `cma.fmin(..., bipop=True)` of pycma 4.6.0.
+  random population size and step size (Hansen 2009).
+
+Both strategies follow the schedule of `cma.fmin` of pycma 4.6.0 (with `bipop=True` for BIPOP),
+but with the integer default population size lambda_def = 4 + floor(3 ln n) of Hansen's MATLAB
+code. pycma takes the real number 4 + 3 ln n, so for n = 10 its restarts have 21, 43 and 87
+candidates, EvoAl's 20, 40 and 80 as the archived BBOB entries. lambda_def is the configured
+`'population-size'`, f the `'population-factor'`. IPOP restart r has floor(lambda_def f^r)
+candidates.
+
+BIPOP: both regimes count the candidates their runs sampled, and the first run counts for the
+small regime. A restart is small while the small regime has sampled fewer candidates than the
+large one, otherwise it is large, so the first restart is always large. With k the number of
+large restarts so far:
+- a large restart has floor(lambda_def f^(k + 1)) candidates and the step size sigma_0,
+- a small restart draws v and u uniformly from [0, 1), in this order, and has the step size
+  sigma_0 0.01^v and max(2, floor(lambda_def (f^k)^(u^2))) candidates. It ends after at most
+  ceil(c / (2 lambda)) iterations, with c the candidates of the large regime so far.
+
+`'maximum-restarts'` counts only the large restarts, and the search ends after the last of
+them. Hansen's MATLAB code `bipopcmaes.m` counts the first run twice for the small regime and
+keeps doing small restarts after the last large one. pycma and EvoAl do neither.
 
 ### Bounds
 

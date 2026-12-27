@@ -130,8 +130,12 @@ module de.evoal.optimisation.cma_es.optimisation {
 
     /**
      * IPOP-CMA-ES: every restart multiplies the population size by 'population-factor', with
-     *   the initial step size (Auger and Hansen 2005). The schedule follows 'cma.fmin' of
-     *   pycma 4.6.0.
+     *   the initial step size (Auger and Hansen 2005). Restart r has the population size
+     *   floor(lambda_def f^r) with the configured population size lambda_def and the factor f.
+     *   The schedule is that of 'cma.fmin' of pycma 4.6.0, but with the integer default
+     *   population size lambda_def = 4 + floor(3 ln n) of Hansen's MATLAB code, so that the
+     *   sizes are those of the archived BBOB entries (pycma takes the real number 4 + 3 ln n,
+     *   e.g. 21, 43, 87 instead of 20, 40, 80 for n = 10).
      */
     @Literature { keys := ["auger2005restart"]; }
     type 'ipop-restart' extends 'restart-strategy' {
@@ -149,13 +153,24 @@ module de.evoal.optimisation.cma_es.optimisation {
     }
 
     /**
-     * BIPOP-CMA-ES: restarts in two regimes (Hansen 2009), with the schedule of 'cma.fmin(..., bipop=True)' of
-     *   pycma 4.6.0. The first run counts for the small regime. A restart is small while the
-     *   small regime used fewer evaluations than the large one: with u uniform in [0, 1) and
-     *   k the number of runs that were not small restarts, its population size is
-     *   floor(lambda (factor^k)^(u^2)), its step size sigma_0 0.01^u, and it ends after at most
-     *   half the evaluations of the large regime. Otherwise the restart is large:
-     *   lambda factor^k with sigma_0, as with IPOP.
+     * BIPOP-CMA-ES: restarts in two regimes (Hansen 2009), with the schedule of
+     *   'cma.fmin(..., bipop=True)' of pycma 4.6.0 and the integer default population size
+     *   lambda_def = 4 + floor(3 ln n) of Hansen's MATLAB code (pycma takes the real number
+     *   4 + 3 ln n). lambda_def is the configured population size.
+     *
+     * Both regimes count the candidates that their runs sampled, and the first run counts for
+     *   the small regime. A restart is small while the small regime has sampled fewer
+     *   candidates than the large one, otherwise it is large, so the first restart is always
+     *   large. Let k be the number of large restarts so far and f the 'population-factor'. A
+     *   large restart has the population size floor(lambda_def f^(k + 1)) and the initial step
+     *   size sigma_0, as with IPOP. A small restart draws two independent numbers v and u
+     *   uniformly from [0, 1), in this order, and has the step size sigma_0 0.01^v and the
+     *   population size max(2, floor(lambda_def (f^k)^(u^2))), which lies between lambda_def
+     *   and the population size of the latest large restart. It ends after at most
+     *   ceil(c / (2 lambda)) iterations, where c is the number of candidates of the large regime
+     *   so far and lambda its own population size. 'maximum-restarts' counts only the large
+     *   restarts, and the search ends after the last of them. Unlike Hansen's code, the first
+     *   run counts once and no small restarts follow the last large one.
      */
     @Literature { keys := ["hansen2009benchmarking"]; }
     type 'bipop-restart' extends 'restart-strategy' {
