@@ -67,7 +67,9 @@ public sealed interface CovarianceModel permits DiagonalCovariance, FullCovarian
     double largestAxis();
 
     /**
-     * @param axis The index of a principal axis, in [0, n).
+     * @param axis The index of a principal axis, in [0, n). The axes of the full model are in
+     *   ascending order of their eigenvalues, those of the diagonal model are the coordinate
+     *   axes.
      * @return The principal axis D_kk b_k of the current decomposition: an eigenvector of C
      *   scaled by the square root of its eigenvalue.
      */

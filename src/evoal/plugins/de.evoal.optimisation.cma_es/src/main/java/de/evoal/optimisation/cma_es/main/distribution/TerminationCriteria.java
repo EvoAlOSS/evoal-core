@@ -1,7 +1,5 @@
 package de.evoal.optimisation.cma_es.main.distribution;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -9,15 +7,18 @@ import java.util.Optional;
  *   CMA evolution strategy: a tutorial, arXiv:1604.00772v2, 2023. A run that meets one of
  *   them ends; a restart strategy then starts the next run. With L = 10 + ceil(30 n / lambda):
  * <ul>
- *   <li>{@code no-effect-axis}: adding 0.1 standard deviations along a principal axis of C
- *     does not change m,</li>
+ *   <li>{@code no-effect-axis}: adding 0.1 standard deviations along the principal axis
+ *     (g mod n) + 1 of C does not change m (footnote 31 of the tutorial, with the generation
+ *     g, the axes of the full model in ascending order of their eigenvalues and the
+ *     coordinate axes of the diagonal model), one axis per iteration,</li>
  *   <li>{@code no-effect-coord}: adding 0.2 standard deviations in a single coordinate does
  *     not change m,</li>
  *   <li>{@code condition-cov}: the condition number of C exceeds the limit,</li>
  *   <li>{@code equal-fun-values}: the best values of the last L iterations are equal,</li>
  *   <li>{@code stagnation}: in the histories of the best and of the median values over the
- *     last 20 % of the iterations, but at least 120 + 30 n / lambda and at most 20 000, the
- *     median of the most recent 30 % is not better than the median of the first 30 %,</li>
+ *     last 20 % of all iterations of the run, but at least 120 + 30 n / lambda and at most
+ *     20 000, the median of the most recent 30 % is not better than the median of the first
+ *     30 %,</li>
  *   <li>{@code tol-x-up}: sigma max(diag(D)) increased by more than the factor,</li>
  *   <li>{@code tol-fun}: the range of the best values of the last L iterations and of all
  *     values of the last iteration is below the tolerance,</li>
@@ -96,31 +97,31 @@ public record TerminationCriteria(double tolFun,
             return false;
         }
 
-        final List<Double> recent = recent(history.bestValues(), historyLength);
+        final double smallest = history.smallestBest(historyLength);
+        final double largest = history.largestBest(historyLength);
 
-        return range(recent) == 0.0;
+        return largest - smallest == 0.0;
     }
 
     /**
-     * @return Whether m does not change by 0.1 sigma times a principal axis, for some axis.
+     * @return Whether m does not change by 0.1 sigma times the principal axis (g mod n) + 1,
+     *   counted from 1, with the generation g of the distribution. The full model orders its
+     *   axes by ascending eigenvalue, the axes of the diagonal model are the coordinate axes.
+     *   One axis per iteration is the definition of footnote 31 of the tutorial and costs O(n).
      */
     private static boolean hasNoEffectAxis(final Distribution distribution) {
         final double[] mean = distribution.mean();
         final double factor = 0.1 * distribution.stepSize();
+        final int axis = distribution.updates() % mean.length;
+        final double[] principal = distribution.covariance().principalAxis(axis);
 
-        for(int axis = 0; axis < mean.length; ++axis) {
-            final double[] principal = distribution.covariance().principalAxis(axis);
-            boolean unchanged = true;
-            for(int i = 0; i < mean.length && unchanged; ++i) {
-                unchanged = mean[i] + factor * principal[i] == mean[i];
-            }
-
-            if(unchanged) {
-                return true;
+        for(int i = 0; i < mean.length; ++i) {
+            if(mean[i] + factor * principal[i] != mean[i]) {
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 
     /**
@@ -145,23 +146,39 @@ public record TerminationCriteria(double tolFun,
             return false;
         }
 
-        final List<Double> recent = recent(history.bestValues(), historyLength);
         final double[] last = history.lastValues();
-        final double smallest = Math.min(Arrays.stream(last).min().orElseThrow(), min(recent));
-        final double largest = Math.max(Arrays.stream(last).max().orElseThrow(), max(recent));
+        final double smallestBest = history.smallestBest(historyLength);
+        final double largestBest = history.largestBest(historyLength);
+        final double smallest = Math.min(last[0], smallestBest);
+        final double largest = Math.max(last[last.length - 1], largestBest);
 
         return largest - smallest < tolFun;
     }
 
-    private static boolean isNotBetter(final List<Double> window, final int part) {
-        final double first = median(window.subList(0, part));
-        final double latest = median(window.subList(window.size() - part, window.size()));
+    /**
+     * @return Whether the median of the most recent part of the window is not better than
+     *   the median of its first part, for the best and for the median values.
+     */
+    private static boolean isNotBetter(final RunHistory history, final int windowLength, final int part) {
+        final double firstBest = history.medianOfBestValues(windowLength, part);
+        final double latestBest = history.medianOfBestValues(part, part);
+        if(latestBest < firstBest) {
+            return false;
+        }
 
-        return latest >= first;
+        final double firstMedian = history.medianOfMedianValues(windowLength, part);
+        final double latestMedian = history.medianOfMedianValues(part, part);
+
+        return latestMedian >= firstMedian;
     }
 
+    /**
+     * @return Whether the run stagnates. The window is 20 % of all iterations of the run, also
+     *   of those the history no longer keeps, but at least 120 + 30 n / lambda and at most
+     *   {@link RunHistory#MAXIMUM_LENGTH}, as appendix B.3 of the tutorial sets it.
+     */
     private static boolean isStagnating(final RunHistory history, final int dimension, final int populationSize) {
-        final int iterations = history.size();
+        final int iterations = history.iterations();
         final int minimum = (int) Math.ceil(120.0 + 30.0 * dimension / populationSize);
         if(iterations < minimum) {
             return false;
@@ -170,10 +187,8 @@ public record TerminationCriteria(double tolFun,
         final int fifth = (int) Math.ceil(0.2 * iterations);
         final int windowLength = Math.min(RunHistory.MAXIMUM_LENGTH, Math.max(minimum, fifth));
         final int part = (int) Math.ceil(0.3 * windowLength);
-        final List<Double> best = recent(history.bestValues(), windowLength);
-        final List<Double> median = recent(history.medianValues(), windowLength);
 
-        return isNotBetter(best, part) && isNotBetter(median, part);
+        return isNotBetter(history, windowLength, part);
     }
 
     private boolean isWithinTolX(final Distribution distribution, final double initialStepSize) {
@@ -190,40 +205,5 @@ public record TerminationCriteria(double tolFun,
         }
 
         return true;
-    }
-
-    private static double max(final List<Double> values) {
-        return values.stream()
-                     .mapToDouble(Double::doubleValue)
-                     .max()
-                     .orElseThrow();
-    }
-
-    private static double median(final List<Double> values) {
-        final double[] sorted = values.stream()
-                                      .mapToDouble(Double::doubleValue)
-                                      .sorted()
-                                      .toArray();
-        final int middle = sorted.length / 2;
-        if(sorted.length % 2 == 1) {
-            return sorted[middle];
-        }
-
-        return (sorted[middle - 1] + sorted[middle]) / 2.0;
-    }
-
-    private static double min(final List<Double> values) {
-        return values.stream()
-                     .mapToDouble(Double::doubleValue)
-                     .min()
-                     .orElseThrow();
-    }
-
-    private static double range(final List<Double> values) {
-        return max(values) - min(values);
-    }
-
-    private static List<Double> recent(final List<Double> values, final int length) {
-        return values.subList(values.size() - length, values.size());
     }
 }

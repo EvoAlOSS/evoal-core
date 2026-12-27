@@ -1,5 +1,6 @@
 package de.evoal.optimisation.cma_es.main.distribution;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,10 +12,42 @@ import org.junit.jupiter.api.Test;
 public class TerminationCriteriaTest {
     private static final int DIMENSION = 2;
 
+    /**
+     * A mean whose second coordinate absorbs every step below 8: the spacing of doubles at
+     *   1e17 is 16.
+     */
+    private static final double[] COARSE_SECOND_COORDINATE = {1.0, 1.0e17};
+
     private static Distribution distribution(final double stepSize) {
+        return distribution(CovarianceModel.full(DIMENSION, 1), new double[] {1.0, 1.0}, stepSize);
+    }
+
+    private static Distribution distribution(final CovarianceModel covariance, final double[] mean,
+                                             final double stepSize) {
         final StrategyParameters parameters = StrategyParameters.defaults(DIMENSION, 6, 3);
 
-        return new Distribution(parameters, CovarianceModel.full(DIMENSION, 1), new double[] {1.0, 1.0}, stepSize);
+        return new Distribution(parameters, covariance, mean, stepSize);
+    }
+
+    /**
+     * @return Criteria that check only the given one of the four criteria with a switch, with
+     *   the other tolerances turned off or out of reach.
+     */
+    private static TerminationCriteria only(final boolean noEffectAxis, final boolean noEffectCoord,
+                                            final boolean stagnation) {
+        return new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e300, noEffectAxis, noEffectCoord, false, stagnation);
+    }
+
+    /**
+     * Updates the distribution once with mu candidates at its mean, which leaves the mean as
+     *   it is and counts a generation.
+     */
+    private static void updateAtTheMean(final Distribution distribution) {
+        final double[] mean = distribution.mean();
+        final int parents = distribution.parameters().parentNumber();
+        final List<double[]> ranked = Collections.nCopies(parents, mean);
+
+        distribution.update(ranked);
     }
 
     private static RunHistory history(final int iterations, final double value) {
@@ -115,19 +148,167 @@ public class TerminationCriteriaTest {
     }
 
     @Nested
-    @DisplayName("given a run history")
-    class History {
+    @DisplayName("given a mean whose second coordinate absorbs small steps")
+    class CoarseCoordinate {
         @Test
-        public void historyKeepsBestAndMedianValues() {
+        public void noEffectCoordHolds() {
             // given
-            final RunHistory history = new RunHistory();
+            final Distribution distribution = distribution(CovarianceModel.full(DIMENSION, 1), COARSE_SECOND_COORDINATE,
+                                                           0.5);
 
             // when
-            history.record(new double[] {3.0, 1.0, 2.0, 4.0});
+            final Optional<String> criterion = only(false, true, false).check(distribution, new RunHistory(), 0.5);
 
             // then
-            Assertions.assertEquals(List.of(1.0), history.bestValues());
-            Assertions.assertEquals(List.of(2.5), history.medianValues());
+            Assertions.assertEquals(Optional.of("no-effect-coord"), criterion);
+        }
+
+        @Test
+        public void noEffectAxisHoldsOnlyInTheIterationOfTheAxisWithTheFullModel() {
+            // given
+            final Distribution distribution = distribution(CovarianceModel.full(DIMENSION, 1), COARSE_SECOND_COORDINATE,
+                                                           0.5);
+            final TerminationCriteria criteria = only(true, false, false);
+
+            // when
+            final Optional<String> firstAxis = criteria.check(distribution, new RunHistory(), 0.5);
+            updateAtTheMean(distribution);
+            final Optional<String> secondAxis = criteria.check(distribution, new RunHistory(), 0.5);
+            updateAtTheMean(distribution);
+            final Optional<String> firstAxisAgain = criteria.check(distribution, new RunHistory(), 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.empty(), firstAxis);
+            Assertions.assertEquals(Optional.of("no-effect-axis"), secondAxis);
+            Assertions.assertEquals(Optional.empty(), firstAxisAgain);
+        }
+
+        @Test
+        public void noEffectAxisHoldsOnlyInTheIterationOfTheAxisWithTheDiagonalModel() {
+            // given
+            final Distribution distribution = distribution(CovarianceModel.diagonal(DIMENSION), COARSE_SECOND_COORDINATE,
+                                                           0.5);
+            final TerminationCriteria criteria = only(true, false, false);
+
+            // when
+            final Optional<String> firstAxis = criteria.check(distribution, new RunHistory(), 0.5);
+            updateAtTheMean(distribution);
+            final Optional<String> secondAxis = criteria.check(distribution, new RunHistory(), 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.empty(), firstAxis);
+            Assertions.assertEquals(Optional.of("no-effect-axis"), secondAxis);
+        }
+
+        @Test
+        public void theFirstCriterionOfTheOrderIsReported() {
+            // given: tol-x-up holds as well, sigma grew by 2e4
+            final double[] mean = {1.0, 1.0e25};
+            final Distribution distribution = distribution(CovarianceModel.full(DIMENSION, 1), mean, 2.0e4);
+            final TerminationCriteria tolXUpOnly = new TerminationCriteria(0.0, 0.0, 1.0e4, 1.0e300, false, false, false,
+                                                                           false);
+
+            // when
+            final Optional<String> criterion = TerminationCriteria.DEFAULTS.check(distribution, new RunHistory(), 1.0);
+            final Optional<String> tolXUp = tolXUpOnly.check(distribution, new RunHistory(), 1.0);
+
+            // then
+            Assertions.assertEquals(Optional.of("no-effect-coord"), criterion);
+            Assertions.assertEquals(Optional.of("tol-x-up"), tolXUp);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a covariance matrix with a condition number of about 1e16")
+    class IllConditioned {
+        private final TerminationCriteria criteria = new TerminationCriteria(0.0, 0.0, 1.0e300, 1.0e14, false, false,
+                                                                             false, false);
+
+        @Test
+        public void conditionCovHoldsForTheFullModel() {
+            // given
+            final double[][] matrix = {{1.0e16, 0.0}, {0.0, 1.0}};
+            final CovarianceModel covariance = new FullCovariance(matrix, 1);
+
+            // when
+            final Optional<String> criterion = criteria.check(distribution(covariance, new double[] {1.0, 1.0}, 0.5),
+                                                              new RunHistory(), 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.of("condition-cov"), criterion);
+        }
+
+        @Test
+        public void conditionCovHoldsForTheDiagonalModel() {
+            // given: C_11 = 1 + (1e8)^2
+            final CovarianceModel covariance = CovarianceModel.diagonal(DIMENSION);
+            covariance.update(1.0, new double[] {1.0e8, 0.0}, 1.0, new double[0][], new double[0]);
+
+            // when
+            final Optional<String> criterion = criteria.check(distribution(covariance, new double[] {1.0, 1.0}, 0.5),
+                                                              new RunHistory(), 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.of("condition-cov"), criterion);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a step size far below the tolerance of tol-x")
+    class ShrunkStepSize {
+        @Test
+        public void tolXHolds() {
+            // given
+            final TerminationCriteria criteria = new TerminationCriteria(0.0, 1.0e-12, 1.0e4, 1.0e300, false, false,
+                                                                         false, false);
+
+            // when
+            final Optional<String> criterion = criteria.check(distribution(1.0e-14), new RunHistory(), 1.0);
+
+            // then
+            Assertions.assertEquals(Optional.of("tol-x"), criterion);
+        }
+    }
+
+    @Nested
+    @DisplayName("given 30 000 iterations, more than the history keeps")
+    class LongRun {
+        /**
+         * @return A history of 30 000 iterations whose values fall by 1 per iteration until
+         *   the given iteration and stay then.
+         */
+        private static RunHistory fallingUntil(final int lastImprovement) {
+            final RunHistory history = new RunHistory();
+            for(int i = 0; i < 30_000; ++i) {
+                final double value = Math.max(0, lastImprovement - i);
+                history.record(new double[] {value, value + 1.0});
+            }
+
+            return history;
+        }
+
+        @Test
+        public void stagnationLooksAtTwentyPercentOfAllIterations() {
+            // given: the window is 6 000 iterations, its first 1 800 still improve
+            final RunHistory history = fallingUntil(26_000);
+
+            // when
+            final Optional<String> criterion = only(false, false, true).check(distribution(0.5), history, 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.empty(), criterion);
+        }
+
+        @Test
+        public void stagnationHoldsWhenTheWholeWindowIsFlat() {
+            // given
+            final RunHistory history = fallingUntil(23_000);
+
+            // when
+            final Optional<String> criterion = only(false, false, true).check(distribution(0.5), history, 0.5);
+
+            // then
+            Assertions.assertEquals(Optional.of("stagnation"), criterion);
         }
     }
 }

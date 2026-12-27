@@ -225,18 +225,20 @@ module de.evoal.optimisation.cma_es.optimisation {
 
     /**
      * The termination criteria of a CMA-ES run, appendix B.3 of the tutorial. With
-     *   L = 10 + ceil(30 n / lambda) iterations:
-     *   'no-effect-axis': adding 0.1 standard deviations along a principal axis of C does not
-     *     change m;
-     *   'no-effect-coord': adding 0.2 standard deviations in one coordinate does not change m;
-     *   'condition-cov': the condition number of C exceeds the limit;
-     *   'equal-fun-values': the best values of the last L iterations are equal;
+     *   L = 10 + ceil(30 n / lambda) iterations and the generation g:
+     *   'no-effect-axis': adding 0.1 standard deviations along the principal axis
+     *     (g mod n) + 1 of C does not change m (footnote 31 of the tutorial: one axis per
+     *     iteration, the axes of the full model in ascending order of their eigenvalues, the
+     *     coordinate axes for the diagonal model),
+     *   'no-effect-coord': adding 0.2 standard deviations in one coordinate does not change m,
+     *   'condition-cov': the condition number of C exceeds the limit,
+     *   'equal-fun-values': the best values of the last L iterations are equal,
      *   'stagnation': in the histories of the best and of the median values over the last
-     *     20 % of the iterations (at least 120 + 30 n / lambda, at most 20 000), the median
-     *     of the most recent 30 % is not better than the median of the first 30 %;
-     *   'tol-x-up': sigma max(diag(D)) grew by more than the factor;
+     *     20 % of all iterations of the run (at least 120 + 30 n / lambda, at most 20 000),
+     *     the median of the most recent 30 % is not better than the median of the first 30 %,
+     *   'tol-x-up': sigma max(diag(D)) grew by more than the factor,
      *   'tol-fun': the best values of the last L iterations and all values of the last one
-     *     lie within the tolerance;
+     *     lie within the tolerance,
      *   'tol-x': sigma sqrt(C_ii) and sigma |p_c,i| are below the tolerance times sigma_0 in
      *     every coordinate.
      * Optionally, 'maximum-iterations' ends a run after a number of iterations.

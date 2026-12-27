@@ -59,10 +59,19 @@ Only real search features are supported.
 | all | Acceptance | the candidates become the population (comma selection) |
 
 If the search ends without restarting, the iteration samples nothing and the population stays.
-The kernel's `'stopping-criteria'` end the whole search; the CMA-ES termination criteria end
+The kernel's `'stopping-criteria'` end the whole search. The CMA-ES termination criteria end
 a CMA-ES run (`'cma-es-termination'`, appendix B.3 of the tutorial: `no-effect-axis`,
 `no-effect-coord`, `condition-cov`, `equal-fun-values`, `stagnation`, `tol-x-up`, `tol-fun`,
 `tol-x`). The function value these criteria use is the first fitness component.
+
+- `no-effect-axis` tests one principal axis per iteration, as footnote 31 of the tutorial
+  defines it: adding 0.1 standard deviations along the principal axis (g mod n) + 1 of C does
+  not change m, with the generation g. The full model orders its axes by ascending eigenvalue,
+  the axes of the diagonal model are the coordinate axes. So the test costs O(n) for both
+  models.
+- `stagnation` takes 20 % of all iterations of the CMA-ES run, at least 120 + 30 n / lambda and
+  at most 20 000. The history of a run keeps the values of its last 20 000 iterations in ring
+  buffers and counts all of them.
 
 ### Iteration limit
 
