@@ -200,8 +200,11 @@ public class DefaultSwarmTest {
             for(final Particle particle : particles) {
                 Mockito.verify(particle).moveParticle(ArgumentMatchers.any(), ArgumentMatchers.eq(7));
             }
+            // the calling thread is one of the threads of the run
+            final String caller = Thread.currentThread().getName();
             final boolean onTheThreadsOfTheRun = threads.stream()
-                                                        .allMatch(name -> name.startsWith("evoal-evaluation-"));
+                                                        .allMatch(name -> name.startsWith("evoal-evaluation-")
+                                                                          || name.equals(caller));
             Assertions.assertTrue(onTheThreadsOfTheRun);
         }
     }

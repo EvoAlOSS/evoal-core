@@ -85,6 +85,10 @@
       "accepting-strategy" : {
         "type" : "de.evoal.optimisation.local_search.optimisation.hill-climber",
         "attributes" : { }
+      },
+      "neighbour-evaluation" : {
+        "type" : "de.evoal.optimisation.local_search.optimisation.sequential-evaluation",
+        "attributes" : { }
       }
     }
   },

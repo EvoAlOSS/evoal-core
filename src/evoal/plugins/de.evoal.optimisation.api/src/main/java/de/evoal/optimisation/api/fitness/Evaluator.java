@@ -293,6 +293,15 @@ public class Evaluator {
     }
 
     /**
+     * @return {@code true} iff a batch of more than one candidate is evaluated in parallel
+     *   ({@link EvaluationService#evaluatesInParallel()}): the run has more than one thread,
+     *   and the optimisation function is thread-safe.
+     */
+    public boolean evaluatesInParallel() {
+        return evaluationService.evaluatesInParallel();
+    }
+
+    /**
      * @return The exhaustion that the service reports for the candidates beyond the budget,
      *   each with all its samples, {@code null} if there are none.
      */

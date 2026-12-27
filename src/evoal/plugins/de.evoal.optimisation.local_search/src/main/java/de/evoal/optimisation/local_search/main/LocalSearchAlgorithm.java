@@ -16,6 +16,7 @@ import de.evoal.optimisation.api.checks.CheckPoint;
 import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.steps.EvaluateCandidates;
+import de.evoal.optimisation.api.steps.FitnessCalculation;
 import de.evoal.optimisation.api.steps.ReplacePopulation;
 import de.evoal.optimisation.api.steps.SampleCandidates;
 import de.evoal.optimisation.api.steps.Step;
@@ -23,6 +24,7 @@ import de.evoal.optimisation.api.steps.Template;
 import de.evoal.optimisation.api.steps.TemplateAlgorithm;
 
 import de.evoal.optimisation.local_search.api.accepting.AcceptingStrategy;
+import de.evoal.optimisation.local_search.api.evaluation.NeighbourEvaluation;
 import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrategy;
 
 /**
@@ -38,8 +40,9 @@ import de.evoal.optimisation.local_search.api.neighbour.NeighbourChoosingStrateg
  * Every iteration:
  * <ol>
  *   <li>Adaption: offer the neighbours of the current candidate ({@link OfferNeighbours}),</li>
- *   <li>FitnessCalculation: evaluate them one after the other until the accepting strategy
- *     accepts one,</li>
+ *   <li>FitnessCalculation: evaluate them until the accepting strategy accepts one, one after
+ *     the other or in blocks as the {@code 'neighbour-evaluation'} says
+ *     ({@link NeighbourEvaluation}),</li>
  *   <li>Acceptance: move to the accepted neighbour, or end the search
  *     ({@link AcceptNeighbour}),</li>
  *   <li>ParameterAdjustment: pass the iteration to the accepting strategy
@@ -62,6 +65,11 @@ public class LocalSearchAlgorithm extends TemplateAlgorithm {
      */
     @Inject
     private Evaluator evaluator;
+
+    /**
+     * Evaluates the offered neighbours.
+     */
+    private NeighbourEvaluation neighbourEvaluation;
 
     /**
      * Creates the neighbours of the current candidate.
@@ -91,6 +99,9 @@ public class LocalSearchAlgorithm extends TemplateAlgorithm {
         neighbourStrategy = BeanFactory.createComponentForAttribute(NeighbourChoosingStrategy.class,
                                                                     configuration,
                                                                     "neighbour-choosing-strategy");
+        neighbourEvaluation = BeanFactory.createComponentForAttribute(NeighbourEvaluation.class,
+                                                                      configuration,
+                                                                      "neighbour-evaluation");
     }
 
     /**
@@ -109,9 +120,10 @@ public class LocalSearchAlgorithm extends TemplateAlgorithm {
                                                   new ReplacePopulation());
 
         final AcceptNeighbour acceptance = new AcceptNeighbour(acceptingStrategy);
+        final FitnessCalculation evaluation = neighbourEvaluation.evaluationStep(evaluator, acceptance::isAcceptable);
         final List<Step> iteration = new ArrayList<>(reEvaluation(evaluator));
         iteration.addAll(List.of(new OfferNeighbours(neighbourStrategy, acceptingStrategy),
-                                 EvaluateCandidates.untilAccepted(evaluator, acceptance::isAcceptable),
+                                 evaluation,
                                  acceptance,
                                  new AdjustAcceptingStrategy(acceptingStrategy)));
         iteration.addAll(populationChecks(evaluator));

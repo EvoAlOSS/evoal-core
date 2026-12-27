@@ -14,6 +14,7 @@ import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 
 import de.evoal.optimisation.api.evaluation.BestSoFarRule;
 import de.evoal.optimisation.api.fitness.Evaluation;
+import de.evoal.optimisation.api.steps.EvaluateCandidates;
 
 /**
  * Chooses the best candidate so far of a run after every iteration by the
@@ -40,7 +41,9 @@ import de.evoal.optimisation.api.fitness.Evaluation;
  *   members and in execution order, so the evaluations that the budget allowed are not lost.
  *   An output that continues a member of the previous iteration by its identity lineage, e.g.,
  *   a re-evaluated copy, is no new candidate: under a rule that follows the estimates it is an
- *   estimate of that member.
+ *   estimate of that member. A discarded candidate (the property
+ *   {@value EvaluateCandidates#DISCARDED}), which a block evaluated after the accepted
+ *   candidate, never competes, since the acceptance never tested it.
  * <p>
  * The individual of a best candidate so far that is no member has the same id in both
  *   versions of the memory model ({@link IterationRecording#outsideRanks}).
@@ -156,8 +159,8 @@ final class BestSoFarTracker {
 
     /**
      * @return The evaluated outputs of the steps that are new candidates, each once, in
-     *   execution order: no member of the iteration and no candidate that continues a member of
-     *   the previous iteration by its identity lineage.
+     *   execution order: no member of the iteration, no candidate that continues a member of
+     *   the previous iteration by its identity lineage and no discarded candidate.
      */
     private static List<Recorded> newCandidatesInSteps(final IterationRecording recording,
                                                        final List<ExecutedStep> steps,
@@ -175,7 +178,10 @@ final class BestSoFarTracker {
             for(final IterationRecording.Occurrence occurrence : occurrences) {
                 final Candidate candidate = occurrence.candidate();
                 final Candidate previousMember = previousMemberOf(candidate, recording::isPreviousMember);
-                final boolean isNoNewCandidate = !candidate.isEvaluated() || previousMember != null;
+                final Object discarded = candidate.properties()
+                                                  .get(EvaluateCandidates.DISCARDED);
+                final boolean isDiscarded = Boolean.TRUE.equals(discarded);
+                final boolean isNoNewCandidate = !candidate.isEvaluated() || previousMember != null || isDiscarded;
                 if(isNoNewCandidate) {
                     continue;
                 }
@@ -298,8 +304,9 @@ final class BestSoFarTracker {
      *   interrupted: the members compete as after every iteration ({@link #update}), then the
      *   evaluated outputs of the steps that are new candidates, in execution order. An output
      *   that continues a member of the previous iteration by its identity lineage, e.g., a
-     *   re-evaluated copy, is no new candidate. Call it after the ranks of the iteration are
-     *   created, before the members forget their predecessors.
+     *   re-evaluated copy, is no new candidate, and a discarded output does not compete. Call
+     *   it after the ranks of the iteration are created, before the members forget their
+     *   predecessors.
      *
      * @param recording The recording of the iteration.
      * @param steps The executed steps of the iteration, in execution order.

@@ -8,6 +8,9 @@ module de.evoal.optimisation.local_search.optimisation {
      *   * Hill Climbing
      *   * Simulated Annealing
      *   * Threshold Accepting
+     *
+     * Every iteration offers the neighbours of the current candidate, evaluates them as the
+     *   'neighbour-evaluation' says until the accepting strategy accepts one, and moves to it.
      */
     type 'local-search' extends 'algorithm' {
         /**
@@ -19,6 +22,71 @@ module de.evoal.optimisation.local_search.optimisation {
          * Strategy for accepting new solution candidates.
          */
         'accepting-strategy' : instance 'accepting-strategy';
+
+        /**
+         * How the offered neighbours are evaluated. The default evaluates one neighbour at a time.
+         */
+        'neighbour-evaluation' : instance 'neighbour-evaluation' := 'sequential-evaluation' {};
+    }
+
+    /**
+     * Base type of the ways to evaluate the offered neighbours.
+     */
+    abstract type 'neighbour-evaluation' extends configuration {}
+
+    /**
+     * Evaluates the offered neighbours one after the other until the accepting strategy accepts
+     *   one. No neighbour after the accepted one is created or evaluated. The name is EvoAl's own.
+     */
+    type 'sequential-evaluation' extends 'neighbour-evaluation' {}
+
+    /**
+     * Evaluates the offered neighbours in blocks of 'block-size' neighbours. The neighbours of a
+     *   block are created first and then evaluated together, in parallel if the optimisation
+     *   function is thread-safe and the run has more than one thread. The accepting strategy
+     *   judges them in offered order, and the search moves to the first acceptable one, as
+     *   'sequential-evaluation' does. The neighbours after it in the block are evaluated but not
+     *   judged: they are discarded (EvoAl's term) and carry the individual property 'discarded'.
+     *   They never compete for the best candidate so far. Every evaluation of a block counts
+     *   against the evaluation budget.
+     *
+     * The block follows the by-block evaluation of NOMAD 4 (Audet et al. 2022) and the
+     *   parallel evaluation of the moves of an iteration (Crainic and Toulouse 2003, p. 485).
+     *   With 'neighbour-order' random the extra neighbours of a block draw from the stream of
+     *   the order, so the path differs from that of 'sequential-evaluation' from the second
+     *   iteration on. It is reproducible for a given 'block-size' whatever the number of
+     *   threads. With 'neighbour-order' fixed, or a block size of 1, the moves are those of
+     *   'sequential-evaluation' on a deterministic function without run state.
+     *
+     * With 'budget-exhaustion.cut-off' a block is cut to the neighbours that the budget covers,
+     *   and the moves are a prefix of those of the same configuration without a budget. With
+     *   'budget-exhaustion.finish-iteration' the last block is evaluated completely, so the run
+     *   can evaluate up to 'block-size' - 1 neighbours more than one neighbour at a time would,
+     *   each with all its samples. Blocks pay for expensive evaluations (about 1 ms and more) on
+     *   idle cores, when the wall-clock time matters more than the evaluation budget.
+     */
+    @MultiVariateConstraint {
+        'expression' := !exists(path "../accepting-strategy[simulated-annealing]");
+        message := "'simulated-annealing' tests one neighbour per iteration, so a block holds one and gains nothing";
+        severity := Severity.warning;
+    }
+    @MultiVariateConstraint {
+        'expression' := self.'block-size' != 1;
+        message := "a 'block-size' of 1 evaluates like 'sequential-evaluation', with the cost of a batch";
+        severity := Severity.warning;
+    }
+    @Literature { keys := ["audet2022algorithm", "crainic2003parallel", "tribes2026nomad"]; }
+    type 'block-evaluation' extends 'neighbour-evaluation' {
+        /**
+         * The largest number of neighbours evaluated together (the last block of a
+         *   neighbourhood can be shorter). It is never derived from the number of threads. 1
+         *   evaluates one neighbour per batch with the moves and ids of 'sequential-evaluation',
+         *   which is likely a mistake outside a comparison, so 1 gives a warning. The name
+         *   follows the maximum block size of NOMAD 4 (BB_MAX_BLOCK_SIZE, Tribes and Rochon
+         *   Montplaisir 2026).
+         */
+        @LowerBoundary { boundary := 1; }
+        'block-size' : integer;
     }
 
     /**
@@ -28,10 +96,11 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-     * The hill climber only accepts better neighbours and moves to the first one. If no
-     *   neighbour is better, the search ends. With noise, a later evaluation could find a
-     *   neighbour better after all, but the search also ends with the evaluation strategies
-     *   'resampling' and 're-evaluation'.
+     * The hill climber only accepts better neighbours and moves to the first one in offered
+     *   order, also when 'block-evaluation' evaluates several at once. If no neighbour is
+     *   better, the search ends. With noise, a later evaluation could find a neighbour better
+     *   after all, but the search also ends with the evaluation strategies 'resampling' and
+     *   're-evaluation'.
      *
      * Hoos and Stützle (2005) call this iterative improvement with the first-improvement rule.
      */
@@ -43,10 +112,11 @@ module de.evoal.optimisation.local_search.optimisation {
      * Accepts a neighbour that is better, or worse by less than a threshold
      *   (|difference| < threshold). An equal neighbour is accepted while the threshold is
      *   above 0. The threshold decreases after every accepted neighbour. The neighbours are
-     *   offered in the order of the neighbour choosing strategy. If all of them are
-     *   rejected, the search ends, because the threshold only falls (Nissen and Paul
-     *   1995). With noise, a later evaluation could be accepted after all, but the search
-     *   also ends with the evaluation strategies 'resampling' and 're-evaluation'.
+     *   offered in the order of the neighbour choosing strategy and judged in that order with
+     *   the threshold of the iteration, also when 'block-evaluation' evaluates several at
+     *   once. If all of them are rejected, the search ends, because the threshold only falls
+     *   (Nissen and Paul 1995). With noise, a later evaluation could be accepted after all, but
+     *   the search also ends with the evaluation strategies 'resampling' and 're-evaluation'.
      *
      * The original version tests one random neighbour at a time and keeps the threshold for
      *   several trials (Dueck and Scheuer 1990).

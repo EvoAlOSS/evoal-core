@@ -1,0 +1,62 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 4,
+  "individuals" : [ {
+    "id" : 13,
+    "input" : {
+      "x:0" : 2.0,
+      "x:1" : 4.600000000000001
+    },
+    "output" : {
+      "y:0" : 37.00000000000017
+    },
+    "fitness" : [ 37.00000000000017 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 9 ]
+    } ]
+  }, {
+    "id" : 14,
+    "input" : {
+      "x:0" : 2.1,
+      "x:1" : 4.600000000000001
+    },
+    "output" : {
+      "y:0" : 4.820000000000049
+    },
+    "fitness" : [ 4.820000000000049 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 9 ]
+    } ],
+    "properties" : {
+      "discarded" : true
+    }
+  } ],
+  "steps" : [ {
+    "kind" : "unordered",
+    "description" : "Adaption: offer the neighbours",
+    "individuals" : [ ]
+  }, {
+    "kind" : "unordered",
+    "description" : "FitnessCalculation: evaluate the offered candidates in blocks until one is accepted",
+    "individuals" : [ 13, 14 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Acceptance: move to the accepted neighbour",
+    "individuals" : [ 13 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "ParameterAdjustment: adjust the accepting strategy",
+    "individuals" : [ ]
+  } ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 13 ]
+  } ],
+  "bestSoFar" : 13,
+  "metrics" : {
+    "evaluations.real" : 15,
+    "evaluations.surrogate" : 0
+  }
+}

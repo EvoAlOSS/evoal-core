@@ -87,6 +87,20 @@ public class ConfigurationBoundsTest {
     }
 
     @Nested
+    @DisplayName("given the block evaluation")
+    class BlockEvaluation {
+        @Test
+        public void theBlockSizeIsAtLeastOneWithoutAnUpperBound() {
+            // when
+            final Extracted bounds = boundsOf("block-evaluation", "block-size");
+
+            // then: the warning for 1 does not bound the space
+            final Extracted expected = lower(1.0, true);
+            Assertions.assertEquals(expected, bounds);
+        }
+    }
+
+    @Nested
     @DisplayName("given the decreasing functions")
     class DecreasingFunctions {
         @Test

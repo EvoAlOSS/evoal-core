@@ -1,0 +1,96 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 2,
+  "individuals" : [ {
+    "id" : 5,
+    "input" : {
+      "x:0" : 2.0,
+      "x:1" : 4.800000000000001
+    },
+    "output" : {
+      "y:0" : 65.00000000000011
+    },
+    "fitness" : [ 65.00000000000011 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 1 ]
+    } ]
+  }, {
+    "id" : 6,
+    "input" : {
+      "x:0" : 2.1,
+      "x:1" : 4.800000000000001
+    },
+    "output" : {
+      "y:0" : 16.420000000000044
+    },
+    "fitness" : [ 16.420000000000044 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 1 ]
+    } ],
+    "properties" : {
+      "discarded" : true
+    }
+  }, {
+    "id" : 7,
+    "input" : {
+      "x:0" : 1.9,
+      "x:1" : 4.9
+    },
+    "output" : {
+      "y:0" : 167.22000000000014
+    },
+    "fitness" : [ 167.22000000000014 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 1 ]
+    } ],
+    "properties" : {
+      "discarded" : true
+    }
+  }, {
+    "id" : 8,
+    "input" : {
+      "x:0" : 2.1,
+      "x:1" : 4.9
+    },
+    "output" : {
+      "y:0" : 25.22000000000002
+    },
+    "fitness" : [ 25.22000000000002 ],
+    "relationships" : [ {
+      "kind" : "mutation",
+      "targets" : [ 1 ]
+    } ],
+    "properties" : {
+      "discarded" : true
+    }
+  } ],
+  "steps" : [ {
+    "kind" : "unordered",
+    "description" : "Adaption: offer the neighbours",
+    "individuals" : [ ]
+  }, {
+    "kind" : "unordered",
+    "description" : "FitnessCalculation: evaluate the offered candidates in blocks until one is accepted",
+    "individuals" : [ 5, 6, 7, 8 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "Acceptance: move to the accepted neighbour",
+    "individuals" : [ 5 ]
+  }, {
+    "kind" : "unordered",
+    "description" : "ParameterAdjustment: adjust the accepting strategy",
+    "individuals" : [ ]
+  } ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 5 ]
+  } ],
+  "bestSoFar" : 5,
+  "metrics" : {
+    "evaluations.real" : 9,
+    "evaluations.surrogate" : 0
+  }
+}

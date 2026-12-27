@@ -2304,6 +2304,155 @@ describe("given a 'one-exchange-neighbourhood'", () => {
     });
 });
 
+describe("given a local search with a 'neighbour-evaluation'", () => {
+    /** The accepting strategies, by name. */
+    const ACCEPTING = {
+        'hill-climber': "'hill-climber' {}",
+        'threshold-accepting': `'threshold-accepting' {
+            'initial-threshold' := 1.0;
+            'decreasing-function' := 'geometric-decrease' { 'decrease-rate' := 0.9; };
+        }`,
+        'simulated-annealing': `'simulated-annealing' {
+            'initial-temperature' := 1.0;
+            'decreasing-function' := 'geometric-decrease' { 'decrease-rate' := 0.9; };
+            'acceptance-probability' := 'metropolis-criterion' {};
+        }`
+    };
+
+    /** The warning for a 'block-size' of 1. */
+    const BLOCK_SIZE_ONE = "warning: 'block-evaluation' violates a constraint: a 'block-size' of 1 evaluates like "
+                           + "'sequential-evaluation', with the cost of a batch.";
+
+    /** The warning for blocks with simulated annealing. */
+    const WITH_SIMULATED_ANNEALING = "warning: 'block-evaluation' violates a constraint: 'simulated-annealing' tests "
+                                     + 'one neighbour per iteration, so a block holds one and gains nothing.';
+
+    /**
+     * @param accepting The name of the accepting strategy.
+     * @param evaluation The attribute 'neighbour-evaluation', or nothing.
+     * @returns The diagnostics of a local search with the accepting strategy and the neighbour evaluation.
+     */
+    async function searchDiagnostics(accepting: keyof typeof ACCEPTING, evaluation: string): Promise<string[]> {
+        const text = `
+            import "definitions" from 'de.evoal.optimisation.core';
+            import "definitions" from 'de.evoal.optimisation.local_search.optimisation';
+            import "data" from 'search';
+            module 'test' {
+                specify problem 'p' {
+                    search for data 'x'
+                    map with 'unknown-function' {}
+                    and minimise data 'y'
+                }
+                configure 'local-search' for 'p' {
+                    'neighbour-choosing-strategy' := 'moore-neighbourhood' {
+                        'step-size' := [ variable { var := data 'x'; val := 1.0; } ];
+                    };
+                    'accepting-strategy' := ${ACCEPTING[accepting]};
+                    ${evaluation}
+                    'initialisation' := 'random-population' {};
+                    'comparator' := 'numeric-comparator' {};
+                    'optimisation-function' := 'problem-function' {};
+                    'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 1; } ];
+                }
+            }`;
+        workspace.write({
+            ...OPERATORS_AND_KERNELS,
+            'de/evoal/optimisation/local_search/optimisation.dl':
+                coreDefinitions('plugins/de.evoal.optimisation.local_search',
+                                'de/evoal/optimisation/local_search/optimisation.dl'),
+            'search.ddl': `
+                import "definitions" from 'de.evoal.core.constraints';
+                module 'search' {
+                    data:
+                        @LowerBoundary { boundary := 0; }
+                        @UpperBoundary { boundary := 10; }
+                        quotient real data 'x';
+                        quotient real data 'y';
+                }`,
+            'test.ol': text
+        });
+        const diagnostics = await workspace.validate('test.ol');
+
+        return diagnostics.map(describeDiagnostic);
+    }
+
+    /**
+     * @returns The attribute 'neighbour-evaluation' with blocks of the size.
+     */
+    function blocks(size: string): string {
+        return `'neighbour-evaluation' := 'block-evaluation' { 'block-size' := ${size}; };`;
+    }
+
+    test('a local search without it has no diagnostic', async () => {
+        // when
+        const diagnostics = await searchDiagnostics('hill-climber', '');
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test("'sequential-evaluation' has no diagnostic", async () => {
+        // when
+        const diagnostics = await searchDiagnostics('hill-climber',
+                                                    "'neighbour-evaluation' := 'sequential-evaluation' {};");
+
+        // then
+        expect(diagnostics).toEqual([]);
+    });
+
+    test.each(['hill-climber', 'threshold-accepting'] as const)("blocks of 2 with '%s' have no diagnostic",
+        async accepting => {
+            // when
+            const diagnostics = await searchDiagnostics(accepting, blocks('2'));
+
+            // then
+            expect(diagnostics).toEqual([]);
+        });
+
+    test("blocks with 'simulated-annealing' give a warning", async () => {
+        // when
+        const diagnostics = await searchDiagnostics('simulated-annealing', blocks('2'));
+
+        // then
+        expect(diagnostics).toEqual([WITH_SIMULATED_ANNEALING]);
+    });
+
+    test("a 'block-size' of 1 gives a warning", async () => {
+        // when
+        const diagnostics = await searchDiagnostics('hill-climber', blocks('1'));
+
+        // then
+        expect(diagnostics).toEqual([BLOCK_SIZE_ONE]);
+    });
+
+    test("a 'block-size' of 0 is only an error", async () => {
+        // when
+        const diagnostics = await searchDiagnostics('hill-climber', blocks('0'));
+
+        // then
+        expect(diagnostics).toEqual(["error: 'block-size' is 0, but must be >= 1."]);
+    });
+
+    test("a missing 'block-size' is an error", async () => {
+        // when
+        const diagnostics = await searchDiagnostics('hill-climber',
+                                                    "'neighbour-evaluation' := 'block-evaluation' {};");
+
+        // then
+        expect(diagnostics).toEqual(["error: The attribute 'block-size' of 'block-evaluation' needs a value."]);
+    });
+
+    test("'single-evaluation' is no neighbour evaluation", async () => {
+        // when
+        const diagnostics = await searchDiagnostics('hill-climber',
+                                                    "'neighbour-evaluation' := 'single-evaluation' {};");
+
+        // then
+        expect(diagnostics).toEqual(["error: 'neighbour-evaluation' expects an instance of 'neighbour-evaluation', but "
+                                     + "'single-evaluation' is not a subtype of it."]);
+    });
+});
+
 describe('given @InvertibleOnOutputs', () => {
     /**
      * @returns The diagnostics of an MLL module with a preparation step of the type. Its features are the feature or a

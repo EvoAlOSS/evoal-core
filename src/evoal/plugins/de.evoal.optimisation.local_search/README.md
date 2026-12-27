@@ -11,7 +11,7 @@ there). The search holds a single candidate and moves from it to one of its neig
 |---|---|---|
 | re-evaluation | `FitnessCalculation` | only with the evaluation strategy `'re-evaluation'`: evaluates the current candidate once more |
 | offer the neighbours | `Adaption` | the neighbours in the order of the neighbourhood, or a single random one for simulated annealing |
-| evaluation | `FitnessCalculation` | evaluates the neighbours one after the other until the accepting strategy accepts one |
+| evaluation | `FitnessCalculation` | evaluates the neighbours until the accepting strategy accepts one, one after the other or in blocks (`'neighbour-evaluation'`, see "Evaluating the neighbours") |
 | move to the accepted neighbour | `Acceptance` | the accepted neighbour replaces the candidate. Without one, the search ends or keeps the candidate (see "The end of the search") |
 | adjust the accepting strategy | `ParameterAdjustment` | lowers the temperature or the threshold |
 | population checks | `Check` | only if `'candidate-checks'` has such checks, e.g. `'maximum-age'` |
@@ -106,6 +106,48 @@ over the variables. There is no limit on the number of variables.
   often than a boolean.
 - `evoal-lang` checks the rules of the configuration before the run, with annotations of the DL types.
 
+## Evaluating the neighbours
+
+`'neighbour-evaluation'` says how the offered neighbours are evaluated:
+
+| DL type | Evaluates |
+|---|---|
+| `'sequential-evaluation'` (default) | one neighbour at a time until the accepting strategy accepts one. No neighbour after it is created. |
+| `'block-evaluation'` | blocks of `'block-size'` neighbours together, in parallel if the optimisation function is thread-safe and the run has more than one thread |
+
+With `'block-evaluation'` the neighbours of a block are created first, in offered order, and then
+evaluated together. The accepting strategy judges them in offered order, and the search moves to the
+first acceptable one, as with `'sequential-evaluation'`. The neighbours after it in the block are
+evaluated but never judged: they are discarded and carry the individual property `discarded` in the
+steps version of the memory model. They never compete for the best candidate so far. Without an
+acceptable neighbour the next block follows.
+
+- Every evaluation of a block counts against the evaluation budget, also the discarded ones. With
+  `'budget-exhaustion.cut-off'` a block is cut to the neighbours that the budget covers, and the moves
+  are a prefix of those of the same configuration without a budget. With
+  `'budget-exhaustion.finish-iteration'` the last block is evaluated completely, so the run can
+  evaluate up to `'block-size'` - 1 neighbours more than one neighbour at a time would, each with all
+  its samples.
+- The moves are reproducible for a given `'block-size'` whatever the number of threads. They equal
+  those of `'sequential-evaluation'` only with `'neighbour-order'` `fixed` or a `'block-size'` of 1, on
+  a deterministic optimisation function without run state. With `random` order the extra neighbours of
+  a block draw from the stream of the order (see "Random streams"), so the path differs from the second
+  iteration on. The discarded neighbours take ids, so later ids differ from those of
+  `'sequential-evaluation'` unless the `'block-size'` is 1.
+- A `'block-size'` of 1 and `'block-evaluation'` with `'simulated-annealing'`, which tests one
+  neighbour per iteration, give a warning before the run. A block that is not evaluated in parallel
+  gives a warning in the log of the run, since it then only costs evaluations.
+- Blocks pay for expensive evaluations (about 1 ms and more) on idle cores, when the wall-clock time
+  matters more than the evaluation budget. On cheap functions they make the search slower. The block
+  follows the by-block evaluation of NOMAD 4 (Audet et al. 2022), the surveys call it low-level or
+  Type 1 parallelism, which includes evaluating several neighbours instead of one even when the search
+  path then differs (Crainic and Toulouse 2003, p. 485). NOMAD analyses the results of a block after
+  all its points are evaluated and applies its opportunistic strategy after a block. EvoAl moves to the
+  first acceptable neighbour in offered order. Unlike speculative computation in parallel simulated
+  annealing, the search does not keep the moves of `'sequential-evaluation'`. The NOMAD 4 user guide
+  (Tribes and Rochon Montplaisir 2026) also documents the maximum block size (`BB_MAX_BLOCK_SIZE`) and
+  that blocks can exceed the evaluation budget.
+
 ## The end of the search
 
 Besides the `'stopping-criteria'`, a search ends
@@ -128,20 +170,25 @@ effect only with simulated annealing.
 | `de.evoal.optimisation.local_search.optimisation.gaussian-samples@<path>` | the values of `'gaussian-samples'` |
 | `de.evoal.optimisation.local_search.optimisation.simulated-annealing@<path>` | the decision of simulated annealing |
 
+With `'block-evaluation'` and `random` order, a block draws the order of up to `'block-size'` - 1
+more neighbours per iteration from the stream of its neighbourhood than `'sequential-evaluation'`.
+
 `<path>` is the path of the component in the configuration. The first stream has the name that
 `'moore-neighbourhood'` had before EvoAl 2027.4.0. Existing runs therefore keep their results if all
 their variables are numeric and have a step size other than 0.
 
 ## Extending
 
-A new accepting strategy, decreasing function, acceptance probability or neighbourhood is a DL
-type that extends the base type and a CDI bean with its name that implements the interface:
+A new accepting strategy, decreasing function, acceptance probability, neighbourhood or neighbour
+evaluation is a DL type that extends the base type and a CDI bean with its name that implements the
+interface:
 
 | DL base type | Interface |
 |---|---|
 | `'accepting-strategy'` | `api.accepting.AcceptingStrategy` |
 | `'choosing-strategy'` | `api.neighbour.NeighbourChoosingStrategy` |
 | `'decreasing-strategy'` | `api.cooling.DecreasingFunction` |
+| `'neighbour-evaluation'` | `api.evaluation.NeighbourEvaluation` |
 | `'probability-acceptance-function'` | `api.probability.AcceptanceProbabilityFunction` |
 
 The types of `'number-neighbours'` are fixed, their interface is internal to the plugin.

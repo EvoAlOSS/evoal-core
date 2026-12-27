@@ -28,6 +28,7 @@ import de.evoal.optimisation.api.fitness.Fitness;
 import de.evoal.optimisation.api.fitness.FitnessComponent;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 import de.evoal.optimisation.api.model.IndividualIDGenerator;
+import de.evoal.optimisation.api.steps.EvaluateCandidates;
 import de.evoal.optimisation.main.evaluation.BestCurrentEstimate;
 import de.evoal.optimisation.main.evaluation.BestRecord;
 
@@ -257,6 +258,22 @@ public class BestSoFarTrackerTest {
         }
 
         @Test
+        public void aDiscardedCandidateDoesNotCompete() {
+            // given: a block evaluated c = 5 (id 2) after the accepted candidate
+            final List<Candidate> survivors = survivors();
+            final Candidate survivorOfA = survivors.getFirst();
+            final Candidate discarded = mutationOf(survivorOfA, 5);
+            discarded.setProperty(EvaluateCandidates.DISCARDED, true);
+            final ExecutedStep evaluation = evaluate(discarded);
+
+            // when
+            final int best = bestAfter(survivors, true, evaluation);
+
+            // then
+            Assertions.assertEquals(1, best);
+        }
+
+        @Test
         public void anUnevaluatedCandidateDoesNotCompete() {
             // given
             final List<Candidate> survivors = survivors();
@@ -269,6 +286,23 @@ public class BestSoFarTrackerTest {
 
             // then
             Assertions.assertEquals(1, best);
+        }
+
+        @Test
+        public void aRejectedCandidateBeforeADiscardedOneCompetes() {
+            // given: c = 5 (id 2) was rejected, d = 7 (id 3) discarded in the same block
+            final List<Candidate> survivors = survivors();
+            final Candidate survivorOfA = survivors.getFirst();
+            final Candidate rejected = mutationOf(survivorOfA, 5);
+            final Candidate discarded = mutationOf(survivorOfA, 7);
+            discarded.setProperty(EvaluateCandidates.DISCARDED, true);
+            final ExecutedStep evaluation = evaluate(rejected, discarded);
+
+            // when
+            final int best = bestAfter(survivors, true, evaluation);
+
+            // then
+            Assertions.assertEquals(2, best);
         }
 
         @Test

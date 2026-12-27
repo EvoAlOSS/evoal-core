@@ -68,7 +68,8 @@ import de.evoal.optimisation.api.execution.MetricContributor;
  *   <li><em>compute</em>: calls the optimisation function in the task context of each
  *     index, on the threads of the {@link EvaluationExecutor} if the function is
  *     {@linkplain OptimisationFunction#isThreadSafe() thread-safe}, otherwise one after
- *     another on the calling thread,</li>
+ *     another on the calling thread. The calling thread is one of the threads of the
+ *     executor and evaluates its share of the batch,</li>
  *   <li><em>complete</em> (calling thread, in index order, after all evaluations have
  *     ended): counts the evaluations and publishes the events.</li>
  * </ol>
@@ -334,6 +335,24 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
+     * Tells whether the batches of the run are computed on several threads: the run has more
+     *   than one thread, and the optimisation function is
+     *   {@linkplain OptimisationFunction#isThreadSafe() thread-safe}. It creates the
+     *   optimisation function if it does not exist yet.
+     *
+     * @return {@code true} iff a batch of more than one candidate is evaluated in parallel.
+     */
+    public boolean evaluatesInParallel() {
+        if(executor.threads() <= 1) {
+            return false;
+        }
+
+        final OptimisationFunction currentFunction = currentFunction();
+
+        return currentFunction.isThreadSafe();
+    }
+
+    /**
      * Limits the number of evaluations of a source in the run, see
      *   {@link #limit(EvaluationCount, long, ExhaustionPolicy)}.
      *
@@ -532,26 +551,27 @@ public class EvaluationService implements MetricContributor {
     }
 
     /**
+     * Tells whether the batches of the function are computed on several threads
+     *   ({@link #evaluatesInParallel()}) and logs once if the run has several threads but the
+     *   function is not thread-safe.
+     *
      * @return {@code true} iff the batches of the function are computed on several threads.
      */
     private boolean useThreads(final OptimisationFunction currentFunction) {
-        if(executor.threads() <= 1) {
-            return false;
+        if(evaluatesInParallel()) {
+            return true;
         }
 
-        if(!currentFunction.isThreadSafe()) {
-            if(!reportedSequentialEvaluation) {
-                final String functionName = currentFunction.getClass()
-                                                           .getSimpleName();
-                log.info("The optimisation function {} is not declared thread-safe, evaluating its candidates one "
-                         + "after another.", functionName);
-                reportedSequentialEvaluation = true;
-            }
-
-            return false;
+        final boolean severalThreads = executor.threads() > 1;
+        if(severalThreads && !reportedSequentialEvaluation) {
+            final String functionName = currentFunction.getClass()
+                                                       .getSimpleName();
+            log.info("The optimisation function {} is not declared thread-safe, evaluating its candidates one "
+                     + "after another.", functionName);
+            reportedSequentialEvaluation = true;
         }
 
-        return true;
+        return false;
     }
 
     /**

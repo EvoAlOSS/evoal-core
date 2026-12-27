@@ -461,6 +461,15 @@ Reusable steps in this module:
 - `EvaluateCandidates.untilAccepted(evaluator, acceptable)`: evaluates the offered candidates
   one after the other until `acceptable` accepts one. Candidates after it are neither created
   nor evaluated.
+- `EvaluateCandidates.inBlocks(evaluator, blockSize, acceptable)`: creates the offered
+  candidates in blocks of up to `blockSize` and evaluates every block together, in parallel if
+  the function allows it (`Evaluator.evaluatesInParallel()`). `acceptable` tests the
+  candidates of a block in offered order until it accepts one. The candidates of the block
+  after it are evaluated but never tested: they are discarded and get the individual property
+  `discarded` (`EvaluateCandidates.DISCARDED`), which the creator of the step defines with
+  `EvaluateCandidates.defineDiscarded(recorder)` while the algorithm is created. No later
+  block is created. With a `cut-off` budget a block is cut to the candidates that the budget
+  covers, and a move to one of them ends the step without the exhaustion.
 - `ReplacePopulation`: the current candidates become the population.
 
 Always evaluate through an `Evaluator` (package `api.fitness`). It calls the
@@ -543,7 +552,8 @@ not lost (`BestSoFarTracker.updateInterrupted`):
   so far, after the members and in execution order. On an equal value the earlier one stays
   the best. An output that continues a member of the previous iteration by its identity
   lineage, e.g. a re-evaluated copy, is no new candidate. Under a rule that follows the
-  estimates it is an estimate of that member.
+  estimates it is an estimate of that member. A discarded candidate of
+  `EvaluateCandidates.inBlocks` never competes, since the acceptance never tested it.
 - The steps version of the memory model holds all evaluated candidates in the steps. The
   final version holds a cut-off candidate only if it becomes the best individual so far.
 - The iteration has the metric `interrupted` with the value 1
@@ -1262,7 +1272,11 @@ same for 1 or 64 threads.
 | `-Bcore:evaluation-threads=<n>` | number of threads that evaluate (default: number of processors) |
 | `EVOAL_THREADS=<n>` | the same for the start scripts (`evoal-search.sh`, `evoal-evaluate-search.sh`) |
 
-The number of threads is logged, but not recorded in the memory model.
+The number of threads includes the thread of the run: with n threads, the thread of the run
+and n - 1 pool threads (`evoal-evaluation-<i>`) evaluate a batch, and the thread of the run
+evaluates its share of every batch. A batch hands over to the pool once: the thread of the
+run wakes one pool thread, and every pool thread that starts wakes the next while
+candidates are left. The number of threads is logged, but not recorded in the memory model.
 
 ### What runs in parallel
 
@@ -1275,7 +1289,8 @@ The number of threads is logged, but not recorded in the memory model.
   swarm and every iteration), the replacements of `CheckPopulation` (`evaluator.evaluateAll`)
   and the re-evaluated population of `'re-evaluation'` (`ReEvaluatePopulation`). Genetic
   programming runs as an evolutionary algorithm and evaluates the same way. The particles
-  also move in parallel. Local search evaluates one neighbour after the other.
+  also move in parallel. Local search evaluates one neighbour after the other, unless
+  `'block-evaluation'` evaluates blocks of neighbours together (`EvaluateCandidates.inBlocks`).
 - Samples: if the evaluation strategy takes several samples of a new candidate (noisy
   evaluation), the `Evaluator` evaluates them in parallel, the samples of a single candidate
   (`evaluateAll(nCopies(samples, …))`) as well as those of all candidates of a batch.
