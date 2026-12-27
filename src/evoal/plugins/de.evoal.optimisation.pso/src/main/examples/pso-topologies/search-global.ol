@@ -30,13 +30,14 @@ module 'search-global' {
 		// constant inertia and the constriction setting of Clerc and Kennedy in the
 		// form with an inertia weight (Poli, Kennedy and Blackwell 2007), so the topology
 		// alone decides how fast the swarm contracts
-		'mover' := 'basic-mover' {
+		'mover' := 'inertia-weight-mover' {
 			'inertia-start' := 0.7298;
 			'inertia-end' := 0.7298;
 			'inertia-iterations' := 1;
 			'c1' := 1.49618;
 			'c2' := 1.49618;
 			'boundary-handling' := 'boundary-handling.bounce';
+			'maximum-velocity-fraction' := 1.0;
 		};
 
 		// every particle is informed by the best particle of the whole swarm

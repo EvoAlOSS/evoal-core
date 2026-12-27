@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -52,13 +53,13 @@ import de.evoal.optimisation.api.model.OptimisationValueComparator;
 
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
-import de.evoal.optimisation.pso.main.mover.BasicMover;
+import de.evoal.optimisation.pso.main.mover.InertiaWeightMover;
 import de.evoal.optimisation.pso.main.mover.Movers;
 import de.evoal.optimisation.pso.main.topology.Topologies;
 
 /**
  * The particles of a swarm do not depend on the number of threads that move and evaluate
- *   them. A {@link DefaultSwarm} with a {@link BasicMover} and a ring topology runs on the
+ *   them. A {@link DefaultSwarm} with a {@link InertiaWeightMover} and a ring topology runs on the
  *   real evaluator and evaluation service. Its optimisation function needs a random time per
  *   evaluation, so the evaluations end in a different order in every run, and adds a random
  *   number of its task stream to the objective. The budget ends in the middle of a batch
@@ -298,12 +299,20 @@ public class ParallelSwarmReproducibilityTest {
      * @return A mover with the inertia from 0.9 to 0.4 within 10 iterations and c1 = c2 = 2 that
      *   bounces off the boundaries [-5, 5].
      */
-    private BasicMover mover() {
+    private InertiaWeightMover mover() {
         final FeatureBoundaries boundaries = new FeatureBoundaries();
         final FeatureBoundaries.Boundaries interval = new FeatureBoundaries.Boundaries(-5.0, true, 5.0, true);
         searchFeatures.forEach(feature -> boundaries.add(feature, interval));
 
-        return Movers.basicMover(boundaries, searchSpace, "bounce", 0.9, 0.4, 10, 2.0, 2.0);
+        final Map<String, Object> values = Map.of("boundary-handling", Movers.boundaryHandling("bounce"),
+                                                  "maximum-velocity-fraction", 1.0,
+                                                  "inertia-start", 0.9,
+                                                  "inertia-end", 0.4,
+                                                  "inertia-iterations", 10,
+                                                  "c1", 2.0,
+                                                  "c2", 2.0);
+
+        return Movers.inertiaWeightMover(boundaries, searchSpace, values);
     }
 
     /**

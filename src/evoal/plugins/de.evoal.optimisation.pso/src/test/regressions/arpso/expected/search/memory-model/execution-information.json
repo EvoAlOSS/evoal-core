@@ -74,6 +74,7 @@
         "type" : "de.evoal.optimisation.pso.optimisation.arpso-mover",
         "attributes" : {
           "boundary-handling" : "bounce",
+          "maximum-velocity-fraction" : 1.0,
           "inertia-start" : 0.75,
           "inertia-end" : 0.25,
           "inertia-iterations" : 10,
@@ -108,7 +109,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "riget2002diversity", "ackley1987connectionist", "back1993overview" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "riget2002diversity", "shi1998modified", "engelbrecht2007computational", "ackley1987connectionist", "back1993overview" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

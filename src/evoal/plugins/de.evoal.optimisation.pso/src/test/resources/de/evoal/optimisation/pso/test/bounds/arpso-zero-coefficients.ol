@@ -22,6 +22,7 @@ module 'de.evoal.optimisation.pso.test.bounds.arpso-zero-coefficients' {
             'c1' := 0.0;
             'c2' := 0.0;
             'boundary-handling' := 'boundary-handling.wrap';
+            'maximum-velocity-fraction' := 1.0;
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};

@@ -28,7 +28,7 @@ module 'search' {
 		'size-of-population' := 20;
 		'swarm' := 'default-swarm' {};
 		// v' = w * v + c1 * r1 * (personal best - x) + c2 * r2 * (neighbourhood best - x)
-		'mover' := 'basic-mover' {
+		'mover' := 'inertia-weight-mover' {
 			// the inertia w falls from 0.9 to 0.4 within the 100 iterations
 			'inertia-start' := 0.9;
 			'inertia-end' := 0.4;
@@ -36,6 +36,7 @@ module 'search' {
 			'c1' := 2.0;
 			'c2' := 2.0;
 			'boundary-handling' := 'boundary-handling.bounce';
+			'maximum-velocity-fraction' := 1.0;
 		};
 
 		// every particle is informed by the best particle of the whole swarm

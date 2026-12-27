@@ -48,7 +48,7 @@ export function configureSelection(settings: Settings,
 }
 
 /**
- * @returns The selected objects for a message, e.g. `'basic-mover', data 'x'`.
+ * @returns The selected objects for a message, e.g. `'inertia-weight-mover', data 'x'`.
  */
 export function describeSelection(selected: readonly Value[]): string {
     return selected.map(describeSelected)

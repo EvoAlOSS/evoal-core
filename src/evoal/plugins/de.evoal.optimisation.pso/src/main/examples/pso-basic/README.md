@@ -24,11 +24,14 @@ minima, and its global minimum 0 at (0, 0).
 - `search.ol`: the problem (`specify problem`) and the configuration of the
   swarm (`configure 'particle-swarm-optimisation'`):
   - `'size-of-population' := 20`: the number of particles.
-  - `'basic-mover'`: the velocity update with `'inertia-start'`, `'inertia-end'`,
-    `'inertia-iterations'` and the weights `'c1'` (personal best) and `'c2'`
+  - `'inertia-weight-mover'`: the velocity update with the inertia weight from
+    `'inertia-start'` to `'inertia-end'` within `'inertia-iterations'` moves and
+    the acceleration coefficients `'c1'` (personal best) and `'c2'`
     (neighbourhood best).
   - `'boundary-handling' := 'boundary-handling.bounce'`: a particle that leaves the
     search space is reflected at the boundary.
+  - `'maximum-velocity-fraction' := 1.0`: every component of the velocity is
+    limited to the range of its variable.
   - `'topology' := 'global-topology' {}`: the neighbourhood of every particle is
     the whole swarm.
   - `'stopping-criteria'`: the run stops after 100 iterations (`'iteration-count'`)

@@ -41,6 +41,7 @@ module 'search' {
             'c1' := 2.05;
             'c2' := 2.05;
             'boundary-handling' := 'boundary-handling.bounce';
+            'maximum-velocity-fraction' := 1.0;
         };
         'topology' := 'global-topology' {};
         'initialisation' := 'random-population' {};

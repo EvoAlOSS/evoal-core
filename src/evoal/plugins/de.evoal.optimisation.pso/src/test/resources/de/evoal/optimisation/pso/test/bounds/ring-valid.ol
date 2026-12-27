@@ -16,13 +16,14 @@ module 'de.evoal.optimisation.pso.test.bounds.ring-valid' {
         'size-of-population' := 9;
         'topology' := 'ring-topology' { 'number-of-neighbours' := 8; };
         'swarm' := 'default-swarm' {};
-        'mover' := 'basic-mover' {
+        'mover' := 'inertia-weight-mover' {
             'inertia-start' := 0.9;
             'inertia-end' := 0.4;
             'inertia-iterations' := 10;
             'c1' := 2.0;
             'c2' := 2.0;
             'boundary-handling' := 'boundary-handling.wrap';
+            'maximum-velocity-fraction' := 1.0;
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};

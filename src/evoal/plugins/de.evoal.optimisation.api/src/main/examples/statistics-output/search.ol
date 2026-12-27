@@ -33,13 +33,14 @@ module 'search' {
     configure 'particle-swarm-optimisation' for 'rastrigin' {
         'size-of-population' := 5;
         'swarm' := 'default-swarm' {};
-        'mover' := 'basic-mover' {
+        'mover' := 'inertia-weight-mover' {
             'inertia-start' := 0.9;
             'inertia-end' := 0.4;
             'inertia-iterations' := 10;
             'c1' := 2.0;
             'c2' := 2.0;
             'boundary-handling' := 'boundary-handling.bounce';
+            'maximum-velocity-fraction' := 1.0;
         };
         'topology' := 'global-topology' {};
         'initialisation' := 'random-population' {};

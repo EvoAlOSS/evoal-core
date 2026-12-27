@@ -326,9 +326,9 @@ module 'de.evoal.core.constraints' {
     }
 
     /**
-     * The path must select nothing, e.g. {@code @Excludes { selection := path "../mover[basic-mover]"; }}.
-     *   Checked for every instance of the annotated type when a configuration is loaded, only in
-     *   the configuration.
+     * The path must select nothing, e.g.
+     *   {@code @Excludes { selection := path "../mover[exactly inertia-weight-mover]"; }}. Checked for every
+     *   instance of the annotated type when a configuration is loaded, only in the configuration.
      */
     type Excludes extends Constraint {
         /**

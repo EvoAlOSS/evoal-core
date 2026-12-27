@@ -20,61 +20,39 @@ package de.evoal.optimisation.pso.main.mover;
 import java.util.random.RandomGenerator;
 
 import jakarta.enterprise.context.Dependent;
-import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
-import lombok.extern.slf4j.Slf4j;
-
-import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
-import de.evoal.core.api.cdi.ConfigurationValue;
 import de.evoal.core.api.ecore.info.FeatureBoundaries;
 import de.evoal.core.api.utils.AttributeHelper;
-import de.evoal.core.api.math.EvoalMath;
-import de.evoal.languages.v202704.base.expressions.Instance;
 import de.evoal.models.core.ecore.Space;
-import de.evoal.models.core.ecore.TypedEObject;
-import de.evoal.optimisation.api.board.OptimisationBlackboardEntries;
 
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
-import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
 
 /**
- *  Fully informed particle swarm (FIPS) mover of Rui Mendes.
- *
- * @author Jeff Ridder
+ * The fully informed particle swarm (FIPS) of Mendes, Kennedy and Neves 2004 (eqs. 5-8, p. 205):
+ *   every neighbour attracts the particle, not only the best one. The velocity of a variable is
+ *   {@code χ (v + φ/K Σ r_k (p_k - x))} over the K neighbours with their personal bests p_k, the
+ *   position x, the velocity v and one random number r_k from [0, 1) per neighbour and variable,
+ *   drawn in the order of the neighbours. χ is the
+ *   {@link ConstrictionFactorMover#constriction constriction factor} of φ.
  */
-@Slf4j
-@Dependent  @Named("de.evoal.optimisation.pso.optimisation.fips-mover")
-public class FIPSMover implements Mover {
-    @Inject
-    private FeatureBoundaries boundaries;
-
-    @Inject
-    @Named("search-space")
-    private Space searchSpace;
+@Dependent
+@Named("de.evoal.optimisation.pso.optimisation.fips-mover")
+public class FIPSMover extends AbstractMover<Particle[]> {
+    /**
+     * The constriction factor of {@link #phi}, computed in {@link #init}.
+     */
+    private double constriction;
 
     /**
-     * The boundaries of the search variables, read in {@link #init}.
+     * The sum φ of the acceleration coefficients of all neighbours, read in {@link #init}.
      */
-    private SearchSpaceBounds searchSpaceBounds;
-
-    @Inject
-    private AttributeHelper helper;
-
-    /**
-     * Keeps the particles within the boundaries, read in {@link #init}.
-     */
-    private BoundaryHandling boundaryHandling;
-
-    @Inject
-    @ConfigurationValue(entry = OptimisationBlackboardEntries.OPTIMISATION_CONFIGURATION, access = "algorithm.mover.phi")
     private double phi;
-
 
     /**
      * Creates the mover for CDI, which injects its fields.
@@ -90,78 +68,40 @@ public class FIPSMover implements Mover {
      * @param helper Reads the configuration in {@link #init}.
      */
     FIPSMover(final FeatureBoundaries boundaries, final Space searchSpace, final AttributeHelper helper) {
-        this.boundaries = boundaries;
-        this.searchSpace = searchSpace;
-        this.helper = helper;
+        super(boundaries, searchSpace, helper);
     }
 
     @Override
-    public Mover init(final EObject configuration) {
-        searchSpaceBounds = SearchSpaceBounds.of(searchSpace, boundaries);
-        final EEnumLiteral handling = helper.lookup(configuration, "boundary-handling");
-        boundaryHandling = BoundaryHandling.of(handling);
+    protected void configure(final EObject configuration, final AttributeHelper helper) {
+        phi = helper.<Number>lookup(configuration, "phi").doubleValue();
+        constriction = ConstrictionFactorMover.constriction(phi);
+    }
 
-        return this;
+    @Override
+    protected MoveInfluences influences(final Particle[] move, final Particle[] neighbours) {
+        return MoveInfluences.allNeighbours(neighbours);
     }
 
     /**
-     * Moves the particle.
-     * @param current The current state (position and velocity) of the particle.
-     * @param personalBest The best state ever achieved by the particle.
-     * @param neighbors The neighboring particles.
-     * @param iteration The current iteration, starting at 1.
-     * @return The personal bests the move used.
+     * @return The neighbours, since every neighbour attracts the particle.
      */
-    public MoveInfluences moveParticle(final State current,
-                                       final State personalBest,
-                                       final Particle[] neighbors,
-                                       final int iteration,
-                                       final RandomGenerator random)
-    {
-        final TypedEObject currentPosition = current.getPosition();
-        final Double[] currentVelocity = current.getVelocity();
-        final TypedEObject personalBestPosition = personalBest.getPosition();
+    @Override
+    protected Particle[] prepareMove(final State personalBest, final Particle[] neighbours, final int iteration) {
+        return neighbours;
+    }
 
-        final TypedEObject nextPosition = new TypedEObject(currentPosition);
-        final Double[] next_velocity = new Double[currentVelocity.length];
-
-        double k = 2 / Math.abs(2. - phi - Math.sqrt(EvoalMath.square(phi) - 4. * phi));
-
-        int i = 0;
-        for (final EStructuralFeature feature : currentPosition.eSpace()) {
-            double x = currentPosition.eGetAsDouble(feature);
-            double v = currentVelocity[i];
-
-            final double maximum = searchSpaceBounds.upper(i);
-            final double minimum = searchSpaceBounds.lower(i);
-
-            double max_v = maximum - minimum;
-
-            double sum = 0.;
-            for (Particle n : neighbors)
-            {
-                sum += random.nextDouble() *
-                    (n.getBestPosition().eGetAsDouble(feature) - x);
-            }
-
-            sum *= phi / neighbors.length;
-
-            double next_v = Math.clamp(k * (v + sum), -max_v, max_v);
-
-            final BoundaryHandling.Moved moved = boundaryHandling.apply(x + next_v, next_v, minimum, maximum);
-
-            if (moved.position() < minimum || moved.position() > maximum)
-            {
-                log.error("Position {} value of {} is out of bounds [min,max]: [{}, {}].", i, moved.position(), minimum, maximum);
-            }
-            nextPosition.eSet(feature, moved.position());
-            next_velocity[i] = moved.velocity();
-
-            i += 1;
+    @Override
+    protected double velocity(final Particle[] move,
+                              final EStructuralFeature feature,
+                              final double position,
+                              final double velocity,
+                              final RandomGenerator random) {
+        double attraction = 0.;
+        for(final Particle neighbour : move) {
+            attraction += random.nextDouble() * (neighbour.getBestPosition().eGetAsDouble(feature) - position);
         }
-        current.setVelocity(next_velocity);
-        current.setPosition(nextPosition);
+        attraction *= phi / move.length;
 
-        return MoveInfluences.allNeighbours(neighbors);
+        return constriction * (velocity + attraction);
     }
 }

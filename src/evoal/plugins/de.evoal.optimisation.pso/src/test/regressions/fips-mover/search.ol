@@ -34,6 +34,7 @@ module 'search' {
         'mover' := 'fips-mover' {
             'phi' := 4.15;
             'boundary-handling' := 'boundary-handling.bounce';
+            'maximum-velocity-fraction' := 1.0;
         };
         'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
         'initialisation' := 'random-population' {};

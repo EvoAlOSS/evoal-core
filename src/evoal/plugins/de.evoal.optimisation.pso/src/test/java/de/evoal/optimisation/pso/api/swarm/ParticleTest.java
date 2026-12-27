@@ -143,7 +143,7 @@ public class ParticleTest {
         @Test
         public void undoingAMoveRestoresThePreviousState() {
             // given
-            final Double[] startVelocity = particle.getCurrentState().getVelocity();
+            final double[] startVelocity = particle.getCurrentState().getVelocity();
             particle.moveParticle(new Particle[] {particle}, 1);
 
             // when

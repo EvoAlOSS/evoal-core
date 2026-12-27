@@ -23,10 +23,10 @@ minimum 0 at (0, 0).
 - `search.ddl`: the variables `x:0`, `x:1` with their bounds and the function value `y:0`.
 - `search.ol`: the configuration of the swarm:
   - `'arpso-swarm'` with `'diversity-low' := 0.02` and `'diversity-high' := 0.25`.
-  - `'arpso-mover'`: the velocity update of the basic mover, reversed while the
-    swarm repels. The inertia falls from 0.9 to 0.4 within the first 50
-    iterations, so the swarm contracts early and the switches happen during
-    the 200 iterations.
+  - `'arpso-mover'`: the velocity update of the `'inertia-weight-mover'`, whose
+    attraction is reversed while the swarm repels. The inertia falls from 0.9 to
+    0.4 within the first 50 iterations, so the swarm contracts early and the
+    switches happen during the 200 iterations.
 
 ## Run
 
@@ -58,6 +58,6 @@ EVOAL_SEED=42 ./01-run-search.sh
 
 - Raise `'diversity-low'` (e.g., 0.05): the swarm repels earlier and more often.
 - Lower `'diversity-low'` to 0.000005: the swarm never repels and behaves like
-  the basic PSO.
-- Replace the swarm and mover with `'default-swarm' {}` and the `'basic-mover'`
-  of `pso-basic` and compare.
+  the PSO with inertia weight.
+- Replace the swarm and mover with `'default-swarm' {}` and the
+  `'inertia-weight-mover'` of `pso-basic` and compare.

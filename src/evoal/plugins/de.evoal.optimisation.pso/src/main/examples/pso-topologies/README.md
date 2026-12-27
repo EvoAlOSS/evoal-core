@@ -33,7 +33,7 @@ minimum 0 at (0, 0).
   `'topology' := 'ring-topology' { 'number-of-neighbours' := 2; }`: every
   particle learns from itself and its two neighbours on the ring, one on each
   side.
-- The `'basic-mover'` of both uses the constant inertia 0.7298 and
+- The `'inertia-weight-mover'` of both uses the constant inertia 0.7298 and
   `'c1'` = `'c2'` = 1.49618, the constriction setting of Clerc and Kennedy in the
   form with an inertia weight (Poli, Kennedy and Blackwell 2007, pp. 37-38).
 

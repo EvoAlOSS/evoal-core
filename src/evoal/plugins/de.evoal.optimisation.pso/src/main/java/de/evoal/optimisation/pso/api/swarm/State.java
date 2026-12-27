@@ -40,9 +40,9 @@ public class State {
     private TypedEObject position;
 
     /**
-     * Current velocity.
+     * Current velocity, one component per search variable.
      */
-    private Double[] velocity;
+    private double[] velocity;
 
     /**
      * Creates a copy of a state. The copy shares the position and the velocity with the
@@ -56,13 +56,16 @@ public class State {
         this.evaluation = other.evaluation;
     }
 
+    /**
+     * Creates the state of a particle at rest at the position.
+     *
+     * @param position The position.
+     * @param evaluation The evaluation of the position.
+     */
     public State(final TypedEObject position, final Evaluation evaluation) {
         this.position = position;
         this.evaluation = evaluation;
 
-        this.velocity = new Double[position.eSpace().size()];
-        for (int i = 0; i < velocity.length; i++) {
-            this.velocity[i] = 0.;
-        }
+        this.velocity = new double[position.eSpace().size()];
     }
 }

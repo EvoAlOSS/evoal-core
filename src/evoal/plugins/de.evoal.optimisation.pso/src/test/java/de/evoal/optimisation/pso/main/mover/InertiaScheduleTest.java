@@ -9,9 +9,18 @@ public class InertiaScheduleTest {
     private static final double DELTA = 1e-12;
 
     @Nested
-    @DisplayName("given a schedule from 0.9 to 0.4 within 10 iterations")
+    @DisplayName("given a schedule from 0.9 to 0.4 within 10 moves")
     class TenIterations {
         private final InertiaSchedule schedule = new InertiaSchedule(0.9, 0.4, 10);
+
+        @Test
+        public void theFirstMoveUsesTheWeightOneStepBelowTheStart() {
+            // when
+            final double weight = schedule.weight(1);
+
+            // then
+            Assertions.assertEquals(0.85, weight, DELTA);
+        }
 
         @Test
         public void theWeightDecreasesLinearly() {

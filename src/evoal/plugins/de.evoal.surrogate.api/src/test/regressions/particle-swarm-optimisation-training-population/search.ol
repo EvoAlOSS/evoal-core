@@ -33,13 +33,14 @@ module 'search' {
     configure 'particle-swarm-optimisation' for 'regression' {
         'size-of-population' := 5;
         'swarm' := 'default-swarm' {};
-        'mover' := 'basic-mover' {
+        'mover' := 'inertia-weight-mover' {
             'inertia-start' := 0.75;
             'inertia-end' := 0.25;
             'inertia-iterations' := 5;
             'c1' := 2.05;
             'c2' := 2.05;
             'boundary-handling' := 'boundary-handling.wrap';
+            'maximum-velocity-fraction' := 1.0;
         };
         'topology' := 'wheel-topology' {};
         'initialisation' := 'training-population' { 'training-file' := "training.csv"; };

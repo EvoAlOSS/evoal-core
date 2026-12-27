@@ -32,7 +32,7 @@ module 'search' {
 			'diversity-low' := 0.02;
 			'diversity-high' := 0.25;
 		};
-		// like the basic mover, but the attraction is reversed while the swarm repels
+		// like the inertia weight mover, but the attraction is reversed while the swarm repels
 		'mover' := 'arpso-mover' {
 			'inertia-start' := 0.9;
 			'inertia-end' := 0.4;
@@ -40,6 +40,7 @@ module 'search' {
 			'c1' := 2.0;
 			'c2' := 2.0;
 			'boundary-handling' := 'boundary-handling.bounce';
+			'maximum-velocity-fraction' := 1.0;
 		};
 
 		'topology' := 'global-topology' {};

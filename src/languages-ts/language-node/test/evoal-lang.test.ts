@@ -514,7 +514,7 @@ describe('given overrides of --override and --override-file', () => {
             code: 1,
             stderr: '',
             stdout: [
-                "wrong/search.ol:37:12: error: 'c1' expects a real, but the value is a boolean.",
+                "wrong/search.ol:37:21: error: 'c1' expects a real, but the value is a boolean.",
                 "wrong/search.ol (override 2):1:36: error: 'size-of-population' expects an integer, but the value is 2.5."
             ]
         });
@@ -581,8 +581,8 @@ describe('given overrides of --override and --override-file', () => {
         const configuration = (JSON.parse(index) as ExportedIndex).files.at(-1)!.texts;
         const sources = JSON.parse(readFileSync(folder.pathOf(`output/overridden/${configuration}`), 'utf-8')) as object;
         const texts = Object.values(sources as Record<string, unknown[]>).filter(source => source.length === 2);
-        expect(texts).toContainEqual([51, '150']);
-        expect(texts).not.toContainEqual([49, '1000']);
+        expect(texts).toContainEqual([52, '150']);
+        expect(texts).not.toContainEqual([50, '1000']);
         expect(texts).toContainEqual([37, '2.0']);
     }, TIMEOUT);
 });

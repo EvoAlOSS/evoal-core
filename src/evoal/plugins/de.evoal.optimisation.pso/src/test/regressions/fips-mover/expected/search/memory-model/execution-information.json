@@ -71,6 +71,7 @@
         "type" : "de.evoal.optimisation.pso.optimisation.fips-mover",
         "attributes" : {
           "boundary-handling" : "bounce",
+          "maximum-velocity-fraction" : 1.0,
           "phi" : 4.15
         }
       },
@@ -103,7 +104,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "kennedy2002population", "ackley1987connectionist", "back1993overview" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "mendes2004fully", "engelbrecht2007computational", "kennedy2002population", "ackley1987connectionist", "back1993overview" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

@@ -81,7 +81,7 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     // none.ol no iteration count, and neither has an error
     [`${LINEAR_DECREASE_TEST}/top-level.ol`, [LINEAR_DECREASE]],
     // the bounds of the swarms, movers and topologies of 'particle-swarm-optimisation', read only here. valid.ol is the
-    // configuration of the 'basic-mover' within its bounds, arpso-valid.ol the one of the 'arpso-mover', and
+    // configuration of the 'inertia-weight-mover' within its bounds, arpso-valid.ol the one of the 'arpso-mover', and
     // ring-valid.ol the one of the 'ring-topology' with the largest number of neighbours of a swarm of 9. None of them
     // has an error, and valid.ol sets no topology, so the default 'global-topology' loads. Each file below without a
     // note of its own differs from one of them only where its error is
@@ -93,7 +93,7 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         "18 'arpso-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
     [`${SWARM_BOUNDS_TEST}/boundary-handling-missing.ol`, [
-        "18 The attribute 'boundary-handling' of 'basic-mover' needs a value."
+        "18 The attribute 'boundary-handling' of 'inertia-weight-mover' needs a value."
     ]],
     // constriction-4-1.ol has c1 + c2 = 4.1 and no error
     [`${SWARM_BOUNDS_TEST}/constriction-4.ol`, [
@@ -117,8 +117,16 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         "17 'ring-topology' violates a constraint: the ring has at least as many neighbours as the swarm has particles."
     ]],
     [`${SWARM_BOUNDS_TEST}/ring-zero-neighbours.ol`, ["17 'number-of-neighbours' is 0, but must be >= 2."]],
+    // velocity-fraction-half.ol has a 'maximum-velocity-fraction' of 0.5 and no error
+    [`${SWARM_BOUNDS_TEST}/velocity-fraction-above-one.ol`, [
+        "25 'maximum-velocity-fraction' is 1.5, but must be <= 1.0."
+    ]],
+    [`${SWARM_BOUNDS_TEST}/velocity-fraction-missing.ol`, [
+        "18 The attribute 'maximum-velocity-fraction' of 'inertia-weight-mover' needs a value."
+    ]],
+    [`${SWARM_BOUNDS_TEST}/velocity-fraction-zero.ol`, ["25 'maximum-velocity-fraction' is 0.0, but must be > 0.0."]],
     [`${SWARM_BOUNDS_TEST}/zero-coefficients.ol`, [
-        "18 'basic-mover' violates 'self.'c1' + self.'c2' > 0.0'."
+        "18 'inertia-weight-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],
     // '@InvertibleOnOutputs' of 'preparation-step' (de.evoal.surrogate.pipeline), read only here
     [`${SURROGATE_TEST}/not-invertible.mll`, [

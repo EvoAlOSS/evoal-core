@@ -66,9 +66,10 @@
       },
       "size-of-population" : 5,
       "mover" : {
-        "type" : "de.evoal.optimisation.pso.optimisation.basic-mover",
+        "type" : "de.evoal.optimisation.pso.optimisation.inertia-weight-mover",
         "attributes" : {
           "boundary-handling" : "bounce",
+          "maximum-velocity-fraction" : 1.0,
           "inertia-start" : 0.9,
           "inertia-end" : 0.4,
           "inertia-iterations" : 10,
@@ -113,7 +114,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "rastrigin1974systems", "torn1989global", "muhlenbein1991parallel" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "shi1998modified", "engelbrecht2007computational", "rastrigin1974systems", "torn1989global", "muhlenbein1991parallel" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

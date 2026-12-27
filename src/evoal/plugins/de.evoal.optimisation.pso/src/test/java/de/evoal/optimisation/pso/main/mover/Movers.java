@@ -1,7 +1,7 @@
 package de.evoal.optimisation.pso.main.mover;
 
-import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
@@ -14,11 +14,20 @@ import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.Space;
 
 /**
- * Creates the movers for the tests, also of other packages, configured as {@code init} reads them
- *   from a valid configuration.
+ * Creates the movers for the tests, also of other packages, initialised with a configuration
+ *   whose attributes have the given values.
  */
 public final class Movers {
     private Movers() {
+    }
+
+    /**
+     * @return An ARPSO mover initialised with the values of the attributes.
+     */
+    static ARPSOMover arpsoMover(final FeatureBoundaries boundaries,
+                                 final Space searchSpace,
+                                 final Map<String, Object> values) {
+        return initialised(values, helper -> new ARPSOMover(boundaries, searchSpace, helper));
     }
 
     /**
@@ -33,54 +42,49 @@ public final class Movers {
     }
 
     /**
-     * @param configuration The configuration that the helper reads.
-     * @param values The values of the attributes of the configuration, by name.
-     * @return A helper that reads the values from the configuration.
+     * @return A constriction factor mover initialised with the values of the attributes.
      */
-    public static AttributeHelper helper(final EObject configuration, final Map<String, Object> values) {
+    static ConstrictionFactorMover constrictionFactorMover(final FeatureBoundaries boundaries,
+                                                           final Space searchSpace,
+                                                           final Map<String, Object> values) {
+        return initialised(values, helper -> new ConstrictionFactorMover(boundaries, searchSpace, helper));
+    }
+
+    /**
+     * @return A FIPS mover initialised with the values of the attributes.
+     */
+    static FIPSMover fipsMover(final FeatureBoundaries boundaries,
+                               final Space searchSpace,
+                               final Map<String, Object> values) {
+        return initialised(values, helper -> new FIPSMover(boundaries, searchSpace, helper));
+    }
+
+    /**
+     * @param boundaries The boundaries of the search variables.
+     * @param searchSpace The search space.
+     * @param values The values of the attributes of the configuration, by name, e.g.
+     *   {@code 'boundary-handling'} with a literal of {@link #boundaryHandling}.
+     * @return An inertia weight mover initialised with the values of the attributes.
+     */
+    public static InertiaWeightMover inertiaWeightMover(final FeatureBoundaries boundaries,
+                                                        final Space searchSpace,
+                                                        final Map<String, Object> values) {
+        return initialised(values, helper -> new InertiaWeightMover(boundaries, searchSpace, helper));
+    }
+
+    /**
+     * Creates a mover with a helper that reads the values from a configuration and initialises it
+     *   with the configuration.
+     */
+    private static <M extends AbstractMover<?>> M initialised(final Map<String, Object> values,
+                                                              final Function<AttributeHelper, M> constructor) {
+        final EObject configuration = Mockito.mock(EObject.class);
         final AttributeHelper helper = Mockito.mock(AttributeHelper.class);
         values.forEach((name, value) -> Mockito.<Object>when(helper.lookup(configuration, name)).thenReturn(value));
 
-        return helper;
-    }
-
-    /**
-     * @return A basic mover with the boundary handling, the inertia from {@code inertiaStart} to
-     *   {@code inertiaEnd} within {@code inertiaIterations} iterations and the coefficients.
-     */
-    public static BasicMover basicMover(final FeatureBoundaries boundaries,
-                                        final Space searchSpace,
-                                        final String boundaryHandling,
-                                        final double inertiaStart,
-                                        final double inertiaEnd,
-                                        final int inertiaIterations,
-                                        final double c1,
-                                        final double c2) {
-        final EObject configuration = Mockito.mock(EObject.class);
-        final Map<String, Object> values = Map.of("boundary-handling", boundaryHandling(boundaryHandling));
-        final AttributeHelper helper = helper(configuration, values);
-
-        final BasicMover mover = new BasicMover(boundaries, searchSpace, helper);
-        inject(mover, "wstart", inertiaStart);
-        inject(mover, "wend", inertiaEnd);
-        inject(mover, "inertiaIterations", inertiaIterations);
-        inject(mover, "c1", c1);
-        inject(mover, "c2", c2);
+        final M mover = constructor.apply(helper);
         mover.init(configuration);
 
         return mover;
-    }
-
-    /**
-     * Sets a value that the mover still injects with {@code @ConfigurationValue}.
-     */
-    private static void inject(final Object target, final String name, final Object value) {
-        try {
-            final Field field = target.getClass().getDeclaredField(name);
-            field.setAccessible(true);
-            field.set(target, value);
-        } catch(final ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }
