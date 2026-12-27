@@ -16,9 +16,9 @@ import de.evoal.optimisation.api.steps.Step;
 import de.evoal.optimisation.pso.api.optimiser.Swarm;
 
 /**
- * The steps of particle swarm optimisation. The particles of the swarm (positions,
- *   velocities, personal bests) are the strategy state of the algorithm; the steps work on
- *   the swarm, and the population of an iteration describes its particles
+ * The steps of particle swarm optimisation. The particles of the swarm (positions, velocities, personal bests) are the
+ *   state of the algorithm, and the steps work on the swarm. The steps record no outputs: the candidates stay inside
+ *   the swarm, and the members of an iteration record every particle with its lineage and influences
  *   ({@link SwarmPopulation}).
  */
 @Slf4j
@@ -27,9 +27,9 @@ final class SwarmSteps {
     }
 
     /**
-     * @return Creates the particles of the swarm at the initial positions and evaluates
-     *   them, one after another. If the budget runs out, the swarm consists of the particles
-     *   created so far.
+     * @return Creates the particles of the swarm at the initial positions and evaluates them as one batch, in parallel
+     *   if the optimisation function allows it. If the budget runs out, the swarm consists of the particles of the
+     *   first positions that it covers.
      */
     static Step initialise(final Swarm swarm) {
         return new Initialization() {
@@ -46,8 +46,8 @@ final class SwarmSteps {
     }
 
     /**
-     * @return Adjusts the parameters of the swarm before the particles move, e.g., the
-     *   direction of ARPSO. The inertia is adjusted by the mover.
+     * @return Adjusts the parameters of the swarm before the particles move, e.g., the direction of the
+     *   attractive and repulsive swarm (ARPSO). The inertia is adjusted by the mover.
      */
     static Step adjust(final Swarm swarm) {
         return new ParameterAdjustment() {
@@ -58,14 +58,15 @@ final class SwarmSteps {
 
             @Override
             public void execute(final SearchState state) {
-                swarm.adjust(state.getIteration());
+                final int iteration = state.getIteration();
+                swarm.adjust(iteration);
             }
         };
     }
 
     /**
-     * @return Moves every particle: its velocity is updated towards its personal and its
-     *   neighbourhood best, then its position by the velocity.
+     * @return Moves every particle in parallel: its velocity is updated towards its personal and its neighbourhood
+     *   best, then its position by the velocity.
      */
     static Step move(final Swarm swarm) {
         return new Adaption() {
@@ -76,16 +77,17 @@ final class SwarmSteps {
 
             @Override
             public void execute(final SearchState state) {
-                log.debug("Moving the particles in iteration {}.", state.getIteration());
+                final int iteration = state.getIteration();
+                log.debug("Moving the particles in iteration {}.", iteration);
 
-                swarm.move(state.getIteration());
+                swarm.move(iteration);
             }
         };
     }
 
     /**
-     * @return Evaluates the new positions of the particles, one after another. If the budget
-     *   runs out, the particles that are not evaluated undo their move.
+     * @return Evaluates the new positions of the particles as one batch, in parallel if the optimisation function
+     *   allows it. If the budget runs out, the particles that are not evaluated undo their move.
      */
     static Step evaluate(final Swarm swarm) {
         return new FitnessCalculation() {
