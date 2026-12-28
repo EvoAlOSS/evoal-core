@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
+import de.evoal.core.api.board.Blackboard;
 import de.evoal.core.api.board.CoreBlackboardEntries;
 
 /**
@@ -20,16 +22,20 @@ import de.evoal.core.api.board.CoreBlackboardEntries;
  */
 final class LauncherOptions {
     /**
-     * The version of the contract, {@code major.minor}. A change that a tool must follow, e.g. a renamed or removed
-     *   option, increases the major version, a new option the minor version.
+     * The version of the contract, {@code major.minor}. A change that a tool must follow increases the major version,
+     *   e.g. a renamed or removed option, another kind of an option ({@link LauncherOption#kind()}), fewer values
+     *   ({@link LauncherOption#values()}) or a higher minimum ({@link LauncherOption#minimum()}). A change that a tool
+     *   may ignore increases the minor version: a new option or field, a new kind, more values or a lower minimum. A
+     *   tool treats a kind that it does not know as {@code text}.
      */
-    static final String CONTRACT_VERSION = "1.0";
+    static final String CONTRACT_VERSION = "1.1";
 
     /**
      * {@code --folder <folder>}: the folder of the run.
      */
     static final LauncherOption FOLDER =
-            new LauncherOption("--folder", "<folder>", true, false, null, null, LauncherApplication.ALL, List.of(),
+            new LauncherOption("--folder", "<folder>", true, LauncherValueKind.FOLDER, List.of(), null, false, null,
+                               null, LauncherApplication.ALL, List.of(),
                                """
                                Runs in the folder instead of the current folder. Relative paths of the file, of the
                                options and of the -B arguments are relative to it.""");
@@ -38,8 +44,8 @@ final class LauncherOptions {
      * {@code --jdwp[=<[host:]port>]}: waits for a Java debugger.
      */
     static final LauncherOption JDWP =
-            new LauncherOption("--jdwp", "<[host:]port>", false, false, null, null, LauncherApplication.ALL,
-                               List.of(),
+            new LauncherOption("--jdwp", "<[host:]port>", false, LauncherValueKind.TEXT, List.of(), null, false,
+                               null, null, LauncherApplication.ALL, List.of(),
                                """
                                Waits for a Java debugger (JDWP) on the port, 1044 by default, before EvoAl starts, so
                                also before EvoAl checks the other arguments. The value needs '=' and is <port> or
@@ -52,7 +58,8 @@ final class LauncherOptions {
      * {@code --jvm <option>}: an option of the Java virtual machine.
      */
     static final LauncherOption JVM =
-            new LauncherOption("--jvm", "<option>", true, true, null, null, LauncherApplication.ALL, List.of(),
+            new LauncherOption("--jvm", "<option>", true, LauncherValueKind.TEXT, List.of(), null, true, null, null,
+                               LauncherApplication.ALL, List.of(),
                                """
                                Passes one option to the Java virtual machine, e.g. --jvm -Xmx4g. The option may
                                contain spaces.""");
@@ -61,8 +68,9 @@ final class LauncherOptions {
      * {@code --logging <level>}: the logging level.
      */
     static final LauncherOption LOGGING =
-            new LauncherOption("--logging", "<level>", true, false, CoreBlackboardEntries.LOGGING_LEVEL, "core.main",
-                               LauncherApplication.ALL, List.of(),
+            new LauncherOption("--logging", "<level>", true, LauncherValueKind.TEXT, Blackboard.LOGGING_LEVELS, null,
+                               false, CoreBlackboardEntries.LOGGING_LEVEL, "core.main", LauncherApplication.ALL,
+                               List.of(),
                                "The logging level: TRACE, DEBUG, INFO, WARN, ERROR (the default) or OFF.");
 
     private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
@@ -71,8 +79,9 @@ final class LauncherOptions {
      * {@code --output <folder>}: the output folder of a search or an evaluation.
      */
     static final LauncherOption OUTPUT =
-            new LauncherOption("--output", "<folder>", true, false, "optimisation:evaluation-output-folder",
-                               "optimisation.api", List.of(LauncherApplication.SEARCH, LauncherApplication.EVALUATION),
+            new LauncherOption("--output", "<folder>", true, LauncherValueKind.FOLDER, List.of(), null, false,
+                               "optimisation:evaluation-output-folder", "optimisation.api",
+                               List.of(LauncherApplication.SEARCH, LauncherApplication.EVALUATION),
                                List.of(LauncherApplication.SEARCH, LauncherApplication.EVALUATION),
                                """
                                The folder for the output. The statistics of a run go to <folder>/<name of the OL file
@@ -82,7 +91,8 @@ final class LauncherOptions {
      * {@code --runs <n>}: runs a search several times as an evaluation.
      */
     static final LauncherOption RUNS =
-            new LauncherOption("--runs", "<n>", true, false, "optimisation:evaluation-iterations", "optimisation.api",
+            new LauncherOption("--runs", "<n>", true, LauncherValueKind.INTEGER, List.of(), 1L, false,
+                               "optimisation:evaluation-iterations", "optimisation.api",
                                List.of(LauncherApplication.EVALUATION), List.of(),
                                """
                                Runs the search of the OL file n times as an evaluation, for every target point if
@@ -92,8 +102,8 @@ final class LauncherOptions {
      * {@code --search-path <folder>}: a folder in which a run looks for DSL files.
      */
     static final LauncherOption SEARCH_PATH =
-            new LauncherOption("--search-path", "<folder>", true, true, CoreBlackboardEntries.SEARCH_PATH, "core.main",
-                               LauncherApplication.ALL, List.of(),
+            new LauncherOption("--search-path", "<folder>", true, LauncherValueKind.FOLDER, List.of(), null, true,
+                               CoreBlackboardEntries.SEARCH_PATH, "core.main", LauncherApplication.ALL, List.of(),
                                """
                                A folder in which the run looks for DSL files, after the folder of the run and before
                                the plugins. The folders are searched in the order of the options.""");
@@ -102,8 +112,8 @@ final class LauncherOptions {
      * {@code --seed <n>}: the seed of all random numbers.
      */
     static final LauncherOption SEED =
-            new LauncherOption("--seed", "<n>", true, false, CoreBlackboardEntries.SEED, "core.main",
-                               LauncherApplication.ALL, List.of(),
+            new LauncherOption("--seed", "<n>", true, LauncherValueKind.LONG, List.of(), null, false,
+                               CoreBlackboardEntries.SEED, "core.main", LauncherApplication.ALL, List.of(),
                                """
                                The seed of all random numbers (a long value). Without a seed, EvoAl chooses one and
                                prints it.""");
@@ -112,8 +122,9 @@ final class LauncherOptions {
      * {@code --target-points <file>}: the target points of an evaluation.
      */
     static final LauncherOption TARGET_POINTS =
-            new LauncherOption("--target-points", "<file>", true, false, "optimisation:target-points-file",
-                               "optimisation.api", List.of(LauncherApplication.EVALUATION), List.of(),
+            new LauncherOption("--target-points", "<file>", true, LauncherValueKind.FILE, List.of(), null, false,
+                               "optimisation:target-points-file", "optimisation.api",
+                               List.of(LauncherApplication.EVALUATION), List.of(),
                                """
                                A data file (e.g. JSON or CSV) with one target per row: values of the search and
                                optimisation features. The evaluation runs the search for every target.""");
@@ -122,19 +133,21 @@ final class LauncherOptions {
      * {@code --threads <n>}: the number of threads.
      */
     static final LauncherOption THREADS =
-            new LauncherOption("--threads", "<n>", true, false, CoreBlackboardEntries.EVALUATION_THREADS, "core.main",
-                               LauncherApplication.ALL, List.of(),
+            new LauncherOption("--threads", "<n>", true, LauncherValueKind.INTEGER, List.of(), 1L, false,
+                               CoreBlackboardEntries.EVALUATION_THREADS, "core.main", LauncherApplication.ALL,
+                               List.of(),
                                """
                                The number of threads that evaluate candidates or run other parallel work (default:
-                               the number of processors). The results do not depend on it.""");
+                               the number of processors). The results do not depend on it. n is a positive
+                               integer.""");
 
     /**
      * {@code --training-data <file>}: the training data of a search with a surrogate.
      */
     static final LauncherOption TRAINING_DATA =
-            new LauncherOption("--training-data", "<file>", true, false, "surrogate:training-data-file",
-                               "surrogate.api", List.of(LauncherApplication.SEARCH, LauncherApplication.EVALUATION),
-                               List.of(),
+            new LauncherOption("--training-data", "<file>", true, LauncherValueKind.FILE, List.of(), null, false,
+                               "surrogate:training-data-file", "surrogate.api",
+                               List.of(LauncherApplication.SEARCH, LauncherApplication.EVALUATION), List.of(),
                                """
                                The training data of a 'training-population' without 'training-file' in a search with
                                a surrogate.""");
@@ -371,6 +384,13 @@ final class LauncherOptions {
         final String name = option.name();
         final String value = option.value();
         final boolean valueRequired = option.valueRequired();
+        final String kindName = option.kind()
+                                      .jsonName();
+        final List<String> values = option.values();
+        final JsonNode valuesNode = values.isEmpty()
+                                    ? NODES.nullNode()
+                                    : stringArray(values);
+        final Long minimum = option.minimum();
         final boolean repeatable = option.repeatable();
         final boolean handledByScript = option.isHandledByScript();
         final String key = option.key();
@@ -386,6 +406,9 @@ final class LauncherOptions {
         node.put("name", name);
         node.put("value", value);
         node.put("valueRequired", valueRequired);
+        node.put("kind", kindName);
+        node.set("values", valuesNode);
+        node.put("minimum", minimum);
         node.put("repeatable", repeatable);
         node.put("handledByScript", handledByScript);
         node.put("key", key);

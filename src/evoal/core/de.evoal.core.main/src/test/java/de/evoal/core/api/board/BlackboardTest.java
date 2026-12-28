@@ -146,4 +146,33 @@ public class BlackboardTest {
                                     exception.getMessage());
         }
     }
+
+    @Nested
+    @DisplayName("given the list of the logging levels")
+    public class GivenTheListOfTheLoggingLevels {
+        @Test
+        public void theNamesForMessagesListTheLevelsInTheirOrder() {
+            // given
+            final int last = Blackboard.LOGGING_LEVELS.size() - 1;
+            final List<String> allButLast = Blackboard.LOGGING_LEVELS.subList(0, last);
+            final String lastLevel = Blackboard.LOGGING_LEVELS.get(last);
+
+            // when
+            final String phrase = String.join(", ", allButLast) + " or " + lastLevel;
+
+            // then
+            Assertions.assertEquals(phrase, Blackboard.LOGGING_LEVEL_NAMES);
+        }
+
+        @Test
+        public void everyLevelOfTheListIsALoggingLevel() {
+            // when
+            final List<String> unknown = Blackboard.LOGGING_LEVELS.stream()
+                                                                  .filter(level -> !Blackboard.isLoggingLevel(level))
+                                                                  .toList();
+
+            // then
+            Assertions.assertEquals(List.of(), unknown);
+        }
+    }
 }

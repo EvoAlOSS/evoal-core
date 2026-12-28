@@ -1,6 +1,7 @@
 package de.evoal.core.api.board;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.SequencedMap;
@@ -39,9 +40,16 @@ public class Blackboard {
                                                             "OFF", Level.OFF);
 
     /**
-     * The names of the logging levels for messages, e.g. of a wrong level.
+     * The names of the logging levels for messages and annotations, e.g. of a wrong level: {@link #LOGGING_LEVELS} as
+     *   a phrase.
      */
     public static final String LOGGING_LEVEL_NAMES = "TRACE, DEBUG, INFO, WARN, ERROR or OFF";
+
+    /**
+     * The names of the logging levels from the most to the fewest messages. {@link #isLoggingLevel} also takes them
+     *   in any case, {@code WARNING} and an empty name.
+     */
+    public static final List<String> LOGGING_LEVELS = List.of("TRACE", "DEBUG", "INFO", "WARN", "ERROR", "OFF");
 
     /**
      * The internal map.

@@ -106,10 +106,10 @@ folder with a space, without `EVOAL_HOME` and with a `PATH` of only `/usr/bin`, 
 folder of `java`: each command with one example of the release, `--folder`, `--jvm` with a space,
 the plain `-B` form, the exit code 2 of a wrong option or value (also an empty `--jvm` and a wrong
 `--jdwp`, which `bin/evoal` rejects before Java starts), `--version`, the contract version
-of `run --describe` with the names of the commands and options, and a run with `--jdwp` that the
-test attaches to with JDI and resumes. `EnumRequirementsIT` starts the release with configurations that
-use enums where they are not supported, and checks that loading them fails with the message of the
-DL annotation.
+of `run --describe` with the names of the commands and options and the kind, the values and the
+minimum of each option, and a run with `--jdwp` that the test attaches to with JDI and resumes.
+`EnumRequirementsIT` starts the release with configurations that use enums where they are not
+supported, and checks that loading them fails with the message of the DL annotation.
 
 ### AOT cache
 

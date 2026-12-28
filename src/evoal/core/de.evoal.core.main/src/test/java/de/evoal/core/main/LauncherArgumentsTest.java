@@ -7,15 +7,18 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import de.evoal.core.api.cdi.Commandline;
@@ -43,6 +46,42 @@ public class LauncherArgumentsTest {
         final List<String> list = List.of(arguments);
 
         return Assertions.assertThrows(IllegalArgumentException.class, () -> LauncherArguments.parse(list, folder));
+    }
+
+    /**
+     * @return A repeatable option {@code --tries <n>} without key whose values are integers of at least 3.
+     */
+    private static LauncherOption integerOptionWithMinimumThree() {
+        return new LauncherOption("--tries", "<n>", true, LauncherValueKind.INTEGER, List.of(), 3L, true, null, null,
+                                  LauncherApplication.ALL, List.of(), "The tries.");
+    }
+
+    /**
+     * @return An option {@code --count <n>} without key whose values are integers without minimum.
+     */
+    private static LauncherOption integerOptionWithoutMinimum() {
+        return new LauncherOption("--count", "<n>", true, LauncherValueKind.INTEGER, List.of(), null, false, null, null,
+                                  LauncherApplication.ALL, List.of(), "The count.");
+    }
+
+    /**
+     * @return The logging levels that a tool offers ({@link LauncherOption#values()} of {@code --logging}) and names of
+     *   them in other cases.
+     */
+    private static Stream<String> loggingLevelsInAnyCase() {
+        final Stream<String> offered = LauncherOptions.LOGGING.values()
+                                                              .stream();
+        final Stream<String> otherCases = Stream.of("trace", "Debug", "warn", "WARNING", "error", "off");
+
+        return Stream.concat(offered, otherCases);
+    }
+
+    /**
+     * @return An option {@code --budget <n>} without key whose values are long values of at least 10.
+     */
+    private static LauncherOption longOptionWithMinimumTen() {
+        return new LauncherOption("--budget", "<n>", true, LauncherValueKind.LONG, List.of(), 10L, false, null, null,
+                                  LauncherApplication.ALL, List.of(), "The budget.");
     }
 
     private LauncherInvocation parse(final String ... arguments) {
@@ -233,8 +272,18 @@ public class LauncherArgumentsTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"trace", "Debug", "INFO", "warn", "WARNING", "error", "off"})
+        @MethodSource("de.evoal.core.main.LauncherArgumentsTest#loggingLevelsInAnyCase")
         public void aLoggingLevelInAnyCasePasses(final String level) {
+            // when
+            final LauncherInvocation invocation = parse("run", "surrogate.mll", "--logging", level);
+
+            // then
+            Assertions.assertEquals("-Bcore:logging=" + level, invocation.arguments().getLast());
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {" ", "   ", " info ", "WARNING "})
+        public void aBlankLoggingLevelOrALevelWithSpacesAroundItPasses(final String level) {
             // when
             final LauncherInvocation invocation = parse("run", "surrogate.mll", "--logging", level);
 
@@ -250,6 +299,16 @@ public class LauncherArgumentsTest {
 
             // then
             Assertions.assertEquals("-Bcore:seed=" + seed, invocation.arguments().getLast());
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"1", "2147483647"})
+        public void runsFromOneToTheLargestIntegerPass(final String runs) {
+            // when
+            final LauncherInvocation invocation = parse("run", "search.ol", "--output", "out", "--runs", runs);
+
+            // then
+            Assertions.assertEquals("-Boptimisation:evaluation-iterations=" + runs, invocation.arguments().getLast());
         }
 
         @Test
@@ -413,7 +472,7 @@ public class LauncherArgumentsTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"0", "-1", "two", "1.5", "99999999999"})
+        @ValueSource(strings = {"0", "-1", "two", "1.5", "2147483648", "99999999999"})
         public void runsThatAreNoPositiveIntegerAreReported(final String runs) {
             // when
             final IllegalArgumentException exception = failure("run", "search.ol", "--output", "out", "--runs=" + runs);
@@ -457,6 +516,159 @@ public class LauncherArgumentsTest {
             Assertions.assertEquals("The value '" + level + "' of --logging is no logging level. "
                                     + "Use TRACE, DEBUG, INFO, WARN, ERROR or OFF.",
                                     exception.getMessage());
+        }
+
+        @Test
+        public void theValuesAreCheckedInTheOrderOfTheOptionsOfTheHelp() {
+            // when
+            final IllegalArgumentException exception = failure("run", "search.ol", "--output", "out",
+                                                               "--logging", "LOUD", "--runs", "0");
+
+            // then
+            Assertions.assertEquals("The value '0' of --runs is no positive integer.", exception.getMessage());
+        }
+
+        @Test
+        public void theSeedIsCheckedBeforeTheThreadsAsInTheHelp() {
+            // when
+            final IllegalArgumentException exception = failure("run", "surrogate.mll", "--threads", "0", "--seed", "x");
+
+            // then
+            Assertions.assertEquals("The value 'x' of --seed is no long value (a whole number from "
+                                    + "-9223372036854775808 to 9223372036854775807).",
+                                    exception.getMessage());
+        }
+
+        @Test
+        public void anEmptyLoggingLevelAfterAnEqualsSignIsReportedAsForEveryOption() {
+            // when
+            final IllegalArgumentException exception = failure("run", "surrogate.mll", "--logging=");
+
+            // then
+            Assertions.assertEquals("The option --logging needs a value: --logging <level>.", exception.getMessage());
+        }
+
+        @Test
+        public void anEmptyLoggingLevelIsReportedAsForEveryOption() {
+            // when
+            final IllegalArgumentException exception = failure("run", "surrogate.mll", "--logging", "");
+
+            // then
+            Assertions.assertEquals("The option --logging needs a value: --logging <level>.", exception.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an option whose values are integers without minimum")
+    public class GivenAnIntegerOptionWithoutMinimum {
+        private final LauncherOption option = integerOptionWithoutMinimum();
+
+        @Test
+        public void negativeIntegersPass() {
+            // given
+            final List<String> values = List.of("-2147483648", "0");
+
+            // when
+            final Executable check = () -> LauncherArguments.requireValidValuesOf(option, values);
+
+            // then
+            Assertions.assertDoesNotThrow(check);
+        }
+
+        @Test
+        public void aValueThatIsNoIntegerIsReportedWithTheRangeOfTheIntegers() {
+            // given
+            final List<String> values = List.of("2147483648");
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> LauncherArguments.requireValidValuesOf(option, values));
+
+            // then
+            Assertions.assertEquals("The value '2147483648' of --count is no integer (a whole number from "
+                                    + "-2147483648 to 2147483647).",
+                                    exception.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an option whose values are long values of at least 10")
+    public class GivenALongOptionWithAMinimum {
+        private final LauncherOption option = longOptionWithMinimumTen();
+
+        @Test
+        public void valuesOfAtLeastTheMinimumPass() {
+            // given
+            final List<String> values = List.of("10", "9223372036854775807");
+
+            // when
+            final Executable check = () -> LauncherArguments.requireValidValuesOf(option, values);
+
+            // then
+            Assertions.assertDoesNotThrow(check);
+        }
+
+        @Test
+        public void aValueBelowTheMinimumIsReportedWithTheRangeFromTheMinimum() {
+            // given
+            final List<String> values = List.of("9");
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> LauncherArguments.requireValidValuesOf(option, values));
+
+            // then
+            Assertions.assertEquals("The value '9' of --budget is no long value (a whole number from 10 to "
+                                    + "9223372036854775807).",
+                                    exception.getMessage());
+        }
+    }
+
+    @Nested
+    @DisplayName("given an option whose values are integers of at least 3")
+    public class GivenAnOptionWithAMinimumOtherThanOne {
+        private final LauncherOption option = integerOptionWithMinimumThree();
+
+        @Test
+        public void valuesOfAtLeastTheMinimumPass() {
+            // given
+            final List<String> values = List.of("3", "2147483647");
+
+            // when
+            final Executable check = () -> LauncherArguments.requireValidValuesOf(option, values);
+
+            // then
+            Assertions.assertDoesNotThrow(check);
+        }
+
+        @Test
+        public void aValueBelowTheMinimumIsReportedWithTheMinimum() {
+            // given
+            final List<String> values = List.of("2");
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> LauncherArguments.requireValidValuesOf(option, values));
+
+            // then
+            Assertions.assertEquals("The value '2' of --tries is no integer of at least 3.", exception.getMessage());
+        }
+
+        @Test
+        public void everyValueOfARepeatedOptionIsChecked() {
+            // given
+            final List<String> values = List.of("5", "7", "1", "4");
+
+            // when
+            final IllegalArgumentException exception = Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> LauncherArguments.requireValidValuesOf(option, values));
+
+            // then
+            Assertions.assertEquals("The value '1' of --tries is no integer of at least 3.", exception.getMessage());
         }
     }
 

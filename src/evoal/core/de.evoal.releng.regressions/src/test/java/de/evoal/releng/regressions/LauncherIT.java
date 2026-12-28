@@ -33,13 +33,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Starts the launcher {@code bin/evoal} and the start scripts of the assembled release from a folder whose path
- *   contains a space (#404, #434): each command of the launcher with an example of the release, the options that
- *   {@code bin/evoal} handles itself, the plain {@code -B} form, the exit code 2 of a wrong option or value, the
- *   description of the options and its contract version, the version, a run that waits for a Java debugger, and the
- *   start scripts, which are wrappers of the launcher. The folder holds a copy of the scripts and links to the other
- *   folders of the release. {@code EVOAL_HOME} is not set, so the launchers compute the installation folder with the
- *   space themselves, and {@code PATH} holds only the folder of the {@code java} that runs the tests,
- *   {@code /usr/bin} and {@code /bin}.
+ *   contains a space (#404, #434, #435): each command of the launcher with an example of the release, the options
+ *   that {@code bin/evoal} handles itself, the plain {@code -B} form, the exit code 2 of a wrong option or value, the
+ *   description of the options with the kind, the values and the minimum of each option and its contract version,
+ *   the version, a run that waits for a Java debugger, and the start scripts, which are wrappers of the launcher.
+ *   The folder holds a copy of the scripts and links to the other folders of the release. {@code EVOAL_HOME} is not
+ *   set, so the launchers compute the installation folder with the space themselves, and {@code PATH} holds only the
+ *   folder of the {@code java} that runs the tests, {@code /usr/bin} and {@code /bin}.
  *
  * <p>Every test stops the processes that it starts, also when it fails.</p>
  *
@@ -55,7 +55,7 @@ public class LauncherIT {
     /**
      * The version of the contract of the commands and options that this test knows.
      */
-    private static final String CONTRACT = "1.0";
+    private static final String CONTRACT = "1.1";
 
     /**
      * The address of this machine for the Java debugger.
@@ -74,6 +74,23 @@ public class LauncherIT {
                                                                     "--training-data", "--search-path", "--seed",
                                                                     "--threads", "--logging", "--jvm", "--jdwp",
                                                                     "--folder");
+
+    /**
+     * The kind, the values and the minimum of each option of contract {@link #CONTRACT}, in the order of
+     *   {@link #OPTIONS_OF_CONTRACT}.
+     */
+    private static final List<String> VALUES_OF_CONTRACT = List.of(
+            "--output folder null null",
+            "--runs integer null 1",
+            "--target-points file null null",
+            "--training-data file null null",
+            "--search-path folder null null",
+            "--seed long null null",
+            "--threads integer null 1",
+            "--logging text [\"TRACE\",\"DEBUG\",\"INFO\",\"WARN\",\"ERROR\",\"OFF\"] null",
+            "--jvm text null null",
+            "--jdwp text null null",
+            "--folder folder null null");
 
     /**
      * The installation in a folder with a space.
@@ -254,6 +271,19 @@ public class LauncherIT {
         final Process process = builder.start();
 
         return new Launch(process, log);
+    }
+
+    /**
+     * @return The name, the kind, the values and the minimum of an option of the description as one line, e.g.
+     *   {@code --runs integer null 1}, with the values and the minimum as JSON.
+     */
+    private static String valuesOf(final JsonNode option) {
+        final String name = option.get("name").asString();
+        final String kind = option.get("kind").asString();
+        final String values = option.get("values").toString();
+        final String minimum = option.get("minimum").toString();
+
+        return name + " " + kind + " " + values + " " + minimum;
     }
 
     /**
@@ -572,11 +602,19 @@ public class LauncherIT {
                                                     .valueStream()
                                                     .map(option -> option.get("name").asString())
                                                     .toList();
+            final List<String> values = description.get("options")
+                                                   .valueStream()
+                                                   .map(LauncherIT::valuesOf)
+                                                   .toList();
             Assertions.assertEquals(CONTRACT, description.get("contract").asString());
             Assertions.assertEquals(COMMANDS_OF_CONTRACT, commands,
                                     "a change of the commands needs a new version of the contract");
             Assertions.assertEquals(OPTIONS_OF_CONTRACT, options,
                                     "a change of the options needs a new version of the contract");
+            Assertions.assertEquals(VALUES_OF_CONTRACT, values,
+                                    "a change of the kind, the values or the minimum of an option needs a new version "
+                                    + "of the contract: a major one for another kind, fewer values or a higher "
+                                    + "minimum");
         }
 
         @Test

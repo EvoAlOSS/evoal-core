@@ -11,9 +11,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.SequencedMap;
 import java.util.Set;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import lombok.NonNull;
@@ -32,8 +32,8 @@ import de.evoal.core.api.cdi.Commandline;
  * <p>Every check that needs no installation happens here, before the CDI container boots, and fails with an
  *   {@link IllegalArgumentException} whose message names the option or the argument that the user typed:
  *   an unknown option, a missing value, an option given twice that is not repeatable, an option of {@code bin/evoal}
- *   that reached Java, an option that is not valid for the application or that the application needs, a value of
- *   {@code --runs} or {@code --threads} that is no positive integer, a value of {@code --seed} that is no long value,
+ *   that reached Java, an option that is not valid for the application or that the application needs, a value that
+ *   is no number of the kind of its option or less than its minimum ({@link LauncherOption}, e.g. {@code --runs 0}),
  *   a value of {@code --logging} that is no logging level, a file of unknown extension, an input file that does not
  *   exist and an argument after {@code --} that sets a key that the command sets already ({@code core:override}
  *   excepted).
@@ -135,6 +135,32 @@ final class LauncherArguments {
     }
 
     /**
+     * @return What an invalid value of the option is not, for the message, e.g. {@code no positive integer}.
+     */
+    private static String invalidValueText(final LauncherOption option) {
+        if(LauncherOptions.LOGGING.equals(option)) {
+            return "no logging level. Use " + Blackboard.LOGGING_LEVEL_NAMES;
+        }
+
+        final Long minimum = option.minimum();
+        if(option.kind() == LauncherValueKind.LONG) {
+            final long smallest = minimum == null ? Long.MIN_VALUE : minimum;
+
+            return "no long value (a whole number from " + smallest + " to " + Long.MAX_VALUE + ")";
+        }
+
+        if(minimum == null) {
+            return "no integer (a whole number from " + Integer.MIN_VALUE + " to " + Integer.MAX_VALUE + ")";
+        }
+
+        if(minimum == 1) {
+            return "no positive integer";
+        }
+
+        return "no integer of at least " + minimum;
+    }
+
+    /**
      * @return Whether the name of an unknown option is close enough to the name of a known one to propose it.
      */
     private static boolean isClose(final String name, final String known) {
@@ -162,34 +188,8 @@ final class LauncherArguments {
         return isCommand && beforeSeparator(arguments).contains(HELP);
     }
 
-    /**
-     * @return Whether the text is a whole number of type {@code long}.
-     */
-    private static boolean isLong(final String text) {
-        try {
-            Long.parseLong(text);
-
-            return true;
-        } catch(final NumberFormatException e) {
-            return false;
-        }
-    }
-
     private static boolean isOption(final String argument) {
         return argument.startsWith(SEPARATOR) && argument.length() > SEPARATOR.length();
-    }
-
-    /**
-     * @return Whether the text is an integer of at least 1.
-     */
-    private static boolean isPositiveInteger(final String text) {
-        try {
-            final int number = Integer.parseInt(text);
-
-            return number >= 1;
-        } catch(final NumberFormatException e) {
-            return false;
-        }
     }
 
     /**
@@ -226,6 +226,32 @@ final class LauncherArguments {
     }
 
     /**
+     * @return Whether the value is valid for the option: a logging level for {@code --logging}
+     *   ({@link Blackboard#isLoggingLevel}), a whole number of the kind of at least the minimum for an option of kind
+     *   {@link LauncherValueKind#INTEGER} or {@link LauncherValueKind#LONG}, and any value for another option.
+     */
+    private static boolean isValidValue(final LauncherOption option, final String value) {
+        if(LauncherOptions.LOGGING.equals(option)) {
+            return Blackboard.isLoggingLevel(value);
+        }
+
+        final LauncherValueKind kind = option.kind();
+        final boolean isNumberKind = kind == LauncherValueKind.INTEGER || kind == LauncherValueKind.LONG;
+        if(!isNumberKind) {
+            return true;
+        }
+
+        final OptionalLong number = numberOf(value, kind);
+        if(number.isEmpty()) {
+            return false;
+        }
+
+        final Long minimum = option.minimum();
+
+        return minimum == null || number.getAsLong() >= minimum;
+    }
+
+    /**
      * @return The key of an argument of the command line, empty if the argument has another form.
      */
     private static Optional<String> keyOf(final String argument) {
@@ -238,6 +264,22 @@ final class LauncherArguments {
         final String key = argument.substring(PREFIX.length(), separator);
 
         return Optional.of(key);
+    }
+
+    /**
+     * @return The whole number of the text, empty if it is no number of the kind: an {@code int} for
+     *   {@link LauncherValueKind#INTEGER}, a {@code long} otherwise.
+     */
+    private static OptionalLong numberOf(final String text, final LauncherValueKind kind) {
+        try {
+            final long number = kind == LauncherValueKind.INTEGER
+                                ? Integer.parseInt(text)
+                                : Long.parseLong(text);
+
+            return OptionalLong.of(number);
+        } catch(final NumberFormatException e) {
+            return OptionalLong.empty();
+        }
     }
 
     /**
@@ -548,41 +590,39 @@ final class LauncherArguments {
     }
 
     /**
-     * Checks that the value of the option, if it is given, is valid.
+     * Checks the values of the given options that the launcher can check without the installation, option by option
+     *   in the order of {@link LauncherOptions#ALL}.
      *
-     * @param isValid Whether a value is valid.
-     * @param invalid What an invalid value is not, for the message, e.g. {@code no positive integer}.
+     * @see #requireValidValuesOf
      */
-    private static void requireValidValue(final Map<LauncherOption, List<String>> options,
-                                          final LauncherOption option,
-                                          final Predicate<String> isValid,
-                                          final String invalid) {
-        final List<String> values = options.get(option);
-        if(values == null) {
-            return;
-        }
-
-        final String value = values.getFirst();
-        if(!isValid.test(value)) {
-            throw new IllegalArgumentException("The value '" + value + "' of " + option.name() + " is " + invalid
-                                               + ".");
+    private static void requireValidValues(final Map<LauncherOption, List<String>> options) {
+        for(final LauncherOption option : LauncherOptions.ALL) {
+            final List<String> values = options.getOrDefault(option, List.of());
+            requireValidValuesOf(option, values);
         }
     }
 
     /**
-     * Checks the values of the options that the launcher can check without the installation: {@code --runs} and
-     *   {@code --threads} are positive integers, {@code --seed} is a long value and {@code --logging} a logging level
-     *   ({@link Blackboard#isLoggingLevel}).
+     * Checks every value of the option: a value of kind {@link LauncherValueKind#INTEGER} or
+     *   {@link LauncherValueKind#LONG} is such a number and at least the minimum of the option, if it has one, and a
+     *   value of {@code --logging} is a logging level ({@link Blackboard#isLoggingLevel}), which also takes the
+     *   offered values ({@link LauncherOption#values()}) in any case. The launcher takes any value of another option.
+     *
+     * @throws IllegalArgumentException with a message that names the first invalid value and the option, e.g.
+     *   {@code The value '0' of --runs is no positive integer.}
      */
-    private static void requireValidValues(final Map<LauncherOption, List<String>> options) {
-        requireValidValue(options, LauncherOptions.RUNS, LauncherArguments::isPositiveInteger,
-                          "no positive integer");
-        requireValidValue(options, LauncherOptions.THREADS, LauncherArguments::isPositiveInteger,
-                          "no positive integer");
-        requireValidValue(options, LauncherOptions.SEED, LauncherArguments::isLong,
-                          "no long value (a whole number from " + Long.MIN_VALUE + " to " + Long.MAX_VALUE + ")");
-        requireValidValue(options, LauncherOptions.LOGGING, Blackboard::isLoggingLevel,
-                          "no logging level. Use " + Blackboard.LOGGING_LEVEL_NAMES);
+    static void requireValidValuesOf(final LauncherOption option, final List<String> values) {
+        final Optional<String> invalidValue = values.stream()
+                                                    .filter(value -> !isValidValue(option, value))
+                                                    .findFirst();
+        if(invalidValue.isEmpty()) {
+            return;
+        }
+
+        final String value = invalidValue.get();
+        final String name = option.name();
+        final String invalid = invalidValueText(option);
+        throw new IllegalArgumentException("The value '" + value + "' of " + name + " is " + invalid + ".");
     }
 
     /**

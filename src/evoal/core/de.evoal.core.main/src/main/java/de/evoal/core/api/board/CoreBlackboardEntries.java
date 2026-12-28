@@ -17,9 +17,9 @@ public class CoreBlackboardEntries implements BlackboardEntries {
     public static final String APPLIED_OVERRIDES = "core:applied-overrides";
 
     /**
-     * Parameter to specify for logging leven.
+     * The logging level, one of {@link Blackboard#LOGGING_LEVELS} in any case ({@link Blackboard#loggingLevelOf}).
      */
-    @Commandline(main = "",  name = "core:logging", doc = "Logging level to use (ERROR,WARN,INFO,DEBUG)")
+    @Commandline(main = "",  name = "core:logging", doc = "The logging level: " + Blackboard.LOGGING_LEVEL_NAMES)
     public static final String LOGGING_LEVEL = "core:logging";
 
     /**

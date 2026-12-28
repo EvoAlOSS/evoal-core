@@ -100,21 +100,40 @@ to standard error.
 
 `evoal run --describe` prints the commands, their applications and the options as JSON, without
 CDI, for the tools that start EvoAl (e.g. the Workbench). `contract` is the version of this
-description, `major.minor`, now `1.0`: a renamed or removed option or another change that a tool
-must follow raises the major version, a new option the minor version.
+description, `major.minor`, now `1.1`.
 
 - A command has `name`, `usage`, `arguments`, `inputs` (the arguments that must name an existing
   file) and `applications`.
 - An application has `name`, `plugin`, `extension` (for `evoal run`), `selectingOption` (`--runs`
   for the evaluation), `argumentKeys` (the keys of the arguments of the command, in their order) and
   `requiredOptions`.
-- An option has `name`, `value`, `valueRequired`, `repeatable`, `handledByScript` (handled by
-  `bin/evoal`), `key` and `plugin` (`null` for the options of `bin/evoal`), `applications` and
-  `help`.
+- An option has `name`, `value`, `valueRequired`, `kind`, `values`, `minimum`, `repeatable`,
+  `handledByScript` (handled by `bin/evoal`), `key` and `plugin` (`null` for the options of
+  `bin/evoal`), `applications` and `help`.
+
+The three fields after `valueRequired` describe the value of an option for a form:
+
+- `kind` is `integer` (a whole number of Java's `int`), `long` (a whole number of Java's `long`),
+  `file` or `folder` (a path) or `text`. The launcher checks that an `integer` or `long` is such a
+  number. `file` and `folder` are hints for a dialog, not checks: `--output` may name a folder that
+  does not exist yet, and the launcher checks only the files of the arguments of a command.
+- `values` are the values that a tool offers, `null` for any value of the kind. Only `--logging`
+  has values, the six logging levels. The launcher also takes them in any case, with spaces around
+  them and `WARNING` as another name of `WARN` (`Blackboard.isLoggingLevel`). A blank level of only
+  spaces (`--logging ' '`) is the default `ERROR`. An empty level (`--logging=`) ends with exit code
+  2 as the empty value of every option, only the `-B` form takes it as the default `ERROR`.
+- `minimum` is the smallest number that an `integer` or `long` option takes, `null` for none. The
+  launcher checks it, e.g. `--runs 0` ends with exit code 2.
+
+A change that a tool must follow raises the major version: a renamed or removed command, option or
+field, another kind of an option, fewer values or a higher minimum. A change that a tool may ignore
+raises the minor version: a new option or field, a new kind, more values or a lower minimum. A tool
+treats a kind that it does not know as `text`.
 
 `LauncherIT` of `de.evoal.releng.regressions` checks the version with the names of the commands and
-options, `HelpIT` that the plugins of the installation declare the applications and keys of the
-description and that the help lists them.
+options and the kind, the values and the minimum of each option, so that every change of them fails
+until the contract changes. `HelpIT` checks that the plugins of the installation declare the
+applications and keys of the description and that the help lists them.
 
 ### The plain -B form and the start scripts
 
@@ -245,10 +264,10 @@ General parameters:
 | Parameter | Option of `evoal` | Meaning |
 | --------- | ----------------- | ------- |
 | `core:main` | the command and the file | The application, e.g. `heuristic-search`. |
-| `core:logging` | `--logging` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` (default) or `OFF`, in any case. |
+| `core:logging` | `--logging` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` (default) or `OFF`, in any case, also `WARNING` for `WARN`. |
 | `core:seed` | `--seed` | The seed of all random numbers. Without it, EvoAl chooses one and prints it. |
 | `core:search-path` | `--search-path` | More folders for the imports of DSL files, passed to `evoal-lang`. |
-| `core:evaluation-threads` | `--threads` | The threads that evaluate candidates or run other parallel work, such as the Kennard-Stone split, the results do not depend on it. |
+| `core:evaluation-threads` | `--threads` | The number of threads that evaluate candidates or run other parallel work, such as the Kennard-Stone split (default: the number of processors), a positive integer. The results do not depend on it. |
 | `core:override` | after `--` | An override of a value of the configuration file of the application, repeatable, applied in the order of the command line (see below). |
 
 Overrides change values of the configuration file of the application for one run, without a copy
