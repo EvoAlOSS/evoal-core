@@ -113,12 +113,21 @@ images name different commits.
 ```sh
 docker run --rm -it ghcr.io/evoaloss/evoal:nightly
 cp -r "$EVOAL_HOME/examples/random-search" . && cd random-search
+evoal run search.ol --output output --seed 42
 bash 01-run-search.sh
 evoal-lang.sh check search.ol
 ```
 
-This works with `nightly` and the releases from 2027.4.0 on. For older releases,
-see [Releases before 2027.4.0](#releases-before-202740).
+`evoal run` is the launcher of the release (README of `de.evoal.core.main`,
+`evoal run --help`), and `01-run-search.sh` runs the example with the older
+script `evoal-search.sh`. Both work with `nightly` and the releases from
+2027.4.0 on. For older releases, see
+[Releases before 2027.4.0](#releases-before-202740).
+
+A Java debugger outside the container can only connect with the host `*`,
+e.g. `docker run -p 5005:5005 ...` and `evoal run search.ol --output output
+--jdwp='*:5005'`. Anyone who reaches the port can then run code in EvoAl, so
+publish it only to this machine, e.g. `-p 127.0.0.1:5005:5005`.
 
 ## Releases before 2027.4.0
 

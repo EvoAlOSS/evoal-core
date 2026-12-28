@@ -96,9 +96,18 @@ mvn -f src/evoal/pom.xml -Pregressions verify
 
 The runner prints the duration of every run (`Regression <name> (run-<n>) took <s> s.`).
 
-The profile also runs `HelpIT`: it starts `bin/evoal-print-help.sh` of the release and checks
+The profile also runs `HelpIT`: it starts `bin/evoal --help` of the release and checks
 that every application lists the parameters it reads, and that no `@Commandline` names an
-application that is not installed. `EnumRequirementsIT` starts the release with configurations that
+application that is not installed. It also reads `bin/evoal run --describe` and checks in the class
+files of the jars that the plugin that the description names declares each application
+(`@Application`) and each key (`@Commandline`) for the same applications, and that the help lists
+these keys. `LauncherIT` starts `bin/evoal` and the start scripts of a copy of the release in a
+folder with a space, without `EVOAL_HOME` and with a `PATH` of only `/usr/bin`, `/bin` and the
+folder of `java`: each command with one example of the release, `--folder`, `--jvm` with a space,
+the plain `-B` form, the exit code 2 of a wrong option or value (also an empty `--jvm` and a wrong
+`--jdwp`, which `bin/evoal` rejects before Java starts), `--version`, the contract version
+of `run --describe` with the names of the commands and options, and a run with `--jdwp` that the
+test attaches to with JDI and resumes. `EnumRequirementsIT` starts the release with configurations that
 use enums where they are not supported, and checks that loading them fails with the message of the
 DL annotation.
 

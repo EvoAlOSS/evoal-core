@@ -23,6 +23,9 @@ module de.evoal.core.main {
     requires org.apache.commons.csv;
     requires tools.jackson.databind;
 
+    // the arguments of the Java virtual machine in the record of a run
+    requires java.management;
+
     // EMF
     requires org.eclipse.emf.common;
     requires org.eclipse.emf.ecore;

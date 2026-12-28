@@ -27,10 +27,10 @@ import de.evoal.core.api.cdi.ScopeControl;
  *   for other independent work per candidate, e.g., the moves of the particles of a swarm.
  * <p>
  * The number of threads is read from {@link CoreBlackboardEntries#EVALUATION_THREADS}
- *   ({@code -Bcore:evaluation-threads=...}, the start scripts pass the environment variable
- *   {@code EVOAL_THREADS}). The default is the number of available processors. The number
- *   counts the thread that calls {@link #invokeAll}, so p threads are the calling thread and
- *   p - 1 pool threads. The results of a run do not depend on the number of threads.
+ *   ({@code --threads} of the launcher or {@code -Bcore:evaluation-threads=...}, and the start scripts pass the
+ *   environment variable {@code EVOAL_THREADS} as {@code --threads}). The default is the number of available
+ *   processors. The number counts the thread that calls {@link #invokeAll}, so p threads are the calling
+ *   thread and p - 1 pool threads. The results of a run do not depend on the number of threads.
  * <p>
  * The pool threads are platform daemon threads named {@code evoal-evaluation-<n>}. They are
  *   created on the first parallel batch and stopped at the end of the run. A batch of n

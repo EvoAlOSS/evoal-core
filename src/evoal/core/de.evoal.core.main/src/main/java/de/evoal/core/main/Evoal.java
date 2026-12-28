@@ -1,12 +1,15 @@
 package de.evoal.core.main;
 
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -34,8 +37,18 @@ import de.evoal.core.main.credits.CreditsCommand;
 import de.evoal.core.main.provenance.RunRecordWriter;
 
 /**
- * Main class for EvoAl. The concrete runtime behaviour depends on the used blackboard
- *   configuration.
+ * Main class for EvoAl. It takes two forms of arguments:
+ * <ul>
+ *   <li>a command of the launcher, e.g. {@code run search.ol --output out --seed 1}, which {@link LauncherArguments}
+ *     translates into arguments of the command line,</li>
+ *   <li>the arguments of the command line themselves, {@code -B<key>=<value>} ({@link CommandlineArguments}), whose
+ *     key {@code core:main} names the application to run.</li>
+ * </ul>
+ * The credits, {@code --version}, the help of a command ({@code <command> --help}) and the description of the
+ *   launcher ({@code run --describe}) need no CDI container. So do the checks of a command that need no installation,
+ *   whose errors end EvoAl with exit code {@value CommandlineArguments#EXIT_CODE} before the container boots. Without
+ *   arguments or with {@code --help} alone, EvoAl prints the full help with the commands and the applications and
+ *   parameters of the installation.
  */
 @Slf4j
 public final class Evoal {
@@ -61,24 +74,9 @@ public final class Evoal {
     }
 
     /**
-     * Some libraries use Java's unified logging facility. This method installs
-     *   a logging bridge that reroutes all logging from JUL to SLF4J.
+     * @return The booted CDI container with its application context.
      */
-    private static void installJavaLoggingToSLF4JBridge() {
-        SLF4JBridgeHandler.removeHandlersForRootLogger();
-        SLF4JBridgeHandler.install();
-    }
-
-    public static void main(final String ... args) {
-        installJavaLoggingToSLF4JBridge();
-
-        // the credits need no CDI container and their output is not mixed with log messages
-        final boolean isCreditsSwitch = args.length > 0 && CreditsCommand.isCreditsSwitch(args[0]);
-        if(isCreditsSwitch) {
-            final int exitCode = CreditsCommand.run(List.of(args), System.out);
-            System.exit(exitCode);
-        }
-
+    private static CdiContainer bootContainer() {
         log.info("Starting up EvoAl");
 
         log.info("Booting CDI container");
@@ -87,16 +85,66 @@ public final class Evoal {
         cdiContainer.getContextControl()
                     .startContext(ApplicationScoped.class);
 
-        final boolean isHelp = args.length == 0 || args.length == 1 && "--help".equals(args[0]);
+        return cdiContainer;
+    }
+
+    /**
+     * Some libraries use Java's unified logging facility. This method installs
+     *   a logging bridge that reroutes all logging from JUL to SLF4J.
+     */
+    private static void installJavaLoggingToSLF4JBridge() {
+        SLF4JBridgeHandler.removeHandlersForRootLogger();
+        SLF4JBridgeHandler.install();
+    }
+
+    /**
+     * Starts EvoAl with the arguments and ends the Java virtual machine with the exit code.
+     */
+    public static void main(final String ... args) {
+        installJavaLoggingToSLF4JBridge();
+        final List<String> arguments = List.of(args);
+
+        // the credits need no CDI container and their output is not mixed with log messages
+        final boolean isCreditsSwitch = args.length > 0 && CreditsCommand.isCreditsSwitch(args[0]);
+        if(isCreditsSwitch) {
+            final int exitCode = CreditsCommand.run(arguments, System.out);
+            System.exit(exitCode);
+        }
+
+        final List<String> versionRequest = List.of(LauncherArguments.VERSION);
+        final boolean isVersion = arguments.equals(versionRequest);
+        if(isVersion) {
+            final Module module = Evoal.class.getModule();
+            final String version = LauncherArguments.versionText(module);
+            System.out.println(version);
+            System.exit(0);
+        }
+
+        final Optional<LauncherCommand> command = LauncherArguments.commandOf(arguments);
+        if(command.isPresent()) {
+            final LauncherCommand namedCommand = command.get();
+            final int exitCode = runCommand(namedCommand, arguments);
+            System.exit(exitCode);
+        }
+
+        if(LauncherArguments.isUnknownCommand(arguments)) {
+            final String message = LauncherArguments.unknownCommandMessage(arguments);
+            System.err.println(message);
+            System.exit(CommandlineArguments.EXIT_CODE);
+        }
+
+        final CdiContainer cdiContainer = bootContainer();
+
+        final List<String> helpRequest = List.of(LauncherArguments.HELP);
+        final boolean isHelp = arguments.isEmpty() || arguments.equals(helpRequest);
         int errorCode = 0;
         if(isHelp) {
             printUsage();
         } else {
-            errorCode = run(List.of(args));
+            errorCode = run(arguments, (parameters, applications) -> {});
         }
 
-        log.info("Shutting down CDI container");
-        cdiContainer.shutdown();
+        shutDown(cdiContainer);
         System.exit(errorCode);
     }
 
@@ -130,15 +178,23 @@ public final class Evoal {
         }
     }
 
+    /**
+     * Prints the full help: the commands of the launcher with their options, then the applications of the
+     *   installation with their parameters, the general parameters and the credits.
+     */
     private static void printUsage() {
         System.out.println();
+        LauncherOptions.printHelp(System.out);
+
         System.out.println();
-        System.out.println("EvoAl is a launcher application for different functions.");
-        System.out.println("  To invoke EvoAl correctly, you first have to specify the function you want to");
-        System.out.println("  use and the necessary parameters. All parameters are passed by using the -B ");
-        System.out.println("  switch, e.g., '-Bcore:main=heuristic-search'. The part after the -B specifies");
-        System.out.println("  the parameter name and the corresponding value is given after the equals sign.");
-        System.out.println("  Your EvoAl installation supports the following functions and parameters:");
+        System.out.println("--------------------------------------------------------------------------------");
+        System.out.println("The -B form: evoal -B<key>=<value> ...");
+        System.out.println("  EvoAl also starts a function with its parameters directly. All parameters are");
+        System.out.println("  passed by using the -B switch, e.g., '-Bcore:main=heuristic-search'. The part");
+        System.out.println("  after the -B specifies the parameter name and the corresponding value is given");
+        System.out.println("  after the equals sign. The commands above translate their arguments and options");
+        System.out.println("  into these parameters. Your EvoAl installation supports the following functions");
+        System.out.println("  and parameters:");
         System.out.println();
 
         final Map<String, List<Commandline>> parameters = parameters();
@@ -205,20 +261,27 @@ public final class Evoal {
     }
 
     /**
-     * Checks the arguments, binds them and runs the application.
+     * Checks the arguments of the command line, binds them and runs the application.
      *
+     * @param args The arguments of the command line ({@code -B<key>=<value>}), which the record of the run lists.
+     * @param installationCheck Checks the installation before the arguments are read: it gets the parameters by
+     *   application ({@link CommandlineParameters#byApplication}) and the names of the installed applications, and
+     *   throws an {@link IllegalArgumentException} with a message for the user.
      * @return The exit code.
      */
-    private static int run(final List<String> args) {
+    private static int run(final List<String> args,
+                           final BiConsumer<Map<String, List<Commandline>>, SortedSet<String>> installationCheck) {
         final String applicationName;
         final SequencedMap<String, Object> arguments;
         try {
             final Map<String, List<Commandline>> parameters = parameters();
+            final SortedSet<String> applications = applications();
+            installationCheck.accept(parameters, applications);
+
             final Set<String> knownKeys = CommandlineParameters.keys(parameters);
             final Set<String> repeatableKeys = CommandlineParameters.repeatableKeys(parameters);
             arguments = CommandlineArguments.parse(args, knownKeys, repeatableKeys);
 
-            final SortedSet<String> applications = applications();
             applicationName = requireApplication(arguments, applications);
         } catch(final IllegalArgumentException e) {
             System.err.println(e.getMessage());
@@ -251,6 +314,52 @@ public final class Evoal {
             log.error("The application '{}' failed.", applicationName, e);
             return 1;
         }
+    }
+
+    /**
+     * Runs a command of the launcher: its help, the description of the launcher, or the application that it starts.
+     *   The help, the description and the checks that need no installation run without the CDI container.
+     *
+     * @return The exit code.
+     */
+    private static int runCommand(final LauncherCommand command, final List<String> arguments) {
+        if(LauncherArguments.isHelpRequest(arguments)) {
+            LauncherOptions.printCommandHelp(command, System.out);
+
+            return 0;
+        }
+
+        if(LauncherArguments.isDescribeRequest(arguments)) {
+            final String description = LauncherOptions.describe();
+            System.out.println(description);
+
+            return 0;
+        }
+
+        final LauncherInvocation invocation;
+        try {
+            // the working folder is the folder of the run, see bin/evoal --folder
+            final Path folder = Path.of("");
+            invocation = LauncherArguments.parse(arguments, folder);
+        } catch(final IllegalArgumentException e) {
+            final String message = e.getMessage();
+            System.err.println(message);
+
+            return CommandlineArguments.EXIT_CODE;
+        }
+
+        final CdiContainer cdiContainer = bootContainer();
+        final List<String> translated = invocation.arguments();
+        final int exitCode = run(translated, (parameters, applications) ->
+                LauncherArguments.requireInstalled(invocation, parameters, applications));
+        shutDown(cdiContainer);
+
+        return exitCode;
+    }
+
+    private static void shutDown(final CdiContainer cdiContainer) {
+        log.info("Shutting down CDI container");
+        cdiContainer.shutdown();
     }
 
     private static List<Commandline> sortedByName(final List<Commandline> parameters) {

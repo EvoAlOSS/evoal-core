@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+
+# The launcher of EvoAl:
+#   evoal run <file> [options] [-- <-B arguments>]
+#   evoal convert-arff <input.arff> <specification.ddl> <output> [options] [-- <-B arguments>]
+#   evoal arff-to-ddl <input.arff> <output.ddl> [options] [-- <-B arguments>]
+#   evoal <command> --help | evoal run --describe | evoal --version | evoal --help
+#   evoal -B<key>=<value> ...
+# It handles the options that change the start of the Java virtual machine or of the process, before Java starts,
+#   and passes everything else to EvoAl (de.evoal.core.main.Evoal), which reads the commands and their other options:
+#   --jvm <option>           one option of the Java virtual machine, repeatable, may contain spaces, not empty
+#   --jdwp[=<[host:]port>]   waits for a Java debugger on the port (1 to 65535), 1044 by default, an IPv6 host in
+#                            brackets, e.g. --jdwp='[::1]:5005'
+#   --folder <folder>        runs in the folder instead of the current folder
+# Each takes its value as --name <value> or --name=<value> (--jdwp only with =), anywhere before --. Everything
+#   after -- goes to EvoAl unchanged. It works with the bash 3.2 of macOS and reads no environment variable except
+#   EVOAL_HOME.
+
+if [ -z ${EVOAL_HOME+x} ]; then
+  EVOAL_HOME=$( cd -- "$(dirname "$0")/../" >/dev/null 2>&1 ; pwd -P )
+fi
+
+source "$EVOAL_HOME/bin/paths.env"
+
+set -u
+
+DEFAULT_JDWP_ADDRESS=1044
+
+declare -a JVM_ARGUMENTS=()
+declare -a EVOAL_ARGUMENTS=()
+FOLDER=""
+HAS_FOLDER=""
+JDWP_ADDRESS=""
+JVM_OPTION=""
+
+fail() {
+  echo "evoal: $1" >&2
+  exit 2
+}
+
+while [ "$#" -gt 0 ]; do
+  ARGUMENT="$1"
+  shift
+
+  case "$ARGUMENT" in
+    --)
+      # ${1+"$@"}: bash 3.2 treats "$@" without arguments as unbound under set -u
+      EVOAL_ARGUMENTS+=( "$ARGUMENT" ${1+"$@"} )
+      break
+      ;;
+    --jvm=*|--jvm)
+      if [ "$ARGUMENT" = "--jvm" ]; then
+        [ "$#" -gt 0 ] && [ "$1" != "--" ] || fail "The option --jvm needs a value: --jvm <option>."
+        JVM_OPTION="$1"
+        shift
+      else
+        JVM_OPTION="${ARGUMENT#--jvm=}"
+      fi
+      [ -n "$JVM_OPTION" ] || fail "The option --jvm needs a value: --jvm <option>."
+      JVM_ARGUMENTS+=( "$JVM_OPTION" )
+      ;;
+    --jdwp|--jdwp=*)
+      [ -z "$JDWP_ADDRESS" ] || fail "The option --jdwp is given twice."
+      JDWP_ADDRESS="$DEFAULT_JDWP_ADDRESS"
+      if [ "$ARGUMENT" != "--jdwp" ]; then
+        JDWP_ADDRESS="${ARGUMENT#--jdwp=}"
+        [ -n "$JDWP_ADDRESS" ] || fail "The option --jdwp needs a value after =: --jdwp[=<[host:]port>]."
+      fi
+      ;;
+    --folder=*|--folder)
+      [ -z "$HAS_FOLDER" ] || fail "The option --folder is given twice."
+      HAS_FOLDER=1
+      if [ "$ARGUMENT" = "--folder" ]; then
+        [ "$#" -gt 0 ] && [ "$1" != "--" ] || fail "The option --folder needs a value: --folder <folder>."
+        FOLDER="$1"
+        shift
+      else
+        FOLDER="${ARGUMENT#--folder=}"
+      fi
+      [ -n "$FOLDER" ] || fail "The option --folder needs a value: --folder <folder>."
+      ;;
+    *)
+      EVOAL_ARGUMENTS+=( "$ARGUMENT" )
+      ;;
+  esac
+done
+
+if [ -n "$JDWP_ADDRESS" ]; then
+  # <port> or <host>:<port>, the port after the last colon as the JVM reads it, e.g. [::1]:5005
+  JDWP_INVALID="The value '$JDWP_ADDRESS' of --jdwp is neither <port> nor <host>:<port> with a port from 1 to 65535. An IPv6 host goes in brackets, e.g. --jdwp='[::1]:5005'."
+  JDWP_PORT="${JDWP_ADDRESS##*:}"
+  JDWP_HOST=""
+  if [ "$JDWP_PORT" != "$JDWP_ADDRESS" ]; then
+    JDWP_HOST="${JDWP_ADDRESS%:*}"
+    # a comma would add an option of the JDWP agent
+    case "$JDWP_HOST" in
+      ''|*,*) fail "$JDWP_INVALID" ;;
+    esac
+  fi
+  case "$JDWP_PORT" in
+    ''|*[!0-9]*) fail "$JDWP_INVALID" ;;
+  esac
+  # at most five digits, so that the arithmetic cannot overflow, and 10# so that leading zeros are no octal number
+  if [ "${#JDWP_PORT}" -gt 5 ] || [ "$((10#$JDWP_PORT))" -lt 1 ] || [ "$((10#$JDWP_PORT))" -gt 65535 ]; then
+    fail "$JDWP_INVALID"
+  fi
+
+  case "$JDWP_HOST" in
+    \*|0.0.0.0|\[::\]|::)
+      echo "evoal: --jdwp=$JDWP_ADDRESS opens the debugger port on all network interfaces. Anyone who reaches it can run code in EvoAl." >&2
+      ;;
+  esac
+  JVM_ARGUMENTS+=( "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=$JDWP_ADDRESS" )
+fi
+
+if [ -n "$HAS_FOLDER" ]; then
+  cd -- "$FOLDER" 2>/dev/null || fail "Cannot change to the folder of the run '$FOLDER'."
+fi
+
+exec java ${JVM_ARGUMENTS[@]+"${JVM_ARGUMENTS[@]}"} \
+     "${EVOAL_JVM_ARGUMENTS[@]}" \
+     ${EVOAL_ARGUMENTS[@]+"${EVOAL_ARGUMENTS[@]}"}

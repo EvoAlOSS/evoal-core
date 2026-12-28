@@ -135,7 +135,7 @@ examples about 9 minutes (on a laptop with 10 cores). The first run takes longer
 ```bash
 ci/download-node.sh node-downloads      # once
 ci/create-release.sh --with-node        # after each build, deletes ./evoal first
-EVOAL_LOGGING=INFO EVOAL_SEED=42 evoal/bin/evoal-search.sh evoal/examples/ea-basic search.ol output
+evoal/bin/evoal run search.ol --folder evoal/examples/ea-basic --output output --seed 42 --logging INFO
 ```
 
 The download is necessary even with a Node.js of your own: a release has its own Node.js in `evoal/node`, and
@@ -143,8 +143,11 @@ a run uses only that one. To download only the one for your machine, add its pla
 `ci/download-node.sh node-downloads macosx-arm64` (or `macosx-x86_64`, `linux-x86_64`, `linux-arm64`,
 `windows-x86_64`).
 
-The arguments of the run are a folder, the configuration in it and the output folder in it. The run worked if
-`evoal/examples/ea-basic/output/search/best-candidate-per-iteration.csv` exists. Keep your own
+`evoal run` runs the configuration `search.ol` in the folder of `--folder` and writes into the output folder
+`output` in it. The run worked if `evoal/examples/ea-basic/output/search/best-candidate-per-iteration.csv`
+exists. `evoal/bin/evoal run --help` lists the options, e.g. `--jvm` for an option of the JVM and `--jdwp` to
+attach a Java debugger. The older scripts, e.g. `evoal/bin/evoal-search.sh evoal/examples/ea-basic search.ol
+output`, still work and read `EVOAL_SEED` and the other variables (README of `de.evoal.core.main`). Keep your own
 configurations outside `./evoal`.
 
 **Next step: run the regressions and examples**

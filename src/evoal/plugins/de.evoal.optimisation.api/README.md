@@ -124,6 +124,12 @@ runner.evaluate(outputFolder, () -> {
   on another thread sees the beans of its run. A run-scoped bean that these threads use has
   to be thread-safe.
 
+`evoal run <file.ol> --output <folder>` starts `heuristic-search`, and with `--runs <n>`
+`heuristic-search-evaluation`, optionally with `--target-points <file>` (see the README of
+`de.evoal.core.main`). The older scripts `bin/evoal-search.sh <execution-folder> <file.ol> <output-folder>`
+and `bin/evoal-evaluate-search.sh <execution-folder> <file.ol> <output-folder> <n>` are wrappers of
+`evoal run`.
+
 `heuristic-search` and `heuristic-search-evaluation` write into
 `<optimisation:evaluation-output-folder>/<name of the OL file>`, the name without a trailing
 `.ol` in any case (`search.v2.ol` writes into `search.v2/`). A name without `.ol` is kept whole.
@@ -1269,8 +1275,9 @@ same for 1 or 64 threads.
 
 | Option | Meaning |
 |---|---|
-| `-Bcore:evaluation-threads=<n>` | number of threads that evaluate (default: number of processors) |
-| `EVOAL_THREADS=<n>` | the same for the start scripts (`evoal-search.sh`, `evoal-evaluate-search.sh`) |
+| `--threads <n>` of `evoal` | number of threads that evaluate (default: number of processors) |
+| `-Bcore:evaluation-threads=<n>` | the same in the `-B` form |
+| `EVOAL_THREADS=<n>` | the same for the older start scripts (`evoal-search.sh`, `evoal-evaluate-search.sh`) |
 
 The number of threads includes the thread of the run: with n threads, the thread of the run
 and n - 1 pool threads (`evoal-evaluation-<i>`) evaluate a batch, and the thread of the run

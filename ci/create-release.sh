@@ -98,9 +98,9 @@ for NAME in $RELEASE_PLUGINS; do
     fi
 done
 
-# the scripts are run by name (bin/ is on the PATH in the runtime image), paths.env is
-#   sourced and stays a plain file
-chmod 755 "$EVOAL_HOME"/bin/*.sh
+# the scripts and the launcher bin/evoal are run by name (bin/ is on the PATH in the runtime
+#   image), paths.env is sourced and stays a plain file
+chmod 755 "$EVOAL_HOME"/bin/*.sh "$EVOAL_HOME/bin/evoal"
 
 ###############################################################################
 ###############################################################################

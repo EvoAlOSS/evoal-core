@@ -336,7 +336,7 @@ public class RandomServiceTest {
 
             // then
             Assertions.assertEquals("EvoAl uses the random seed 123. "
-                                    + "Pass -Bcore:seed=123 or set EVOAL_SEED=123 to repeat the run.",
+                                    + "Pass --seed 123, or -Bcore:seed=123 in the -B form, to repeat the run.",
                                     message);
         }
     }

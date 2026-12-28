@@ -1,7 +1,8 @@
 # Surrogate models (surrogate.api)
 
 This plugin trains surrogate models from an MLL file (`.mll`, application `surrogate-training`,
-script `bin/evoal-training.sh`), stores them in model files and uses them as functions: as the
+`evoal run <file.mll>`, or the older script `bin/evoal-training.sh`), stores them in model files and
+uses them as functions: as the
 fitness function `surrogate` of a search and as the generator step `'trained-model'`. It provides
 the use cases, the preparation steps, the goodness-of-fit measures and the resampling schemes. The
 model types come from other plugins: `epsilon-svr`, `gaussian-process` and `gradient-boosting` of
@@ -153,7 +154,8 @@ an extension is rejected, missing folders are created, and the path may contain 
 
 The fitness function `surrogate` of `de.evoal.surrogate.optimisation` predicts the outputs of a
 candidate with a model file. The initial population `'training-population'` draws candidates from
-training data, its `'training-file'` or the file of `-Bsurrogate:training-data-file=<file>`. It
+training data, its `'training-file'` or the file of `--training-data <file>` of `evoal run`
+(`-Bsurrogate:training-data-file=<file>`). It
 reads only the search variables, so the data does not need the outputs.
 
 ## Extension points

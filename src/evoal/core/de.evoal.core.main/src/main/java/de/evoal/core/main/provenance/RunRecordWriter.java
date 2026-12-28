@@ -4,17 +4,22 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.RuntimeMXBean;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -36,10 +41,9 @@ import de.evoal.core.main.credits.InstalledJars.InstalledJar;
  *   <li>{@value #ENVIRONMENT}: EvoAl's version and build identity, the application and its
  *     arguments, the overrides that the application applied to its configuration file ({@link RecordedOverrides},
  *     missing without applied overrides),
- *     the seed, start and end, Java, the Node.js that read the configuration (its version,
- *     {@code null} if none did), the operating system, the {@code EVOAL_*}
- *     environment variables and every jar of the installation with its module, version and
- *     SHA-256.</li>
+ *     the seed, start and end, Java with the arguments of its virtual machine, the Node.js that read the
+ *     configuration (its version, {@code null} if none did), the operating system, the {@code EVOAL_*}
+ *     environment variables and every jar of the installation with its module, version and SHA-256.</li>
  *   <li>{@value #FILES}: every configuration, input and output file with its role, size and
  *     SHA-256.</li>
  *   <li>{@value #CONFIGURATION}: copies of the configuration files.</li>
@@ -47,7 +51,8 @@ import de.evoal.core.main.credits.InstalledJars.InstalledJar;
  * Paths are relative to the execution folder (the working directory) and the jars relative to
  *   the installation, so the record holds no absolute paths, which could contain a user name. In an override only
  *   the string literals are rewritten, since its path of the path language may start with {@code /}.
- *   For the same reason, the user and host name and {@code EVOAL_HOME} are not recorded.
+ *   For the same reason, the user and host name and {@code EVOAL_HOME} are not recorded, and the address of the
+ *   JDWP agent keeps only its port. The other arguments of the JVM are recorded as they are given.
  */
 @Slf4j
 public final class RunRecordWriter {
@@ -75,6 +80,16 @@ public final class RunRecordWriter {
      * The file with the used files.
      */
     public static final String FILES = "files.json";
+
+    /**
+     * The start of the address of the JDWP agent, an option of {@link #JDWP_AGENTS}.
+     */
+    private static final String JDWP_ADDRESS = "address=";
+
+    /**
+     * The starts of the argument of the JVM that loads the JDWP agent, the current and the old form.
+     */
+    private static final List<String> JDWP_AGENTS = List.of("-agentlib:jdwp=", "-Xrunjdwp:");
 
     private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
 
@@ -124,11 +139,15 @@ public final class RunRecordWriter {
 
     /**
      * @param overrides The applied overrides as {@link RecordedOverrides} gives them, empty for none.
+     * @param jvmArguments The arguments of the Java virtual machine without those of EvoAl
+     *   ({@link RuntimeMXBean#getInputArguments()}), e.g. the options of {@code --jvm} of the launcher, the JDWP agent
+     *   and the module path. The record keeps only the port of the address of the JDWP agent.
      * @return The environment of the execution.
      */
     static ObjectNode environment(final RunRecord record, final String application, final List<String> arguments,
-                                  final List<String> overrides, final String seed, final Map<String, String> variables,
-                                  final RecordedPaths paths, final List<InstalledJar> jars) {
+                                  final List<String> overrides, final String seed, final List<String> jvmArguments,
+                                  final Map<String, String> variables, final RecordedPaths paths,
+                                  final List<InstalledJar> jars) {
         final ObjectNode root = NODES.objectNode();
 
         final ObjectNode evoal = root.putObject("evoal");
@@ -163,6 +182,10 @@ public final class RunRecordWriter {
         java.put("vendor", System.getProperty("java.vendor"));
         java.put("vm", System.getProperty("java.vm.name"));
         java.put("vmVersion", System.getProperty("java.vm.version"));
+        final ArrayNode jvmArgumentsNode = java.putArray("arguments");
+        jvmArguments.stream()
+                    .map(argument -> recordedJvmArgument(argument, paths))
+                    .forEach(jvmArgumentsNode::add);
 
         final ObjectNode node = root.putObject("node");
         node.put("version", record.nodeVersion().orElse(null));
@@ -235,6 +258,28 @@ public final class RunRecordWriter {
     }
 
     /**
+     * @return The argument of the JVM without absolute paths, see {@link RecordedPaths#rewrite(String)}, and the JDWP
+     *   agent with only the port of its address, e.g. {@code address=5005} for {@code address=buildhost:5005}.
+     */
+    private static String recordedJvmArgument(final String argument, final RecordedPaths paths) {
+        final String rewritten = paths.rewrite(argument);
+        final Optional<String> agent = JDWP_AGENTS.stream()
+                                                  .filter(rewritten::startsWith)
+                                                  .findFirst();
+        if(agent.isEmpty()) {
+            return rewritten;
+        }
+
+        final String start = agent.get();
+        final String options = rewritten.substring(start.length());
+        final String recordedOptions = Arrays.stream(options.split(",", -1))
+                                             .map(RunRecordWriter::withoutJdwpHost)
+                                             .collect(Collectors.joining(","));
+
+        return start + recordedOptions;
+    }
+
+    /**
      * @return The SHA-256 of the file as lower-case hex.
      */
     static String sha256(final Path file) {
@@ -259,6 +304,22 @@ public final class RunRecordWriter {
     }
 
     /**
+     * @return The option of the JDWP agent, its address with only the port, e.g. {@code address=5005} for
+     *   {@code address=[::1]:5005}. The JVM reads the port after the last colon.
+     */
+    private static String withoutJdwpHost(final String option) {
+        final int colon = option.lastIndexOf(':');
+        final boolean hasHost = option.startsWith(JDWP_ADDRESS) && colon >= 0;
+        if(!hasHost) {
+            return option;
+        }
+
+        final String port = option.substring(colon + 1);
+
+        return JDWP_ADDRESS + port;
+    }
+
+    /**
      * Writes the record into its folder, or does nothing if the application named no folder.
      *
      * @param record The record.
@@ -279,14 +340,16 @@ public final class RunRecordWriter {
         try {
             final RecordedPaths paths = RecordedPaths.ofThisExecution();
             final List<String> overrides = RecordedOverrides.of(board);
+            final RuntimeMXBean runtime = ManagementFactory.getRuntimeMXBean();
+            final List<String> jvmArguments = runtime.getInputArguments();
             final Map<String, String> variables = System.getenv();
             final List<InstalledJar> jars = InstalledJars.bootLayerJars();
 
             Files.createDirectories(folder);
             final JsonMapper mapper = JsonMapper.builder().build();
 
-            final ObjectNode environment = environment(record, application, arguments, overrides, seed, variables,
-                                                       paths, jars);
+            final ObjectNode environment = environment(record, application, arguments, overrides, seed, jvmArguments,
+                                                       variables, paths, jars);
             final File environmentFile = folder.resolve(ENVIRONMENT).toFile();
             mapper.writerWithDefaultPrettyPrinter().writeValue(environmentFile, environment);
 

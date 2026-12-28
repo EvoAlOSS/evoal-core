@@ -27,9 +27,9 @@ import de.evoal.core.api.dynamic.ConfigurationPath;
  *
  * <h2>Seed</h2>
  * The seed is read from the blackboard entry {@link CoreBlackboardEntries#SEED}
- *   ({@code -Bcore:seed=...}, and the start scripts pass the environment variable
- *   {@code EVOAL_SEED}). Without a seed, a random seed is chosen and printed on standard
- *   error, so the run can be repeated. The seed is logged in both cases.
+ *   ({@code --seed} of the launcher or {@code -Bcore:seed=...}, and the start scripts pass the
+ *   environment variable {@code EVOAL_SEED} as {@code --seed}). Without a seed, a random seed is
+ *   chosen and printed on standard error, so the run can be repeated. The seed is logged in both cases.
  *
  * <h2>Named streams</h2>
  * Each component instance requests its own generator ({@link #random(String)}). The generator
@@ -127,7 +127,8 @@ public class RandomService {
 
         if(configured == null || configured.toString().isBlank()) {
             seed = new SecureRandom().nextLong();
-            log.info("Using random seed {}. Pass -B{}={} (or set EVOAL_SEED={}) to repeat the execution.", seed, CoreBlackboardEntries.SEED, seed, seed);
+            log.info("Using random seed {}. Pass --seed {} (or -B{}={}) to repeat the execution.", seed, seed,
+                     CoreBlackboardEntries.SEED, seed);
             System.err.println(chosenSeedMessage(seed));
 
             // make the chosen seed available, e.g., for writing it to the results
@@ -147,8 +148,8 @@ public class RandomService {
      * @return The line that tells the user how to repeat a run with a chosen seed.
      */
     static String chosenSeedMessage(final long seed) {
-        return "EvoAl uses the random seed " + seed + ". Pass -B" + CoreBlackboardEntries.SEED + "=" + seed
-               + " or set EVOAL_SEED=" + seed + " to repeat the run.";
+        return "EvoAl uses the random seed " + seed + ". Pass --seed " + seed + ", or -B" + CoreBlackboardEntries.SEED
+               + "=" + seed + " in the -B form, to repeat the run.";
     }
 
     /**

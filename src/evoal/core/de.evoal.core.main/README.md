@@ -6,7 +6,123 @@ on [evoal.de](https://evoal.de/docs/user/running-evoal/).
 
 ## Launcher
 
-`de.evoal.core.main.Evoal` starts EvoAl:
+`bin/evoal` starts every run of EvoAl:
+
+```
+evoal run <file> [options] [-- <-B arguments>]
+evoal convert-arff <input.arff> <specification.ddl> <output> [options] [-- <-B arguments>]
+evoal arff-to-ddl <input.arff> <output.ddl> [options] [-- <-B arguments>]
+evoal <command> --help | evoal run --describe | evoal --version | evoal --help
+evoal -B<key>=<value> ...
+```
+
+For example:
+
+```sh
+evoal run search.ol --output output --seed 42
+evoal run search.ol --output output --runs 10 --target-points targets.json
+evoal run training.mll --folder "experiments/surrogate" --logging INFO --jvm -Xmx4g
+evoal convert-arff data.arff measurements.ddl output/measurements.csv
+```
+
+- `evoal run` selects the application by the extension of the file: `.ol` a search
+  (`heuristic-search`), with `--runs <n>` an evaluation (`heuristic-search-evaluation`), `.mll` a
+  training (`surrogate-training`) and `.generator` a pipeline (`de.evoal.pipeline.pipeline-runner`).
+  `convert-arff` and `arff-to-ddl` start the applications of core.arff (`convert-arff`,
+  `extract-data-definition-from-arff`).
+- An option is `--name <value>` or `--name=<value>`, before or after the arguments of the command.
+  The optional value of `--jdwp` needs `=`. Everything after `--` goes to the application unchanged,
+  e.g. `-Bcore:override=...` (see below). A `-B` argument there must not set a key that an option or
+  an argument of the command sets already, `core:override` excepted.
+- Relative paths of the file, of the options and of the `-B` arguments are relative to the folder of
+  the run: the folder of `--folder`, otherwise the current folder.
+- `bin/evoal` (bash, also the bash 3.2 of macOS) finds the installation (`EVOAL_HOME`, otherwise the
+  folder above `bin/`), sources `bin/paths.env`, which builds the module path and the JVM options of
+  `modules/` and every plugin, and handles `--jvm`, `--jdwp` and `--folder` itself. It passes
+  everything else to `de.evoal.core.main.Evoal` with `exec`, so a run is one process and ends with the
+  exit code of Java. It reads no other environment variable and prints no command. The installation
+  folder and the files may contain spaces.
+
+| Option | Valid for | Sets |
+| ------ | --------- | ---- |
+| `--output <folder>` | search and evaluation, required there | `optimisation:evaluation-output-folder` |
+| `--runs <n>` | an OL file, selects the evaluation, a positive integer | `optimisation:evaluation-iterations` |
+| `--target-points <file>` | evaluation | `optimisation:target-points-file` |
+| `--training-data <file>` | search and evaluation | `surrogate:training-data-file` |
+| `--search-path <folder>` | every run, repeatable, searched in the order of the options | `core:search-path` |
+| `--seed <n>` | every run, a long value | `core:seed` |
+| `--threads <n>` | every run, a positive integer | `core:evaluation-threads` |
+| `--logging <level>` | every run, `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` or `OFF` | `core:logging` |
+| `--jvm <option>` | every run, repeatable, one option of the JVM, may contain spaces, not empty | JVM option of `bin/evoal` |
+| `--jdwp[=<[host:]port>]` | every run, waits for a Java debugger, port 1044 by default, a port from 1 to 65535 | JVM option of `bin/evoal` |
+| `--folder <folder>` | every run, the folder of the run | working folder of `bin/evoal` |
+
+`--jdwp` adds `-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=<[host:]port>`: the JVM
+waits for a debugger before EvoAl starts, so also before EvoAl checks the other arguments. The value
+is `<port>` or `<host>:<port>` with a port from 1 to 65535, an IPv6 host in brackets, e.g.
+`--jdwp='[::1]:5005'`. Another value ends `bin/evoal` with exit code 2 before Java starts. Without a
+host, only this machine can connect. **The host `*` (or `0.0.0.0`, `[::]` and `::`) opens the port on
+all network interfaces, and anyone who reaches it can run code in EvoAl.** `bin/evoal` prints a
+warning then. Quote `*` in the shell, e.g. `--jdwp='*:5005'`. A debugger outside a container can only
+connect to such a port.
+
+`de.evoal.core.main.Evoal` reads the commands before the CDI container boots (`LauncherArguments`,
+`LauncherOptions`) and translates them into the `-B` form, which then goes the way of the plain
+form below:
+
+- It checks without CDI what needs no installation: an unknown command or option (with a proposal),
+  an option of a command before the command (e.g. `evoal --seed 1 run ...`, the message says that it
+  belongs after the command, only `--jvm`, `--jdwp` and `--folder` may come first),
+  a missing or wrong value (`--runs`, `--seed`, `--threads`, `--logging`), an option given twice that
+  is not repeatable, an option that is not valid for the run (e.g. `--training-data` with an MLL
+  file, `--target-points` without `--runs`), a missing `--output`, a file of another extension, a
+  file or input that does not exist, and a `-B` argument after `--` that contradicts the command.
+- After the boot, it checks that the installation has the application and declares the keys that the
+  command sets. The messages name the option and the plugin, e.g. `--training-data` in a release
+  without surrogate.api.
+- `--version` prints `EvoAl <version>`, the module version of core.main, and `<command> --help`
+  the help of the command, both without CDI. `evoal --help` and `evoal` without arguments print the
+  help of all commands and then the applications and their parameters sorted by name, with CDI
+  (`bin/evoal-print-help.sh`).
+- The record of the run (`environment.json`) lists the translated `-B` arguments as `arguments`, so
+  the run replays as `evoal <arguments>`, and the arguments of the JVM, `--jvm` and `--jdwp`
+  included, as `java.arguments`, both with the absolute paths rewritten. The options of `--jvm` are
+  recorded as they are given, as `EVOAL_VM` was before, so a secret (e.g. a password in a `-D`
+  option) does not belong in `--jvm`. The address of `--jdwp` keeps only its port, so the record
+  holds no host name.
+
+Exit codes: 0 success, 1 failing application, 2 wrong argument (every error of the launcher above,
+an empty value of `--jvm` or `--folder`, a wrong value of `--jdwp`, a folder of `--folder` that does
+not exist, and the errors of the plain form), 3 invalid configuration. The messages of exit code 2 go
+to standard error.
+
+### The description of the options
+
+`evoal run --describe` prints the commands, their applications and the options as JSON, without
+CDI, for the tools that start EvoAl (e.g. the Workbench). `contract` is the version of this
+description, `major.minor`, now `1.0`: a renamed or removed option or another change that a tool
+must follow raises the major version, a new option the minor version.
+
+- A command has `name`, `usage`, `arguments`, `inputs` (the arguments that must name an existing
+  file) and `applications`.
+- An application has `name`, `plugin`, `extension` (for `evoal run`), `selectingOption` (`--runs`
+  for the evaluation), `argumentKeys` (the keys of the arguments of the command, in their order) and
+  `requiredOptions`.
+- An option has `name`, `value`, `valueRequired`, `repeatable`, `handledByScript` (handled by
+  `bin/evoal`), `key` and `plugin` (`null` for the options of `bin/evoal`), `applications` and
+  `help`.
+
+`LauncherIT` of `de.evoal.releng.regressions` checks the version with the names of the commands and
+options, `HelpIT` that the plugins of the installation declare the applications and keys of the
+description and that the help lists them.
+
+### The plain -B form and the start scripts
+
+`bin/evoal` also passes the parameters of an application directly to `de.evoal.core.main.Evoal`,
+with the handling of `--jvm`, `--jdwp` and `--folder`, e.g. `evoal --folder run1
+-Bcore:main=heuristic-search -Boptimisation:optimisation-configuration-file=search.ol ...`. The
+applications of other repositories, e.g. the COCO experiment of the benchmark suites, start this
+way. Without a command, `Evoal` reads its arguments as follows:
 
 - `--credits`, `--praise` or `--licenses` list the libraries of the installation without
   starting CDI (`bin/evoal-credits.sh`, with `bibtex` or `release-files <folder>`).
@@ -19,8 +135,6 @@ on [evoal.de](https://evoal.de/docs/user/running-evoal/).
   that is no SPDX id) or `node/` (no SBOM, no licence file, not one component or a licence that is
   no SPDX id) fails both with exit code 1. A failure prints its message and the messages of its
   causes, for `release-files` naming the folder of the release files.
-- Without arguments or with `--help`, it prints the applications and their parameters sorted
-  by name (`bin/evoal-print-help.sh`).
 - Otherwise every argument has the form `-B<key>=<value>`. The key must be declared by a
   `@Commandline` field of an installed plugin or be `core:main`, which names the application.
   A malformed argument, an unknown key, an unknown logging level, a missing or an unknown
@@ -30,6 +144,34 @@ on [evoal.de](https://evoal.de/docs/user/running-evoal/).
   doc.
 - An error of the configuration ends EvoAl with exit code 3, an error of the application with
   exit code 1. After a successful run, EvoAl writes the record of the run.
+
+The start scripts of the plugins (`bin/evoal-*.sh`) are wrappers of `bin/evoal`. They keep their
+arguments and environment variables, and the examples and regressions use them:
+
+| Script | Runs |
+| ------ | ---- |
+| `evoal-search.sh <folder> <file.ol> <output> [-B arguments]` | `evoal run <file.ol> --folder <folder> --output <output> -- [-B arguments]` |
+| `evoal-evaluate-search.sh <folder> <file.ol> <output> <n> [-B arguments]` | the same with `--runs <n>` |
+| `evoal-training.sh <folder> <file.mll> [-B arguments]` | `evoal run <file.mll> --folder <folder> -- [-B arguments]` |
+| `evoal-pipeline.sh <folder> <file.generator> [-B arguments]` | `evoal run <file.generator> --folder <folder> -- [-B arguments]` |
+| `evoal-convert-arff.sh <folder> <input.arff> <specification.ddl> <output> [-B arguments]` | `evoal convert-arff <input.arff> <specification.ddl> <output> --folder <folder> -- [-B arguments]` |
+| `evoal-arff-to-ddl.sh <folder> <input.arff> <output.ddl> [-B arguments]` | `evoal arff-to-ddl <input.arff> <output.ddl> --folder <folder> -- [-B arguments]` |
+| `evoal-print-help.sh` | `evoal --help` |
+
+| Variable | Becomes |
+| -------- | ------- |
+| `EVOAL_SEED` | `--seed`, if it is not empty |
+| `EVOAL_LOGGING` | `--logging`, if it is not empty |
+| `EVOAL_THREADS` | `--threads`, if it is not empty, in all six scripts |
+| `EVOAL_DEBUG` | `--jdwp` (port 1044 of this machine), if it is set, also when it is empty |
+| `EVOAL_VM` | one `--jvm` per word, split at spaces and tabs, without wildcard expansion. An option with a space needs `--jvm` of `evoal` |
+
+A wrong number of arguments prints the usage of the script and ends with exit code 1, a folder that
+does not exist or an empty execution folder (`""`) with exit code 2. The variables are passed as they
+are, so a value with spaces around it, e.g. `EVOAL_SEED=" 42"` or `EVOAL_THREADS="4 "`, ends with
+exit code 2 as well: before, the application trimmed it. A `-B` argument that sets the key of a
+variable, e.g. `-Bcore:seed=1` with `EVOAL_SEED`, ends with exit code 2: before, the variable won
+silently.
 
 ### Reading the configuration
 
@@ -100,20 +242,20 @@ files and report the same messages:
 
 General parameters:
 
-| Parameter | Meaning |
-| --------- | ------- |
-| `core:main` | The application, e.g. `heuristic-search`. |
-| `core:logging` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` (default) or `OFF`, in any case. |
-| `core:seed` | The seed of all random numbers. Without it, EvoAl chooses one and prints it. |
-| `core:search-path` | More folders for the imports of DSL files, passed to `evoal-lang`. |
-| `core:evaluation-threads` | The threads that evaluate candidates or run other parallel work, such as the Kennard-Stone split, the results do not depend on it. |
-| `core:override` | An override of a value of the configuration file of the application, repeatable, applied in the order of the command line (see below). |
+| Parameter | Option of `evoal` | Meaning |
+| --------- | ----------------- | ------- |
+| `core:main` | the command and the file | The application, e.g. `heuristic-search`. |
+| `core:logging` | `--logging` | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR` (default) or `OFF`, in any case. |
+| `core:seed` | `--seed` | The seed of all random numbers. Without it, EvoAl chooses one and prints it. |
+| `core:search-path` | `--search-path` | More folders for the imports of DSL files, passed to `evoal-lang`. |
+| `core:evaluation-threads` | `--threads` | The threads that evaluate candidates or run other parallel work, such as the Kennard-Stone split, the results do not depend on it. |
+| `core:override` | after `--` | An override of a value of the configuration file of the application, repeatable, applied in the order of the command line (see below). |
 
 Overrides change values of the configuration file of the application for one run, without a copy
 of the file, e.g. for a series of runs:
 
 ```sh
-evoal-search.sh . search.ol output/budget-150 \
+evoal run search.ol --output output/budget-150 -- \
     "-Bcore:override=/algorithm/'stopping-criteria'[evaluation-budget]/'maximum-evaluations' := 150"
 ```
 
@@ -130,12 +272,6 @@ evoal-search.sh . search.ol output/budget-150 \
   imports. An application without a configuration file rejects them. The output folder of a
   search is named after the file only, so each variant needs an output folder of its own.
 - The text is one argument: quote it in the shell, and write a `"` of a string as `\"`.
-
-The start scripts of the plugins (`bin/evoal-*.sh`) source `bin/paths.env`, which builds the
-module path and the JVM options of `modules/` and every plugin. They accept EvoAl parameters
-after their file arguments and read `EVOAL_SEED`, `EVOAL_LOGGING`, `EVOAL_THREADS`,
-`EVOAL_VM` (more JVM options, split into words) and `EVOAL_DEBUG`. The installation folder and
-the files may contain spaces.
 
 `bin/evoal-lang.sh` of core.main starts no JVM: it checks a configuration or exports its models
 with `evoal-lang` (`language-server/evoal-lang.cjs`) and the Node.js of the installation
@@ -182,5 +318,6 @@ the loaders need no Node.js: they read exported folders that are checked in
 `ci/export-test-models.md`), and `ModuleLoaderBaseTest` and `DefinitionModulesTest` start a stub of
 `node` (`StubTool`). The tests of `EvoalLang` and `ExportedModels` are in core.language.
 `de.evoal.releng.regressions` runs the regressions and examples against a release with `evoal-lang`
-and the Node.js of the platform (`ci/create-release.sh --with-node`), `HelpIT` checks the help,
-`LauncherIT` the launchers and `MissingNodeIT` an installation without Node.js.
+and the Node.js of the platform (`ci/create-release.sh --with-node`), `HelpIT` checks the help and
+the description of the launcher against the plugins, `LauncherIT` the commands and options of
+`bin/evoal` and the start scripts, and `MissingNodeIT` an installation without Node.js.

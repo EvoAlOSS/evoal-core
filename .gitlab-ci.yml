@@ -1112,7 +1112,8 @@ image:alpine-with-jq:
 ##   in the image, and surrogate.onnx.simple runs the ONNX
 ##   Runtime of the package, so that both native libraries are
 ##   tested on the platform of the package. random-search runs
-##   a search, also with evoal-search.sh by name. Finally
+##   a search, also with evoal-search.sh and evoal run by name,
+##   and the launcher prints its version. Finally
 ##   check the configuration of random-search and a copy with a
 ##   mistake and export its models with evoal-lang.sh. The job
 ##   has no checkout, so the client of the language server and
@@ -1160,10 +1161,11 @@ image:alpine-with-jq:
         exit 1
       fi
       echo "The package is from commit $PACKAGE_COMMIT of this pipeline."
-    # every script of the package is executable for everyone (the job runs as root, for
-    #   which test -x would pass with any execute bit), and a user with bin/ on the PATH
-    #   runs them by name
+    # every script of the package and the launcher bin/evoal are executable for everyone (the
+    #   job runs as root, for which test -x would pass with any execute bit), and a user with
+    #   bin/ on the PATH runs them by name
     - 'test -z "$(find "$PACKAGE/bin" "$PACKAGE/examples" -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
+    - 'test -n "$(find "$PACKAGE/bin/evoal" -type f -perm -a+x)"'
     # Node.js with its licence, its section of the notice and its component of the SBOM
     - test -x "$PACKAGE/node/bin/node"
     - test -f "$PACKAGE/node/LICENSE"
@@ -1190,6 +1192,9 @@ image:alpine-with-jq:
     - export PATH="$EVOAL_HOME/bin:$PATH"
     - EVOAL_LOGGING=WARN evoal-search.sh . search.ol output-by-name
     - test -n "$(find output-by-name -type f)"
+    - evoal --version
+    - evoal run search.ol --output output-run --logging WARN
+    - test -n "$(find output-run -type f)"
     # evoal-lang.sh checks the configuration, finds the mistake of a copy (exit code 1) and exports the models.
     #   The copy keeps its name, which the module name has to match
     - evoal-lang.sh check search.ol
@@ -1283,8 +1288,9 @@ evoal:package-smoke-test:arm64:
     - 'curl --fail --silent --show-error --location --header "JOB-TOKEN: $CI_JOB_TOKEN" --output evoal.zip "$PACKAGE_URL_ARM64"'
     - unzip -q evoal.zip
     - PACKAGE="$PWD/evoal-linux-arm64"
-    # every script of the package is executable for everyone
+    # every script of the package and the launcher bin/evoal are executable for everyone
     - 'test -z "$(find "$PACKAGE/bin" "$PACKAGE/examples" -name "*.sh" ! -perm -a+x | tee /dev/stderr)"'
+    - 'test -n "$(find "$PACKAGE/bin/evoal" -type f -perm -a+x)"'
     # Node.js for arm64 (e_machine 0xb7 in the ELF header) with its licence, its section of
     #   the notice and its component of the SBOM
     - test -x "$PACKAGE/node/bin/node"

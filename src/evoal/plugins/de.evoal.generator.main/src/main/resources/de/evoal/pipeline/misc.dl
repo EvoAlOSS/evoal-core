@@ -84,7 +84,8 @@ module 'de.evoal.pipeline.misc' {
      * Rejection sampling: keeps a row with the probability p that the acceptance probability
      *   computes from the read data, so the kept rows follow a density shaped by p, e.g. with
      *   uniform x and p = x the density 2x. For every row, a uniform random number u in [0, 1) is
-     *   drawn from EvoAl's random numbers ('core:seed', or the environment variable EVOAL_SEED),
+     *   drawn from EvoAl's random numbers ('core:seed', --seed of evoal run, or the environment
+     *   variable EVOAL_SEED of the start scripts),
      *   and the row is kept if u < p. The classical form keeps a sample of the proposal density g
      *   with the probability f(x) / (M g(x)) for the target density f and a bound M of f / g.
      */

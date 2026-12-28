@@ -1,30 +1,23 @@
 #!/usr/bin/env bash
 
-# Prints the functions and parameters of the installation.
+# Prints the commands of the launcher and the functions and parameters of the installation: a wrapper of
+#   bin/evoal --help. EVOAL_DEBUG becomes --jdwp, and EVOAL_VM one --jvm per word, split at spaces as before.
 
 if [ -z ${EVOAL_HOME+x} ]; then
   EVOAL_HOME=$( cd -- "$(dirname "$0")/../" >/dev/null 2>&1 ; pwd -P )
 fi
-
-source "$EVOAL_HOME/bin/paths.env"
 
 if [ "$#" -ne 0 ]; then
     echo "Usage: $0"
     exit 1
 fi
 
-declare -a LOCAL_JVM_ARGUMENTS=()
+declare -a OPTIONS=()
+[ -z "${EVOAL_DEBUG+x}" ] || OPTIONS+=( "--jdwp" )
+set -f
+for WORD in ${EVOAL_VM:-}; do
+  OPTIONS+=( "--jvm=$WORD" )
+done
+set +f
 
-if [ ${EVOAL_VM+x} ]; then
-  LOCAL_JVM_ARGUMENTS+=( "${EVOAL_VM[@]}" )
-fi
-
-if [ ${EVOAL_DEBUG+x} ]; then
-  LOCAL_JVM_ARGUMENTS+=( "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=1044" )
-fi
-
-# Evoal prints the help only if --help is the only argument. LOCAL_JVM_ARGUMENTS stays
-# unquoted, as in every launcher: EVOAL_VM may hold several JVM options in one string.
-java ${LOCAL_JVM_ARGUMENTS[@]} \
-     "${EVOAL_JVM_ARGUMENTS[@]}" \
-     --help
+exec "$EVOAL_HOME/bin/evoal" ${OPTIONS[@]+"${OPTIONS[@]}"} --help

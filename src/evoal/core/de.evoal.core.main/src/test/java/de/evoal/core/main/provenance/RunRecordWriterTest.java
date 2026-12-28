@@ -238,7 +238,7 @@ public class RunRecordWriterTest {
                                                           Path.of("/home/someone"));
             final List<String> arguments = List.of("-Bcore:seed=42");
             final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
-                                                                       List.of(), "42", variables, paths,
+                                                                       List.of(), "42", List.of(), variables, paths,
                                                                        List.of(new InstalledJar(jar, "x", Optional.of("1.0"))));
 
             // then
@@ -336,7 +336,8 @@ public class RunRecordWriterTest {
 
             // when
             final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
-                                                                       applied, null, Map.of(), paths, List.of());
+                                                                       applied, null, List.of(), Map.of(), paths,
+                                                                       List.of());
 
             // then
             Assertions.assertEquals(applied, texts(environment.get("overrides")));
@@ -344,6 +345,50 @@ public class RunRecordWriterTest {
                                             "-Bcore:override=/problem/'file' := \"~/d b.csv\"",
                                             "-Bcore:override=/x/'a\"b' := \"~/y\""),
                                     texts(environment.get("arguments")));
+        }
+
+        @Test
+        public void theArgumentsOfTheVirtualMachineAreRecordedWithoutAbsolutePaths() {
+            // given
+            final List<String> jvmArguments = List.of("-Xss4m", "-Dx=a b",
+                                                      "-Djdk.module.path=" + installation.resolve("modules")
+                                                      + File.pathSeparator + installation.resolve("plugins/p"),
+                                                      "-javaagent:" + home.resolve("jacoco.jar") + "=destfile="
+                                                      + execution.resolve("a.exec"),
+                                                      "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,"
+                                                      + "address=1044");
+
+            // when
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", List.of(),
+                                                                       List.of(), null, jvmArguments, Map.of(), paths,
+                                                                       List.of());
+
+            // then
+            Assertions.assertEquals(List.of("-Xss4m", "-Dx=a b",
+                                            "-Djdk.module.path=${EVOAL_HOME}/modules" + File.pathSeparator
+                                            + "${EVOAL_HOME}/plugins/p",
+                                            "-javaagent:~/jacoco.jar=destfile=a.exec",
+                                            "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=1044"),
+                                    texts(environment.get("java").get("arguments")));
+        }
+
+        @Test
+        public void theAddressOfTheDebuggerIsRecordedWithItsPortOnly() {
+            // given
+            final String agent = "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=";
+            final List<String> jvmArguments = List.of(agent + "buildhost:5005", agent + "127.0.0.1:5006",
+                                                      agent + "*:5007", agent + "[::1]:5008", agent + "5009",
+                                                      "-Xrunjdwp:transport=dt_socket,address=buildhost:5010,server=y");
+
+            // when
+            final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", List.of(),
+                                                                       List.of(), null, jvmArguments, Map.of(), paths,
+                                                                       List.of());
+
+            // then
+            Assertions.assertEquals(List.of(agent + "5005", agent + "5006", agent + "5007", agent + "5008",
+                                            agent + "5009", "-Xrunjdwp:transport=dt_socket,address=5010,server=y"),
+                                    texts(environment.get("java").get("arguments")));
         }
 
         @Test
@@ -362,7 +407,8 @@ public class RunRecordWriterTest {
 
             // when
             final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
-                                                                       List.of(), null, Map.of(), paths, List.of());
+                                                                       List.of(), null, List.of(), Map.of(), paths,
+                                                                       List.of());
 
             // then
             Assertions.assertFalse(environment.has("overrides"));
@@ -376,7 +422,8 @@ public class RunRecordWriterTest {
 
             // when
             final ObjectNode environment = RunRecordWriter.environment(record(), "heuristic-search", arguments,
-                                                                       List.of(), null, variables, paths, List.of());
+                                                                       List.of(), null, List.of(), variables, paths,
+                                                                       List.of());
 
             // then
             Assertions.assertFalse(environment.toString().contains("someone"), environment.toString());

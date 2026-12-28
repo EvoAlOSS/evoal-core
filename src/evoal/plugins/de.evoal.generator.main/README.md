@@ -1,7 +1,8 @@
 # Pipelines (generator)
 
 This plugin runs the pipelines of a generator file (`.generator`, application
-`de.evoal.pipeline.pipeline-runner`, script `bin/evoal-pipeline.sh`) and provides their
+`de.evoal.pipeline.pipeline-runner`, `evoal run <file.generator>`, or the older script
+`bin/evoal-pipeline.sh`) and provides their
 components. A pipeline is a sequence of steps, and every step is a component with a configuration and
 the data it `reads` and `writes`. The page
 [Generator Language](https://evoal.de/docs/user/dsl/generator-language/) of the documentation
@@ -51,7 +52,7 @@ written as `1/3`). The shares and the file names may use loop variables. The sch
 
 | Scheme | Divides |
 |---|---|
-| `'random-split'` | at random (hold-out, Arlot and Celisse 2010), from the random stream `de.evoal.pipeline.split.random-split@<path>`, so `EVOAL_SEED` repeats a split |
+| `'random-split'` | at random (hold-out, Arlot and Celisse 2010), from the random stream `de.evoal.pipeline.split.random-split@<path>`, so `--seed` (`EVOAL_SEED` of the scripts) repeats a split |
 | `'ordered-split'` | in the order of the stream: the first rows to the first file, e.g. the last cases of a process as test data (temporal split, Teinemaa et al. 2019) |
 | `'kennard-stone-split'` | by the position of the rows in the space of their `features`: the first file gets the rows that cover the space evenly (Kennard and Stone 1969), e.g. the training data of a model |
 
@@ -74,8 +75,8 @@ paper), `'range-scaled-euclidean-distance'` (divided by the ranges) or `'mahalan
 of the later files lie inside the space that the first file covers, so an error measured on them is
 optimistic. An independent test set comes from a `'random-split'` before. A row at the same point as a
 chosen row goes to the last file, with a warning that counts these rows. The scheme uses no random
-numbers. It computes about n² distances for n rows on `core:evaluation-threads` threads (`EVOAL_THREADS`
-of `evoal-pipeline.sh`), with the same result for every number of threads (`KennardStone`). A row without a
+numbers. It computes about n² distances for n rows on `core:evaluation-threads` threads (`--threads`,
+`EVOAL_THREADS` of the scripts), with the same result for every number of threads (`KennardStone`). A row without a
 value of a feature or with one that is not finite, features that are all constant, a covariance matrix
 without an inverse (also with no more rows than features) and a statistic or a distance that is not finite,
 e.g. since the values are too large, stop the run.

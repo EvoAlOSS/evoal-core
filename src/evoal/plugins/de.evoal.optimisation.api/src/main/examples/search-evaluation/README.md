@@ -5,7 +5,8 @@
 Heuristic searches are random: two runs of the same configuration give
 different results. One run therefore says little about how good a
 configuration is. The application `heuristic-search-evaluation`
-(`bin/evoal-evaluate-search.sh`) runs the same configuration several times and
+(`evoal run search.ol --output output --runs 10`, or the older script
+`bin/evoal-evaluate-search.sh`) runs the same configuration several times and
 writes the results of all runs into the same files, with the additional column
 `repetition`.
 

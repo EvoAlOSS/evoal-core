@@ -13,9 +13,9 @@
 #   are not checked, as their Node.js does not run on the machine.
 #   zip stores the file modes, so the copy gets fixed ones first (folders and
 #   executables 755, other files 644, whatever the umask of the job), and the
-#   archive is checked: every script in bin/ and Node.js are executable for
-#   everyone and no entry is writable for others. The package is uploaded to the
-#   generic package registry
+#   archive is checked: every script in bin/, the launcher bin/evoal and Node.js
+#   are executable for everyone and no entry is writable for others. The package
+#   is uploaded to the generic package registry
 #   - for a tag as evoal-release/<tag>/evoal-<tag>-<platform>.zip, which the
 #     release links,
 #   - for the branch release (updated by the nightly auto merge) as
@@ -102,13 +102,18 @@ rm -rf "$FOLDER"
 MODES=$(zipinfo "$ARCHIVE" | grep -E '^[-d][-rwx]{9} ')
 NOT_EXECUTABLE=$(echo "$MODES" | awk -v bin="$FOLDER/bin/" 'index($NF, bin) == 1 && $NF ~ /\.sh$/ && $1 != "-rwxr-xr-x" { print $NF }')
 WRITABLE=$(echo "$MODES" | awk 'substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w" { print $NF }')
+LAUNCHER_NOT_EXECUTABLE=""
+if [ "$(echo "$MODES" | awk -v launcher="$FOLDER/bin/evoal" '$NF == launcher { print $1 }')" != "-rwxr-xr-x" ]; then
+  LAUNCHER_NOT_EXECUTABLE="$FOLDER/bin/evoal"
+fi
 NODE_NOT_EXECUTABLE=""
 if [ "$HAS_NODE" = "true" ] && [ "$(echo "$MODES" | awk -v node="$FOLDER/$NODE_EXECUTABLE" '$NF == node { print $1 }')" != "-rwxr-xr-x" ]; then
   NODE_NOT_EXECUTABLE="$FOLDER/$NODE_EXECUTABLE"
 fi
-if [ -n "$NOT_EXECUTABLE" ] || [ -n "$WRITABLE" ] || [ -n "$NODE_NOT_EXECUTABLE" ]; then
+if [ -n "$NOT_EXECUTABLE" ] || [ -n "$LAUNCHER_NOT_EXECUTABLE" ] || [ -n "$WRITABLE" ] || [ -n "$NODE_NOT_EXECUTABLE" ]; then
   echo "$ARCHIVE has wrong file modes:" >&2
   [ -n "$NOT_EXECUTABLE" ] && echo "  scripts that are not -rwxr-xr-x: $NOT_EXECUTABLE" >&2
+  [ -n "$LAUNCHER_NOT_EXECUTABLE" ] && echo "  the launcher is missing or not -rwxr-xr-x: $LAUNCHER_NOT_EXECUTABLE" >&2
   [ -n "$WRITABLE" ] && echo "  entries writable for group or others: $WRITABLE" >&2
   [ -n "$NODE_NOT_EXECUTABLE" ] && echo "  Node.js is missing or not -rwxr-xr-x: $NODE_NOT_EXECUTABLE" >&2
   exit 1

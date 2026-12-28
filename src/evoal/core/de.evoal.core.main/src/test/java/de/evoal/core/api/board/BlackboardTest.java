@@ -123,6 +123,16 @@ public class BlackboardTest {
             Assertions.assertEquals(Level.ERROR, level);
         }
 
+        @ParameterizedTest
+        @CsvSource({ "trace,true", "Warning,true", "' off ',true", "'',true", "verbose,false", "WARN2,false" })
+        public void theNameIsALoggingLevelIfItGivesALevel(final String name, final boolean expected) {
+            // when
+            final boolean isLevel = Blackboard.isLoggingLevel(name);
+
+            // then
+            Assertions.assertEquals(expected, isLevel);
+        }
+
         @Test
         public void anUnknownNameFailsWithTheKnownLevels() {
             // when

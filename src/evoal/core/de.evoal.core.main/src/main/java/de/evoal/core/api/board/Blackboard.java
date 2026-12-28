@@ -39,6 +39,11 @@ public class Blackboard {
                                                             "OFF", Level.OFF);
 
     /**
+     * The names of the logging levels for messages, e.g. of a wrong level.
+     */
+    public static final String LOGGING_LEVEL_NAMES = "TRACE, DEBUG, INFO, WARN, ERROR or OFF";
+
+    /**
      * The internal map.
      */
     private final Map<String, Object> board = new HashMap<>();
@@ -115,6 +120,18 @@ public class Blackboard {
     }
 
     /**
+     * @param name The name of a level in any case, see {@link #loggingLevelOf}.
+     * @return Whether {@link #loggingLevelOf} reads the name: a level of {@link #LOGGING_LEVEL_NAMES}, {@code WARNING}
+     *   or an empty name.
+     */
+    public static boolean isLoggingLevel(final @NonNull String name) {
+        final String trimmed = name.trim();
+        final String upperCase = trimmed.toUpperCase(Locale.ROOT);
+
+        return trimmed.isEmpty() || LEVELS.containsKey(upperCase);
+    }
+
+    /**
      * Reads a logging level of {@link CoreBlackboardEntries#LOGGING_LEVEL}.
      *
      * @param name The name of the level in any case, empty for the default {@code ERROR}.
@@ -122,20 +139,16 @@ public class Blackboard {
      * @throws IllegalArgumentException if the name is no level.
      */
     public static Level loggingLevelOf(final @NonNull String name) {
-        final String trimmed = name.trim();
-        if(trimmed.isEmpty()) {
-            return Level.ERROR;
-        }
-
-        final String upperCase = trimmed.toUpperCase(Locale.ROOT);
-        final Level level = LEVELS.get(upperCase);
-        if(level == null) {
+        if(!isLoggingLevel(name)) {
             throw new IllegalArgumentException("The logging level '" + name + "' of "
                                                + CoreBlackboardEntries.LOGGING_LEVEL
-                                               + " is unknown. Use TRACE, DEBUG, INFO, WARN, ERROR or OFF.");
+                                               + " is unknown. Use " + LOGGING_LEVEL_NAMES + ".");
         }
 
-        return level;
+        final String trimmed = name.trim();
+        final String upperCase = trimmed.toUpperCase(Locale.ROOT);
+
+        return LEVELS.getOrDefault(upperCase, Level.ERROR);
     }
 
     /**

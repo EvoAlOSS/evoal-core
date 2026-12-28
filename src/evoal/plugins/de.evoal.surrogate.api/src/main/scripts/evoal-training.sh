@@ -1,44 +1,32 @@
 #!/usr/bin/env bash
 
+# Trains the surrogates of an MLL file: a wrapper of bin/evoal run <mll-file> --folder <execution-folder> (see
+#   evoal run --help), with the EvoAl parameters (-B<key>=<value>) after --.
+#   The environment variables become options: EVOAL_SEED --seed, EVOAL_LOGGING --logging, EVOAL_THREADS --threads
+#   (each only if it is not empty), EVOAL_DEBUG --jdwp, and EVOAL_VM one --jvm per word, split at spaces as before
+#   (an option with a space needs --jvm of bin/evoal). An EvoAl parameter that sets a key of an option, e.g.
+#   -Bcore:seed with EVOAL_SEED, ends with exit code 2.
+
 if [ -z ${EVOAL_HOME+x} ]; then
   EVOAL_HOME=$( cd -- "$(dirname "$0")/../" >/dev/null 2>&1 ; pwd -P )
 fi
-
-source "$EVOAL_HOME/bin/paths.env"
 
 if [ "$#" -lt 2 ]; then
     echo "Usage: $0 <execution-folder> <mll-file> [EvoAl parameters]"
     exit 1
 fi
 
-cd "$1" || exit 1
+declare -a OPTIONS=( "--folder=$1" )
+[ -z "${EVOAL_SEED:-}" ] || OPTIONS+=( "--seed=$EVOAL_SEED" )
+[ -z "${EVOAL_LOGGING:-}" ] || OPTIONS+=( "--logging=$EVOAL_LOGGING" )
+[ -z "${EVOAL_THREADS:-}" ] || OPTIONS+=( "--threads=$EVOAL_THREADS" )
+[ -z "${EVOAL_DEBUG+x}" ] || OPTIONS+=( "--jdwp" )
+set -f
+for WORD in ${EVOAL_VM:-}; do
+  OPTIONS+=( "--jvm=$WORD" )
+done
+set +f
 
-POSITIONAL_ARGUMENTS=( "$@" )
-POSITIONAL_ARGUMENTS=( "${POSITIONAL_ARGUMENTS[@]:2}" )
-
-declare -a LOCAL_JVM_ARGUMENTS=()
-
-if [ ${EVOAL_VM+x} ]; then
-  LOCAL_JVM_ARGUMENTS+=( "${EVOAL_VM[@]}" )
-fi
-
-if [ ${EVOAL_DEBUG+x} ]; then
-  LOCAL_JVM_ARGUMENTS+=( "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=1044" )
-fi
-
-if [ ${EVOAL_LOGGING+x} ]; then
-  POSITIONAL_ARGUMENTS+=( "-Bcore:logging=$EVOAL_LOGGING" )
-fi
-
-if [ ${EVOAL_SEED+x} ]; then
-  POSITIONAL_ARGUMENTS+=( "-Bcore:seed=$EVOAL_SEED" )
-fi
-
-# LOCAL_JVM_ARGUMENTS stays unquoted, as in every launcher: EVOAL_VM may hold several JVM
-# options in one string, e.g. the agent and the options of a coverage run.
-set -x
-java ${LOCAL_JVM_ARGUMENTS[@]} \
-     "${EVOAL_JVM_ARGUMENTS[@]}" \
-     "${POSITIONAL_ARGUMENTS[@]}" \
-     -Bcore:main=surrogate-training \
-     "-Bsurrogate:configuration-file=$2"
+FILE="$2"
+shift 2
+exec "$EVOAL_HOME/bin/evoal" run "$FILE" "${OPTIONS[@]}" -- ${1+"$@"}

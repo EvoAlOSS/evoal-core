@@ -6,10 +6,15 @@ and derives a DDL module from the attributes of an ARFF file. The user documenta
 
 ## Applications
 
-| Application | Script | Parameters |
-| ----------- | ------ | ---------- |
-| `extract-data-definition-from-arff` | `bin/evoal-arff-to-ddl.sh <execution-folder> <input.arff> <output.ddl> [EvoAl parameters]` | `arff:input`, `arff:output` |
-| `convert-arff` | `bin/evoal-convert-arff.sh <execution-folder> <input.arff> <specification.ddl> <output.json\|.csv\|.arff> [EvoAl parameters]` | `arff:input`, `arff:ddl-specification`, `arff:output` |
+| Application | Command | Parameters |
+| ----------- | ------- | ---------- |
+| `extract-data-definition-from-arff` | `evoal arff-to-ddl <input.arff> <output.ddl> [options] [-- <-B arguments>]` | `arff:input`, `arff:output` |
+| `convert-arff` | `evoal convert-arff <input.arff> <specification.ddl> <output.json\|.csv\|.arff> [options] [-- <-B arguments>]` | `arff:input`, `arff:ddl-specification`, `arff:output` |
+
+The commands take the options of every run of `evoal` (`--folder`, `--seed`, `--logging`, `--jvm`, ...,
+see the README of `de.evoal.core.main`). The older scripts `bin/evoal-arff-to-ddl.sh <execution-folder>
+<input.arff> <output.ddl> [EvoAl parameters]` and `bin/evoal-convert-arff.sh <execution-folder>
+<input.arff> <specification.ddl> <output> [EvoAl parameters]` are wrappers of these commands.
 
 - `extract-data-definition-from-arff` writes a DDL module named after the relation. A numeric
   attribute becomes `cardinal real data`, a nominal attribute with the values `false` and `true`
