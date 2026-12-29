@@ -37,6 +37,72 @@ public class MemoryModelSchemasTest {
     }
 
     @Nested
+    @DisplayName("given an execution information with the plan of the run")
+    class ExecutionInformation {
+        @Test
+        public void aFileWithoutMetricsIsInvalid() throws Exception {
+            // given
+            final Path file = informationWith("");
+
+            // when
+            final List<String> violations = MemoryModelSchemas.violationsOf(file);
+
+            // then
+            final boolean valid = violations.isEmpty();
+            Assertions.assertFalse(valid);
+        }
+
+        @Test
+        public void anIterationBudgetOfZeroIsValid() throws Exception {
+            // given
+            final Path file = informationWith(",\"metrics\":{\"iterations.budget\":0}");
+
+            // when
+            final List<String> violations = MemoryModelSchemas.violationsOf(file);
+
+            // then
+            final List<String> none = List.of();
+            Assertions.assertEquals(none, violations);
+        }
+
+        @Test
+        public void emptyMetricsAreValid() throws Exception {
+            // given
+            final Path file = informationWith(",\"metrics\":{}");
+
+            // when
+            final List<String> violations = MemoryModelSchemas.violationsOf(file);
+
+            // then
+            final List<String> none = List.of();
+            Assertions.assertEquals(none, violations);
+        }
+
+        /**
+         * Writes a minimal execution information with the definition of {@code iterations.budget} and the
+         *   given text after {@code metricDefinitions}.
+         */
+        private Path informationWith(final String afterDefinitions) throws Exception {
+            final Path file = folder.resolve("execution-information.json");
+            final String content = """
+                    {"formatVersion":"2027.4.0",
+                     "problem":{"name":"sphere","goals":[{"feature":"y","direction":"minimise"}],
+                                "function":{"type":"de.evoal.test.function","attributes":{}}},
+                     "algorithm":{"type":"de.evoal.test.algorithm","attributes":{}},
+                     "documentation":[],"citations":[],
+                     "searchSpace":[{"name":"x","type":"real"}],"optimisationSpace":[{"name":"y","type":"real"}],
+                     "fitness":{"components":[{"name":"y:0","goal":"y"}],"steps":[]},
+                     "metricDefinitions":[{"name":"iterations.budget","kind":"measure","valueType":"integer",
+                                           "scope":"execution","description":"The last iteration."}]%s,
+                     "setup":{"evoalVersion":"2027.4.0","seed":"42","run":0}}
+                    """.formatted(afterDefinitions);
+            Files.writeString(file, content);
+
+            return file;
+        }
+    }
+
+    @Nested
     @DisplayName("given an individual with a non-finite fitness")
     class NonFiniteFitness {
         @Test

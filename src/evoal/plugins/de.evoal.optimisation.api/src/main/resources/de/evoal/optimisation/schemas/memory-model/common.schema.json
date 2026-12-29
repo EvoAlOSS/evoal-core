@@ -401,7 +401,7 @@
           ]
         },
         "scope": {
-          "description": "'execution': recorded once for the run (execution-finished.json); 'iteration': recorded in every iteration (iteration-<number>.json).",
+          "description": "'execution' is recorded once for the run, with the final value in execution-finished.json and a value recorded before iteration 0 also in execution-information.json. 'iteration' is recorded in every iteration (iteration-<number>.json).",
           "enum": [
             "execution",
             "iteration"

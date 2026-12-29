@@ -62,6 +62,7 @@ import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
+import de.evoal.optimisation.api.evaluation.EvaluationCount;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.events.RunEventDispatcher;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
@@ -77,6 +78,7 @@ import de.evoal.optimisation.api.model.IndividualIDGenerator;
 import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.run.ExecutedStep;
+import de.evoal.optimisation.api.run.IterationBudgetReporting;
 import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.api.run.OptimisationRun;
 import de.evoal.optimisation.api.run.Population;
@@ -858,6 +860,100 @@ public class MemoryModelWriterTest {
             }
 
             return unwritten;
+        }
+    }
+
+    @Nested
+    @DisplayName("given a run that states its plan in the execution metrics")
+    class RunWithPlan {
+        private Path memoryModel;
+
+        private MemoryModelWriter writer;
+
+        @Test
+        public void aRunWithoutAMaximumWritesEmptyMetricsAndIsValid() throws Exception {
+            // given
+            startRunWithPlan(false);
+
+            // when
+            writer.start();
+
+            // then
+            final Path information = memoryModel.resolve("execution-information.json");
+            final String content = Files.readString(information);
+            final boolean writesEmptyMetrics = content.contains("\"metrics\" : { }");
+            final List<String> violations = MemoryModelSchemas.violationsOf(information);
+            Assertions.assertTrue(writesEmptyMetrics, content);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @BeforeEach
+        public void createWriter() throws Exception {
+            final File output = outputFolder.toFile();
+            writer = writer(output);
+            memoryModel = outputFolder.resolve("memory-model");
+        }
+
+        /**
+         * Starts a run with the four plan metrics, as the termination criterion of the run defines them, and
+         *   with {@code withValues} the iteration maximum 10 and the budget of 20 real evaluations.
+         */
+        private void startRunWithPlan(final boolean withValues) {
+            final MetricDefinition iterationBudget = IterationBudgetReporting.budgetDefinition();
+            recorder.define(iterationBudget);
+            for(final EvaluationCount counted : EvaluationCount.values()) {
+                final MetricDefinition budget = counted.toBudgetDefinition();
+                recorder.define(budget);
+            }
+
+            if(withValues) {
+                recorder.recordExecutionMetric("evaluations.real.budget", 20L);
+                recorder.recordExecutionMetric(IterationBudgetReporting.METRIC_NAME, 10L);
+            }
+
+            final Problem problem = MemoryModels.problem();
+            final Goals goals = MemoryModels.goals(problem);
+            final FitnessLayout layout = FitnessLayout.of(goals);
+            recorder.defineFitness(layout);
+            recorder.beginExecution();
+        }
+
+        @Test
+        public void theExecutionInformationHasThePlanValuesRightAfterTheDefinitionsAndIsValid() throws Exception {
+            // given
+            startRunWithPlan(true);
+
+            // when
+            writer.start();
+
+            // then
+            final Path information = memoryModel.resolve("execution-information.json");
+            final String content = Files.readString(information);
+            final String metrics = readJson(information).get("metrics")
+                                                        .toString();
+            final boolean metricsFollowTheDefinitions = content.contains("} ],\n  \"metrics\" : {");
+            final List<String> violations = MemoryModelSchemas.violationsOf(information);
+            Assertions.assertEquals("{\"evaluations.real.budget\":20,\"iterations.budget\":10}", metrics);
+            Assertions.assertTrue(metricsFollowTheDefinitions, content);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @Test
+        public void theFinishedExecutionHasThePlanValues() throws Exception {
+            // given
+            startRunWithPlan(true);
+
+            // when
+            addTwoIterations(writer);
+            writer.write();
+
+            // then
+            final Path finished = memoryModel.resolve("execution-finished.json");
+            final String metrics = readJson(finished).get("metrics")
+                                                     .toString();
+            final List<String> violations = MemoryModelSchemas.violationsOf(finished);
+            Assertions.assertEquals("{\"evaluations.real.budget\":20,\"iterations.budget\":10}", metrics);
+            Assertions.assertEquals(NONE, violations);
         }
     }
 

@@ -228,7 +228,34 @@
     "valueType" : "integer",
     "scope" : "iteration",
     "description" : "Number of predictions of a surrogate model."
+  }, {
+    "name" : "iterations.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The number of the last iteration the run can reach, the iteration maximum of the 'stopping-criteria' ('iteration-count', combined by 'any-of' and 'all-of'). Iteration 0 is the initial population, so the run records at most the iterations 0 to this value. An algorithm can stop earlier. No value if no stopping criterion sets an iteration maximum."
+  }, {
+    "name" : "evaluations.real.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of evaluations of the real optimisation function ('evaluation-budget' with 'counted-evaluations' real). With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "evaluations.surrogate.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of predictions of a surrogate model ('evaluation-budget' with 'counted-evaluations' surrogate). With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "evaluations.all.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of all evaluations together, real and surrogate ('evaluation-budget' with 'counted-evaluations' all). It also bounds the real and the surrogate evaluations. With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
   } ],
+  "metrics" : {
+    "iterations.budget" : 10
+  },
   "propertyDefinitions" : [ {
     "name" : "attempts",
     "scope" : "relationship",

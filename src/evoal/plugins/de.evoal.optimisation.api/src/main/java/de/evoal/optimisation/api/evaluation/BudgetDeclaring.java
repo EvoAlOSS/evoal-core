@@ -6,6 +6,9 @@ package de.evoal.optimisation.api.evaluation;
  *   reads its configuration. Only the termination criterion of the run declares its budgets
  *   ({@link de.evoal.optimisation.api.cdi.TerminationCriterionProducer}), so a criterion that a
  *   statistics writer creates only observes the run.
+ * <p>
+ * The interface is not related to {@link de.evoal.optimisation.api.run.IterationBudgetReporting}, which a
+ *   criterion with an iteration maximum implements.
  */
 public interface BudgetDeclaring {
     /**

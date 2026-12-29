@@ -491,8 +491,10 @@ public class MemoryModelJson {
      *   are used (those of the problem first).
      * @param fitnessSteps The configurations of the steps in {@code 'fitness-pipeline'}, in
      *   their order.
-     * @param execution The execution with the complete metric definitions and the fitness
-     *   components.
+     * @param execution The execution with the complete metric definitions, the fitness
+     *   components and the values of the execution metrics recorded so far, e.g. the plan
+     *   metrics of the run ({@code iterations.budget} and the evaluation budgets). They are
+     *   written as {@code metrics}, an empty object if there are none.
      * @param setup What is needed to repeat the run.
      * @param citations The BibTeX keys of the literature of the configuration, as in
      *   {@code citations.bib}.
@@ -538,6 +540,10 @@ public class MemoryModelJson {
                  .stream()
                  .map(MemoryModelJson::toMetricDefinition)
                  .forEach(metricDefinitions::add);
+
+        final EMap<String, Number> metricValues = execution.getMetrics();
+        final ObjectNode metrics = toMetrics(metricValues);
+        document.set("metrics", metrics);
 
         if(!execution.getPropertyDefinitions().isEmpty()) {
             final ArrayNode propertyDefinitions = document.putArray("propertyDefinitions");

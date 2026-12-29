@@ -2,6 +2,7 @@ package de.evoal.optimisation.main.stopping;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.OptionalLong;
 
 import org.eclipse.emf.ecore.EObject;
 
@@ -24,9 +25,11 @@ import de.evoal.optimisation.api.evaluation.BudgetDeclaring;
 import de.evoal.optimisation.api.evaluation.EvaluationCount;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
+import de.evoal.optimisation.api.run.IterationBudgetReporting;
 
 /**
- * The combinations of stopping criteria {@link AnyOfCriterion} and {@link AllOfCriterion}.
+ * The combinations of stopping criteria {@link AnyOfCriterion} and {@link AllOfCriterion}: their results,
+ *   their evaluation budgets and their iteration maxima.
  */
 public class CriteriaCombinationTest {
     private final Iteration iteration = MemoryFactory.eINSTANCE.createIteration();
@@ -68,6 +71,27 @@ public class CriteriaCombinationTest {
         public boolean shouldTerminate(final Iteration iteration) {
             checks += 1;
             return result;
+        }
+    }
+
+    /**
+     * A criterion with an iteration maximum, e.g. {@code 'iteration-count'}.
+     */
+    private static final class IterationMaximum extends TerminationCriterionImpl implements IterationBudgetReporting {
+        private final long maximum;
+
+        IterationMaximum(final long maximum) {
+            this.maximum = maximum;
+        }
+
+        @Override
+        public OptionalLong maximumIteration() {
+            return OptionalLong.of(maximum);
+        }
+
+        @Override
+        public boolean shouldTerminate(final Iteration iteration) {
+            return false;
         }
     }
 
@@ -215,6 +239,135 @@ public class CriteriaCombinationTest {
 
             // then
             Mockito.verifyNoInteractions(service);
+        }
+    }
+
+    @Nested
+    @DisplayName("given criteria with and without an iteration maximum")
+    class IterationMaxima {
+        private static final OptionalLong NONE = OptionalLong.empty();
+
+        @Test
+        public void aCriterionWithoutTheInterfaceCountsAsNone() {
+            // given: a criterion such as 'stagnation', which does not report a maximum
+            final List<TerminationCriterion> criteria = List.of(new Fixed(false));
+            final AnyOfCriterion anyOf = new AnyOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = anyOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(NONE, maximum);
+        }
+
+        @Test
+        public void allOfHasNoMaximumIfACriterionHasNone() {
+            // given: 'all-of' of 'iteration-count' 100 and 'stagnation'
+            final List<TerminationCriterion> criteria = List.of(new IterationMaximum(100), new Fixed(false));
+            final AllOfCriterion allOf = new AllOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = allOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(NONE, maximum);
+        }
+
+        @Test
+        public void allOfTakesTheLargestMaximum() {
+            // given: 'all-of' of 'iteration-count' 100 and 'iteration-count' 200
+            final List<TerminationCriterion> criteria = List.of(new IterationMaximum(100), new IterationMaximum(200));
+            final AllOfCriterion allOf = new AllOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = allOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(200), maximum);
+        }
+
+        @Test
+        public void anAllOfInsideAnAnyOfCountsWithItsLargestMaximum() {
+            // given: any-of(all-of(100, 200), 300)
+            final List<TerminationCriterion> combined = List.of(new IterationMaximum(100), new IterationMaximum(200));
+            final List<TerminationCriterion> criteria = List.of(new AllOfCriterion(combined),
+                                                                new IterationMaximum(300));
+            final AnyOfCriterion anyOf = new AnyOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = anyOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(200), maximum);
+        }
+
+        @Test
+        public void anAllOfWithoutMaximumInsideAnAnyOfIsIgnored() {
+            // given: any-of(all-of(100, 'stagnation'), 150)
+            final List<TerminationCriterion> combined = List.of(new IterationMaximum(100), new Fixed(false));
+            final List<TerminationCriterion> criteria = List.of(new AllOfCriterion(combined),
+                                                                new IterationMaximum(150));
+            final AnyOfCriterion anyOf = new AnyOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = anyOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(150), maximum);
+        }
+
+        @Test
+        public void anAnyOfInsideAnAllOfCountsWithItsSmallestMaximum() {
+            // given: all-of(any-of(100, 50), 80)
+            final List<TerminationCriterion> combined = List.of(new IterationMaximum(100), new IterationMaximum(50));
+            final List<TerminationCriterion> criteria = List.of(new AnyOfCriterion(combined), new IterationMaximum(80));
+            final AllOfCriterion allOf = new AllOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = allOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(80), maximum);
+        }
+
+        @Test
+        public void anAnyOfWithoutMaximumInsideAnAllOfLeavesTheAllOfWithoutMaximum() {
+            // given: all-of(any-of('stagnation'), 80)
+            final List<TerminationCriterion> combined = List.of(new Fixed(false));
+            final List<TerminationCriterion> criteria = List.of(new AnyOfCriterion(combined), new IterationMaximum(80));
+            final AllOfCriterion allOf = new AllOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = allOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(NONE, maximum);
+        }
+
+        @Test
+        public void anyOfIgnoresACriterionWithoutMaximum() {
+            // given: 'any-of' of 'iteration-count' 100 and 'stagnation'
+            final List<TerminationCriterion> criteria = List.of(new IterationMaximum(100), new Fixed(false));
+            final AnyOfCriterion anyOf = new AnyOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = anyOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(100), maximum);
+        }
+
+        @Test
+        public void anyOfTakesTheSmallestMaximum() {
+            // given: 'any-of' of 'iteration-count' 100 and 'iteration-count' 50
+            final List<TerminationCriterion> criteria = List.of(new IterationMaximum(100), new IterationMaximum(50));
+            final AnyOfCriterion anyOf = new AnyOfCriterion(criteria);
+
+            // when
+            final OptionalLong maximum = anyOf.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(50), maximum);
         }
     }
 }

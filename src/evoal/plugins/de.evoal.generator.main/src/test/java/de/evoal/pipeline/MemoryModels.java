@@ -22,6 +22,7 @@ public final class MemoryModels {
                 "name" : "f", "type" : "model", "modelType" : "de.evoal.pipeline.test.trees.tree"
               } ],
               "optimisationSpace" : [ { "name" : "error", "type" : "real" } ],
+              "metrics" : { },
               "setup" : { "evoalVersion" : "test", "seed" : "1", "run" : 0%s }
             }
             """;
@@ -45,6 +46,7 @@ public final class MemoryModels {
                 "name" : "%s", "type" : "model", "modelType" : "de.evoal.pipeline.test.references.comparison"
               } ],
               "optimisationSpace" : [ { "name" : "error", "type" : "real" } ],
+              "metrics" : { },
               "setup" : { "evoalVersion" : "test", "seed" : "1", "run" : 0 }
             }
             """;

@@ -2,5 +2,7 @@
   "formatVersion" : "2027.4.0",
   "numberOfIterations" : 11,
   "best" : [ 372, 375, 369, 403, 404, 371, 405, 406, 374, 373, 376, 380 ],
-  "metrics" : { }
+  "metrics" : {
+    "iterations.budget" : 10
+  }
 }

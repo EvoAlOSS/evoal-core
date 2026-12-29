@@ -368,9 +368,14 @@ public class EvaluationService implements MetricContributor {
     /**
      * Limits the number of the counted evaluations in the run. The limit is recorded as
      *   the execution metric {@link EvaluationCount#getBudgetMetricName()}, so it has to be
-     *   set in the definition phase of the run (while the algorithm is created). The first
-     *   limit with the policy {@link ExhaustionPolicy#CUT_OFF} also defines the iteration
-     *   metric {@value #INTERRUPTED_METRIC}. The counted evaluations have at most one limit,
+     *   set in the definition phase of the run (while the algorithm is created). The
+     *   termination criterion of the run defines the budget metrics before it declares the
+     *   budgets ({@link de.evoal.optimisation.api.cdi.TerminationCriterionProducer}), and the
+     *   limit only records its value. Without that definition, e.g. in a test without the
+     *   producer, the limit defines the metric itself
+     *   ({@link EvaluationCount#toBudgetDefinition()}). The first limit with the policy
+     *   {@link ExhaustionPolicy#CUT_OFF} also defines the iteration metric
+     *   {@value #INTERRUPTED_METRIC}. The counted evaluations have at most one limit,
      *   also one with the same values is rejected. Limits of different counts apply together,
      *   e.g., one of the real evaluations and one of all evaluations. The termination criterion
      *   of the run sets the limits of its {@code 'evaluation-budget'} criteria
@@ -387,6 +392,11 @@ public class EvaluationService implements MetricContributor {
         final Limit existingLimit = limits.get(counted);
         final String countName = counted.getName();
 
+        if(!recorder.isDefining()) {
+            throw new IllegalStateException("Cannot limit '" + countName + "' to " + maximum
+                                            + " after the definition phase of the run.");
+        }
+
         if(existingLimit != null) {
             final long existingMaximum = existingLimit.maximum();
 
@@ -400,12 +410,12 @@ public class EvaluationService implements MetricContributor {
         limits.put(counted, limit);
 
         final String metricName = counted.getBudgetMetricName();
-        final String description = "Maximum number of evaluations ('" + countName + "').";
-        final MetricDefinition definition = toMetricDefinition(metricName,
-                                                               MetricKind.MEASURE,
-                                                               MetricScope.EXECUTION,
-                                                               description);
-        recorder.define(definition);
+        final boolean budgetIsDefined = recorder.findDefinition(metricName)
+                                                .isPresent();
+        if(!budgetIsDefined) {
+            final MetricDefinition definition = counted.toBudgetDefinition();
+            recorder.define(definition);
+        }
         recorder.recordExecutionMetric(metricName, maximum);
 
         final boolean interruptsIterations = policy == ExhaustionPolicy.CUT_OFF;

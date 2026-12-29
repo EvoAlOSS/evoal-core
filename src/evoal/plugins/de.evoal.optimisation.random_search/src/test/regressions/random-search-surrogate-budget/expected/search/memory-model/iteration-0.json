@@ -1,0 +1,142 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 0,
+  "individuals" : [ {
+    "id" : 6,
+    "input" : {
+      "x:0" : 0.13363129885180847
+    },
+    "output" : {
+      "y:0" : -1.0033807701494735
+    },
+    "fitness" : [ -1.0033807701494735 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 7,
+    "input" : {
+      "x:0" : 0.16757436031736206
+    },
+    "output" : {
+      "y:0" : -0.9305391595167478
+    },
+    "fitness" : [ -0.9305391595167478 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 9,
+    "input" : {
+      "x:0" : 0.08353443205944133
+    },
+    "output" : {
+      "y:0" : -0.3023310039557452
+    },
+    "fitness" : [ -0.3023310039557452 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 8,
+    "input" : {
+      "x:0" : 0.5914216989484955
+    },
+    "output" : {
+      "y:0" : 0.06333175890531928
+    },
+    "fitness" : [ 0.06333175890531928 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 4,
+    "input" : {
+      "x:0" : 0.8638677112931828
+    },
+    "output" : {
+      "y:0" : 1.9896236151297098
+    },
+    "fitness" : [ 1.9896236151297098 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 2,
+    "input" : {
+      "x:0" : 0.012060050380501841
+    },
+    "output" : {
+      "y:0" : 2.4509547830129126
+    },
+    "fitness" : [ 2.4509547830129126 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 3,
+    "input" : {
+      "x:0" : 0.011798818847748804
+    },
+    "output" : {
+      "y:0" : 2.4633392157841154
+    },
+    "fitness" : [ 2.4633392157841154 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 1,
+    "input" : {
+      "x:0" : 0.0015746177194929656
+    },
+    "output" : {
+      "y:0" : 2.9516576807244763
+    },
+    "fitness" : [ 2.9516576807244763 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 5,
+    "input" : {
+      "x:0" : 0.9127309827257916
+    },
+    "output" : {
+      "y:0" : 7.125462797172961
+    },
+    "fitness" : [ 7.125462797172961 ],
+    "relationships" : [ ]
+  }, {
+    "id" : 0,
+    "input" : {
+      "x:0" : 0.9989191314329042
+    },
+    "output" : {
+      "y:0" : 15.750624813255655
+    },
+    "fitness" : [ 15.750624813255655 ],
+    "relationships" : [ ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 6 ]
+  }, {
+    "number" : 1,
+    "members" : [ 7 ]
+  }, {
+    "number" : 2,
+    "members" : [ 9 ]
+  }, {
+    "number" : 3,
+    "members" : [ 8 ]
+  }, {
+    "number" : 4,
+    "members" : [ 4 ]
+  }, {
+    "number" : 5,
+    "members" : [ 2 ]
+  }, {
+    "number" : 6,
+    "members" : [ 3 ]
+  }, {
+    "number" : 7,
+    "members" : [ 1 ]
+  }, {
+    "number" : 8,
+    "members" : [ 5 ]
+  }, {
+    "number" : 9,
+    "members" : [ 0 ]
+  } ],
+  "bestSoFar" : 6,
+  "metrics" : {
+    "evaluations.real" : 0,
+    "evaluations.surrogate" : 10
+  }
+}

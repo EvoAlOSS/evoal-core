@@ -260,6 +260,14 @@ public class ExecutionRecorder {
     }
 
     /**
+     * @return Whether the current run is in its definition phase, in which its metrics and properties
+     *   are defined.
+     */
+    public boolean isDefining() {
+        return phase == Phase.DEFINITION;
+    }
+
+    /**
      * @return Whether the value is a list whose elements are stored as the value type
      *   requires.
      */

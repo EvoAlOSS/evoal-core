@@ -31,8 +31,10 @@ import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
  *   writer creates only observes the run. The termination criterion of the run declares the
  *   budget ({@link #declareBudget(EvaluationService)}): the {@link EvaluationService} records
  *   it as the execution metric {@code evaluations.<source>.budget}
- *   ({@code evaluations.all.budget}) and, with the policy {@link ExhaustionPolicy#CUT_OFF},
- *   never exceeds it.
+ *   ({@code evaluations.all.budget}), which the termination criterion defines in every run, and,
+ *   with the policy {@link ExhaustionPolicy#CUT_OFF}, never exceeds it. The budget is recorded
+ *   before the run starts, so {@code execution-information.json} of the memory model has it. It
+ *   sets no iteration maximum.
  */
 @Dependent
 @Named("de.evoal.optimisation.core.evaluation-budget")

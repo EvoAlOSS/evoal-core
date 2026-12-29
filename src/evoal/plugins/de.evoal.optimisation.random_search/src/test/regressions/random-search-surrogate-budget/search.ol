@@ -1,6 +1,8 @@
 // Regression: random search on a Gaussian process surrogate that stops as soon as the budget of
 //   25 surrogate evaluations runs out, in the middle of iteration 2 (10 samples per iteration).
 //   The search has no real evaluations, so a budget of real evaluations would never stop it.
+//   The memory model states the plan: evaluations.surrogate.budget 25, and iterations.budget
+//   defined without a value, since no criterion sets an iteration maximum.
 // model.pson is the Gaussian process of the example training.gaussianprocess (Forrester
 // function).
 import "definitions" from 'de.evoal.core.math';
@@ -19,7 +21,12 @@ module 'search' {
 
         and minimise data 'y:0'
 
-        document := ['candidates-per-iteration' {}, 'best-candidate-so-far' {}, 'metrics-per-iteration' {}];
+        document := [
+            'candidates-per-iteration' {},
+            'best-candidate-so-far' {},
+            'metrics-per-iteration' {},
+            'memory-model' {}
+        ];
     }
 
     configure 'random-search' for 'regression' {

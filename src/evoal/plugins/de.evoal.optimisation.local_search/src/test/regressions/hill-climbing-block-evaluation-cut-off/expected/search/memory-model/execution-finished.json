@@ -3,6 +3,7 @@
   "numberOfIterations" : 5,
   "best" : [ 13 ],
   "metrics" : {
-    "evaluations.real.budget" : 15
+    "evaluations.real.budget" : 15,
+    "iterations.budget" : 20
   }
 }

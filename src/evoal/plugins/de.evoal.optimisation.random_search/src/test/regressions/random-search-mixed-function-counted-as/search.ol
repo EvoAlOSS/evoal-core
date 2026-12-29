@@ -2,7 +2,8 @@
 //   function is stated as 'counted-as' := 'evaluation-source.none', e.g. for a cheap formula.
 //   Only the surrogate part counts, so the budget of 25 evaluations of all sources allows 25
 //   candidates and runs out in the middle of iteration 2 (10 samples per iteration), and no
-//   real evaluation is counted.
+//   real evaluation is counted. The memory model states the plan: evaluations.all.budget 25, and
+//   iterations.budget defined without a value, since no criterion sets an iteration maximum.
 // model.pson is the Gaussian process of the example training.gaussianprocess (Forrester
 // function).
 import "definitions" from 'de.evoal.core.math';
@@ -46,7 +47,12 @@ module 'search' {
 
         and minimise data 'y:0', minimise data 'y:1'
 
-        document := ['candidates-per-iteration' {}, 'best-candidate-so-far' {}, 'metrics-per-iteration' {}];
+        document := [
+            'candidates-per-iteration' {},
+            'best-candidate-so-far' {},
+            'metrics-per-iteration' {},
+            'memory-model' {}
+        ];
     }
 
     configure 'random-search' for 'regression' {

@@ -63,9 +63,16 @@ All files are in `output/search/`.
     only if the problem gives data with `given`), the configuration of the
     algorithm and of the statistics writers (`documentation`) with all
     attributes, the search and optimisation space, the components of the fitness
-    (`fitness`), the definitions of the metrics, and what is needed to repeat the
-    run (EvoAl version, seed, and the applied overrides of the command line in
-    `setup.overrides` if the run had any).
+    (`fitness`), the definitions of the metrics, the values of the execution
+    metrics recorded before the first iteration (`metrics`), and what is needed to
+    repeat the run (EvoAl version, seed, and the applied overrides of the command
+    line in `setup.overrides` if the run had any). `metrics` holds the plan of the
+    run: `"iterations.budget" : 10`, the number of the last iteration the run can
+    reach, from `'iteration-count'`. Iteration 0 is the initial swarm, so the run
+    writes the iterations 0 to 10. The evaluation budgets
+    `evaluations.real.budget`, `evaluations.surrogate.budget` and
+    `evaluations.all.budget` are defined, but have no value, since no
+    `'evaluation-budget'` limits the run.
   - `iteration-<n>.json`: the individuals of iteration `n` with their values
     (`input`, `output`), their fitness (`fitness`, one value per component of
     `execution-information.json`, where smaller is better and a maximised
@@ -83,8 +90,9 @@ All files are in `output/search/`.
     readable texts of models (`texts`, see the example `genetic-programming` of
     `de.evoal.optimisation.gp`), and the writer's configuration has `"texts" : [ ]`.
   - `execution-finished.json` (after the last iteration): the number of
-    iterations and the ids of the best individuals. Its existence shows that the
-    run is complete.
+    iterations (11, the iterations 0 to 10), the ids of the best individuals and
+    the final values of the execution metrics (`metrics`, here
+    `iterations.budget`). Its existence shows that the run is complete.
 
   This is the final version of the memory model (`'memory-model' {}`): an
   iteration holds its ranked members, related to the previous iteration, and its

@@ -7,6 +7,12 @@ import java.util.function.ToLongFunction;
 import lombok.Getter;
 import lombok.NonNull;
 
+import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
+import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
+import de.evoal.models.v202704.optimisation.memory.MetricKind;
+import de.evoal.models.v202704.optimisation.memory.MetricScope;
+import de.evoal.models.v202704.optimisation.memory.MetricValueType;
+
 /**
  * Which evaluations a budget counts (DL enum {@code 'evaluation-count'}): the evaluations of
  *   one {@link EvaluationSource} or of all sources together. A budget of {@link #ALL} adds up
@@ -29,6 +35,13 @@ public enum EvaluationCount {
      *   {@code evaluations.surrogate}).
      */
     ALL("evaluations.all", EnumSet.allOf(EvaluationSource.class));
+
+    /**
+     * What the description of every budget metric says about the limits of a budget.
+     */
+    private static final String BUDGET_LIMITS = "With the exhaustion 'finish-iteration' the last iteration can use "
+                                                + "more evaluations, and inside an 'all-of' such a budget is no "
+                                                + "maximum. No value if no stopping criterion sets this budget.";
 
     /**
      * The name of the counted evaluations, e.g., {@code evaluations.real}. For a single
@@ -58,6 +71,22 @@ public enum EvaluationCount {
         }
 
         return sum;
+    }
+
+    /**
+     * @return What a value of the budget metric ({@link #getBudgetMetricName()}) means.
+     */
+    public String getBudgetDescription() {
+        final String counted = switch(this) {
+            case REAL -> "The maximum number of evaluations of the real optimisation function ('evaluation-budget' "
+                         + "with 'counted-evaluations' real).";
+            case SURROGATE -> "The maximum number of predictions of a surrogate model ('evaluation-budget' with "
+                              + "'counted-evaluations' surrogate).";
+            case ALL -> "The maximum number of all evaluations together, real and surrogate ('evaluation-budget' "
+                        + "with 'counted-evaluations' all). It also bounds the real and the surrogate evaluations.";
+        };
+
+        return counted + " " + BUDGET_LIMITS;
     }
 
     /**
@@ -91,5 +120,23 @@ public enum EvaluationCount {
             case REAL -> REAL;
             case SURROGATE -> SURROGATE;
         };
+    }
+
+    /**
+     * @return The definition of the budget metric ({@link #getBudgetMetricName()}): an integer measure of
+     *   the execution with the description {@link #getBudgetDescription()}.
+     */
+    public MetricDefinition toBudgetDefinition() {
+        final String metricName = getBudgetMetricName();
+        final String description = getBudgetDescription();
+
+        final MetricDefinition definition = MemoryFactory.eINSTANCE.createMetricDefinition();
+        definition.setName(metricName);
+        definition.setKind(MetricKind.MEASURE);
+        definition.setValueType(MetricValueType.INTEGER);
+        definition.setScope(MetricScope.EXECUTION);
+        definition.setDescription(description);
+
+        return definition;
     }
 }

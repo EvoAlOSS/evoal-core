@@ -644,8 +644,11 @@ public class EvaluationServiceTest {
 
             // then
             final MetricScope scope = definition.getScope();
+            final String description = definition.getDescription();
+            final String descriptionOfTheBudget = EvaluationCount.REAL.getBudgetDescription();
             final Number budget = executionMetric("evaluations.real.budget");
             Assertions.assertEquals(MetricScope.EXECUTION, scope);
+            Assertions.assertEquals(descriptionOfTheBudget, description);
             Assertions.assertEquals(2L, budget);
         }
 
@@ -686,6 +689,48 @@ public class EvaluationServiceTest {
             final String message = exception.getMessage();
             final boolean namesTheRule = message.contains("at most one 'evaluation-budget' per 'counted-evaluations'");
             Assertions.assertTrue(namesTheRule, message);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the budget metrics that the termination criterion of the run defined before")
+    class BudgetMetricsDefinedBefore {
+        @Test
+        public void aLimitIsRejectedAfterTheDefinitionPhase() {
+            // given
+            recorder.beginExecution();
+
+            // when
+            final Executable limiting = () -> service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
+
+            // then
+            Assertions.assertThrows(IllegalStateException.class, limiting);
+        }
+
+        @Test
+        public void aLimitRecordsItsValueInTheExistingDefinition() {
+            // when
+            service.limit(EvaluationCount.REAL, 2, ExhaustionPolicy.CUT_OFF);
+
+            // then
+            final String metricName = "evaluations.real.budget";
+            final long numberOfDefinitions = execution.getMetricDefinitions()
+                                                      .stream()
+                                                      .map(MetricDefinition::getName)
+                                                      .filter(metricName::equals)
+                                                      .count();
+            final Number budget = executionMetric(metricName);
+            Assertions.assertEquals(1, numberOfDefinitions);
+            Assertions.assertEquals(2L, budget);
+        }
+
+        @BeforeEach
+        public void startRun() {
+            startRunWithMockedFunction();
+            for(final EvaluationCount counted : EvaluationCount.values()) {
+                final MetricDefinition definition = counted.toBudgetDefinition();
+                recorder.define(definition);
+            }
         }
     }
 

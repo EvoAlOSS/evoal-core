@@ -606,6 +606,25 @@ after every recorded iteration.
   the same evaluations, e.g. one at the top level and one inside `'any-of'`, fail when the
   algorithm is created. Budgets of different counts apply together. The first `cut-off`
   budget also defines the iteration metric `interrupted`.
+- A criterion with an iteration maximum implements `IterationBudgetReporting` (`api.run`,
+  `OptionalLong maximumIteration()`): `'iteration-count'` reports its `'maximum-iterations'` n.
+  The contract: a criterion that reports n is satisfied in every iteration from n on, so it stops
+  the run at the latest after iteration n whatever the other criteria do, and `'all-of'` can report
+  the largest maximum. `'any-of'` reports the smallest maximum among its criteria that have one,
+  `'all-of'` the largest, but only if every one of its criteria has one. Every other criterion,
+  and every criterion without the interface, has no maximum. A plugin criterion with an iteration
+  maximum implements the interface. The interface is not related to `BudgetDeclaring`. The check
+  of `'linear-decrease'` in the DL file of local search follows another rule: it takes the
+  `'iteration-count'`s at the top level and inside `'any-of'`s and ignores `'all-of'`.
+- The producer states the plan of the run. Before it declares the budgets, it defines the four
+  execution metrics `iterations.budget` (`IterationBudgetReporting.METRIC_NAME`, definition
+  `IterationBudgetReporting.budgetDefinition()`), `evaluations.real.budget`,
+  `evaluations.surrogate.budget` and `evaluations.all.budget`
+  (`EvaluationCount.toBudgetDefinition()`), in this order and in every run. `limit` records the
+  value of a budget (and defines its metric only if no producer did, e.g. in a test), and the
+  producer records `iterations.budget` if the termination criterion has an iteration maximum. A
+  second call in the same run fails, since a metric cannot be defined twice. The values are in
+  `metrics` of `execution-information.json` and of `execution-finished.json`.
 - A criterion that can judge a single individual implements `IndividualStoppingCriterion`
   (`api.model`, `isSatisfied(iteration, individual)`), and its DL type extends
   `'individual-stopping-criterion'`. `'target-value'` (`TargetValueCriterion`) is the first
@@ -1479,6 +1498,18 @@ final Iterator<MemoryModelCandidate> candidates =
   several of them declare data with the name. Data without a feature gets one that all readers of the
   execution share. `candidates` without `ReferencedData` cannot read such models.
 - Every opened file is an input in the provenance (`RunRecord.input`).
+- The reader does not read the metrics. `metrics` of `execution-information.json` holds the
+  values of every execution metric recorded before iteration 0, always written and `{}` without
+  such a value. Above all, they are the plan of the run, but other metrics can be there too, e.g.
+  `evaluations.reference`. `iterations.budget` is the number of the last iteration the run can
+  reach. Iteration 0 is the initial population, so 0 is valid and the progress is
+  `(number + 1) / (iterations.budget + 1)`, the share of the n + 1 iterations that are done.
+  `evaluations.<count>.budget` are the evaluation budgets. A plan metric that is defined without
+  a value has no maximum, a missing definition means that the run did not state its plan. The
+  values are maxima, not forecasts: an algorithm can stop earlier, with `'finish-iteration'` the
+  last iteration can use more evaluations than the budget, and inside an `'all-of'` such a budget
+  is no maximum. `evaluations.all.budget` also bounds the real and the surrogate evaluations. The
+  final values of all execution metrics are in `execution-finished.json`.
 
 The memory model writes `null` for every value that is not set, and the reader leaves the feature
 unset. An optional enum attribute of a DL type is the exception: EMF cannot tell a missing value

@@ -1,6 +1,7 @@
 package de.evoal.optimisation.main.stopping;
 
 import java.lang.reflect.Field;
+import java.util.OptionalLong;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +59,15 @@ public class IterationCountCriterionTest {
         }
 
         @Test
+        public void theIterationMaximumIsTen() {
+            // when
+            final OptionalLong maximum = criterion.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(10), maximum);
+        }
+
+        @Test
         public void theRunContinuesAfterTheInitialIteration() {
             // given
             final Iteration iteration = iteration(0);
@@ -102,6 +112,15 @@ public class IterationCountCriterionTest {
             Mockito.when(evaluator.attributeToInteger(configuration, "maximum-iterations"))
                    .thenReturn(0);
             criterion.init(configuration);
+        }
+
+        @Test
+        public void theIterationMaximumIsZero() {
+            // when
+            final OptionalLong maximum = criterion.maximumIteration();
+
+            // then
+            Assertions.assertEquals(OptionalLong.of(0), maximum);
         }
 
         @Test

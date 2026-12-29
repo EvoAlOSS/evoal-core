@@ -48,6 +48,7 @@ import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
+import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
 import de.evoal.models.v202704.optimisation.memory.Mutation;
 import de.evoal.models.v202704.optimisation.memory.PropertyDefinition;
 import de.evoal.models.v202704.optimisation.memory.PropertyScope;
@@ -61,6 +62,7 @@ import de.evoal.optimisation.EnumSpaces;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
+import de.evoal.optimisation.api.run.IterationBudgetReporting;
 import de.evoal.optimisation.api.statistics.writer.ModelToText;
 import de.evoal.optimisation.api.statistics.writer.ModelToTextException;
 import de.evoal.optimisation.main.fitness.RelativeDistance;
@@ -886,6 +888,49 @@ public class MemoryModelJsonTest {
             // then
             final String input = individualField(document, 0, "input");
             Assertions.assertEquals("{\"x:0\":0.0,\"x:1\":-0.0}", input);
+        }
+    }
+
+    @Nested
+    @DisplayName("given execution metrics recorded before the run, e.g. the plan of the run")
+    class ExecutionMetricsBeforeTheRun {
+        @Test
+        public void theValuesAreWrittenRightAfterTheDefinitionsAndAreValid() throws Exception {
+            // given: the budget of 20 real evaluations of MemoryModels and the iteration maximum 100
+            final MetricDefinition iterationBudget = IterationBudgetReporting.budgetDefinition();
+            final Execution execution = MemoryModels.execution();
+            execution.getMetricDefinitions().add(iterationBudget);
+            execution.getMetrics().put("iterations.budget", 100L);
+
+            // when
+            final ObjectNode document = toSphereExecutionInformation(execution, SINGLE_RUN);
+
+            // then
+            final String written = document.toString();
+            final String metricsAfterDefinitions = "sets an iteration maximum.\"}],\"metrics\":{"
+                                                   + "\"evaluations.real.budget\":20,\"iterations.budget\":100},"
+                                                   + "\"setup\":";
+            final boolean writesTheValuesAfterTheDefinitions = written.contains(metricsAfterDefinitions);
+            final List<String> violations = violationsOf(document, "execution-information.json");
+            Assertions.assertTrue(writesTheValuesAfterTheDefinitions, written);
+            Assertions.assertEquals(NONE, violations);
+        }
+
+        @Test
+        public void withoutValuesTheMetricsAreEmptyAndValid() throws Exception {
+            // given: a run whose criteria set no maximum, or whose plan was not stated
+            final Execution execution = MemoryModels.execution();
+            execution.getMetrics().clear();
+
+            // when
+            final ObjectNode document = toSphereExecutionInformation(execution, SINGLE_RUN);
+
+            // then
+            final String metrics = document.get("metrics")
+                                           .toString();
+            final List<String> violations = violationsOf(document, "execution-information.json");
+            Assertions.assertEquals("{}", metrics);
+            Assertions.assertEquals(NONE, violations);
         }
     }
 

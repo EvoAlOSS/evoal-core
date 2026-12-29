@@ -4,6 +4,7 @@
   "best" : [ 5 ],
   "metrics" : {
     "evaluations.reference" : 6,
-    "evaluations.real.budget" : 6
+    "evaluations.real.budget" : 6,
+    "iterations.budget" : 20
   }
 }

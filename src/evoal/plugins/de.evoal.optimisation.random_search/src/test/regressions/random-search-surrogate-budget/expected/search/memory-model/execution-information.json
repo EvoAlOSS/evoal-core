@@ -1,0 +1,159 @@
+{
+  "formatVersion" : "2027.4.0",
+  "problem" : {
+    "name" : "regression",
+    "goals" : [ {
+      "feature" : "y:0",
+      "direction" : "minimise"
+    } ],
+    "function" : {
+      "type" : "de.evoal.optimisation.core.unknown-function",
+      "attributes" : { }
+    }
+  },
+  "algorithm" : {
+    "type" : "de.evoal.optimisation.random_search.optimisation.random-search",
+    "attributes" : {
+      "initialisation" : {
+        "type" : "de.evoal.optimisation.core.random-population",
+        "attributes" : {
+          "method" : null
+        }
+      },
+      "optimisation-function" : {
+        "type" : "de.evoal.surrogate.optimisation.surrogate",
+        "attributes" : {
+          "model-file" : "model.pson",
+          "input-space" : [ "x:0" ],
+          "output-space" : [ "y:0" ]
+        }
+      },
+      "comparator" : {
+        "type" : "de.evoal.optimisation.core.numeric-comparator",
+        "attributes" : { }
+      },
+      "stopping-criteria" : [ {
+        "type" : "de.evoal.optimisation.core.evaluation-budget",
+        "attributes" : {
+          "maximum-evaluations" : 25,
+          "counted-evaluations" : "surrogate",
+          "exhaustion" : "cut-off"
+        }
+      } ],
+      "fitness-pipeline" : [ ],
+      "candidate-checks" : [ ],
+      "constraint-measure" : {
+        "type" : "de.evoal.optimisation.core.exact-measure",
+        "attributes" : {
+          "equality-tolerance" : 1.0E-4
+        }
+      },
+      "evaluation-strategy" : {
+        "type" : "de.evoal.optimisation.core.single-evaluation",
+        "attributes" : { }
+      },
+      "samples-per-iteration" : 10
+    }
+  },
+  "documentation" : [ {
+    "type" : "de.evoal.optimisation.core.candidates-per-iteration",
+    "attributes" : {
+      "prefix-data" : false,
+      "store-search-space" : true,
+      "store-optimisation-space" : true
+    }
+  }, {
+    "type" : "de.evoal.optimisation.core.best-candidate-so-far",
+    "attributes" : {
+      "prefix-data" : false,
+      "store-search-space" : true,
+      "store-optimisation-space" : true
+    }
+  }, {
+    "type" : "de.evoal.optimisation.core.metrics-per-iteration",
+    "attributes" : { }
+  }, {
+    "type" : "de.evoal.optimisation.core.memory-model",
+    "attributes" : {
+      "steps" : false,
+      "texts" : [ ]
+    }
+  } ],
+  "citations" : [ "berger2024evoal", "brooks1958discussion", "auger2009benchmarking", "rasmussen2006gaussian", "byrd1995limited", "borchani2015survey", "spyromitrosxioufis2016multi", "hastie2009elements", "mccullagh1980regression" ],
+  "searchSpace" : [ {
+    "name" : "x:0",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  } ],
+  "optimisationSpace" : [ {
+    "name" : "y:0",
+    "type" : "real",
+    "scale" : "quotient"
+  } ],
+  "fitness" : {
+    "components" : [ {
+      "name" : "y:0",
+      "goal" : "y:0"
+    } ],
+    "steps" : [ ]
+  },
+  "metricDefinitions" : [ {
+    "name" : "evaluations.real",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of evaluations of the real optimisation function."
+  }, {
+    "name" : "evaluations.surrogate",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of predictions of a surrogate model."
+  }, {
+    "name" : "iterations.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The number of the last iteration the run can reach, the iteration maximum of the 'stopping-criteria' ('iteration-count', combined by 'any-of' and 'all-of'). Iteration 0 is the initial population, so the run records at most the iterations 0 to this value. An algorithm can stop earlier. No value if no stopping criterion sets an iteration maximum."
+  }, {
+    "name" : "evaluations.real.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of evaluations of the real optimisation function ('evaluation-budget' with 'counted-evaluations' real). With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "evaluations.surrogate.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of predictions of a surrogate model ('evaluation-budget' with 'counted-evaluations' surrogate). With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "evaluations.all.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of all evaluations together, real and surrogate ('evaluation-budget' with 'counted-evaluations' all). It also bounds the real and the surrogate evaluations. With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "interrupted",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "1 if an exhausted evaluation budget interrupted the iteration ('cut-off'), missing otherwise."
+  } ],
+  "metrics" : {
+    "evaluations.surrogate.budget" : 25
+  },
+  "setup" : {
+    "evoalVersion" : "${evoal.version}",
+    "seed" : "42",
+    "run" : 0
+  }
+}

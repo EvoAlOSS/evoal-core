@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.evoal.de/schemas/memory-model/2027.4.0/execution-information.schema.json",
   "title": "EvoAl memory model: execution information",
-  "description": "Written once before iteration 0, when the definitions of the run are complete (ExecutionRecorder.beginExecution). Describes the problem, the configuration of the algorithm and the statistics writers, the spaces and the metrics of the run.",
+  "description": "Written once before iteration 0, when the definitions of the run are complete (ExecutionRecorder.beginExecution). Describes the problem, the configuration of the algorithm and the statistics writers, the spaces and the metrics of the run, and the values of the execution metrics recorded so far, e.g. the planned budget of iterations and evaluations.",
   "type": "object",
   "properties": {
     "formatVersion": { "$ref": "common.schema.json#/$defs/formatVersion" },
@@ -102,6 +102,10 @@
       "type": "array",
       "items": { "$ref": "common.schema.json#/$defs/metricDefinition" }
     },
+    "metrics": {
+      "description": "Values of the execution metrics (scope 'execution') recorded before iteration 0, e.g. the plan of the run: 'iterations.budget', the number of the last iteration the run can reach (iteration 0 is the initial population, so 0 is valid), and the evaluation budgets 'evaluations.real.budget', 'evaluations.surrogate.budget' and 'evaluations.all.budget' ('all' also bounds the real and the surrogate evaluations). The values are maxima: an algorithm can stop earlier, and with 'finish-iteration' the last iteration can use more evaluations than a budget. A plan metric that is defined in 'metricDefinitions' without a value here has no maximum. Empty if no execution metric has a value yet. The final values are in execution-finished.json.",
+      "$ref": "common.schema.json#/$defs/metrics"
+    },
     "propertyDefinitions": {
       "description": "All properties of the individuals and relationships of the run, in definition order. Missing if there are none.",
       "type": "array",
@@ -186,6 +190,6 @@
       "additionalProperties": false
     }
   },
-  "required": ["formatVersion", "problem", "algorithm", "documentation", "citations", "searchSpace", "optimisationSpace", "fitness", "metricDefinitions", "setup"],
+  "required": ["formatVersion", "problem", "algorithm", "documentation", "citations", "searchSpace", "optimisationSpace", "fitness", "metricDefinitions", "metrics", "setup"],
   "additionalProperties": false
 }

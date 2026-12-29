@@ -1660,8 +1660,9 @@ module de.evoal.optimisation.core {
      *   <li><tt>execution-information.json</tt> before the first iteration: problem,
      *     goals, the configurations of the optimisation function, the algorithm and the
      *     statistics writers (DL type and all attribute values), search and optimisation
-     *     space, metric definitions, property definitions (if any), and what is needed to
-     *     repeat the run (EvoAl version, seed, run).</li>
+     *     space, metric definitions, the values of the execution metrics recorded so far
+     *     ('metrics', e.g. the plan of the run), property definitions (if any), and what is
+     *     needed to repeat the run (EvoAl version, seed, run).</li>
      *   <li><tt>iteration-&lt;n&gt;.json</tt> for every iteration: its individuals with
      *     their values, origin (relationships), properties (e.g. the reason of a
      *     replacement) and the readable texts of their models ('texts'), its steps, ranks and
@@ -1695,6 +1696,13 @@ module de.evoal.optimisation.core {
      * <tt>execution-information.json</tt> lists the BibTeX keys of the literature of the
      *   configuration ({@code citations}). The entries are in <tt>citations.bib</tt> in the
      *   output folder, which every run writes, also without this writer.
+     *
+     * Every run states its plan: the execution metrics 'iterations.budget' (the number of the
+     *   last iteration the run can reach), 'evaluations.real.budget',
+     *   'evaluations.surrogate.budget' and 'evaluations.all.budget' are defined in every run, in
+     *   this order, and have a value in 'metrics' of <tt>execution-information.json</tt> and of
+     *   <tt>execution-finished.json</tt> if a stopping criterion sets this maximum. A plan metric
+     *   without a value has no maximum. The values are maxima: an algorithm can stop earlier.
      */
     @Literature { keys := ["berger2024evoal"]; }
     type 'memory-model' extends 'statistics-writer' {
@@ -1848,6 +1856,17 @@ module de.evoal.optimisation.core {
 
     /**
      * Base class for all stopping criteria of optimisation algorithms.
+     *
+     * A criterion with an iteration maximum reports it, and the run records the maximum of its
+     *   'stopping-criteria' as the execution metric 'iterations.budget' before the first
+     *   iteration. A criterion that reports n is satisfied in every iteration from n on, so it
+     *   stops the run at the latest after iteration n whatever the other criteria do, and 'all-of'
+     *   can report the largest maximum. 'iteration-count' reports its 'maximum-iterations',
+     *   'any-of' the smallest maximum among its criteria that have one, and 'all-of' the largest,
+     *   but only if every one of its criteria has one. The other criteria of this module have no
+     *   iteration maximum. The evaluation budgets of 'evaluation-budget' are the execution
+     *   metrics 'evaluations.real.budget', 'evaluations.surrogate.budget' and
+     *   'evaluations.all.budget'.
      */
     abstract type 'stopping-criterion' extends configuration {
     }
@@ -1864,6 +1883,12 @@ module de.evoal.optimisation.core {
      * Stopping criterion that is satisfied when all of its criteria are satisfied, e.g.
      *   'stagnation' together with 'iteration-count' as a minimum number of iterations.
      *   Every criterion is checked in every iteration. Combinations can be nested.
+     *
+     * Its iteration maximum ('iterations.budget') is the largest maximum of its criteria, but
+     *   only if every one of them has one. An 'evaluation-budget' with 'finish-iteration' inside
+     *   it is no maximum, since the run goes on until the other criteria are satisfied. The
+     *   check of 'linear-decrease' of local search follows another rule: it ignores the
+     *   'iteration-count's inside an 'all-of'.
      */
     type 'all-of' extends 'stopping-criterion' {
         /**
@@ -1875,7 +1900,9 @@ module de.evoal.optimisation.core {
 
     /**
      * Stopping criterion that is satisfied when at least one of its criteria is satisfied.
-     *   Every criterion is checked in every iteration. Combinations can be nested.
+     *   Every criterion is checked in every iteration. Combinations can be nested. Its
+     *   iteration maximum ('iterations.budget') is the smallest maximum among its criteria that
+     *   have one.
      */
     type 'any-of' extends 'stopping-criterion' {
         /**
@@ -1886,12 +1913,14 @@ module de.evoal.optimisation.core {
     }
 
     /**
-     * Stopping criterion that stops after a fixed number of iterations.
+     * Stopping criterion that stops after a fixed number of iterations. Its iteration maximum
+     *   is 'maximum-iterations'. At the top level of 'stopping-criteria' the smallest of them is
+     *   the execution metric 'iterations.budget', inside 'any-of' and 'all-of' their rules apply.
      */
     type 'iteration-count' extends 'stopping-criterion' {
         /**
          * Maximum number of iterations. The initial evaluation is iteration 0, so a run with
-         *   the value n records the iterations 0 to n.
+         *   the value n records the iterations 0 to n, and 'iterations.budget' is n.
          */
         @LowerBoundary { boundary := 0; }
         'maximum-iterations' : integer;
@@ -1930,7 +1959,11 @@ module de.evoal.optimisation.core {
      *   budget only observes the run: it neither limits nor stops it. The numbers of
      *   evaluations are the metrics 'evaluations.real' and 'evaluations.surrogate' of every
      *   iteration, the budget is the execution metric 'evaluations.real.budget',
-     *   'evaluations.surrogate.budget' or 'evaluations.all.budget'.
+     *   'evaluations.surrogate.budget' or 'evaluations.all.budget'. The run records it before the
+     *   first iteration, so it is in 'metrics' of <tt>execution-information.json</tt>. A budget is
+     *   a maximum: with 'finish-iteration' the last iteration can use more evaluations, and inside
+     *   an 'all-of' such a budget is no maximum. A budget on 'all' also bounds the real and the
+     *   surrogate evaluations.
      */
     type 'evaluation-budget' extends 'stopping-criterion' {
         /**

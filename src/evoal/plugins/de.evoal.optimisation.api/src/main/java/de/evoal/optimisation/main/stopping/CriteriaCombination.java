@@ -2,6 +2,7 @@ package de.evoal.optimisation.main.stopping;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 
 import jakarta.inject.Inject;
 
@@ -17,14 +18,18 @@ import de.evoal.models.v202704.optimisation.memory.Iteration;
 
 import de.evoal.optimisation.api.evaluation.BudgetDeclaring;
 import de.evoal.optimisation.api.evaluation.EvaluationService;
+import de.evoal.optimisation.api.run.IterationBudgetReporting;
 
 /**
  * A combination of stopping criteria ({@code 'all-of'}, {@code 'any-of'}). It checks every
  *   criterion in every iteration, also when the result is already decided, so criteria with
  *   a state (e.g. {@code 'stagnation'}) see every iteration. It declares the budgets of its
- *   criteria, also of nested combinations ({@link BudgetDeclaring}).
+ *   criteria, also of nested combinations ({@link BudgetDeclaring}), and reports the iteration
+ *   maximum that follows from the maxima of its criteria ({@link IterationBudgetReporting}). A
+ *   criterion that does not implement {@link IterationBudgetReporting} has no maximum.
  */
-public abstract class CriteriaCombination extends TerminationCriterionImpl implements BudgetDeclaring {
+public abstract class CriteriaCombination extends TerminationCriterionImpl
+                                          implements BudgetDeclaring, IterationBudgetReporting {
     /**
      * The combined criteria, in the order of the configuration.
      */
@@ -57,6 +62,13 @@ public abstract class CriteriaCombination extends TerminationCriterionImpl imple
     protected abstract boolean combine(boolean[] results);
 
     /**
+     * @param maxima The iteration maxima of the criteria, in the order of the criteria, empty for a
+     *   criterion without a maximum.
+     * @return The iteration maximum of the combination, or none.
+     */
+    protected abstract OptionalLong combineMaxima(List<OptionalLong> maxima);
+
+    /**
      * Declares the budgets of the combined criteria, in the order of the criteria.
      *
      * @throws IllegalArgumentException if two budgets count the same evaluations.
@@ -85,6 +97,31 @@ public abstract class CriteriaCombination extends TerminationCriterionImpl imple
                       .forEach(criteria::add);
 
         return this;
+    }
+
+    /**
+     * @return The iteration maximum that follows from the maxima of the criteria, also of nested
+     *   combinations, or none.
+     */
+    @Override
+    public OptionalLong maximumIteration() {
+        final List<OptionalLong> maxima = criteria.stream()
+                                                  .map(CriteriaCombination::maximumIterationOf)
+                                                  .toList();
+
+        return combineMaxima(maxima);
+    }
+
+    /**
+     * @return The iteration maximum of the criterion, none if it does not implement
+     *   {@link IterationBudgetReporting}.
+     */
+    private static OptionalLong maximumIterationOf(final TerminationCriterion criterion) {
+        if(criterion instanceof IterationBudgetReporting reporting) {
+            return reporting.maximumIteration();
+        }
+
+        return OptionalLong.empty();
     }
 
     @Override
