@@ -1,6 +1,6 @@
-iteration,evaluations.real,evaluations.surrogate,interrupted
-0,1,0,
-1,5,0,
-2,9,0,
-3,13,0,
-4,15,0,
+iteration,evaluations.real,evaluations.surrogate,iteration.end,interrupted
+0,1,0,0,
+1,5,0,0,
+2,9,0,0,
+3,13,0,0,
+4,15,0,0,

@@ -1,6 +1,9 @@
 package de.evoal.optimisation.pso.main.impl;
 
 import java.lang.reflect.Field;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -59,6 +62,8 @@ import de.evoal.optimisation.api.fitness.Goal;
 import de.evoal.optimisation.api.fitness.Goals;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
 import de.evoal.optimisation.api.model.OptimisationValueComparator;
+import de.evoal.optimisation.api.run.RunClock;
+import de.evoal.optimisation.api.run.RunTimes;
 
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
@@ -314,7 +319,9 @@ public class ParallelSwarmReproducibilityTest {
         inject(service, EvaluationService.class, "componentProducer", componentProducer);
         inject(service, EvaluationService.class, "randomService", randomService);
         inject(service, EvaluationService.class, "executor", executor);
-        inject(service, EvaluationService.class, "events", new RunEventDispatcher(recorder));
+        final RunTimes times = fixedTimes();
+        final RunEventDispatcher events = new RunEventDispatcher(recorder, times);
+        inject(service, EvaluationService.class, "events", events);
         inject(service, EvaluationService.class, "recorder", recorder);
 
         @SuppressWarnings("unchecked")
@@ -330,6 +337,17 @@ public class ParallelSwarmReproducibilityTest {
         recorder.beginExecution();
 
         return service;
+    }
+
+    /**
+     * @return The times of a run whose clock stands still at 1970-01-01T00:00:00Z, since the test does not publish the
+     *   start of the run.
+     */
+    private static RunTimes fixedTimes() {
+        final Clock wall = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC);
+        final RunClock clock = new RunClock(wall, () -> 0L);
+
+        return new RunTimes(clock);
     }
 
     /**

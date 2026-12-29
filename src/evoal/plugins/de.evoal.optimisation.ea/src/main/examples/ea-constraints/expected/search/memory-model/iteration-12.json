@@ -431,6 +431,7 @@
   "metrics" : {
     "constraint-evaluations" : 531,
     "evaluations.real" : 236,
-    "evaluations.surrogate" : 0
+    "evaluations.surrogate" : 0,
+    "iteration.end" : 0
   }
 }

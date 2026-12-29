@@ -218,6 +218,7 @@
   "metrics" : {
     "interrupted" : 1,
     "evaluations.real" : 99,
-    "evaluations.surrogate" : 0
+    "evaluations.surrogate" : 0,
+    "iteration.end" : 0
   }
 }

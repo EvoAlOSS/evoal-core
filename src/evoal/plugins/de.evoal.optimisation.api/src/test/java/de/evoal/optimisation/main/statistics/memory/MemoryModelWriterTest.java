@@ -57,12 +57,16 @@ import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
 import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
+import de.evoal.models.v202704.optimisation.memory.MetricKind;
+import de.evoal.models.v202704.optimisation.memory.MetricScope;
+import de.evoal.models.v202704.optimisation.memory.MetricValueType;
 import de.evoal.models.v202704.optimisation.memory.Mutation;
 import de.evoal.models.v202704.optimisation.memory.UnorderedIterationStep;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.evaluation.EvaluationBudgetExhaustedException;
 import de.evoal.optimisation.api.evaluation.EvaluationCount;
+import de.evoal.optimisation.api.evaluation.EvaluationService;
 import de.evoal.optimisation.api.evaluation.EvaluationSource;
 import de.evoal.optimisation.api.events.RunEventDispatcher;
 import de.evoal.optimisation.api.execution.EvaluationPosition;
@@ -85,6 +89,8 @@ import de.evoal.optimisation.api.run.Population;
 import de.evoal.optimisation.api.run.Progress;
 import de.evoal.optimisation.api.run.RunLiterature;
 import de.evoal.optimisation.api.run.RunParameters;
+import de.evoal.optimisation.api.run.RunTimes;
+import de.evoal.optimisation.api.run.RunTimesFixtures;
 import de.evoal.optimisation.api.run.SearchProcedure;
 import de.evoal.optimisation.api.statistics.writer.ModelToText;
 import de.evoal.optimisation.main.evaluation.BestRecord;
@@ -729,7 +735,17 @@ public class MemoryModelWriterTest {
     @Nested
     @DisplayName("given an EA-like iteration that an exhausted budget interrupts while the offspring are evaluated")
     class InterruptedIteration {
+        /**
+         * 2026-12-28T10:00:00Z in milliseconds since 1970-01-01T00:00:00Z.
+         */
+        private static final long START = 1_798_452_000_000L;
+
         private Path memoryModel;
+
+        /**
+         * The nanoseconds of the monotonic source, one millisecond more at every read.
+         */
+        private long nanoseconds;
 
         /**
          * @return The ids of the individuals of the iteration file, in their order.
@@ -742,6 +758,21 @@ public class MemoryModelWriterTest {
         }
 
         /**
+         * @return The definition of the iteration metric that marks an interrupted iteration, as the evaluation
+         *   service defines it with a budget of the policy {@code cut-off}.
+         */
+        private static MetricDefinition interruptedDefinition() {
+            final MetricDefinition definition = MemoryFactory.eINSTANCE.createMetricDefinition();
+            definition.setName(EvaluationService.INTERRUPTED_METRIC);
+            definition.setKind(MetricKind.MEASURE);
+            definition.setValueType(MetricValueType.INTEGER);
+            definition.setScope(MetricScope.ITERATION);
+            definition.setDescription("The iteration an exhausted budget interrupted.");
+
+            return definition;
+        }
+
+        /**
          * @return The content of the iteration file.
          */
         private JsonNode iterationFile(final int number) {
@@ -751,18 +782,33 @@ public class MemoryModelWriterTest {
         }
 
         /**
+         * @return The next nanoseconds of the monotonic source.
+         */
+        private long nextNanoseconds() {
+            nanoseconds += 1_000_000L;
+
+            return nanoseconds;
+        }
+
+        /**
          * Runs iteration 0 with the members a = 2 and b = 1.25 (ids 0, 1) and iteration 1, which
          *   selects the survivors of a and b (ids 2, 3), recombines them into r (id 4) and
          *   mutates r into m = 0.5 (id 5), the best so far, before the budget runs out. The
-         *   ranks of iteration 1 hold the survivors.
+         *   ranks of iteration 1 hold the survivors. The recorder of the run is real, its only
+         *   contributor is the times of the run, whose clock starts at {@link #START} and moves one
+         *   millisecond at every read.
          */
         private void run(final boolean writeSteps) throws Exception {
+            final RunTimes times = RunTimesFixtures.times(START, this::nextNanoseconds);
+            RunTimesFixtures.defineContributions(recorder, times);
+            final MetricDefinition interrupted = interruptedDefinition();
+            recorder.define(interrupted);
+
             startRun(null);
             final MemoryModelWriter writer = writerWithSteps(writeSteps);
             memoryModel = outputFolder.resolve("memory-model");
 
-            final ExecutionRecorder recorderWithoutChecks = Mockito.mock(ExecutionRecorder.class);
-            final RunEventDispatcher events = new RunEventDispatcher(recorderWithoutChecks);
+            final RunEventDispatcher events = new RunEventDispatcher(recorder, times);
             final IndividualIDGenerator ids = new IndividualIDGenerator();
             final OptimisationRun kernel = new OptimisationRun(events, ids, recorder, writer, BestRecord.INSTANCE);
 
@@ -818,6 +864,42 @@ public class MemoryModelWriterTest {
                 final List<String> violations = MemoryModelSchemas.violationsOf(file);
                 final boolean valid = violations.isEmpty();
                 Assertions.assertTrue(valid);
+            }
+        }
+
+        @Test
+        public void theFilesHoldTheTimesAsIntegersAndAreValid() throws Exception {
+            // when
+            run(false);
+
+            // then
+            final Path information = memoryModel.resolve("execution-information.json");
+            final Path finished = memoryModel.resolve("execution-finished.json");
+            final JsonNode startAtTheStart = readJson(information).get("metrics")
+                                                                  .get(RunTimes.RUN_START);
+            final JsonNode finishedMetrics = readJson(finished).get("metrics");
+            final JsonNode startAtTheEnd = finishedMetrics.get(RunTimes.RUN_START);
+            final JsonNode endOfTheRun = finishedMetrics.get(RunTimes.RUN_END);
+            final JsonNode endOfIterationZero = iterationFile(0).get("metrics")
+                                                                .get(RunTimes.ITERATION_END);
+            final JsonNode endOfTheInterruptedIteration = iterationFile(1).get("metrics")
+                                                                          .get(RunTimes.ITERATION_END);
+            final List<JsonNode> times = List.of(startAtTheStart, endOfIterationZero, endOfTheInterruptedIteration,
+                                                 startAtTheEnd, endOfTheRun);
+            final boolean allIntegers = times.stream()
+                                             .allMatch(JsonNode::isIntegralNumber);
+            final List<Long> values = times.stream()
+                                           .map(JsonNode::longValue)
+                                           .toList();
+            final List<Long> expectedValues = List.of(START, START + 1, START + 2, START, START + 3);
+            Assertions.assertTrue(allIntegers, times::toString);
+            Assertions.assertEquals(expectedValues, values);
+
+            final List<Path> files = List.of(information, memoryModel.resolve("iteration-0.json"),
+                                             memoryModel.resolve("iteration-1.json"), finished);
+            for(final Path file : files) {
+                final List<String> violations = MemoryModelSchemas.violationsOf(file);
+                Assertions.assertEquals(NONE, violations, file::toString);
             }
         }
 

@@ -174,9 +174,19 @@ The references do not depend on the number of threads either (see "Parallel eval
 in the README of `de.evoal.optimisation.api`). They are created with one thread; the pipeline checks them
 with 4 threads (`-Devoal.regressions.threads=4`).
 
-The only value that is not compared is the EvoAl version in the memory model
-(`"evoalVersion"`): it is stored as `${evoal.version}` and masked in the output,
-so a new project version does not change the references.
+Two kinds of values are not compared:
+
+- the EvoAl version in the memory model (`"evoalVersion"`): it is stored as `${evoal.version}` and
+  masked in the output, so a new project version does not change the references.
+- the times of a run (`run.start`, `iteration.end` and `run.end`, see "Run events" in the README of
+  `de.evoal.optimisation.api`), which differ in every run. They are found by their metric names, as
+  keys in JSON files and as columns of CSV files, stored as `0` and masked in the output. `0` is the
+  mask, not a time of the run. Only an integer is masked, so a missing time or one that is not an
+  integer still shows as a difference. With the times stored as `0`, the references stay valid
+  memory models.
+  The mask replaces every integer under the key `run.start`, `iteration.end` or `run.end` anywhere
+  in a JSON file and every CSV column of that name, so the data of a configuration must not use
+  these names.
 
 A reference changes only on purpose, in the same merge request as the code
 change that justifies it.

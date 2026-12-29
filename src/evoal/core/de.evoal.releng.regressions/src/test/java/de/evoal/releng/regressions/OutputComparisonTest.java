@@ -217,6 +217,234 @@ public class OutputComparisonTest {
     }
 
     @Nested
+    @DisplayName("given a memory model with the times of a run")
+    class TimesInJson {
+        private static final String FINISHED = "search/memory-model/execution-finished.json";
+
+        private static final String ITERATION = "search/memory-model/iteration-0.json";
+
+        @Test
+        public void aFractionalTimeIsADifference() throws IOException {
+            // given
+            write(expectedFolder, ITERATION, "    \"iteration.end\" : 0");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            write(actualFolder, ITERATION, "    \"iteration.end\" : 1798452000000.5");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(1, differences.size());
+        }
+
+        @Test
+        public void aMissingTimeIsADifference() throws IOException {
+            // given
+            write(expectedFolder, FINISHED, "    \"run.start\" : 0,", "    \"run.end\" : 0");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            write(actualFolder, FINISHED, "    \"run.start\" : 1798452000000,", "    \"other\" : 1798452002500");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(1, differences.size());
+        }
+
+        @Test
+        public void aTextTimeIsADifference() throws IOException {
+            // given
+            write(expectedFolder, ITERATION, "    \"iteration.end\" : 0");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            write(actualFolder, ITERATION, "    \"iteration.end\" : \"1798452000000\"");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(1, differences.size());
+        }
+
+        @Test
+        public void otherNumbersAreStillComparedWithTheTolerance() throws IOException {
+            // given
+            write(expectedFolder, FINISHED, "    \"run.start\" : 0, \"y\" : 4.938389903142828E-16");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            write(actualFolder, FINISHED, "    \"run.start\" : 1798452000000, \"y\" : 4.938389903142827E-16");
+
+            // when
+            final List<String> exact = OutputComparison.differences(expectedFolder, actualFolder);
+            final List<String> tolerant = OutputComparison.differences(expectedFolder, actualFolder, 1e-12);
+
+            // then
+            Assertions.assertEquals(1, exact.size());
+            Assertions.assertEquals(List.of(), tolerant);
+        }
+
+        @Test
+        public void replacedReferencesHoldZeroForEveryTime() throws IOException {
+            // given
+            write(actualFolder, FINISHED, "{", "  \"metrics\" : {", "    \"run.start\" : 1798452000000,",
+                  "    \"run.end\" : 1798452002500", "  }", "}");
+
+            // when
+            OutputComparison.replace(expectedFolder, actualFolder);
+
+            // then
+            final List<String> lines = Files.readAllLines(expectedFolder.resolve(FINISHED));
+            final List<String> expected = List.of("{", "  \"metrics\" : {", "    \"run.start\" : 0,",
+                                                  "    \"run.end\" : 0", "  }", "}");
+            Assertions.assertEquals(expected, lines);
+        }
+
+        @Test
+        public void theDefinitionOfATimeIsNotMasked() {
+            // given
+            final String definition = "    \"name\" : \"run.start\",";
+
+            // when
+            final String masked = OutputComparison.masked(ITERATION, definition);
+
+            // then
+            Assertions.assertEquals(definition, masked);
+        }
+
+        @Test
+        public void timesOfTheOutputMatchTheMaskedReferences() throws IOException {
+            // given
+            write(expectedFolder, FINISHED, "    \"run.start\" : 0,", "    \"run.end\" : 0");
+            write(expectedFolder, ITERATION, "    \"evaluations.real\" : 3,", "    \"iteration.end\" : 0");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            write(actualFolder, FINISHED, "    \"run.start\" : 1798452000000,", "    \"run.end\" : 1798452002500");
+            write(actualFolder, ITERATION, "    \"evaluations.real\" : 3,", "    \"iteration.end\" : 1798452001250");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(List.of(), differences);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a CSV file with a time column")
+    class TimesInCsv {
+        private static final String METRICS = "search/metrics-per-iteration.csv";
+
+        @Test
+        public void aCsvWithoutATimeColumnIsCopiedUnchanged() throws IOException {
+            // given
+            final String content = "iteration,evaluations.real\r\n0,1798452000000\r\n";
+            writeExactly(actualFolder, METRICS, content);
+
+            // when
+            OutputComparison.replace(expectedFolder, actualFolder);
+
+            // then
+            final String reference = Files.readString(expectedFolder.resolve(METRICS), StandardCharsets.UTF_8);
+            Assertions.assertEquals(content, reference);
+        }
+
+        @Test
+        public void anEmptyCellIsADifference() throws IOException {
+            // given
+            writeExactly(expectedFolder, METRICS, "iteration,iteration.end,interrupted\r\n0,0,1\r\n");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            writeExactly(actualFolder, METRICS, "iteration,iteration.end,interrupted\r\n0,,1\r\n");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(1, differences.size());
+        }
+
+        @Test
+        public void aQuotedCellWithACommaDoesNotMoveTheTimeColumn() throws IOException {
+            // given
+            writeExactly(expectedFolder, METRICS, "target,iteration,iteration.end\r\n\"a,b\",0,0\r\n");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            writeExactly(actualFolder, METRICS, "target,iteration,iteration.end\r\n\"a,b\",0,1798452001250\r\n");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(List.of(), differences);
+        }
+
+        @Test
+        public void aTimeInTheLastColumnIsMaskedAndTheLineEndsAreKept() throws IOException {
+            // given
+            writeExactly(actualFolder, METRICS, "iteration,evaluations.real,iteration.end\r\n"
+                                                + "0,10,1798452000000\r\n"
+                                                + "1,20,1798452001250\r\n");
+
+            // when
+            OutputComparison.replace(expectedFolder, actualFolder);
+
+            // then
+            final String reference = Files.readString(expectedFolder.resolve(METRICS), StandardCharsets.UTF_8);
+            Assertions.assertEquals("iteration,evaluations.real,iteration.end\r\n0,10,0\r\n1,20,0\r\n", reference);
+        }
+
+        @Test
+        public void aTimeInTheMiddleIsMaskedAndTheOtherCellsAreKept() throws IOException {
+            // given
+            writeExactly(actualFolder, METRICS, "iteration,iteration.end,interrupted\r\n"
+                                                + "0,1798452000000,\r\n"
+                                                + "1,1798452001250,1\r\n");
+
+            // when
+            OutputComparison.replace(expectedFolder, actualFolder);
+
+            // then
+            final String reference = Files.readString(expectedFolder.resolve(METRICS), StandardCharsets.UTF_8);
+            Assertions.assertEquals("iteration,iteration.end,interrupted\r\n0,0,\r\n1,0,1\r\n", reference);
+        }
+
+        @Test
+        public void aTextTimeIsADifference() throws IOException {
+            // given
+            writeExactly(expectedFolder, METRICS, "iteration,iteration.end\r\n0,0\r\n");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            writeExactly(actualFolder, METRICS, "iteration,iteration.end\r\n0,\"1798452000000\"\r\n");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(1, differences.size());
+        }
+
+        @Test
+        public void timesOfTheOutputMatchTheMaskedReferences() throws IOException {
+            // given
+            writeExactly(expectedFolder, METRICS, "iteration,iteration.end\r\n0,0\r\n1,0\r\n");
+            write(actualFolder, CANDIDATES, "individual-id;x:0", "0;1.0", "1;2.0");
+            writeExactly(actualFolder, METRICS, "iteration,iteration.end\r\n0,1798452000000\r\n1,1798452001250\r\n");
+
+            // when
+            final List<String> differences = OutputComparison.differences(expectedFolder, actualFolder);
+
+            // then
+            Assertions.assertEquals(List.of(), differences);
+        }
+
+        /**
+         * Writes the content as it is, with its line ends.
+         */
+        private static void writeExactly(final Path folder, final String file, final String content)
+                throws IOException {
+            final Path path = folder.resolve(file);
+            final Path parent = path.getParent();
+
+            Files.createDirectories(parent);
+            Files.writeString(path, content, StandardCharsets.UTF_8);
+        }
+    }
+
+    @Nested
     @DisplayName("given an output with Windows line endings")
     class WindowsLineEndings {
         @Test

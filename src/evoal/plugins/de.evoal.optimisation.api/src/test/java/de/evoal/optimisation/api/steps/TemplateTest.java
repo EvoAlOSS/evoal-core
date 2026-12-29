@@ -31,18 +31,26 @@ import de.evoal.optimisation.api.run.ExecutedStep;
 import de.evoal.optimisation.api.run.Lineage;
 import de.evoal.optimisation.api.run.Population;
 import de.evoal.optimisation.api.run.Progress;
+import de.evoal.optimisation.api.run.RunTimes;
+import de.evoal.optimisation.api.run.RunTimesFixtures;
 
 /**
  * The template of a search ({@link Template}): the steps it executes and publishes, and the population with its
  *   ranks and the steps of its iteration.
  */
 public class TemplateTest {
-    private final RunEventDispatcher events = new RunEventDispatcher(Mockito.mock(ExecutionRecorder.class));
-
     /**
      * The published steps as "iteration: description".
      */
     private final List<String> published = new ArrayList<>();
+
+    /**
+     * The times of a run whose clock stands still at 1970-01-01T00:00:00Z, since the template does not publish the
+     *   start of the run.
+     */
+    private final RunTimes times = RunTimesFixtures.fixedTimes(0L);
+
+    private final RunEventDispatcher events = new RunEventDispatcher(Mockito.mock(ExecutionRecorder.class), times);
 
     /**
      * @return An acceptance that executes the action.

@@ -379,6 +379,7 @@
   "metrics" : {
     "evaluations.real" : 46,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "linkage-children-building-block-1" : 8,
     "linkage-preserved-building-block-1" : 4,
     "linkage-preserved-before-building-block-1" : 2,

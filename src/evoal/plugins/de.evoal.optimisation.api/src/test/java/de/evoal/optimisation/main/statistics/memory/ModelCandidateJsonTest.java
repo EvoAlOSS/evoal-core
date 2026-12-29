@@ -39,6 +39,7 @@ import de.evoal.models.v202704.optimisation.model.ModelFactory;
 import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.fitness.Goals;
+import de.evoal.optimisation.api.run.RunTimes;
 
 /**
  * A search space with structured data: the model of a candidate is written as a tree, and the
@@ -191,6 +192,8 @@ public class ModelCandidateJsonTest {
             // given
             final IndividualRecord individual = individual();
             final Iteration iteration = MemoryModels.iteration(0, individual);
+            iteration.getMetrics()
+                     .put(RunTimes.ITERATION_END, 1_798_452_001_250L);
 
             // when
             final ObjectNode document = json.toIteration(iteration);

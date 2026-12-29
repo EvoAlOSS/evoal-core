@@ -296,6 +296,7 @@
   "metrics" : {
     "evaluations.real" : 16,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "linkage-children-building-block-1" : 0,
     "linkage-preserved-building-block-1" : 0,
     "linkage-preserved-before-building-block-1" : 0,

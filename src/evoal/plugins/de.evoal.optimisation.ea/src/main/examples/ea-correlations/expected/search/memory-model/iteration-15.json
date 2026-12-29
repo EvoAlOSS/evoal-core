@@ -370,6 +370,7 @@
   "metrics" : {
     "evaluations.real" : 316,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "linkage-children-correlation-1" : 0,
     "linkage-preserved-correlation-1" : 0,
     "linkage-preserved-before-correlation-1" : 0,

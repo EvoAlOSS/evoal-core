@@ -181,7 +181,9 @@ public class OptimisationRun {
     }
 
     /**
-     * Executes a run.
+     * Executes a run. The kernel runs once per run scope: the times of the run ({@link RunTimes}) start with the
+     *   run, so a second execution in the same run scope fails with an {@link IllegalStateException}. A new run
+     *   needs a new run scope ({@link SearchRunner}).
      *
      * @param criterion Decides after every iteration whether the run continues.
      * @param procedure The algorithm-specific part of the run.

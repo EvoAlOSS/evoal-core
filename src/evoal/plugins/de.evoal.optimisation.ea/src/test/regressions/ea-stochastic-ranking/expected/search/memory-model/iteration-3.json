@@ -269,6 +269,7 @@
     "constraint-evaluations" : 260,
     "evaluations.real" : 130,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "stochastic-ranking-sweeps" : 40,
     "stochastic-ranking-fitness-comparisons" : 557,
     "stochastic-ranking-penalty-comparisons" : 738

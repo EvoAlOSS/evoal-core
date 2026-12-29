@@ -168,6 +168,7 @@
   "metrics" : {
     "evaluations.real" : 16,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "sigma" : 0.9914573169730638,
     "axis-ratio" : 1.0511490770534133,
     "population-size" : 8,

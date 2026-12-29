@@ -14,8 +14,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
-import jakarta.enterprise.inject.Instance;
-
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
 
@@ -32,7 +30,6 @@ import org.mockito.Mockito;
 import de.evoal.core.api.dynamic.EAnnotationHelper;
 import de.evoal.core.api.languages.AttributeEvaluator;
 import de.evoal.core.api.random.RandomService;
-import de.evoal.core.api.reproducibility.ReproducibilityProtocol;
 import de.evoal.core.api.utils.AttributeHelper;
 import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.execution.OptimisationFunction;
@@ -52,7 +49,6 @@ import de.evoal.optimisation.api.evaluation.ExhaustionPolicy;
 import de.evoal.optimisation.api.evaluation.SampleAggregation;
 import de.evoal.optimisation.api.events.RunEventDispatcher;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
-import de.evoal.optimisation.api.execution.MetricContributor;
 import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.api.fitness.FitnessLayout;
 import de.evoal.optimisation.api.fitness.FitnessPipeline;
@@ -64,6 +60,8 @@ import de.evoal.optimisation.api.run.CurrentRun;
 import de.evoal.optimisation.api.run.OptimisationRun;
 import de.evoal.optimisation.api.run.RunLiterature;
 import de.evoal.optimisation.api.run.RunParameters;
+import de.evoal.optimisation.api.run.RunTimes;
+import de.evoal.optimisation.api.run.RunTimesFixtures;
 import de.evoal.optimisation.api.statistics.memory.MemoryModelFormat;
 import de.evoal.optimisation.api.steps.EvaluateCandidates;
 import de.evoal.optimisation.api.steps.ReplacePopulation;
@@ -80,7 +78,8 @@ import de.evoal.optimisation.main.evaluation.SingleEvaluation;
  *   fitness pipeline and memory model writer. Its optimisation function needs a random time
  *   per evaluation, so the evaluations end in a different order in every run, and adds a
  *   random number of its task stream to the objective. The budget ends in the middle of a
- *   batch ({@code cut-off}).
+ *   batch ({@code cut-off}). Both runs get a fresh clock with the same fixed time, so their times
+ *   are equal as well.
  */
 public class ParallelEvaluationReproducibilityTest {
     /**
@@ -99,6 +98,11 @@ public class ParallelEvaluationReproducibilityTest {
      * The number of candidates per iteration.
      */
     private static final int SAMPLES_PER_ITERATION = 8;
+
+    /**
+     * The start of both runs, 2026-12-28T10:00:00Z in milliseconds since 1970-01-01T00:00:00Z.
+     */
+    private static final long START = 1_798_452_000_000L;
 
     /**
      * The search space features {@code x:0} and {@code x:1}.
@@ -160,19 +164,6 @@ public class ParallelEvaluationReproducibilityTest {
         return content;
     }
 
-    /**
-     * @return The contributors of the recorder: only the evaluation service.
-     */
-    private static Instance<MetricContributor> contributors(final EvaluationService evaluationService) {
-        @SuppressWarnings("unchecked")
-        final Instance<MetricContributor> contributors = Mockito.mock(Instance.class, Mockito.CALLS_REAL_METHODS);
-        Mockito.doAnswer(invocation -> List.<MetricContributor>of(evaluationService).iterator())
-               .when(contributors)
-               .iterator();
-
-        return contributors;
-    }
-
     private static EvaluationService evaluationService(final OptimisationFunction function,
                                                        final RandomService randomService) throws Exception {
         final OptimisationComponentProducer componentProducer = Mockito.mock(OptimisationComponentProducer.class);
@@ -212,12 +203,9 @@ public class ParallelEvaluationReproducibilityTest {
         final ExecutionRecorder recorder = new ExecutionRecorder();
         final EvaluationService evaluationService = evaluationService(function, randomService);
         final EvaluationExecutor executor = EvaluationExecutor.withThreads(numberOfThreads);
-        final Instance<MetricContributor> contributors = contributors(evaluationService);
-        final ReproducibilityProtocol reproducibility = new ReproducibilityProtocol();
+        final RunTimes times = RunTimesFixtures.fixedTimes(START);
         inject(evaluationService, "executor", executor);
         inject(evaluationService, "recorder", recorder);
-        inject(recorder, "contributors", contributors);
-        inject(recorder, "reproducibility", reproducibility);
 
         final Problem problem = MemoryModels.problem();
         final Goals goals = MemoryModels.goals(problem);
@@ -225,7 +213,7 @@ public class ParallelEvaluationReproducibilityTest {
         final FitnessPipeline pipeline = new FitnessPipeline(goals, noFitnessSteps);
         final FitnessLayout layout = pipeline.layout();
 
-        recorder.defineContributions();
+        RunTimesFixtures.defineContributions(recorder, evaluationService, times);
         ConfiguredEvaluationStrategy.defineProperties(recorder, strategy);
         evaluationService.limit(EvaluationSource.REAL, BUDGET, ExhaustionPolicy.CUT_OFF);
         recorder.defineFitness(layout);
@@ -235,7 +223,7 @@ public class ParallelEvaluationReproducibilityTest {
         final Path outputFolder = outputRoot.resolve("threads-" + numberOfThreads + "-" + samples);
         final MemoryModelWriter writer = writer(recorder, problem, goals, outputFolder, randomService);
         final IndividualIDGenerator idGenerator = new IndividualIDGenerator();
-        final RunEventDispatcher events = new RunEventDispatcher(recorder);
+        final RunEventDispatcher events = new RunEventDispatcher(recorder, times);
         inject(evaluationService, "events", events);
 
         final BestSoFarRule bestSoFar = strategy.bestSoFar();

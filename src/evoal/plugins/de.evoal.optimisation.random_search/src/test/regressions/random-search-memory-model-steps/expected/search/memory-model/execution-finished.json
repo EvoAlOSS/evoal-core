@@ -3,6 +3,8 @@
   "numberOfIterations" : 3,
   "best" : [ 6 ],
   "metrics" : {
-    "iterations.budget" : 2
+    "iterations.budget" : 2,
+    "run.start" : 0,
+    "run.end" : 0
   }
 }

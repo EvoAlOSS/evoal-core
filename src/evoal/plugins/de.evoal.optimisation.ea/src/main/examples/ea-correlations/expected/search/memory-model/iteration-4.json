@@ -416,6 +416,7 @@
   "metrics" : {
     "evaluations.real" : 100,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "linkage-children-correlation-1" : 12,
     "linkage-preserved-correlation-1" : 4,
     "linkage-preserved-before-correlation-1" : 6,

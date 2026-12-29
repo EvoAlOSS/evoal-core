@@ -224,6 +224,7 @@
   "metrics" : {
     "evaluations.real" : 342,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "sigma" : 7.99915279319524,
     "axis-ratio" : 5.04922722579513,
     "population-size" : 12,

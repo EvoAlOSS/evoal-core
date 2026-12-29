@@ -1598,7 +1598,7 @@ module de.evoal.optimisation.core {
      * Writes the metrics of every iteration, e.g., the number of evaluations.
      *   File: <tt>metrics-per-iteration.csv</tt> in the output folder.
      *   Columns: iteration, then one column per metric of the run, named after the
-     *   metric (e.g., evaluations.real, evaluations.surrogate).
+     *   metric (e.g., evaluations.real, evaluations.surrogate, iteration.end).
      *
      * In the evaluation setup ({@code heuristic-search-evaluation}), the file
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
@@ -1703,6 +1703,14 @@ module de.evoal.optimisation.core {
      *   this order, and have a value in 'metrics' of <tt>execution-information.json</tt> and of
      *   <tt>execution-finished.json</tt> if a stopping criterion sets this maximum. A plan metric
      *   without a value has no maximum. The values are maxima: an algorithm can stop earlier.
+     *
+     * Every run records its times as integer metrics in milliseconds since 1970-01-01T00:00:00Z
+     *   (Unix time, UTC): 'run.start' in 'metrics' of <tt>execution-information.json</tt> and of
+     *   <tt>execution-finished.json</tt>, 'iteration.end' in 'metrics' of every
+     *   <tt>iteration-&lt;n&gt;.json</tt>, also of an interrupted iteration, and 'run.end' in 'metrics' of
+     *   <tt>execution-finished.json</tt>. Only the start is read from the system clock, every later time
+     *   adds the elapsed time of a monotonic clock, so the times of a run never decrease. The elapsed time
+     *   is 'iteration.end' minus 'run.start', the duration of the run 'run.end' minus 'run.start'.
      */
     @Literature { keys := ["berger2024evoal"]; }
     type 'memory-model' extends 'statistics-writer' {

@@ -12,7 +12,8 @@ public final class MemoryModels {
     private static final String BRANCH = treeOf(1, treeOf(2, ""));
 
     private static final String FINISHED = """
-            { "formatVersion" : "2027.4.0", "numberOfIterations" : 2, "best" : [ 1 ], "metrics" : { } }
+            { "formatVersion" : "2027.4.0", "numberOfIterations" : 2, "best" : [ 1 ],
+              "metrics" : { "run.start" : 0, "run.end" : 0 } }
             """;
 
     private static final String INFORMATION = """
@@ -22,7 +23,7 @@ public final class MemoryModels {
                 "name" : "f", "type" : "model", "modelType" : "de.evoal.pipeline.test.trees.tree"
               } ],
               "optimisationSpace" : [ { "name" : "error", "type" : "real" } ],
-              "metrics" : { },
+              "metrics" : { "run.start" : 0 },
               "setup" : { "evoalVersion" : "test", "seed" : "1", "run" : 0%s }
             }
             """;
@@ -35,7 +36,7 @@ public final class MemoryModels {
               "steps" : [ ],
               "ranks" : [ { "number" : 0, "members" : [ %d ] }, { "number" : 1, "members" : [ %d ] } ],
               "bestSoFar" : %d,
-              "metrics" : { }
+              "metrics" : { "iteration.end" : 0 }
             }
             """;
 
@@ -46,7 +47,7 @@ public final class MemoryModels {
                 "name" : "%s", "type" : "model", "modelType" : "de.evoal.pipeline.test.references.comparison"
               } ],
               "optimisationSpace" : [ { "name" : "error", "type" : "real" } ],
-              "metrics" : { },
+              "metrics" : { "run.start" : 0 },
               "setup" : { "evoalVersion" : "test", "seed" : "1", "run" : 0 }
             }
             """;

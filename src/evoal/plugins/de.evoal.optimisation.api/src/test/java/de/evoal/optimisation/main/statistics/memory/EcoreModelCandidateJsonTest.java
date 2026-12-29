@@ -34,6 +34,8 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 
+import de.evoal.optimisation.api.run.RunTimes;
+
 /**
  * A search space with a model of an Ecore metamodel (the 2048 policy types of the tests): the
  *   types are written as {@code <nsURI>#//<class>}, the reference to the container and derived
@@ -161,6 +163,8 @@ public class EcoreModelCandidateJsonTest {
             final IndividualRecord individual = MemoryModels.individual(0, new double[0], 1.0);
             individual.setInput(input);
             final Iteration iteration = MemoryModels.iteration(0, individual);
+            iteration.getMetrics()
+                     .put(RunTimes.ITERATION_END, 1_798_452_001_250L);
 
             // when
             final ObjectNode document = json.toIteration(iteration);

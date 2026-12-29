@@ -2,6 +2,9 @@ package de.evoal.optimisation.local_search.main;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +65,8 @@ import de.evoal.optimisation.api.run.Candidate;
 import de.evoal.optimisation.api.run.ExecutedStep;
 import de.evoal.optimisation.api.run.Population;
 import de.evoal.optimisation.api.run.Progress;
+import de.evoal.optimisation.api.run.RunClock;
+import de.evoal.optimisation.api.run.RunTimes;
 import de.evoal.optimisation.api.steps.EvaluateCandidates;
 import de.evoal.optimisation.api.steps.Template;
 
@@ -226,7 +231,8 @@ public class BlockEvaluationRunTest {
                .thenReturn(function);
 
         final EvaluationService service = new EvaluationService();
-        final RunEventDispatcher events = new RunEventDispatcher(recorder);
+        final RunTimes times = fixedTimes();
+        final RunEventDispatcher events = new RunEventDispatcher(recorder, times);
         inject(service, "componentProducer", componentProducer);
         inject(service, "randomService", randomService);
         inject(service, "executor", executor);
@@ -248,6 +254,17 @@ public class BlockEvaluationRunTest {
         recorder.beginExecution();
 
         return service;
+    }
+
+    /**
+     * @return The times of a run whose clock stands still at 1970-01-01T00:00:00Z, since the test does not publish the
+     *   start of the run.
+     */
+    private static RunTimes fixedTimes() {
+        final Clock wall = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC);
+        final RunClock clock = new RunClock(wall, () -> 0L);
+
+        return new RunTimes(clock);
     }
 
     /**
@@ -359,7 +376,8 @@ public class BlockEvaluationRunTest {
         final List<String> steps = new ArrayList<>();
         try {
             final Template template = algorithm.template();
-            final RunEventDispatcher events = new RunEventDispatcher(recorder);
+            final RunTimes times = fixedTimes();
+            final RunEventDispatcher events = new RunEventDispatcher(recorder, times);
             template.initialise(events);
             record(template, moves, steps);
 

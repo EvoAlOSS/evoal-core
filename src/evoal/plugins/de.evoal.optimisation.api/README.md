@@ -46,6 +46,10 @@ swarm optimisation are written the same way.
    (`IterationFinished(n)`),
 4. `RunFinished`.
 
+The kernel runs once per run scope. The times of the run start with `RunStarted`, so a second
+`execute` in the same run scope fails with an `IllegalStateException` that says so. Every run opens
+a new run scope (`SearchRunner`).
+
 Recording an iteration means: every member of the population becomes an
 `IndividualRecord` with the next id, its objectives (`output`) and its fitness (`fitness`,
 one value per component, canonical minimisation), its lineage becomes a relationship to the
@@ -140,6 +144,23 @@ average duration of a run at level INFO.
 The `ExecutionRecorder` of a run starts in the definition phase: when it is created, every
 `MetricContributor` defines its metrics (`contributeDefinitions`), ordered by the name of
 its class.
+
+Every run records its times as integer metrics in milliseconds since 1970-01-01T00:00:00Z (Unix
+time, UTC). The run-scoped contributor `RunTimes` (`api.run`) defines them and holds their names:
+
+| Metric | Kind | Scope | Recorded |
+|---|---|---|---|
+| `run.start` | `measure` | execution | before the listeners get `RunStarted` |
+| `iteration.end` | `counter` | iteration | with the other iteration metrics, before the listeners get `IterationFinished`, also for an interrupted iteration |
+| `run.end` | `measure` | execution | before the listeners get `RunFinished` |
+
+The times come from the `RunClock` of the run (a `@Dependent` bean of `RunClockProducer`, so every
+run has its own). It reads the system clock once, at the start, and adds the elapsed time of
+`System.nanoTime` to it, rounded down to whole milliseconds. So the times of a run never decrease,
+even if the system clock is corrected during the run, and their differences are durations. A test
+passes `new RunTimes(new RunClock(fixedClock, nanoseconds))`. The definitions follow the rule above:
+after `constraint-evaluations`, `evaluations.real` and `evaluations.surrogate`, and before every
+metric defined while the algorithm is created.
 
 ## Problem data
 
@@ -1301,7 +1322,9 @@ e.g. the surrogate adaptions find their `surrogate` through a `'problem-function
 The `EvaluationService` evaluates a batch of candidates (`evaluateAll`) on the threads of
 the run (`EvaluationExecutor`). The result of a run does not depend on the number of
 threads: the memory model, the statistics and the references of the regressions are the
-same for 1 or 64 threads.
+same for 1 or 64 threads, except the times of the run (`run.start`, `iteration.end` and
+`run.end`), which differ in every run and which the regressions mask ("References" in the
+README of `de.evoal.releng.regressions`).
 
 ### Number of threads
 
@@ -1396,14 +1419,16 @@ RunFinished
 
 | Event | Published by | Content |
 |---|---|---|
-| `RunStarted` | kernel | the `Execution`. All metric definitions are complete |
+| `RunStarted` | kernel | the `Execution`. All metric definitions are complete, and `run.start` is recorded |
 | `IterationStarted` | kernel | the number of the iteration |
 | `StepExecuted` | `Template`, after every step | the iteration number and the step (`kind: description`) |
 | `IndividualEvaluated` | `EvaluationService`, after every evaluation | the candidate, the output and the set of evaluation sources of the call (`IndividualEvaluated(candidate, output, sources)`) |
-| `IterationFinished` | kernel | the recorded `Iteration`, with its metrics |
-| `RunFinished` | kernel | the `Execution` with the final execution metrics |
+| `IterationFinished` | kernel | the recorded `Iteration`, with its metrics, among them `iteration.end` |
+| `RunFinished` | kernel | the `Execution` with the final execution metrics, among them `run.end` |
 
-An interrupted iteration (exhausted budget) also ends with `IterationFinished`.
+An interrupted iteration (exhausted budget) also ends with `IterationFinished`. The
+`RunEventDispatcher` records the times and the iteration metrics before the listeners get the
+event, so every listener sees the same values.
 
 ### Listeners
 
@@ -1501,7 +1526,7 @@ final Iterator<MemoryModelCandidate> candidates =
 - The reader does not read the metrics. `metrics` of `execution-information.json` holds the
   values of every execution metric recorded before iteration 0, always written and `{}` without
   such a value. Above all, they are the plan of the run, but other metrics can be there too, e.g.
-  `evaluations.reference`. `iterations.budget` is the number of the last iteration the run can
+  `run.start` and `evaluations.reference`. `iterations.budget` is the number of the last iteration the run can
   reach. Iteration 0 is the initial population, so 0 is valid and the progress is
   `(number + 1) / (iterations.budget + 1)`, the share of the n + 1 iterations that are done.
   `evaluations.<count>.budget` are the evaluation budgets. A plan metric that is defined without
@@ -1510,6 +1535,12 @@ final Iterator<MemoryModelCandidate> candidates =
   last iteration can use more evaluations than the budget, and inside an `'all-of'` such a budget
   is no maximum. `evaluations.all.budget` also bounds the real and the surrogate evaluations. The
   final values of all execution metrics are in `execution-finished.json`.
+- The reader does not read the times either. `run.start` (in both execution files),
+  `iteration.end` (in every iteration) and `run.end` (in `execution-finished.json`) are milliseconds
+  since 1970-01-01T00:00:00Z (UTC). The elapsed time is `iteration.end - run.start`, the duration of
+  iteration n is `iteration.end` of n minus that of n - 1, and the run took `run.end - run.start`.
+  With `iterations.budget`, the remaining time of a run is about
+  `(iteration.end - run.start) * (iterations.budget - number) / (number + 1)`.
 
 The memory model writes `null` for every value that is not set, and the reader leaves the feature
 unset. An optional enum attribute of a DL type is the exception: EMF cannot tell a missing value

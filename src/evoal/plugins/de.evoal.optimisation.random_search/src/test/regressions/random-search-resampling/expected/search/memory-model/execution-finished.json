@@ -4,6 +4,8 @@
   "best" : [ 40 ],
   "metrics" : {
     "evaluations.real.budget" : 100,
-    "iterations.budget" : 10
+    "iterations.budget" : 10,
+    "run.start" : 0,
+    "run.end" : 0
   }
 }

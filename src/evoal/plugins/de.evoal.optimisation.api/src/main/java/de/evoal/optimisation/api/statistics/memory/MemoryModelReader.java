@@ -39,6 +39,11 @@ import de.evoal.optimisation.api.execution.RunFolders;
  * The versions with and without steps ({@code 'steps'} of the writer) give the same candidates. Every
  *   read file is reported as an input of the execution
  *   ({@link de.evoal.core.api.provenance.RunRecord}).
+ * <p>
+ * The reader does not read the metrics, also not the times of a run: {@code run.start},
+ *   {@code iteration.end} and {@code run.end} ({@link de.evoal.optimisation.api.run.RunTimes}), in
+ *   milliseconds since 1970-01-01T00:00:00Z (UTC), in the {@code metrics} of the execution files and of
+ *   every iteration file.
  */
 @Slf4j
 public final class MemoryModelReader {

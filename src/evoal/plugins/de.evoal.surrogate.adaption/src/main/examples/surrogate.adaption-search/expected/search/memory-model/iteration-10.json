@@ -23,6 +23,7 @@
   "bestSoFar" : 9,
   "metrics" : {
     "evaluations.real" : 0,
-    "evaluations.surrogate" : 12
+    "evaluations.surrogate" : 12,
+    "iteration.end" : 0
   }
 }

@@ -47,6 +47,8 @@ import de.evoal.optimisation.api.events.RunEventDispatcher;
 import de.evoal.optimisation.api.events.RunListener;
 import de.evoal.optimisation.api.execution.ExecutionRecorder;
 import de.evoal.optimisation.api.execution.MetricContributor;
+import de.evoal.optimisation.api.run.RunTimes;
+import de.evoal.optimisation.api.run.RunTimesFixtures;
 
 /**
  * The evaluation service ({@link EvaluationService}): counting the evaluations per source, the budgets with their
@@ -69,9 +71,15 @@ public class EvaluationServiceTest {
 
     private final ExecutionRecorder recorder = new ExecutionRecorder();
 
-    private final RunEventDispatcher events = new RunEventDispatcher(recorder);
-
     private final EvaluationService service = new EvaluationService();
+
+    /**
+     * The times of a run whose clock stands still at 1970-01-01T00:00:00Z, since the service does not publish the
+     *   start of the run.
+     */
+    private final RunTimes times = RunTimesFixtures.fixedTimes(0L);
+
+    private final RunEventDispatcher events = new RunEventDispatcher(recorder, times);
 
     /**
      * Adds the candidate of the event {@link IndividualEvaluated} that the listener received.

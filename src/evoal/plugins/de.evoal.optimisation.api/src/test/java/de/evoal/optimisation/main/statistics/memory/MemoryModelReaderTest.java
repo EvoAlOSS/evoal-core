@@ -44,6 +44,7 @@ import de.evoal.languages.v202704.base.definitions.ClassDefinition;
 import de.evoal.languages.v202704.dl.DefinitionModule;
 import de.evoal.models.core.ecore.Space;
 import de.evoal.models.core.ecore.TypedEObject;
+import de.evoal.models.v202704.optimisation.memory.Execution;
 import de.evoal.models.v202704.optimisation.memory.IndividualRecord;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.MemoryFactory;
@@ -55,6 +56,7 @@ import de.evoal.models.v202704.optimisation.model.Problem;
 
 import de.evoal.optimisation.api.execution.EvaluationPosition;
 import de.evoal.optimisation.api.models.ClassModelTypes;
+import de.evoal.optimisation.api.run.RunTimes;
 import de.evoal.optimisation.api.statistics.memory.CandidateSelection;
 import de.evoal.optimisation.api.statistics.memory.MemoryModelCandidate;
 import de.evoal.optimisation.api.statistics.memory.MemoryModelFormat;
@@ -71,6 +73,11 @@ public class MemoryModelReaderTest {
      * The number of the next candidate, {@code x} of the individual {@code id} is {@code id + 0.5}.
      */
     private static final double OFFSET = 0.5;
+
+    /**
+     * The start of every written run, 2026-12-28T10:00:00Z in milliseconds since 1970-01-01T00:00:00Z.
+     */
+    private static final long START = 1_798_452_000_000L;
 
     private EEnum colours;
 
@@ -261,6 +268,23 @@ public class MemoryModelReaderTest {
         Files.writeString(file, content.replace(text, replacement));
     }
 
+    /**
+     * @return The execution of {@link MemoryModels#execution()} with the times of a run, as every run records
+     *   them: its start, and its end if the run is {@code finished}.
+     */
+    private static Execution timedExecution(final boolean finished) {
+        final Execution execution = MemoryModels.execution();
+        execution.getMetrics()
+                 .put(RunTimes.RUN_START, START);
+        if(finished) {
+            final long end = START + 2500;
+            execution.getMetrics()
+                     .put(RunTimes.RUN_END, end);
+        }
+
+        return execution;
+    }
+
     private void write(final Path runFolder, final EvaluationPosition position, final boolean withSteps,
                        final List<Iteration> iterations, final Map<Integer, IndividualRecord> additional)
             throws Exception {
@@ -273,16 +297,19 @@ public class MemoryModelReaderTest {
         files.write(MemoryModelFormat.EXECUTION_INFORMATION,
                     json.toExecutionInformation(problem, MemoryModels.goals(problem),
                                                 MemoryModels.algorithmConfiguration(), List.of(), List.of(),
-                                                MemoryModels.execution(), new RunSetup("test", 1, 0, position),
+                                                timedExecution(false), new RunSetup("test", 1, 0, position),
                                                 List.of()));
         for(final Iteration iteration : iterations) {
             final int number = iteration.getNumber();
+            final long end = START + number;
+            iteration.getMetrics()
+                     .put(RunTimes.ITERATION_END, end);
             final IndividualRecord additionalIndividual = withSteps ? null : additional.get(number);
             files.write(MemoryModelFormat.iterationFile(number),
                         json.toIteration(iteration, withSteps, additionalIndividual));
         }
         files.write(MemoryModelFormat.EXECUTION_FINISHED,
-                    json.toExecutionFinished(iterations.size(), List.of(), MemoryModels.execution()));
+                    json.toExecutionFinished(iterations.size(), List.of(), timedExecution(true)));
         files.complete();
     }
 

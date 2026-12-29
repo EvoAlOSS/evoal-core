@@ -169,6 +169,7 @@
     "constraint-evaluations" : 218,
     "evaluations.real" : 128,
     "evaluations.surrogate" : 0,
+    "iteration.end" : 0,
     "sigma" : 1.3110672618218047,
     "axis-ratio" : 2.382753517595392,
     "population-size" : 8,

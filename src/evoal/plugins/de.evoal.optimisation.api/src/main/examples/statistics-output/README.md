@@ -57,6 +57,9 @@ All files are in `output/search/`.
 - `metrics-per-iteration.csv`: `evaluations.real` is the number of evaluations of
   the optimisation function so far. It grows by 5 per iteration, one per particle.
   `evaluations.surrogate` counts the evaluations of a surrogate model (none here).
+  `iteration.end` is the time when the iteration finished, in milliseconds since
+  1970-01-01T00:00:00Z (UTC). The reference in `expected/` holds 0 there, since
+  the times differ in every run.
 - `memory-model/`: the memory model of the run, written while the run is executed.
   - `execution-information.json` (before the first iteration): the problem with
     the configuration of its optimisation function and its data (`problemData`,
@@ -72,7 +75,12 @@ All files are in `output/search/`.
     writes the iterations 0 to 10. The evaluation budgets
     `evaluations.real.budget`, `evaluations.surrogate.budget` and
     `evaluations.all.budget` are defined, but have no value, since no
-    `'evaluation-budget'` limits the run.
+    `'evaluation-budget'` limits the run. `metrics` also holds `run.start`, the
+    time when the run started, in milliseconds since 1970-01-01T00:00:00Z (UTC).
+    Every iteration has the time when it finished (`iteration.end`), and
+    `execution-finished.json` the time when the run finished (`run.end`). The
+    reference in `expected/` holds 0 for every time, since the times differ in
+    every run.
   - `iteration-<n>.json`: the individuals of iteration `n` with their values
     (`input`, `output`), their fitness (`fitness`, one value per component of
     `execution-information.json`, where smaller is better and a maximised
@@ -92,7 +100,8 @@ All files are in `output/search/`.
   - `execution-finished.json` (after the last iteration): the number of
     iterations (11, the iterations 0 to 10), the ids of the best individuals and
     the final values of the execution metrics (`metrics`, here
-    `iterations.budget`). Its existence shows that the run is complete.
+    `iterations.budget`, `run.start` and `run.end`). Its existence shows that the
+    run is complete.
 
   This is the final version of the memory model (`'memory-model' {}`): an
   iteration holds its ranked members, related to the previous iteration, and its

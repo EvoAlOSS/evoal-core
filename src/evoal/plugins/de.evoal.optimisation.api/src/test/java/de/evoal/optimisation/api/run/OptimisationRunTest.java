@@ -1,6 +1,7 @@
 package de.evoal.optimisation.api.run;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -30,6 +31,7 @@ import de.evoal.models.v202704.optimisation.memory.IndividualStub;
 import de.evoal.models.v202704.optimisation.memory.Influence;
 import de.evoal.models.v202704.optimisation.memory.Iteration;
 import de.evoal.models.v202704.optimisation.memory.IterationStep;
+import de.evoal.models.v202704.optimisation.memory.MetricDefinition;
 import de.evoal.models.v202704.optimisation.memory.Mutation;
 import de.evoal.models.v202704.optimisation.memory.PropertyScope;
 import de.evoal.models.v202704.optimisation.memory.Rank;
@@ -67,9 +69,11 @@ public class OptimisationRunTest {
     private final TerminationCriterion criterion = Mockito.mock(TerminationCriterion.class);
 
     /**
-     * The dispatcher of the kernel.
+     * The dispatcher of the kernel. Its recorder and times are mocks, since a test may run the kernel twice. The
+     *   times of a run are checked in {@link RunTimesOfTheRun}.
      */
-    private final RunEventDispatcher events = new RunEventDispatcher(Mockito.mock(ExecutionRecorder.class));
+    private final RunEventDispatcher events = new RunEventDispatcher(Mockito.mock(ExecutionRecorder.class),
+                                                                     Mockito.mock(RunTimes.class));
 
     /**
      * The iterations the statistics writer received.
@@ -2119,6 +2123,205 @@ public class OptimisationRunTest {
             Assertions.assertEquals(idsOfIterationOneWithSteps, idsOfIterationOne);
             Assertions.assertEquals(expectedRecombinationTargets, recombinationTargets);
             Assertions.assertEquals(expectedIdentityTargets, identityTargets);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a run with a real recorder and the times of the run")
+    class RunTimesOfTheRun {
+        /**
+         * 2026-12-28T10:00:00Z in milliseconds since 1970-01-01T00:00:00Z.
+         */
+        private static final long START = 1_798_452_000_000L;
+
+        /**
+         * The iterations the statistics writer received.
+         */
+        private final List<Iteration> added = new ArrayList<>();
+
+        /**
+         * The execution metrics when the statistics writer started.
+         */
+        private Map<String, Number> metricsAtStart;
+
+        /**
+         * The execution metrics when the statistics writer wrote.
+         */
+        private Map<String, Number> metricsAtWrite;
+
+        /**
+         * The nanoseconds of the monotonic source, one millisecond more at every read.
+         */
+        private long nanoseconds;
+
+        private final ExecutionRecorder realRecorder = new ExecutionRecorder();
+
+        /**
+         * The kernel of the run, which has executed once.
+         */
+        private OptimisationRun timedKernel;
+
+        @Test
+        public void aSecondExecutionInTheSameRunScopeFails() {
+            // given
+            final FakeProcedure procedure = new FakeProcedure(this::singleMember);
+
+            // when
+            final IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class,
+                                                                            () -> timedKernel.execute(criterion,
+                                                                                                      procedure));
+
+            // then
+            final String message = exception.getMessage();
+            final boolean namesTheRule = message.contains("the kernel runs once per run scope");
+            Assertions.assertTrue(namesTheRule, message);
+        }
+
+        /**
+         * @return The end of every iteration the statistics writer received, in their order.
+         */
+        private List<Number> endsOfTheIterations() {
+            return added.stream()
+                        .map(Iteration::getMetrics)
+                        .map(metrics -> metrics.get(RunTimes.ITERATION_END))
+                        .toList();
+        }
+
+        @Test
+        public void everyIterationHasItsEndWhenTheWriterReceivesIt() {
+            // when
+            final List<Number> ends = endsOfTheIterations();
+
+            // then
+            final List<Number> expected = List.of(START + 1, START + 2, START + 3);
+            Assertions.assertEquals(expected, ends);
+        }
+
+        /**
+         * @return A copy of the execution metrics of the run.
+         */
+        private Map<String, Number> executionMetrics() {
+            final Map<String, Number> metrics = realRecorder.getExecution()
+                                                            .getMetrics()
+                                                            .map();
+
+            return new LinkedHashMap<>(metrics);
+        }
+
+        /**
+         * @return The next nanoseconds of the monotonic source.
+         */
+        private long nextNanoseconds() {
+            nanoseconds += 1_000_000L;
+
+            return nanoseconds;
+        }
+
+        /**
+         * Runs iterations 0 to 2 on a kernel whose dispatcher and recorder are real and whose only metric
+         *   contributor is the times of the run, with a clock that starts at {@link #START} and moves one
+         *   millisecond at every read.
+         */
+        @BeforeEach
+        public void runKernel() throws Exception {
+            final RunTimes times = RunTimesFixtures.times(START, this::nextNanoseconds);
+            RunTimesFixtures.defineContributions(realRecorder, times);
+            realRecorder.beginExecution();
+
+            final RunEventDispatcher dispatcher = new RunEventDispatcher(realRecorder, times);
+            final IndividualIDGenerator ids = new IndividualIDGenerator();
+            final StatisticsWriter writer = writer();
+            timedKernel = new OptimisationRun(dispatcher, ids, realRecorder, writer, BestRecord.INSTANCE);
+            final FakeProcedure procedure = new FakeProcedure(this::singleMember);
+
+            timedKernel.execute(criterion, procedure);
+        }
+
+        /**
+         * @return A population with a single new member whose value is the iteration number.
+         */
+        private Population singleMember(final int number, final List<Candidate> previous) {
+            final Candidate member = member(number, Lineage.NONE);
+
+            return Population.of(member);
+        }
+
+        @Test
+        public void theRunDefinesTheThreeTimes() {
+            // when
+            final List<String> names = realRecorder.getExecution()
+                                                   .getMetricDefinitions()
+                                                   .stream()
+                                                   .map(MetricDefinition::getName)
+                                                   .toList();
+
+            // then
+            final List<String> expected = List.of(RunTimes.RUN_START, RunTimes.ITERATION_END, RunTimes.RUN_END);
+            Assertions.assertEquals(expected, names);
+        }
+
+        @Test
+        public void theStartAndTheEndOfTheRunAreRecordedWhenTheWriterWrites() {
+            // then
+            final Map<String, Number> expected = Map.of(RunTimes.RUN_START, START, RunTimes.RUN_END, START + 4);
+            Assertions.assertEquals(expected, metricsAtWrite);
+        }
+
+        @Test
+        public void theStartOfTheRunIsRecordedWhenTheWriterStarts() {
+            // then
+            final Map<String, Number> expected = Map.of(RunTimes.RUN_START, START);
+            Assertions.assertEquals(expected, metricsAtStart);
+        }
+
+        @Test
+        public void theTimesDoNotDecrease() {
+            // given
+            final Number start = metricsAtWrite.get(RunTimes.RUN_START);
+            final Number end = metricsAtWrite.get(RunTimes.RUN_END);
+            final List<Number> times = new ArrayList<>();
+            times.add(start);
+            times.addAll(endsOfTheIterations());
+            times.add(end);
+
+            // when
+            final List<Long> values = times.stream()
+                                           .map(Number::longValue)
+                                           .toList();
+            final List<Long> sorted = values.stream()
+                                            .sorted()
+                                            .toList();
+
+            // then
+            Assertions.assertEquals(sorted, values);
+        }
+
+        /**
+         * @return A statistics writer that copies the execution metrics when it starts and writes, and keeps
+         *   the iterations it receives.
+         */
+        private StatisticsWriter writer() {
+            return new StatisticsWriter() {
+                @Override
+                public void add(final Iteration iteration) {
+                    added.add(iteration);
+                }
+
+                @Override
+                public StatisticsWriter init(final EObject configuration) {
+                    return this;
+                }
+
+                @Override
+                public void start() {
+                    metricsAtStart = executionMetrics();
+                }
+
+                @Override
+                public void write() {
+                    metricsAtWrite = executionMetrics();
+                }
+            };
         }
     }
 

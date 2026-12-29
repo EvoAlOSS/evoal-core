@@ -157,6 +157,24 @@
     "scope" : "iteration",
     "description" : "Number of predictions of a surrogate model."
   }, {
+    "name" : "run.start",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The time when the run started, in milliseconds since 1970-01-01T00:00:00Z (Unix time, UTC), read from the system clock. It is recorded before the run publishes its start, so the first file of the run has it."
+  }, {
+    "name" : "iteration.end",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "The time when the iteration finished, in milliseconds since 1970-01-01T00:00:00Z (Unix time, UTC), also for an iteration that an exhausted budget interrupted. It is the start of the run plus the elapsed time of a monotonic clock, so it never decreases within a run."
+  }, {
+    "name" : "run.end",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The time when the run finished, in milliseconds since 1970-01-01T00:00:00Z (Unix time, UTC), recorded after its last iteration. It is the start of the run plus the elapsed time of a monotonic clock."
+  }, {
     "name" : "iterations.budget",
     "kind" : "measure",
     "valueType" : "integer",
@@ -182,7 +200,8 @@
     "description" : "The maximum number of all evaluations together, real and surrogate ('evaluation-budget' with 'counted-evaluations' all). It also bounds the real and the surrogate evaluations. With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
   } ],
   "metrics" : {
-    "iterations.budget" : 10
+    "iterations.budget" : 10,
+    "run.start" : 0
   },
   "setup" : {
     "evoalVersion" : "${evoal.version}",
