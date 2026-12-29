@@ -12,6 +12,11 @@ import de.evoal.core.api.ecore.misc.EClassifierHelper;
 /**
  * The version, the file names and the names of the data types of the memory model format (schemas in
  *   {@code de/evoal/optimisation/schemas/memory-model}), which the writer and the reader share.
+ * <p>
+ * Readers in TypeScript take the same facts from the subpath {@code @evoal/models/memory-model} of the npm
+ *   package {@code @evoal/models}, which also holds the types generated from the schemas. A test of that
+ *   package compares its names with the strings of this class, so a change here needs the same change there
+ *   ({@code src/languages-ts/models/src/memory-model/}).
  */
 public final class MemoryModelFormat {
     /**

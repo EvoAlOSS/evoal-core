@@ -1,8 +1,13 @@
 package de.evoal.optimisation.main.statistics.memory;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -10,11 +15,15 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import de.evoal.optimisation.api.statistics.memory.MemoryModelFormat;
+
 /**
  * The JSON schemas of the memory model files ({@link MemoryModelSchemas}): what they accept and
  *   what they report as a violation.
  */
 public class MemoryModelSchemasTest {
+    private static final JsonMapper MAPPER = JsonMapper.builder().build();
+
     @TempDir
     private Path folder;
 
@@ -200,6 +209,33 @@ public class MemoryModelSchemasTest {
             // then
             final List<String> none = List.of();
             Assertions.assertEquals(none, violations);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the schema of the shared definitions")
+    class SharedDefinitions {
+        @Test
+        public void theSchemaVersionIsTheFormatVersion() throws Exception {
+            // given
+            final JsonNode schema = schemaNamed("common.schema.json");
+
+            // when
+            final String schemaVersion = schema.at("/$defs/formatVersion/const")
+                                               .asString();
+
+            // then
+            Assertions.assertEquals(MemoryModelFormat.VERSION, schemaVersion);
+        }
+
+        /**
+         * @return The schema of the file in {@code de/evoal/optimisation/schemas/memory-model} on the class path.
+         */
+        private JsonNode schemaNamed(final String fileName) throws IOException {
+            final String resource = "/de/evoal/optimisation/schemas/memory-model/" + fileName;
+            try(InputStream input = MemoryModelSchemasTest.class.getResourceAsStream(resource)) {
+                return MAPPER.readTree(input);
+            }
         }
     }
 }

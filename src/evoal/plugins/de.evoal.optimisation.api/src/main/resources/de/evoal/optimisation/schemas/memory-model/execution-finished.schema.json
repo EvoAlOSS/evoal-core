@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.evoal.de/schemas/memory-model/2027.4.0/execution-finished.schema.json",
-  "title": "EvoAl memory model: execution finished",
+  "title": "Execution finished",
   "description": "Written once after the last iteration, when the run is finished (ExecutionRecorder.finishRun). Signals clients that no further iteration files follow.",
   "type": "object",
   "properties": {

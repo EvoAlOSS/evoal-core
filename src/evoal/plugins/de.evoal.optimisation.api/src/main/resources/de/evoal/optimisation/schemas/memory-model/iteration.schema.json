@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.evoal.de/schemas/memory-model/2027.4.0/iteration.schema.json",
-  "title": "EvoAl memory model: iteration",
-  "description": "Written as iteration-<number>.json for each iteration. Iteration 0 is the initial population. Every individual created or kept in this iteration is listed once in 'individuals'; steps and ranks refer to them by id. Relationship targets may refer to individuals of earlier iterations.",
+  "title": "Iteration",
+  "description": "Written as iteration-<number>.json for each iteration. Iteration 0 is the initial population. Every individual created or kept in this iteration is listed once in 'individuals', and steps and ranks refer to them by id. Relationship targets may refer to individuals of earlier iterations.",
   "type": "object",
   "properties": {
     "formatVersion": { "$ref": "common.schema.json#/$defs/formatVersion" },
@@ -16,8 +16,10 @@
       "description": "The executed steps of the iteration (e.g. selection, recombination, mutation, evaluation) in execution order, each with the ids of its outputs. Empty in the final version ('steps' := false).",
       "type": "array",
       "items": {
+        "title": "Iteration step",
         "oneOf": [
           {
+            "title": "Ordered iteration step",
             "description": "OrderedIterationStep: the result is ranked.",
             "type": "object",
             "properties": {
@@ -32,6 +34,7 @@
             "additionalProperties": false
           },
           {
+            "title": "Unordered iteration step",
             "description": "UnorderedIterationStep: the result is a bag of individuals.",
             "type": "object",
             "properties": {

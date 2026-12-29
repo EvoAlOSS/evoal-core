@@ -10,7 +10,8 @@
  *   `package.json` does not name its folder in the GitHub mirror as its repository, if the installed
  *   packages do not refer to each other by this version, if a source map of an installed package
  *   lacks the content of a source, if an import fails, if `@evoal/models` lacks the namespace of a
- *   model, if an object of definitions does not contain an object of expressions, or if the installed
+ *   model, if `@evoal/models/memory-model` lacks `FORMAT_VERSION`, the four schemas or a name of
+ *   `models/src/memory-model/format.ts` with its value, if an object of definitions does not contain an object of expressions, or if the installed
  *   `evoal-lang` does not export a module. The packages have to be built and bundled before. The
  *   workspace stays unchanged.
  *
@@ -22,6 +23,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import * as format from '../models/src/memory-model/format.ts';
 import {
     checkPacked,
     type Manifest,
@@ -36,15 +38,24 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
+ * The names that `models/src/memory-model/format.ts` exports at run time, by their names, as JSON: a
+ *   string as it is, a pattern as its text (e.g. `/^target-[0-9]+$/`) and a function as `function`.
+ */
+const FORMAT_NAMES = formatNamesOf(format);
+
+/**
  * Imports the packages and checks that they and `@evoal/language/export` export their main functions,
- *   that `@evoal/models` exports the namespace of each model and that the factories of two models create
- *   objects that contain each other, as the test of `@evoal/models` does.
+ *   that `@evoal/models` exports the namespace of each model, that `@evoal/models/memory-model` exports
+ *   `FORMAT_VERSION`, the four schemas and every name that `format.ts` exports with its value (a function
+ *   as a function), and that the factories of two models create objects that contain each other, as the
+ *   test of `@evoal/models` does.
  */
 const IMPORTS = `
 const language = await import('@evoal/language');
 const languageExport = await import('@evoal/language/export');
 const node = await import('@evoal/language-node');
 const models = await import('@evoal/models');
+const memoryModel = await import('@evoal/models/memory-model');
 const functions = {
     createEvoalServices: language.createEvoalServices,
     exportModels: languageExport.exportModels,
@@ -60,6 +71,29 @@ const namespaces = ['base', 'definitions', 'expressions', 'types', 'dl', 'ddl', 
 const missing = namespaces.filter(name => typeof models[name] !== 'object' || models[name] === null);
 if(missing.length > 0) {
     throw new Error('@evoal/models does not export the models ' + missing.join(', ') + '.');
+}
+const schemaKeys = Object.keys(memoryModel.SCHEMAS ?? {}).join(', ');
+if(schemaKeys !== 'common, executionInformation, iteration, executionFinished') {
+    throw new Error('@evoal/models/memory-model exports the schemas ' + schemaKeys + '.');
+}
+if(typeof memoryModel.FORMAT_VERSION !== 'string'
+   || memoryModel.FORMAT_VERSION !== memoryModel.SCHEMAS.common.$defs.formatVersion.const) {
+    throw new Error('@evoal/models/memory-model exports the format version ' + memoryModel.FORMAT_VERSION + '.');
+}
+const formatNames = ${FORMAT_NAMES};
+const differingNames = Object.entries(formatNames).filter(([name, expected]) => {
+    const value = memoryModel[name];
+    if(typeof value === 'function') {
+        return expected !== 'function';
+    }
+    if(value instanceof RegExp) {
+        return expected !== String(value);
+    }
+    return value !== expected;
+}).map(([name]) => name);
+if(differingNames.length > 0) {
+    throw new Error('@evoal/models/memory-model lacks or changes the names ' + differingNames.join(', ')
+                    + ' of the format.');
 }
 const constant = models.definitions.DefinitionsFactoryImpl.eINSTANCE.createConstantDefinition();
 const literal = models.expressions.ExpressionsFactoryImpl.eINSTANCE.createStringLiteral();
@@ -89,6 +123,24 @@ try {
     console.log(`The packages ${PACKAGES.map(published => published.name).join(', ')} ${version} install and load.`);
 } finally {
     rmSync(folder, { recursive: true, force: true });
+}
+
+/**
+ * @param module The names that a module exports at run time.
+ * @returns The names as the JSON of an object: a string as it is, a pattern as its text and a function as
+ *   `function`.
+ */
+function formatNamesOf(module: Record<string, unknown>): string {
+    const entries = Object.entries(module).map(([name, value]) => {
+        if(typeof value === 'function') {
+            return [name, 'function'];
+        }
+
+        return [name, value instanceof RegExp ? String(value) : value];
+    });
+    const names = Object.fromEntries(entries);
+
+    return JSON.stringify(names);
 }
 
 /**

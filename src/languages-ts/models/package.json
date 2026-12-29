@@ -1,7 +1,7 @@
 {
     "name": "@evoal/models",
     "version": "2027.4.0",
-    "description": "The classes of EvoAl's language models for TypeMF, generated from the .ecore files of de.evoal.languages.",
+    "description": "The classes of EvoAl's language models for TypeMF, generated from the .ecore files of de.evoal.languages, and the types of the memory model files, generated from its JSON schemas (@evoal/models/memory-model).",
     "license": "Apache-2.0",
     "homepage": "https://github.com/EvoAlOSS/evoal-core/tree/develop/src/languages-ts",
     "bugs": {
@@ -15,6 +15,17 @@
     "type": "module",
     "main": "./out/index.js",
     "types": "./out/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./out/index.d.ts",
+            "default": "./out/index.js"
+        },
+        "./memory-model": {
+            "types": "./out/memory-model/index.d.ts",
+            "default": "./out/memory-model/index.js"
+        },
+        "./package.json": "./package.json"
+    },
     "files": [
         "out",
         "!out/browser"
@@ -24,7 +35,7 @@
         "build": "npm run generate && tsc -p tsconfig.build.json",
         "lint": "tsc --noEmit && eslint .",
         "test": "vitest run",
-        "bundle": "esbuild src/index.ts --bundle --platform=browser --format=esm --log-level=warning --outfile=out/browser/index.js"
+        "bundle": "esbuild src/index.ts src/memory-model/index.ts --bundle --platform=browser --format=esm --log-level=warning --outdir=out/browser"
     },
     "dependencies": {
         "@typemf/core": "0.13.0"

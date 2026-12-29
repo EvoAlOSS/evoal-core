@@ -11,9 +11,10 @@ checks, and a run reads its configuration through their command-line tool `evoal
   `evoal-lang`, and the files of imported modules from folders and from the jars of an installation.
   It runs in Node.
 - `@evoal/models` (folder `models/`): the classes of the language models for TypeMF, generated from
-  the `.ecore` files of `de.evoal.languages`. It imports neither Node nor VS Code, and
-  depends on neither of the other two packages. `@evoal/language` uses it for the export, so it is
-  built and published first.
+  the `.ecore` files of `de.evoal.languages`, and in the subpath `@evoal/models/memory-model` the
+  types of the memory model files, generated from their JSON schemas. It imports neither Node nor VS
+  Code, and depends on neither of the other two packages. `@evoal/language` uses it for the export,
+  so it is built and published first.
 
 ## Grammars
 
@@ -980,6 +981,71 @@ The `.ecore` files use a feature of TypeMF that its README does not describe yet
 `typemf-annotations.test.ts` fails when one of the overloads has no TypeScript body, and
 `operations.test.ts` calls both of them through the generated code.
 
+### The memory model
+
+The subpath `@evoal/models/memory-model` (`models/src/memory-model/index.ts`, the entry `./memory-model`
+of `exports` in `models/package.json`) holds the types of the memory model files, the schemas and the
+names of the format. It imports nothing from TypeMF or the language models, so a bundle that imports
+only the subpath contains neither: the root entry point would register all models with TypeMF, whose
+package declares side effects. The `exports` map also keeps a consumer from importing other files of
+the package, e.g. `@evoal/models/out/...`.
+
+`npm run generate` writes `models/src/generated/memory-model/` after the language models
+(`models/scripts/memory-model.ts`), from the four JSON schemas in
+`src/evoal/plugins/de.evoal.optimisation.api/src/main/resources/de/evoal/optimisation/schemas/memory-model/`,
+the only source of the format. Git ignores the folder, as the other generated code, so the types follow
+the schemas of the same commit:
+
+- `types.ts`: the interfaces `ExecutionInformation`, `Iteration` and `ExecutionFinished` and a named
+  type per `$defs` entry and per object schema, with the descriptions as TSDoc. A type is named after
+  the `title` of its schema in UpperCamelCase, e.g. `Fitness component definition` gives
+  `FitnessComponentDefinition`, or after the name of its `$defs` entry if the schema has no title. Every
+  object schema has a title. A type name that is not an identifier, that `format.ts` exports or that
+  two types have stops the generation. Required properties are required, the others optional. The
+  rules of `if`, `then`, `else` and `dependentRequired`, e.g. the target goal that needs `target` and
+  `distance`, give no types: their properties are optional and their TSDoc states the rule. A rule
+  that names only properties that its object does not declare stops the generation. The properties are
+  not `readonly`.
+- `schemas.ts`: `SCHEMAS`, the four schemas as `const` objects, and `FORMAT_VERSION`, the constant of
+  `$defs/formatVersion` of the common schema.
+- `index.ts`, which exports both.
+
+The generator resolves a `$ref` only to the four schemas, by their `$id`, never over the network:
+evoal.de does not serve the schemas at their `$id`. It leaves out keywords that only validate or
+annotate, e.g. `pattern`, `minimum`, `propertyNames` or an unknown keyword. A keyword that it cannot
+type, e.g. `patternProperties`, a `$ref` to another schema or `allOf` with other schemas than rules,
+stops `npm run build` with the keyword and the place, e.g.
+`common.schema.json#/$defs/values`. Such a failure also stops the build of `evoal-lang`, and with it
+the Java tests. `json-schema-to-typescript` was tried instead of an own generator and failed on these
+schemas: it overflows the stack on the recursion of `value` and `modelObject`, declares the common
+types once per `$ref` with a description (`Configuration1` to `Configuration4`), and names no `$defs`
+entry without a title.
+
+The names of the format that the schemas do not hold are hand-written in
+`models/src/memory-model/format.ts`, with the names of their Java constants: `FOLDER_NAME`,
+`EXECUTION_INFORMATION`, `EXECUTION_FINISHED` and `iterationFile` of `MemoryModelFormat`,
+`INCOMPLETE_FOLDER` of `MemoryModelFolder`, `REPETITION` and `TARGET` of `RunFolders`,
+`relativeFolder` of `EvaluationPosition`, `ITERATIONS_BUDGET` (`IterationBudgetReporting.METRIC_NAME`),
+`evaluationBudgetMetric` of `EvaluationCount`, and `RUN_START`, `ITERATION_END` and `RUN_END` of
+`RunTimes`.
+
+`models/test/memory-model.test.ts` checks that `FORMAT_VERSION` and `SCHEMAS` equal the schema files,
+that every object schema has a title, that every `$defs` entry has a type and every object schema an
+interface with its properties, optional unless required (with the TypeScript compiler API, without
+importing the generated code), that the generator leaves out unknown keywords, resolves schemas of an
+unreachable host, escapes control characters in literals, writes a TSDoc line per line of a description
+and stops on a keyword it cannot type, on a `$ref` to another schema, on a rule of undeclared
+properties, on a type name that is not an identifier, that `format.ts` exports or that two types have,
+that the names of `format.ts` equal the strings of the Java sources, that a bundle of
+a file that imports only the subpath contains no TypeMF, and that the example of `models/README.md`
+equals `models/test/fixtures/memory-model/reading-example.ts`. The fixtures in that folder are files
+of the regression references written with `satisfies`, which `npm run lint` compiles: both versions
+(final and with steps), model objects and texts, influence relationships, the time and plan metrics
+(the references store every time as 0), the evaluation setup and an interrupted iteration. Each
+fixture names the reference file that it copies, and the test compares the two, so a changed
+reference fails it. `MemoryModelSchemasTest` of `de.evoal.optimisation.api` checks on the Java side
+that the schema version is `MemoryModelFormat.VERSION`.
+
 ### A local build of TypeMF
 
 To try a change of TypeMF that is not released, pack the packages of its checkout with pnpm, which
@@ -1086,7 +1152,8 @@ installs the archives into an empty project, checks that each `package.json` nam
 package in the GitHub mirror as its repository, that the packages depend on each other in this exact
 version and that every source map contains its sources, imports the packages there and exports a
 module with the installed `evoal-lang`. It checks that `@evoal/models` exports the namespaces of the
-ten models and that an object of definitions contains an object of expressions, as the test of
+ten models, that `@evoal/models/memory-model` exports `FORMAT_VERSION`, the four schemas and every name
+of `models/src/memory-model/format.ts` with its value, and that an object of definitions contains an object of expressions, as the test of
 `@evoal/models` does. It needs `npm run bundle` before, so that the left-out files exist. Neither
 script changes the files of the workspace.
 
@@ -1096,7 +1163,11 @@ leaves out the generated code, so for it only the bundle checks this. Of `@evoal
 only the language server and `evoal-lang` are bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
-change `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the DSL files of
+change `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the JSON schemas of the memory
+model in `de.evoal.optimisation.api`, from which `@evoal/models` generates its types, the seven Java
+sources whose names `models/src/memory-model/format.ts` repeats (`MemoryModelFormat`,
+`MemoryModelFolder`, `RunFolders`, `EvaluationPosition`, `EvaluationCount`, `IterationBudgetReporting`
+and `RunTimes`), the DSL files of
 `src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the exported models of its tests
 (`src/evoal/**/exported/`) or the script that writes them (`ci/export-test-models.sh`), the licence
 texts of core.main, against which the bundle checks the licences of the npm packages, or
@@ -1157,7 +1228,7 @@ The CI job `languages-ts:publish` publishes `@evoal/models`, `@evoal/language` a
 
 | Pipeline | Version | Dist-tag |
 |---|---|---|
-| Push to `develop` that changes `src/languages-ts` or the `.ecore` files of `de.evoal.languages` | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
+| Push to `develop` that changes `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the JSON schemas of the memory model (`de/evoal/optimisation/schemas/memory-model` of `de.evoal.optimisation.api`) or the seven Java sources whose names `models/src/memory-model/format.ts` repeats | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
 | Tag, e.g. `2027.4.0` | the tag | `latest` |
 
 The branch `release`, other branches and merge requests publish nothing. A tag that is not a plain

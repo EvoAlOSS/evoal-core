@@ -1549,6 +1549,16 @@ from the first literal there, so the first literal is written.
 The writer deletes the results of an earlier execution: a single run and the first run of an
 evaluation delete the whole folder `memory-model`.
 
+Readers in TypeScript, e.g. the views of a run in an editor, take the types of the files from the
+subpath `@evoal/models/memory-model` of the npm package `@evoal/models`: `ExecutionInformation`,
+`Iteration`, `ExecutionFinished` and a type per object of the schemas, the four schemas themselves,
+`FORMAT_VERSION` and the names of the folders, files and core metrics of the format. The build of the
+package generates the types from the schemas in `de/evoal/optimisation/schemas/memory-model`, so a
+change of a schema changes them in the same release. The `title` of an object schema names its type,
+and every object schema has one. A test of the package compares the names of folders, files and
+metrics with the constants of `MemoryModelFormat`, `MemoryModelFolder`, `EvaluationPosition`,
+`RunFolders`, `IterationBudgetReporting`, `EvaluationCount` and `RunTimes`.
+
 ### Readable texts of models
 
 The memory model writes every model of structured search data as its JSON tree. A model-to-text

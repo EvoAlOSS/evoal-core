@@ -338,7 +338,7 @@ check build "logs the version of Node.js" says build "Node.js: v26.0.0-linux-x86
 
 run build-changes STUB_CHANGES=1 -- --build "$WORK/build-changes/lang"
 check build-changes "succeeds" succeeded build-changes
-check build-changes "names the uncommitted changes" says build-changes "evoal-lang of the commit fedcba9876543210fedcba9876543210fedcba98 with the uncommitted changes of src/languages-ts or the .ecore files"
+check build-changes "names the uncommitted changes" says build-changes "evoal-lang of the commit fedcba9876543210fedcba9876543210fedcba98 with the uncommitted changes of src/languages-ts, the .ecore files or the memory model schemas"
 
 run build-fails STUB_DOCKER_FAILS=1 -- --build "$WORK/build-fails/lang"
 check build-fails "fails" failed build-fails

@@ -27,6 +27,7 @@
       ]
     },
     "number": {
+      "title": "Number value",
       "description": "A number, or a non-finite number written as a string.",
       "oneOf": [
         {
@@ -64,6 +65,7 @@
       ]
     },
     "modelObject": {
+      "title": "Model object",
       "description": "An object of a model candidate: its type and the values of its attributes. A contained object (an attribute of type 'instance T' or 'array instance T', a containment of an Ecore class) is a model object itself, so a model is written as a tree.",
       "type": "object",
       "properties": {
@@ -72,6 +74,7 @@
           "type": "string"
         },
         "values": {
+          "title": "Model object values",
           "description": "Values of the attributes, keyed by attribute name.",
           "type": "object",
           "additionalProperties": {
@@ -86,6 +89,7 @@
       "additionalProperties": false
     },
     "values": {
+      "title": "Space values",
       "description": "Values of a space, keyed by feature name.",
       "type": "object",
       "propertyNames": {
@@ -96,6 +100,7 @@
       }
     },
     "bound": {
+      "title": "Bound",
       "type": "object",
       "properties": {
         "value": {
@@ -112,6 +117,7 @@
       "additionalProperties": false
     },
     "feature": {
+      "title": "Feature",
       "description": "A feature (variable) of the search or optimisation space.",
       "type": "object",
       "properties": {
@@ -163,6 +169,7 @@
       "additionalProperties": false
     },
     "relationship": {
+      "title": "Relationship",
       "description": "Origin of an individual. In the final version, the targets are individuals of the previous iteration. In the steps version, they are the direct predecessors, which may be individuals of the same iteration, e.g. the recombined child of a mutated one. The targets of an influence are individuals of any earlier iteration, in both versions.",
       "type": "object",
       "properties": {
@@ -240,6 +247,7 @@
       ]
     },
     "individual": {
+      "title": "Individual",
       "type": "object",
       "properties": {
         "id": {
@@ -253,6 +261,7 @@
           "$ref": "#/$defs/values"
         },
         "texts": {
+          "title": "Texts",
           "description": "Readable texts of the models of structured search data in 'input', keyed by the name of the data, written by the model-to-text transformations of the writer ('texts' of 'memory-model', e.g. 'text-template'). Only data with a transformation has a text, and an unset model or a model on which the transformation failed has none. Missing if there are none.",
           "type": "object",
           "additionalProperties": {
@@ -287,6 +296,7 @@
       "additionalProperties": false
     },
     "configuration": {
+      "title": "Configuration",
       "description": "An instance of a DL type, e.g., an algorithm, a target distance or a fitness step: its fully qualified type and the values of all its attributes in their order (with defaults applied). Nested instances are configurations, data is written by name, expressions as their source text, enum literals by name, unset optional attributes as null and unset arrays as empty arrays.",
       "type": "object",
       "properties": {
@@ -295,6 +305,7 @@
           "minLength": 1
         },
         "attributes": {
+          "title": "Configuration attributes",
           "type": "object"
         }
       },
@@ -318,6 +329,7 @@
       ]
     },
     "properties": {
+      "title": "Properties",
       "description": "Values of properties, keyed by property name. A value is a single value or a list of values, as given by its definition.",
       "type": "object",
       "minProperties": 1,
@@ -335,6 +347,7 @@
       }
     },
     "propertyDefinition": {
+      "title": "Property definition",
       "description": "Defines a property of the individuals or relationships of the run (PropertyDefinition). Every key of a 'properties' object is defined with the matching scope.",
       "type": "object",
       "properties": {
@@ -380,6 +393,7 @@
       "minLength": 1
     },
     "metricDefinition": {
+      "title": "Metric definition",
       "description": "Defines a metric of the run (MetricDefinition). Every key of a 'metrics' object is defined with the matching scope.",
       "type": "object",
       "properties": {
@@ -421,6 +435,7 @@
       "additionalProperties": false
     },
     "metrics": {
+      "title": "Metrics",
       "description": "Values of metrics, keyed by metric name.",
       "type": "object",
       "propertyNames": {
@@ -431,6 +446,7 @@
       }
     },
     "rank": {
+      "title": "Rank",
       "description": "Individuals of equal fitness. Rank 0 is the best.",
       "type": "object",
       "properties": {
