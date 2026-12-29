@@ -433,6 +433,26 @@ name can be the misspelled one of the attribute.
   units is only checked if no scalarisation comes before the last step. A step of a plugin whose type extends none of
   these is left out, since only its class tells the run what it does, and a pipeline with a step that is only known
   during the run or links to nothing is not checked. The error is at the value of `'fitness-pipeline'`.
+- A run lists a statistics writer whose type or a supertype has `@OncePerRun` of
+  `de.evoal.optimisation.core` only once (`src/checks/statistics-writer-checks.ts`), e.g.
+  "'memory-model' may be listed only once per run: the run lists it already in the documentation of
+  problem 'sphere' (file problem.ol)." The writers of a run are those of `document := [...]` of the
+  problem that its algorithm configures, possibly in another file, then those of the algorithm, the
+  order in which the run starts them (`writersOfRun` of `src/checks/problem-checks.ts`). The problem of
+  the module does not count if the algorithm configures another one. A writer of a subtype counts as
+  one of the annotated type, and with `per` two writers count as the same only if the path selects
+  the same values from both, e.g. the `feature` of `'model-xmi'`. A writer that is only known during
+  the run or links to nothing is left out, and with `per` one from which the path selects nothing. The
+  error, or the warning of a `severity` of `warning`, is at each later entry in the file of the
+  algorithm, once also for a writer whose type and a supertype both have the annotation. If all
+  writers that count as the same are in the list of a problem in another file, one error at the
+  reference `for 'p'` of the algorithm names the problem and how often it lists the writer, e.g.
+  "'memory-model' may be listed only once per run, but the documentation of problem 'sphere' (file
+  problem.ol) lists it 2 times." A module with only a problem is not checked, since the run is that of
+  an algorithm. The run has no such check: two writers of one type would write the same files. An
+  `@OncePerRun` that is not on the DL type of a statistics writer, or whose path of `per` has a syntax
+  error or starts with a name that is no attribute of the type or of its supertypes, is an error, e.g.
+  "The annotation @OncePerRun is invalid: it has to be on the DL type of a statistics writer."
 - `'execute'` in an MLL file gets a pipeline or an array of steps, e.g. `'execute'('validation')`
   or `'execute'([pipeline 'validation'])`, and no string, loop variable or other value
   (`src/checks/execute-checks.ts`). A generator file can name a pipeline by a string, which a run
@@ -906,6 +926,29 @@ its services for a connection.
   share or that a name of the module hides, and after `instance` only structured data. It writes a
   name with the quotes it needs: a part of a qualified name that is a keyword or no identifier is
   quoted (e.g. `test.'data'.s`), and after an opening quote the whole name goes into the quotes.
+- A code action adds the `'memory-model'` writer to the run of an OL module (`EvoalCodeActionProvider` of
+  `language/src/code-actions.ts`), since EvoAl Workbench shows a run only if the run writes its memory
+  model. Its kind is `refactor.rewrite.evoal.memory-model` (`ADD_MEMORY_MODEL_KIND`), so a client can ask
+  for it alone, and its title "Add the 'memory-model' writer". The server announces the kind in its
+  capabilities, `codeActionProvider: { codeActionKinds: ['refactor.rewrite.evoal.memory-model'] }`
+  (`CODE_ACTION_KINDS`, `EvoalLspLanguageServer`), so that a client tells a server without the action
+  from a run that has the writer already. There are no quick fixes. It is offered only in a module with an
+  algorithm, if no list of the run has the writer, also not as a constant or a subtype, and if every
+  entry of both lists is known (`writersOfRun`, see "Checks"). The short name `'memory-model'` has to
+  link to the type of `de.evoal.optimisation.core` in the module, since the action adds no import. A
+  request that the editor sends by itself (the light bulb) gets it on the lines of a list of the run in
+  the file, or, if the file has none, on the first lines of the algorithm and of its problem in the
+  file. A request of the user (Ctrl+.) gets it anywhere in both. The action appends the writer to the
+  list under the range, or else to the list of the problem in the file, or else to that of the
+  algorithm: `, 'memory-model' {}` on a list on one line, the entry on a new line with the indentation
+  of the last entry on a list over several lines. The new line follows the comments on the line of the
+  last entry, also a block comment that ends on a later line, so that the entry is never inside a
+  comment. An empty list over several lines gets the entry on a line of its own, one level deeper than
+  the `]`. Without a
+  list, it adds `document := ['memory-model' {}];` on a new line before the closing brace of the
+  problem in the file, or else of the algorithm. It shares the splices with `+=` of an override
+  (`language/src/overrides/splice.ts`), so a run never gets a second list or a second writer. Files in
+  jars, files with syntax errors and requests whose `only` excludes the kind get no action.
 - Rename is off, since it does not handle qualified names yet.
 
 The server does not handle changes of the workspace folders (`workspace/didChangeWorkspaceFolders`),
@@ -1115,11 +1158,13 @@ errors that test configurations contain on purpose, e.g. a value beyond its boun
 (`language-node/test/errors-on-purpose.ts`, with their messages). Every other test configuration
 is complete and declares the module of its file, since the Java tests read only files that
 `evoal-lang` accepts. Other tests cover the search path, the jars and their URIs, each check
-with a wrong file, the completion, and the replacement of the definition source. The test of the
-language server bundles it into a temporary folder and starts it for each test, with a workspace
-folder and an installation of its own, so that the tests do not depend on each other's order. It
-checks with the files that esbuild bundles that only `evoal-lang.cjs` contains the export of the
-models. As a client, it checks the version, the settings, the registrations, the diagnostics, a change of the
+with a wrong file, the completion, the code action that adds the `'memory-model'` writer (its places,
+its edits, whose results build without diagnostics, and the files and runs without it), and the
+replacement of the definition source. The test of the language server bundles it into a temporary
+folder and starts it for each test, with a workspace folder and an installation of its own, so that
+the tests do not depend on each other's order. It checks with the files that esbuild bundles that
+only `evoal-lang.cjs` contains the export of the models. As a client, it checks the version, the
+kinds of the code actions, the settings, the registrations, the diagnostics, a change of the
 settings, a change that leaves them as they are, a change that is reverted before its turn, changes
 that join a waiting reload, a change that does not wait for the comparison of the settings for
 another one, a change of the settings that a reload for a jar fetches first and names in its log, a

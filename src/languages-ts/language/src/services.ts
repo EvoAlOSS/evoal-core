@@ -39,12 +39,14 @@ import { registerPipelineValueChecks } from './checks/pipeline-value-checks.js';
 import { registerPredictiveErrorChecks } from './checks/predictive-error-checks.js';
 import { registerProblemChecks } from './checks/problem-checks.js';
 import { registerSectionChecks } from './checks/section-checks.js';
+import { registerStatisticsWriterChecks } from './checks/statistics-writer-checks.js';
 import { registerTypeCheckers } from './checks/type-checkers.js';
 import { registerTypeRestrictionChecks } from './checks/type-restriction-checks.js';
 import { registerStepDataChecks } from './checks/types/learning-task-features.js';
 import { registerSurrogateAdaptionChecks } from './checks/types/surrogate-adaption.js';
 import { registerUseCaseChecks } from './checks/use-case-checks.js';
 import { registerWriteChecks } from './checks/write-checks.js';
+import { EvoalCodeActionProvider } from './code-actions.js';
 import { EvoalCompletionProvider } from './completion-provider.js';
 import type { DefinitionSource } from './definition-source.js';
 import { EvoalDocumentBuilder } from './document-builder.js';
@@ -62,6 +64,7 @@ import {
 import { ImportedModules } from './imports.js';
 import { ConstantEvaluator } from './interpreter/constant-evaluator.js';
 import type { Evaluation } from './interpreter/evaluation.js';
+import { EvoalLspLanguageServer } from './language-server.js';
 import { EvoalScopeComputation } from './names.js';
 import { EvoalScopeProvider } from './scope-provider.js';
 import { registerTypeChecks, TypeChecks } from './types/type-checks.js';
@@ -143,13 +146,27 @@ export function createEvoalServices(context: EvoalServicesContext): EvoalService
 }
 
 /**
+ * The shared services of a language server that replace Langium's: the language server, which announces the kinds of
+ *   the code actions.
+ */
+const LSP_SHARED_MODULE: Module<EvoalLspSharedServices, PartialLangiumSharedServices> = {
+    lsp: {
+        LanguageServer: services => new EvoalLspLanguageServer(services)
+    }
+};
+
+/**
  * Creates the services of the languages for a language server and registers them with their file
- *   extensions. Completion adds the quotes that a name needs and proposes only names that link.
- *   Rename is switched off, since it does not handle qualified names yet.
+ *   extensions. Completion adds the quotes that a name needs and proposes only names that link. A
+ *   code action adds the 'memory-model' writer to the run of an OL module (`EvoalCodeActionProvider`,
+ *   kind `refactor.rewrite.evoal.memory-model`), and the language server announces the kind in its
+ *   capabilities (`EvoalLspLanguageServer`). Rename is switched off, since it does not handle
+ *   qualified names yet.
  *
  * @param context The connection to the client, the access to the files and the definition source.
  * @param module Services of the language server that replace those of Langium and of the languages,
- *   e.g. a workspace manager that reads the settings of the editor.
+ *   e.g. a workspace manager that reads the settings of the editor. A language server of its own
+ *   extends `EvoalLspLanguageServer`, so that it announces the kinds of the code actions.
  */
 export function createEvoalLspServices(context: EvoalLspServicesContext,
                                        module: Module<EvoalLspSharedServices, PartialLangiumSharedServices> = {})
@@ -157,10 +174,12 @@ export function createEvoalLspServices(context: EvoalLspServicesContext,
     const shared = inject(createDefaultSharedModule(context),
                           EvoalGeneratedSharedModule,
                           sharedModuleOf(context),
+                          LSP_SHARED_MODULE,
                           module);
     const languageModule: Module<LangiumServices, PartialLangiumServices> = {
         ...languageModuleOf(shared),
         lsp: {
+            CodeActionProvider: services => new EvoalCodeActionProvider(services),
             CompletionProvider: services => new EvoalCompletionProvider(services),
             RenameProvider: () => undefined
         }
@@ -214,6 +233,7 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerPredictiveErrorChecks(language);
         registerProblemChecks(language, evaluator);
         registerSectionChecks(language);
+        registerStatisticsWriterChecks(language, shared.imports.ImportedModules);
         registerStepDataChecks(language);
         registerSurrogateAdaptionChecks(language);
         registerTypeCheckers(language);

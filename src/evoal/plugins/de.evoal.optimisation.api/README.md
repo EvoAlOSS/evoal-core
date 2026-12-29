@@ -1463,6 +1463,14 @@ A statistics writer (`StatisticsWriter`, a DL type that extends `'statistics-wri
 writes its rows into an output of the `WriterStrategy`, a CSV file of the `CsvStrategy`.
 Writers with the same name share an output, also across the runs of an evaluation.
 
+Every writer type of `core.dl`, `ea` and `cma_es` except `none` has `@OncePerRun`, `'model-xmi'`
+`@OncePerRun { per := path "feature"; }`: a run lists at most one writer of the type, or one per
+feature, in the `document := [...]` lists of its problem and its algorithm together, since two
+writers of one type would write the same CSV file or folder. The validator of the language packages
+checks it when the configuration is loaded (`statistics-writer-checks.ts`), the run does not check it
+again. A plugin that adds a writer type puts `@OncePerRun` on it if a second writer of the type would
+write the same output.
+
 - `WriterHelper.addRecords` and `addRecord` write the rows of an iteration and flush the
   output, `WriterHelper.flush` flushes it at the end of the run. A failure, e.g. a full
   disk, does not end the run. The helper logs one error with the exception and the name of

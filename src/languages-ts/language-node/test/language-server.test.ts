@@ -5,6 +5,7 @@ import { basename, dirname, join, sep } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
+import { ADD_MEMORY_MODEL_KIND } from '@evoal/language';
 import { build } from 'esbuild';
 import { URI } from 'langium';
 import { startLanguageServer } from 'langium/lsp';
@@ -685,7 +686,7 @@ describe('given the language server', () => {
         expect(inputs['evoal-lang.cjs'].filter(input => EXPORT_FILE.test(input))).not.toEqual([]);
     }, TIMEOUT);
 
-    test('it reports its version and has no rename', async () => {
+    test('it reports its version, has no rename and offers the code actions of their kinds', async () => {
         // when
         const initializeResult = await startServer('version');
         const logMessages = await client!.waitForLog(messages => messages.includes(`${SERVER_NAME} ${VERSION}`));
@@ -694,6 +695,7 @@ describe('given the language server', () => {
         expect(initializeResult.serverInfo).toEqual({ name: SERVER_NAME, version: VERSION });
         expect(initializeResult.capabilities.renameProvider).toBeUndefined();
         expect(initializeResult.capabilities.completionProvider).toBeDefined();
+        expect(initializeResult.capabilities.codeActionProvider).toEqual({ codeActionKinds: [ADD_MEMORY_MODEL_KIND] });
         expect(logMessages).toContain(`${SERVER_NAME} ${VERSION}`);
     }, 2 * TIMEOUT);
 

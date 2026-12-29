@@ -101,9 +101,10 @@ function appending(override: Override, target: Target, expression: readonly Inse
 }
 
 /**
- * @returns The splice that appends the expression to the array literal.
+ * @returns The splice that appends the expression to the array literal: `, <expression>` directly after the last
+ *   element, or the expression directly after the `[` of an empty array. `+=` and the code actions use it.
  */
-function appendingTo(array: ArrayExpression, expression: readonly InsertedPart[]): Splice {
+export function appendingTo(array: ArrayExpression, expression: readonly InsertedPart[]): Splice {
     const last = array.values[array.values.length - 1];
     if(last?.$cstNode !== undefined) {
         return { offset: endOf(last.$cstNode), removed: 0, parts: [text(', '), ...expression] };
@@ -162,9 +163,11 @@ function insertedAttribute(instance: Instance, name: string | undefined, value: 
 }
 
 /**
- * @returns The splice that inserts `document := <value>;` directly before the `}` of the block.
+ * @param block The problem or the algorithm, which has no `document` yet.
+ * @returns The splice that inserts `document := <value>; ` directly before the `}` of the block. `:=` and `+=` on a
+ *   missing `document` and the code actions use it.
  */
-function insertedDocumentation(block: AstNode, value: readonly InsertedPart[]): Splice {
+export function insertedDocumentation(block: AstNode, value: readonly InsertedPart[]): Splice {
     const closing = leafOf(block.$cstNode!, '}', 'last')!;
 
     return { offset: closing.offset, removed: 0, parts: [text('document := '), ...value, text('; ')] };
@@ -180,9 +183,9 @@ function insertedGiven(problem: ProblemInstance, expression: readonly InsertedPa
 }
 
 /**
- * @returns The first or the last leaf with the text below the node, not a comment.
+ * @returns The first or the last leaf with the text below the node, not a comment, e.g. the `[` of an array.
  */
-function leafOf(node: CstNode, leafText: string, which: 'first' | 'last'): LeafCstNode | undefined {
+export function leafOf(node: CstNode, leafText: string, which: 'first' | 'last'): LeafCstNode | undefined {
     const leaves = CstUtils.streamCst(node)
                            .filter(isLeafCstNode)
                            .filter(leaf => !leaf.hidden && leaf.text === leafText)

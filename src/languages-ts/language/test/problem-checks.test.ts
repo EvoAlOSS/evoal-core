@@ -229,16 +229,18 @@ describe('given the data of a problem', () => {
 });
 
 describe('given the statistics writers of a problem or an algorithm', () => {
-    test.each([
+    const validDocumentations = [
         'document := [];',
         "document := ['writer' {}];",
         "document := ['candidates-per-iteration' {}, 'metrics-per-iteration' {}, 'writer' {}];"
-    ])('%s has no error', async documentation => {
+    ];
+
+    // each in one list only, since a run may list most writer types of EvoAl only once (statistics-writer-checks)
+    test.each(['problemDocumentation', 'algorithmDocumentation'].flatMap(
+        part => validDocumentations.map(documentation => [part, documentation])
+    ))('in %s %s has no error', async (part, documentation) => {
         // when
-        const diagnostics = await diagnosticsOf({
-            problemDocumentation: documentation,
-            algorithmDocumentation: documentation
-        });
+        const diagnostics = await diagnosticsOf({ [part]: documentation });
 
         // then
         expect(diagnostics).toEqual([]);

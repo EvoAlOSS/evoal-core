@@ -6,6 +6,7 @@ import {
     type ArrayExpression,
     type ClassDefinition,
     type EvoalAstType,
+    type Expression,
     type Instance,
     type ProblemInstance,
     type TargetGoal
@@ -30,6 +31,49 @@ const TARGET_DISTANCE = 'target-distance';
 
 /** The type of the entries of `document := [...]`. */
 const STATISTICS_WRITER = 'statistics-writer';
+
+/** An entry of `document := [...]` of a run whose writer is known: an instance whose type links. */
+export interface KnownRunWriter {
+    readonly kind: 'writer';
+
+    /** The entry as the list writes it, e.g. a reference to a constant. */
+    readonly entry: Expression;
+
+    /** The problem or the algorithm whose list has the entry. */
+    readonly owner: ProblemInstance | AlgorithmInstance;
+
+    /** The instance that the entry is or that its constant holds. */
+    readonly writer: Instance;
+
+    /** The type of the instance. */
+    readonly type: ClassDefinition;
+}
+
+/**
+ * An entry of `document := [...]` of a run whose writer is not known: its value is only known during the run, it links
+ *   to nothing, its type links to nothing, or it is no instance (which `checkDocumentation` reports).
+ */
+export interface UnknownRunWriter {
+    readonly kind: 'unknown';
+
+    /** The entry as the list writes it. */
+    readonly entry: Expression;
+
+    /** The problem or the algorithm whose list has the entry. */
+    readonly owner: ProblemInstance | AlgorithmInstance;
+}
+
+/** An entry of `document := [...]` of a run. */
+export type RunWriter = KnownRunWriter | UnknownRunWriter;
+
+/** The statistics writers of the run of an algorithm. */
+export interface RunWriters {
+    /** The problem that the algorithm configures, `undefined` if its name links to nothing. */
+    readonly problem: ProblemInstance | undefined;
+
+    /** The entries of the list of the problem, then those of the list of the algorithm, in the order of the lists. */
+    readonly entries: readonly RunWriter[];
+}
 
 /**
  * Registers the checks of the function, the data and the statistics writers of a problem, of the distances of its
@@ -182,6 +226,47 @@ function extendsType(type: ClassDefinition, name: string): boolean {
  * @param qualifiedName The qualified name of a type, e.g. `de.evoal.core.base.configuration`.
  * @returns Whether the type is that type or inherits from it.
  */
-function extendsQualifiedType(type: ClassDefinition, qualifiedName: string): boolean {
+export function extendsQualifiedType(type: ClassDefinition, qualifiedName: string): boolean {
     return supertypesOf(type).some(supertype => qualifiedNameOf(supertype) === qualifiedName);
+}
+
+/**
+ * @param owner The problem or the algorithm whose list has the entry.
+ * @returns The entry with its writer, if it is known.
+ */
+function runWriterOf(entry: Expression,
+                     owner: ProblemInstance | AlgorithmInstance,
+                     evaluator: ConstantEvaluator): RunWriter {
+    const evaluation = evaluator.evaluate(entry);
+    const writer = evaluation.kind === 'value' && isInstance(evaluation.value) ? evaluation.value : undefined;
+    const type = writer?.definition?.ref;
+
+    return writer === undefined || type === undefined
+           ? { kind: 'unknown', entry, owner }
+           : { kind: 'writer', entry, owner, writer, type };
+}
+
+/**
+ * Collects the statistics writers of the run of the algorithm, as the run starts them (`OptimisationModelTransformer`
+ *   of Java): those of `document := [...]` of the problem that the algorithm configures, possibly in another file, then
+ *   those of the algorithm. The problem of the module does not count if the algorithm configures another one. An entry
+ *   whose writer is not known is part of the result, so that the caller decides what it means.
+ *
+ * @param evaluator Computes the entries, e.g. a reference to a constant with a writer.
+ */
+export function writersOfRun(algorithm: AlgorithmInstance, evaluator: ConstantEvaluator): RunWriters {
+    const problem = algorithm.problem?.ref;
+    const problemWriters = problem === undefined ? [] : writersOf(problem, evaluator);
+    const algorithmWriters = writersOf(algorithm, evaluator);
+
+    return { problem, entries: [...problemWriters, ...algorithmWriters] };
+}
+
+/**
+ * @returns The entries of `document := [...]` of the problem or of the algorithm with their writers.
+ */
+function writersOf(owner: ProblemInstance | AlgorithmInstance, evaluator: ConstantEvaluator): RunWriter[] {
+    const entries = owner.documentation?.values ?? [];
+
+    return entries.map(entry => runWriterOf(entry, owner, evaluator));
 }

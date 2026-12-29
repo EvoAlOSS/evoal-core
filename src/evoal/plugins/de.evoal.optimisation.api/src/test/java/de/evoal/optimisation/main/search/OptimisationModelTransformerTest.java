@@ -460,7 +460,7 @@ public class OptimisationModelTransformerTest {
             final List<String> types = Stream.concat(ofTheProblem.stream(), ofTheAlgorithm.stream())
                                              .map(OptimisationModelTransformerTest::typeOf)
                                              .toList();
-            final String writer = "de.evoal.optimisation.core.candidates-per-iteration";
+            final String writer = "de.evoal.optimisation.test.imported.types.test-statistics-writer";
             Assertions.assertEquals(List.of(writer, writer, writer, writer), types);
             Assertions.assertNotSame(ofTheProblem.getFirst(), ofTheProblem.getLast());
         }

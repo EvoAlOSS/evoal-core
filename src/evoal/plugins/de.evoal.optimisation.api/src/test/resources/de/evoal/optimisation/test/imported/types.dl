@@ -181,9 +181,15 @@ module 'de.evoal.optimisation.test.imported.types' {
     }
 
     /**
+     * A statistics writer of the tests, without {@code @OncePerRun}, so that a run may list it more than once. No Java
+     *   writer exists for it: the tests only transform the configuration.
+     */
+    type 'test-statistics-writer' extends 'statistics-writer' {}
+
+    /**
      * A statistics writer.
      */
-    const instance 'statistics-writer' 'test-writer' := 'candidates-per-iteration' {};
+    const instance 'statistics-writer' 'test-writer' := 'test-statistics-writer' {};
 
     /**
      * Another name of the statistics writer.

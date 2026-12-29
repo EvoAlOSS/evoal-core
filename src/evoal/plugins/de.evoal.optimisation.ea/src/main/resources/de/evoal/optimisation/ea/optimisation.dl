@@ -693,6 +693,7 @@ module de.evoal.optimisation.ea.optimisation {
      * A problem without building blocks and correlations is rejected.
      */
     @Literature { keys := ["berger2024evoal", "harik1997learning"]; }
+    @OncePerRun {}
     type 'linkage-statistics' extends 'statistics-writer' {}
 
     /**

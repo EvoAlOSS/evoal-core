@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import {
     createEvoalLspServices,
+    EvoalLspLanguageServer,
     type DefinitionSource,
     type EvoalLspServices,
     type EvoalLspSharedServices
@@ -16,7 +17,7 @@ import {
     type ConfigurationInitializedParams,
     type FileSystemNode
 } from 'langium';
-import { DefaultLanguageServer, startLanguageServer } from 'langium/lsp';
+import { startLanguageServer } from 'langium/lsp';
 import {
     createConnection,
     DidChangeWatchedFilesNotification,
@@ -164,13 +165,14 @@ export class EvoalConfigurationProvider extends DefaultConfigurationProvider {
 }
 
 /**
- * Langium's language server, which reports its version to the client: in its answer to
- *   `initialize` and in a message to its log. The version is EvoAl's version that CI builds, or
- *   the version of the package in a local build (see `scripts/write-version.ts`).
+ * The language server of `@evoal/language`, which announces the kinds of the code actions, and
+ *   which reports its version to the client: in its answer to `initialize` and in a message to its
+ *   log. The version is EvoAl's version that CI builds, or the version of the package in a local
+ *   build (see `scripts/write-version.ts`).
  */
-export class EvoalLanguageServer extends DefaultLanguageServer {
+export class EvoalLanguageServer extends EvoalLspLanguageServer {
     /**
-     * @returns Langium's answer, with the name and version of the server.
+     * @returns The answer of `@evoal/language`, with the name and version of the server.
      */
     protected override buildInitializeResult(params: InitializeParams): InitializeResult {
         return { ...super.buildInitializeResult(params), serverInfo: { name: SERVER_NAME, version: VERSION } };

@@ -436,5 +436,6 @@ module de.evoal.optimisation.cma_es.optimisation {
      *   correlations is rejected. The name is EvoAl's.
      */
     @Literature { keys := ["berger2024evoal"]; }
+    @OncePerRun {}
     type 'learned-linkage' extends 'statistics-writer' {}
 }

@@ -1411,12 +1411,37 @@ module de.evoal.optimisation.core {
     }
 
     /**
+     * Marks a statistics writer type that a run may list only once: the {@code document := [...]}
+     *   lists of the problem and of the algorithm of the run together may hold at most one writer of
+     *   the annotated type, e.g. {@code @OncePerRun {}} on 'memory-model'. The annotated type and its
+     *   subtypes count together, since a subtype inherits the annotation: a writer of a subtype and one
+     *   of the type are two. With 'per', two writers count as the same only if the path selects the same
+     *   values from both, e.g. {@code @OncePerRun { per := path "feature"; }} on 'model-xmi', which
+     *   writes one folder per feature. The writers of the problem count before those of the
+     *   algorithm, and each later writer of the same kind is reported at its entry in the file of the
+     *   algorithm. If all writers of the same kind are in the list of a problem in another file, one
+     *   error at the problem after {@code for} of the algorithm names that problem.
+     *
+     * It is checked when the configuration is loaded, by the validator of the language packages
+     *   only: the run does not check it again. The name is EvoAl's own, not from the literature.
+     */
+    type OncePerRun extends Constraint {
+        /**
+         * Selects what tells two writers apart, from each writer, e.g. {@code path "feature"}.
+         *   Without it, any two writers of the type count as the same.
+         */
+        per : optional path;
+    }
+
+    /**
      * Abstract base type of the statistics writers, the outputs of a search, listed in the
      *   {@code document := [...]} clause of a problem or of an algorithm. A writer receives every
      *   iteration the run records and writes its output into the output folder while the run
      *   executes, most writers a CSV file whose name their description gives. A writer only
      *   observes the run and does not change its result. In the evaluation setup
      *   ({@code heuristic-search-evaluation}), the runs append their rows to the same CSV files.
+     *   A run may list each writer type of EvoAl only once (@OncePerRun), 'model-xmi' once per
+     *   feature and none any number of times, since two writers of one type write the same files.
      */
     abstract type 'statistics-writer' extends configuration {
     }
@@ -1444,6 +1469,7 @@ module de.evoal.optimisation.core {
                                                   'representation.boolean', 'representation.string',
                                                   'representation.enum'];
                               features := path "/algorithm/problem/searchSpace"; }
+    @OncePerRun {}
     type 'best-candidate-per-iteration' extends 'statistics-writer' {
         /**
          * If set to <tt>true</tt>, every search space variable is prefixed with
@@ -1492,6 +1518,7 @@ module de.evoal.optimisation.core {
                                                   'representation.boolean', 'representation.string',
                                                   'representation.enum'];
                               features := path "/algorithm/problem/searchSpace"; }
+    @OncePerRun {}
     type 'best-candidate-so-far' extends 'statistics-writer' {
         /**
          * If set to <tt>true</tt>, every search space variable is prefixed with
@@ -1535,6 +1562,7 @@ module de.evoal.optimisation.core {
                                                   'representation.boolean', 'representation.string',
                                                   'representation.enum'];
                               features := path "/algorithm/problem/searchSpace"; }
+    @OncePerRun {}
     type 'candidates-per-iteration' extends 'statistics-writer' {
         /**
          * If set to <tt>true</tt>, every search space variable is prefixed with
@@ -1586,6 +1614,7 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      */
+    @OncePerRun {}
     type 'reference-values-per-individual' extends 'statistics-writer' {
         /**
          * The function whose values are written. It maps the search space to the
@@ -1604,6 +1633,7 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      */
+    @OncePerRun {}
     type 'metrics-per-iteration' extends 'statistics-writer' {}
 
     /**
@@ -1617,6 +1647,7 @@ module de.evoal.optimisation.core {
      *
      * A problem without constraints is rejected.
      */
+    @OncePerRun {}
     type 'constraint-statistics' extends 'statistics-writer' {}
 
     /**
@@ -1639,6 +1670,7 @@ module de.evoal.optimisation.core {
      * A problem without correlations or a configuration without output is rejected.
      */
     @Literature { keys := ["berger2024evoal", "pearson1896mathematical", "spearman1904proof"]; }
+    @OncePerRun {}
     type 'correlation-statistics' extends 'statistics-writer' {
         /**
          * Whether the number of members, the empirical correlation and its deviation from
@@ -1713,6 +1745,7 @@ module de.evoal.optimisation.core {
      *   is 'iteration.end' minus 'run.start', the duration of the run 'run.end' minus 'run.start'.
      */
     @Literature { keys := ["berger2024evoal"]; }
+    @OncePerRun {}
     type 'memory-model' extends 'statistics-writer' {
         /**
          * Which version of the memory model is written into <tt>iteration-&lt;n&gt;.json</tt>.
@@ -1845,6 +1878,7 @@ module de.evoal.optimisation.core {
      *   stops the run at its start, since the data is in no file that another tool reads. The memory
      *   model writes both.
      */
+    @OncePerRun { per := path "feature"; }
     type 'model-xmi' extends 'statistics-writer' {
         /**
          * The structured search data whose models are written.
@@ -2111,6 +2145,7 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      */
+    @OncePerRun {}
     type 'stopping-criteria-per-iteration' extends 'statistics-writer' {
         /**
          * The criteria to check in every iteration, one column each.
@@ -2135,6 +2170,7 @@ module de.evoal.optimisation.core {
      *   starts with the columns <tt>repetition</tt> and, if target points are used,
      *   <tt>target</tt>. All runs append to the same file.
      */
+    @OncePerRun {}
     type 'stopping-criteria-per-individual' extends 'statistics-writer' {
         /**
          * The criteria to check for every member, one column each. Only criteria that judge

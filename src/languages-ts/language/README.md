@@ -1,9 +1,10 @@
 # @evoal/language
 
 EvoAl's languages for [Langium](https://langium.org): the grammars of DL, DDL, OL, generator and
-MLL, the linking of their names, their checks, the completion and the export of the models as XMI,
-with the TypeScript types of their syntax trees and the TextMate grammars in `syntaxes/`. The
-package imports neither Node nor VS Code, so it also runs in a browser. `createEvoalServices`
+MLL, the linking of their names, their checks, the completion, a code action that adds the
+`'memory-model'` writer to a run and the export of the models as XMI, with the TypeScript types of
+their syntax trees and the TextMate grammars in `syntaxes/`. The package imports neither Node nor
+VS Code, so it also runs in a browser. `createEvoalServices`
 creates the services for a program, `createEvoalLspServices` those for a language server. The files
 of imported modules come from a `DefinitionSource`: `@evoal/language-node` provides one that
 searches folders and the jars of an EvoAl installation in Node. `applyOverrides` changes values of a

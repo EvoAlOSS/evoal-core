@@ -15,6 +15,7 @@ import { REQUIRES_REPRESENTATION } from './annotations/requires-representation.j
 import { REQUIRES_SCALE } from './annotations/requires-scale.js';
 import { UPPER_BOUNDARY } from './annotations/upper-boundary.js';
 import { ECORE_TYPE } from './ecore-type-checks.js';
+import { ONCE_PER_RUN } from './statistics-writer-checks.js';
 import { INTERNAL } from './type-restriction-checks.js';
 
 /**
@@ -41,9 +42,9 @@ export const ANNOTATION_CHECKERS: readonly AnnotationChecker[] = [
  * The annotation types that have no check of the configuration by design: they document something, or the run
  *   reads them. `@EcoreType` is checked together with its data, `@OneOf` and `@WithinBoundariesOf` together with
  *   their attribute and the data of the problem, `@Internal` at the instances of its types
- *   (`type-restriction-checks.ts`), and `@RequiresFitnessComponents` at the instances of an algorithm against the
- *   goals of its problem (`fitness-component-checks.ts`). An annotation of any other type without a checker gets a
- *   hint.
+ *   (`type-restriction-checks.ts`), `@RequiresFitnessComponents` at the instances of an algorithm against the goals
+ *   of its problem (`fitness-component-checks.ts`), and `@OncePerRun` at the statistics writers of the run of an
+ *   algorithm (`statistics-writer-checks.ts`). An annotation of any other type without a checker gets a hint.
  */
 export const ANNOTATIONS_WITHOUT_CHECK: ReadonlySet<string> = new Set([
     `${CONSTRAINTS_MODULE}.Literature`,
@@ -51,6 +52,7 @@ export const ANNOTATIONS_WITHOUT_CHECK: ReadonlySet<string> = new Set([
     `${CONSTRAINTS_MODULE}.Scale`,
     ECORE_TYPE,
     INTERNAL,
+    ONCE_PER_RUN,
     ONE_OF,
     WITHIN_BOUNDARIES_OF,
     'de.evoal.optimisation.core.AttributeName',
