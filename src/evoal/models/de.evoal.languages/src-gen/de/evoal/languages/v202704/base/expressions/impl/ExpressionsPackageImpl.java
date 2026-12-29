@@ -1583,7 +1583,7 @@ public class ExpressionsPackageImpl extends EPackageImpl implements ExpressionsP
 		   source,
 		   new String[]
 		   {
-			   "documentation", "The value of the literal scaled exactly by its SI prefix, e.g. 5k is 5000, 3000m is 3, 100\u00b5 is 1.0E-4 and 1500m is 1.5. Java returns a whole number in the range of int as an Integer, TypeScript has only number. An unknown SI prefix or a value that is not finite throws an Error that names the literal.",
+			   "documentation", "The value of the literal scaled exactly by its SI prefix, e.g. 5k is 5000, 3000m is 3, 100\u00b5 is 1.0E-4 and 1500m is 1.5. Java returns a whole number in the range of a Java int as an Integer, TypeScript has only number. An unknown SI prefix or a value that is not finite throws an Error that names the literal.",
 			   "body", "// scale exactly as Java\'s BigDecimal: the prefix shifts the exponent of the decimal text and Number() rounds once, e.g. 100\u00b5 is 1.0E-4 and 3000m is 3\nconst prefix = getExpressionsPackageRef().getSiPrefix().getEEnumLiteralByLiteral(this.getPrefix());\nif(prefix === undefined) {\n  throw new Error(`Unknown SI prefix ${this.getPrefix()} of the integer literal ${this.getLiteral()}`);\n}\nconst value = Number(`${this.getLiteral()}e${prefix.getValue()}`);\nif(!Number.isFinite(value)) {\n  throw new Error(`The value of the integer literal ${this.getLiteral()} with the SI prefix ${this.getPrefix()} is not finite`);\n}\nreturn value;"
 		   });
 		addAnnotation

@@ -88,8 +88,8 @@ syntax tree, `instance '…'` finds every data of a DDL, as `data '…'` does.
 Every language has constants, e.g. `const real limit := 5.12;`. In a DL file they stand anywhere in the module,
 in OL, DDL, generator and MLL files directly after `module … {`. They have every type of the DL, `data` included:
 `const data target := data 'y0';`. A DL file has no constant that names data, since it cannot import data.
-`BaseLanguage.langium` holds the rules of the constants and their types. The DL has a second, short version of the rules
-that can contain `int`.
+`BaseLanguage.langium` holds the rules of the constants and their types, which the DL also takes for its attributes,
+functions and parameters. The type of whole numbers is written `integer` in all five languages.
 
 A file knows its own constants and those of the modules that it imports itself. A constant of the module
 hides an imported one of the same name, and so does a pipeline of the module. The full name, e.g. `search.limit`,
@@ -108,7 +108,7 @@ in the body of its loop. Five mistakes leave a constant without a name and are e
 - Two imported modules have constants with the same full name. The error is at the second import.
 
 The words `const`, `integer`, `real`, `string`, `boolean`, `void`, `array`, `enum`, `literal` and `expression` are
-keywords in all five languages, so such a name needs quotes. `int` and `final` are keywords only in the DL.
+keywords in all five languages, so such a name needs quotes. `final` is a keyword only in the DL.
 
 ### Imports and the search path
 
@@ -219,9 +219,6 @@ name can be the misspelled one of the attribute.
   - An enum defines a literal once.
   - An optional attribute has no default value (warning: the default is used when no value is
     given).
-- The type of whole numbers in a DL file is written `integer`. The old name `int` gives the same type and a
-  warning with the tag `Deprecated` of LSP, so that an editor strikes it through
-  (`src/checks/deprecation-checks.ts`). OL, DDL, generator and MLL files know only `integer`.
 - The checks of numbers and strings, whose rules the grammars do not state:
   - The SI prefix of a number is one of the 24 symbols, from `Q` to `q`, with `µ` or `μ` for micro.
   - An integer is at most 2147483647, the largest `int` of Java.
@@ -585,8 +582,8 @@ Annotations that check the data that a path selects:
   if that path selects something. The first wrong entry is reported at the entry, and otherwise all
   missing ones together, e.g. "'moore-neighbourhood' needs an entry in 'step-size' for 'x' and 'y'."
 - `@FitsRepresentation`: the `value` of each entry fits its `data`. An integer needs a whole number
-  in the range of `int`, a real a number, a boolean `true` or `false`, a string a string and an enum
-  one of its literals. Without `entries`, the annotated instance is the entry.
+  in the range of a Java `int`, a real a number, a boolean `true` or `false`, a string a string and
+  an enum one of its literals. Without `entries`, the annotated instance is the entry.
 - The last two give no second message: they report nothing if the data or the value of an entry is
   not known, e.g. since its name links to nothing, its type is wrong or the run computes it. The same
   holds if `features` selects nothing, e.g. in the default of a DL type, whose module has no problem.
@@ -907,8 +904,7 @@ its services for a connection.
 - Completion proposes only names that link where they are written: no short name that two imports
   share or that a name of the module hides, and after `instance` only structured data. It writes a
   name with the quotes it needs: a part of a qualified name that is a keyword or no identifier is
-  quoted (e.g. `test.'data'.s`), and after an opening quote the whole name goes into the quotes. It does not
-  propose the deprecated keyword `int`.
+  quoted (e.g. `test.'data'.s`), and after an opening quote the whole name goes into the quotes.
 - Rename is off, since it does not handle qualified names yet.
 
 The server does not handle changes of the workspace folders (`workspace/didChangeWorkspaceFolders`),

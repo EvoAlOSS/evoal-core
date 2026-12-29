@@ -1807,7 +1807,7 @@ describe('given @FitsRepresentation', () => {
         expect(diagnostics).toEqual([]);
     });
 
-    const integer = 'integer data needs a whole number in the range of int';
+    const integer = 'integer data needs a whole number in the range of a Java int';
     const size = "data of the enum 'size' needs one of its literals";
 
     test.each([
@@ -2133,7 +2133,7 @@ describe('given the lists of an optimisation with values of data', () => {
         expect(errors).toEqual([]);
     });
 
-    const integer = 'integer data needs a whole number in the range of int';
+    const integer = 'integer data needs a whole number in the range of a Java int';
 
     test.each([
         ["data 'n'; val := 0.5;", '0.5', integer],
@@ -2343,7 +2343,8 @@ describe("given a 'one-exchange-neighbourhood'", () => {
 
         // then
         expect(errors).toEqual([
-            "error: 'step' has the value 0.5 for 'n', but integer data needs a whole number in the range of int. at 'step'"
+            "error: 'step' has the value 0.5 for 'n', but integer data needs a whole number "
+            + "in the range of a Java int. at 'step'"
         ]);
     });
 

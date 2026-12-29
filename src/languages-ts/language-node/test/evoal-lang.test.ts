@@ -48,7 +48,7 @@ beforeAll(async () => {
                 def real 'ratio'();
                 const integer 'i' := 'ratio'();
             }`,
-        'work/deprecated.dl': "module 'deprecated' { type 'T' { 'a' : array int; 'b' : integer; } }",
+        'work/int.dl': "module 'int' { type 'T' { 'a' : array int; 'b' : integer; } }",
         'work/text.txt': '',
         'first/both.dl': "module 'both' { type 'First' {} }",
         'second/both.dl': "module 'both' { type 'Second' {} }",
@@ -180,13 +180,13 @@ describe('given a configuration to check', () => {
         expect(code).toBe(0);
     }, TIMEOUT);
 
-    test('the old name of the type integer is a warning', async () => {
+    test('int is no type, a file that uses it has an error', async () => {
         // when
-        const { code, stdout } = await run('check', 'deprecated.dl');
+        const { code, stdout } = await run('check', 'int.dl');
 
         // then
-        expect(stdout).toEqual(["deprecated.dl:1:46: warning: 'int' is deprecated, use 'integer'."]);
-        expect(code).toBe(0);
+        expect(stdout).toContainEqual(expect.stringMatching(/^int\.dl:1:39: error: .*found: 'int'$/));
+        expect(code).toBe(1);
     }, TIMEOUT);
 
     test('the folders of --search-path are searched in their order', async () => {

@@ -30,7 +30,6 @@ import { registerConstantUseChecks } from './checks/constant-use-checks.js';
 import { registerConstraintChecks } from './checks/constraint-checks.js';
 import { registerDataFileChecks } from './checks/data-file-checks.js';
 import { registerDataReferenceChecks } from './checks/data-reference-checks.js';
-import { registerDeprecationChecks } from './checks/deprecation-checks.js';
 import { registerEcoreTypeChecks } from './checks/ecore-type-checks.js';
 import { registerExecuteChecks } from './checks/execute-checks.js';
 import { registerFileNameChecks } from './checks/file-name-checks.js';
@@ -206,7 +205,6 @@ function createLanguages<S extends EvoalSharedServices, L extends LangiumCoreSer
         registerConstraintChecks(language, shared.imports.ImportedModules, typeChecks);
         registerDataFileChecks(language);
         registerDataReferenceChecks(language, shared.imports.ImportedModules, typeChecks);
-        registerDeprecationChecks(language);
         registerEcoreTypeChecks(language);
         registerExecuteChecks(language);
         registerFileNameChecks(language);

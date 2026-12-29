@@ -177,6 +177,17 @@ describe('given the type of whole numbers', () => {
         // then
         expect(textsOf(proposals)).toEqual(["'integer'", 'T', "test.'integer'", 'test.T'].toSorted());
     });
+
+    test('a type with the name int is proposed without quotes', async () => {
+        // given
+        const text = `module 'test' { type 'int' {} type 'T' extends ${CURSOR} }`;
+
+        // when
+        const { proposals } = await proposalsAt('test/int.dl', text);
+
+        // then
+        expect(textsOf(proposals)).toEqual(['int', 'T', 'test.int', 'test.T'].toSorted());
+    });
 });
 
 describe('given many proposals', () => {

@@ -100,7 +100,7 @@ module de.evoal.optimisation.core {
      * The data is numeric and has a lower and an upper boundary. If the attribute has @LowerBoundary or
      *   @UpperBoundary as well, the tighter boundary of each side applies, at equal values the exclusive
      *   one. For an integer, the boundaries are rounded inwards to whole numbers and cut to the range of
-     *   int. The boundaries have to leave a value. The scale does not follow the data: 'gaussian-mutation'
+     *   a Java int. The boundaries have to leave a value. The scale does not follow the data: 'gaussian-mutation'
      *   and 'polynomial-mutation' change the attribute only with a @Scale of at least cardinal,
      *   'creep-mutation' with one of at least ordinal. On an attribute outside of a model, the annotation
      *   has no effect.

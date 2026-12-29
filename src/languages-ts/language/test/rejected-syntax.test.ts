@@ -47,8 +47,27 @@ const CONSTANTS = [
     'const real c := 1.0; const real d := c;'
 ];
 
-/** 'int' is only the old name of a type in the DL. */
+/** 'int' names no type, and the name of a type has no quotes. */
 const INT_CONSTANTS = ['const int c := 1;', 'const array int c := [1];', "const 'integer' c := 1;"];
+
+/**
+ * @returns A definition of the DL for each place of a type, which uses the type.
+ */
+function definitionsOfWholeNumbers(type: string): string[] {
+    return [
+        `type t { a : ${type}; }`,
+        `type t { a : optional ${type}; }`,
+        `type t { a : ${type} := 1; }`,
+        `type t { a : array ${type}; }`,
+        `type t { a : array array ${type}; }`,
+        `const ${type} c := 1;`,
+        `const array ${type} c := [1];`,
+        `def ${type} f();`,
+        `def array ${type} f();`,
+        `def real f(real x, ${type} n);`,
+        `def real f(array ${type} n);`
+    ];
+}
 
 /** The modules of the languages whose constants stand at the start of the module, with their other contents. */
 const MODULES_WITH_CONSTANTS = [
@@ -90,8 +109,8 @@ const CASES: SyntaxCase[] = [
         situation: 'constants between the definitions of the DL',
         fileName: 'test.dl',
         module: 'module test { type t { a : real; } %s type u { a : real; } }',
-        accepted: ['', ...CONSTANTS, 'const int c := 1;', 'const array int c := [1];'],
-        rejected: ['const real c;', 'const c := 1.0;']
+        accepted: ['', ...CONSTANTS],
+        rejected: ['const real c;', 'const c := 1.0;', 'const int c := 1;', 'const array int c := [1];']
     },
     {
         // #395: the lexer commits to an exponent on 'E', so exa needs a space
@@ -167,28 +186,36 @@ const CASES: SyntaxCase[] = [
         rejected: ['final abstract', 'final final', 'sealed']
     },
     {
-        // #409: 'integer' is a keyword, as the old name 'int' of the type
+        // #409: 'integer' is a keyword, #430: 'int' is a name
         situation: 'the name of a type of the DL as a name',
         fileName: 'test.dl',
         module: 'module test { type %s { %s : real; } const real %s := 1.0; }',
-        accepted: ["'integer'", "'int'"],
-        rejected: ['integer', 'int']
+        accepted: ["'integer'", "'int'", 'int'],
+        rejected: ['integer']
     },
     {
-        // #409: 'integer' is a keyword, as the old name 'int' of the type
+        // #409: 'integer' is a keyword, #430: 'int' is a name
         situation: 'the name of a type of the DL as a literal of an enum',
         fileName: 'test.dl',
         module: 'module test { nominal enum kind (%s, other); }',
-        accepted: ["'integer'", "'int'"],
-        rejected: ['integer', 'int']
+        accepted: ["'integer'", "'int'", 'int'],
+        rejected: ['integer']
     },
     {
-        // #409: 'integer' and its old name 'int' are the same type
+        // #430: 'integer' is the only name of the type
         situation: 'the type of whole numbers in the DL',
         fileName: 'test.dl',
         module: "module test { type t { a : %s; b : array %s; } const %s 'c' := 1; def %s f(%s p); }",
-        accepted: ['integer', 'int'],
-        rejected: ['Integer', "'integer'", 'ints']
+        accepted: ['integer'],
+        rejected: ['int', 'Integer', "'integer'", 'ints']
+    },
+    {
+        // #430: 'int' is no type in any place of a DL file
+        situation: 'the type of whole numbers in each place of the DL',
+        fileName: 'test.dl',
+        module: 'module test { %s }',
+        accepted: definitionsOfWholeNumbers('integer'),
+        rejected: definitionsOfWholeNumbers('int')
     },
     {
         // #398: former keywords are names

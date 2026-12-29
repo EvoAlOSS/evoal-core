@@ -288,7 +288,7 @@ module 'de.evoal.core.constraints' {
      *   {@code @FitsRepresentation { entries := path "target"; 'data' := path "var";
      *   value := path "val"; }}
      *   on a type with a list of target values. The value of integer data is a whole number in the
-     *   range of int ({@code 1.0} counts), that of real data a number, that of boolean data
+     *   range of a Java int ({@code 1.0} counts), that of real data a number, that of boolean data
      *   {@code true} or {@code false}, that of string data a string, and that of enum data a literal
      *   of its enum. Every value fits structured data. Boundaries are not checked. Nothing is
      *   reported as long as the data or the value of an entry is not known, e.g. because a name is

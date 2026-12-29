@@ -47,7 +47,7 @@ const EXPECTATIONS: ReadonlyMap<string | undefined, Expectation> = new Map<strin
         accepts: value => typeof value === 'boolean'
     }],
     ['integer', {
-        description: 'integer data needs a whole number in the range of int',
+        description: 'integer data needs a whole number in the range of a Java int',
         accepts: value => isNumber(value) && fitsInt(value)
     }],
     ['real', { description: 'real data needs a number', accepts: isNumber }],

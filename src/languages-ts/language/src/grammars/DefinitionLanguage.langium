@@ -12,7 +12,7 @@ entry DefinitionModelRule returns DefinitionModule:
             (enums += EnumTypeDefinitionRule)
             | (types += ClassDefinitionRule)
             | (functions += FunctionDefinitionRule)
-            | (constants += DefinitionConstantRule)
+            | (constants += ConstantDefinitionRule)
         )*
     '}'
 ;
@@ -30,38 +30,17 @@ ClassDefinitionRule returns ClassDefinition:
 
 AttributeDefinitionRule returns AttributeDefinition:
     (constraints += ConstraintRule)*
-    name = StringOrId ':' (optional ?= 'optional')? type = DefinitionTypeRule
+    name = StringOrId ':' (optional ?= 'optional')? type = TypeRule
         (':=' initialisation = ExpressionRule)? ';'
-;
-
-/*
- * A type of the DL: a shared one, or 'int', the old name of 'integer', which only the DL still accepts. A check reports
- *   it as deprecated.
- */
-DefinitionTypeRule returns Type:
-    DefinitionArrayTypeRule
-    | ElementaryTypeRule
-    | {IntType} 'int'
-;
-
-DefinitionArrayTypeRule returns ArrayType:
-    'array' elements = DefinitionTypeRule
 ;
 
 FunctionDefinitionRule returns FunctionDefinition:
     (constraints += ConstraintRule)*
-    'def' type = DefinitionTypeRule name = StringOrId
+    'def' type = TypeRule name = StringOrId
         '(' (parameters += ParameterRule (',' parameters += ParameterRule)*)? ')' ';'
-;
-
-/*
- * A constant as in the other languages, whose type can be written with 'int'.
- */
-DefinitionConstantRule returns ConstantDefinition:
-    'const' type = DefinitionTypeRule name = StringOrId ':=' value = ExpressionRule ';'
 ;
 
 ParameterRule returns Parameter:
     (constraints += ConstraintRule)*
-    type = DefinitionTypeRule name = StringOrId
+    type = TypeRule name = StringOrId
 ;

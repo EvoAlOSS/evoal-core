@@ -218,8 +218,7 @@ ConstantDefinitionRule returns ConstantDefinition:
 ;
 
 /*
- * The type of a constant. The DL has a rule of its own with the same types, which also accepts the old name of
- *   'integer'.
+ * A type: of a constant, and in the DL also of an attribute, a function and a parameter.
  */
 TypeRule returns Type:
     ArrayTypeRule

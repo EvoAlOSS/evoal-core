@@ -591,23 +591,22 @@ describe('given a syntax tree that the metamodels do not know', () => {
     });
 });
 
-describe('given the type of whole numbers with its name and its old name', () => {
-    test('the exported models are the same', async () => {
-        // given
-        const textWith = (type: string) => `module 'test' {
-            type 'T' { 'a' : ${type}; 'b' : optional array ${type} := [1]; }
-            const ${type} 'c' := 1;
-            def ${type} 'f'(array ${type} 'p');
-        }`;
-
+describe('given the type integer', () => {
+    test.each([
+        ['an attribute', "type 'T' { 'a' : integer; }", ['//@types.0/@attributes.0/@type IntType']],
+        ['an optional array with a default value', "type 'T' { 'a' : optional array integer := [1]; }",
+         ['//@types.0/@attributes.0/@type ArrayType', '//@types.0/@attributes.0/@type/@elements IntType']],
+        ['a constant', "const integer 'c' := 1;", ['//@constants.0/@type IntType']],
+        ['a function', "def integer 'f'();", ['//@functions.0/@type IntType']],
+        ['a parameter', "def void 'f'(integer 'p');",
+         ['//@functions.0/@type VoidType', '//@functions.0/@parameters.0/@type IntType']]
+    ])('%s is exported as an IntType', async (_, definition, expected) => {
         // when
-        const [withInteger] = await exportFiles({ 'test.dl': textWith('integer') });
-        const [withInt] = await exportFiles({ 'test.dl': textWith('int') });
+        const model = await loadedModelOf('dl', definition);
 
         // then
-        const xmi = new TextDecoder().decode(withInteger.xmi);
-        expect(xmi).toContain('IntType');
-        expect(new TextDecoder().decode(withInt.xmi)).toBe(xmi);
+        const types = model.filter(line => /\/@type(\/|$)/.test(line.split(' ')[0]));
+        expect(types).toEqual(expected);
     });
 });
 

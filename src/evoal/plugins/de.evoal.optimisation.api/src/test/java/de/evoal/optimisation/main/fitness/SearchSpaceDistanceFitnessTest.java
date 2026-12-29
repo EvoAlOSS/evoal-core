@@ -302,7 +302,7 @@ public class SearchSpaceDistanceFitnessTest {
     @Nested
     @DisplayName("given an integer as input")
     class IntegerInput {
-        private static final String EXPECTED = "Expected a whole number in the range of int but got ";
+        private static final String EXPECTED = "Expected a whole number in the range of a Java int but got ";
 
         @BeforeEach
         public void setUp() {

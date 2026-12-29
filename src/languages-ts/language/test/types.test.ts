@@ -548,6 +548,7 @@ describe('given operators', () => {
 describe('given other contexts with a type', () => {
     test.each([
         ["const integer 'c' := \"a\";", 'error: \'c\' expects an integer, but the value is the string "a".'],
+        ["const integer 'c' := 2.5;", "error: 'c' expects an integer, but the value is 2.5."],
         ["type 'T' { 'a' : real := true; }", "error: 'a' expects a real, but the value is a boolean."],
         ["type 'T' { 'm' : instance 'mover' := 'stopper' {}; }",
          "error: 'm' expects an instance of 'mover', but 'stopper' is not a subtype of it."]

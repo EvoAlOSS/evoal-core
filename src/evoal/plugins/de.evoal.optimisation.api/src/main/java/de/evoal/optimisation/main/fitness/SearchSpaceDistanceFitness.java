@@ -293,7 +293,7 @@ public class SearchSpaceDistanceFitness extends OptimisationFunctionImpl {
             requireFit(isNumber, "a number", value);
         } else if(EClassifierHelper.isLongOrShorter(type)) {
             final boolean isWholeNumber = isConvertible(type, value);
-            requireFit(isWholeNumber, "a whole number in the range of int", value);
+            requireFit(isWholeNumber, "a whole number in the range of a Java int", value);
         }
 
         return value;

@@ -934,7 +934,7 @@ public class DynamicEClassProvider {
             final ClassDefinition definition = cr.getDefinition();
             return ((Module)definition.eContainer()).getName() + "." + definition.getName();
         } else if(type instanceof IntType) {
-            return "int";
+            return "integer";
         } else if(type instanceof RealType) {
             return "real";
         } else if(type instanceof StringType) {
