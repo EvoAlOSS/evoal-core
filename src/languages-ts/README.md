@@ -1069,8 +1069,8 @@ The names of the format that the schemas do not hold are hand-written in
 `EXECUTION_INFORMATION`, `EXECUTION_FINISHED` and `iterationFile` of `MemoryModelFormat`,
 `INCOMPLETE_FOLDER` of `MemoryModelFolder`, `REPETITION` and `TARGET` of `RunFolders`,
 `relativeFolder` of `EvaluationPosition`, `ITERATIONS_BUDGET` (`IterationBudgetReporting.METRIC_NAME`),
-`evaluationBudgetMetric` of `EvaluationCount`, and `RUN_START`, `ITERATION_END` and `RUN_END` of
-`RunTimes`.
+`evaluationBudgetMetric` of `EvaluationCount`, `evaluationCounterMetric` of `EvaluationSource`, and
+`RUN_START`, `ITERATION_END` and `RUN_END` of `RunTimes`.
 
 `models/test/memory-model.test.ts` checks that `FORMAT_VERSION` and `SCHEMAS` equal the schema files,
 that every object schema has a title, that every `$defs` entry has a type and every object schema an
@@ -1209,10 +1209,10 @@ only the language server and `evoal-lang` are bundled.
 
 CI runs these steps in the job `languages-ts:build` of the branch and merge request pipelines that
 change `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the JSON schemas of the memory
-model in `de.evoal.optimisation.api`, from which `@evoal/models` generates its types, the seven Java
+model in `de.evoal.optimisation.api`, from which `@evoal/models` generates its types, the eight Java
 sources whose names `models/src/memory-model/format.ts` repeats (`MemoryModelFormat`,
-`MemoryModelFolder`, `RunFolders`, `EvaluationPosition`, `EvaluationCount`, `IterationBudgetReporting`
-and `RunTimes`), the DSL files of
+`MemoryModelFolder`, `RunFolders`, `EvaluationPosition`, `EvaluationCount`, `EvaluationSource`,
+`IterationBudgetReporting` and `RunTimes`), the DSL files of
 `src/evoal` (`src/evoal/**/*.{dl,ddl,ol,generator,mll}`), the exported models of its tests
 (`src/evoal/**/exported/`) or the script that writes them (`ci/export-test-models.sh`), the licence
 texts of core.main, against which the bundle checks the licences of the npm packages, or
@@ -1273,7 +1273,7 @@ The CI job `languages-ts:publish` publishes `@evoal/models`, `@evoal/language` a
 
 | Pipeline | Version | Dist-tag |
 |---|---|---|
-| Push to `develop` that changes `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the JSON schemas of the memory model (`de/evoal/optimisation/schemas/memory-model` of `de.evoal.optimisation.api`) or the seven Java sources whose names `models/src/memory-model/format.ts` repeats | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
+| Push to `develop` that changes `src/languages-ts`, the `.ecore` files of `de.evoal.languages`, the JSON schemas of the memory model (`de/evoal/optimisation/schemas/memory-model` of `de.evoal.optimisation.api`) or the eight Java sources whose names `models/src/memory-model/format.ts` repeats | `2027.4.0-dev.<n>`: the release version of the Maven version (`2027.4.0` of `2027.4.0-rc1-SNAPSHOT`) and the number of the pipeline in the project (`CI_PIPELINE_IID`) | `ci`, then `develop` moves to it unless it names a newer pipeline |
 | Tag, e.g. `2027.4.0` | the tag | `latest` |
 
 The branch `release`, other branches and merge requests publish nothing. A tag that is not a plain

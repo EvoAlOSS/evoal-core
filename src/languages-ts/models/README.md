@@ -29,7 +29,8 @@ EvoAl run writes into the folder `memory-model` of its output, generated from th
 - The names of the folders, files and core metrics of the format with the names of their Java
   constants, e.g. `FOLDER_NAME`, `EXECUTION_INFORMATION`, `iterationFile(n)`, `INCOMPLETE_FOLDER`,
   `relativeFolder(position)` of the runs of an evaluation, `ITERATIONS_BUDGET`,
-  `evaluationBudgetMetric(count)` and the times `RUN_START`, `ITERATION_END` and `RUN_END`.
+  `evaluationBudgetMetric(count)`, `evaluationCounterMetric(source)` and the times `RUN_START`,
+  `ITERATION_END` and `RUN_END`.
 
 The subpath imports nothing from the language models, so a bundle that imports only the subpath, e.g.
 of a webview, contains no TypeMF. The required properties of a schema are required properties of its

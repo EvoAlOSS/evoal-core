@@ -74,6 +74,12 @@ export const RUN_END = 'run.end';
 export type EvaluationCount = 'real' | 'surrogate' | 'all';
 
 /**
+ * The sources of evaluations that a run counts (Java `EvaluationSource`): the real optimisation function or a
+ *   surrogate model.
+ */
+export type EvaluationSource = 'real' | 'surrogate';
+
+/**
  * The position of a run in the evaluation setup, which repeats the search, optionally for each point of a
  *   target file (Java `EvaluationPosition`). `setup` of `execution-information.json` holds these numbers.
  */
@@ -98,6 +104,16 @@ export interface EvaluationPosition {
  */
 export function evaluationBudgetMetric(count: EvaluationCount): string {
     return `evaluations.${count}.budget`;
+}
+
+/**
+ * @param source The source of the evaluations.
+ * @returns The name of the iteration metric that counts the evaluations of the source since the start of the run,
+ *   e.g. `evaluations.real` (`EvaluationSource.getMetricName()`). Every iteration has both counters. Core records no
+ *   counter of all evaluations: the sum of the two is what the budget `evaluations.all.budget` limits.
+ */
+export function evaluationCounterMetric(source: EvaluationSource): string {
+    return `evaluations.${source}`;
 }
 
 /**

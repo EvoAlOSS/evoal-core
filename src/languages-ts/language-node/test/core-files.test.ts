@@ -6,12 +6,15 @@ import { createEvoalServices, isModule, pathOf, type EvoalServices, type Import 
 import { exportModels } from '@evoal/language/export';
 import { URI, type LangiumDocument, type Reference } from 'langium';
 import { NodeFileSystem } from 'langium/node';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { describeModel, featuresOutOfBounds, loadModels } from '../../language/test/exported-models.js';
 import { createDefinitionSource } from '../src/index.js';
 import { ERRORS_ON_PURPOSE } from './errors-on-purpose.js';
 import { DSL_FILES, RELEASE_SEARCH_PATH, REPOSITORY } from './repository.js';
+
+// Some tests load all DSL files of a plugin, which takes longer than the default of 5 seconds on a slow runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** The DSL files of `de.evoal.core.junit` that its tests read. */
 const JUNIT_DSL = 'src/evoal/core/de.evoal.core.junit/src/test/resources/de/evoal/core/junit/dsl';

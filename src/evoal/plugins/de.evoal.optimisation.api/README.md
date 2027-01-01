@@ -1565,7 +1565,7 @@ package generates the types from the schemas in `de/evoal/optimisation/schemas/m
 change of a schema changes them in the same release. The `title` of an object schema names its type,
 and every object schema has one. A test of the package compares the names of folders, files and
 metrics with the constants of `MemoryModelFormat`, `MemoryModelFolder`, `EvaluationPosition`,
-`RunFolders`, `IterationBudgetReporting`, `EvaluationCount` and `RunTimes`.
+`RunFolders`, `IterationBudgetReporting`, `EvaluationCount`, `EvaluationSource` and `RunTimes`.
 
 ### Readable texts of models
 

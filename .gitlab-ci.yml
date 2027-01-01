@@ -48,7 +48,7 @@
 # languages-ts:build builds and tests the Langium language packages in
 #   src/languages-ts in feature branch and merge request pipelines that change
 #   them, the .ecore files of de.evoal.languages, the JSON schemas of the memory
-#   model (from which @evoal/models generates its types), the seven Java sources
+#   model (from which @evoal/models generates its types), the eight Java sources
 #   whose names models/src/memory-model/format.ts repeats, the DSL files of
 #   src/evoal (which its tests parse, link and check) or this file. Its test
 #   starts the bundled language server and evoal-lang. The other feature
@@ -269,10 +269,10 @@ stages:
 ##     de.evoal.languages, the JSON schemas of the memory model
 ##     in de.evoal.optimisation.api (from which @evoal/models
 ##     generates the types of @evoal/models/memory-model), the
-##     seven Java sources of de.evoal.optimisation.api whose
+##     eight Java sources of de.evoal.optimisation.api whose
 ##     names models/src/memory-model/format.ts repeats
 ##     (MemoryModelFormat, MemoryModelFolder, RunFolders,
-##     EvaluationPosition, EvaluationCount,
+##     EvaluationPosition, EvaluationCount, EvaluationSource,
 ##     IterationBudgetReporting and RunTimes, which the tests
 ##     compare with it), the DSL files of src/evoal
 ##     (which the tests parse, link and check), the checked-in
@@ -317,6 +317,7 @@ languages-ts:build:
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/execution/RunFolders.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/execution/EvaluationPosition.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/evaluation/EvaluationCount.java
+          - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/evaluation/EvaluationSource.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/run/IterationBudgetReporting.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/run/RunTimes.java
           - src/evoal/**/*.{dl,ddl,ol,generator,mll}
@@ -833,7 +834,7 @@ publish:github:
 ##     .ecore files of de.evoal.languages or the JSON schemas
 ##     of the memory model in de.evoal.optimisation.api (the
 ##     types and schemas of @evoal/models/memory-model) or the
-##     seven Java sources whose names
+##     eight Java sources whose names
 ##     models/src/memory-model/format.ts repeats, but
 ##     not for the DSL files of src/evoal, the licence texts of
 ##     core.main and this file, which change nothing that is
@@ -859,6 +860,7 @@ languages-ts:publish:
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/execution/RunFolders.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/execution/EvaluationPosition.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/evaluation/EvaluationCount.java
+          - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/evaluation/EvaluationSource.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/run/IterationBudgetReporting.java
           - src/evoal/plugins/de.evoal.optimisation.api/src/main/java/de/evoal/optimisation/api/run/RunTimes.java
     - if: $CI_COMMIT_TAG

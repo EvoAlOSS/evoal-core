@@ -29,7 +29,9 @@ import * as interruptedIteration from './fixtures/memory-model/interrupted-itera
 import * as statisticsOutput from './fixtures/memory-model/statistics-output.js';
 import {
     type EvaluationCount,
+    type EvaluationSource,
     evaluationBudgetMetric,
+    evaluationCounterMetric,
     EXECUTION_FINISHED,
     EXECUTION_INFORMATION,
     FOLDER_NAME,
@@ -410,7 +412,7 @@ describe('given the generator of the types', () => {
         const names = readFormatNames();
 
         // then
-        const expected = [...values, 'EvaluationCount', 'EvaluationPosition'].sort();
+        const expected = [...values, 'EvaluationCount', 'EvaluationPosition', 'EvaluationSource'].sort();
         expect(names.sort()).toEqual(expected);
     });
 
@@ -565,6 +567,20 @@ describe('given the Java sources of de.evoal.optimisation.api', () => {
         const expected = javaNames.map(([constant, name]) => [constant, `${name}${suffix}`]);
         expect(metrics).toEqual(expected);
     });
+
+    test('evaluationCounterMetric names the counter metric of each EvaluationSource as getMetricName', () => {
+        // given
+        const source = javaSourceOf('api/evaluation/EvaluationSource.java');
+        const javaNames = [...source.matchAll(/^ {4}([A-Z][A-Z0-9_]*)\(\s*"([^"]+)"/gm)]
+            .map(match => [match[1], match[2]]);
+        const sources: EvaluationSource[] = ['real', 'surrogate'];
+
+        // when
+        const metrics = sources.map(name => [name.toUpperCase(), evaluationCounterMetric(name)]);
+
+        // then
+        expect(metrics).toEqual(javaNames);
+    });
 });
 
 describe('given the fixtures of regression references', () => {
@@ -579,6 +595,19 @@ describe('given the fixtures of regression references', () => {
         // then
         expect(typeof reference).toBe('string');
         expect(value).toStrictEqual(referenced);
+    });
+
+    test('the iteration of statistics-output has both evaluation counters and no counter of all evaluations', () => {
+        // given
+        const sources: EvaluationSource[] = ['real', 'surrogate'];
+        const counters = sources.map(evaluationCounterMetric);
+
+        // when
+        const metrics = Object.keys(statisticsOutput.iteration.metrics);
+
+        // then
+        expect(metrics).toEqual(expect.arrayContaining(counters));
+        expect(metrics).not.toContain('evaluations.all');
     });
 });
 
