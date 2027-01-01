@@ -1,0 +1,197 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 7,
+  "individuals" : [ {
+    "id" : 223,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.870560639008258,
+      "x:2" : -0.8541344568478124
+    },
+    "output" : {
+      "y:0" : 12.519304338249071
+    },
+    "fitness" : [ 12.519304338249071 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 194, 183 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover", "polynomial-mutation" ],
+        "changed-features" : [ "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 226,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.870560639008258,
+      "x:2" : -0.8541344568478124
+    },
+    "output" : {
+      "y:0" : 12.519304338249071
+    },
+    "fitness" : [ 12.519304338249071 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 194, 183 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover", "polynomial-mutation" ],
+        "changed-features" : [ "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 220,
+    "input" : {
+      "x:0" : -2.1273290906189555,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.8715758358927461
+    },
+    "output" : {
+      "y:0" : 15.475598005824699
+    },
+    "fitness" : [ 15.475598005824699 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 174, 194 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover", "polynomial-mutation" ],
+        "changed-features" : [ "x:0", "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 225,
+    "input" : {
+      "x:0" : -2.1273290906189555,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.8715758358927461
+    },
+    "output" : {
+      "y:0" : 15.475598005824699
+    },
+    "fitness" : [ 15.475598005824699 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 174, 194 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover", "polynomial-mutation" ],
+        "changed-features" : [ "x:0", "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 227,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.870560639008258,
+      "x:2" : -0.26539539341331775
+    },
+    "output" : {
+      "y:0" : 18.912015206606647
+    },
+    "fitness" : [ 18.912015206606647 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 194 ]
+    } ]
+  }, {
+    "id" : 228,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.870560639008258,
+      "x:2" : -0.26539539341331775
+    },
+    "output" : {
+      "y:0" : 18.912015206606647
+    },
+    "fitness" : [ 18.912015206606647 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 194 ]
+    } ]
+  }, {
+    "id" : 200,
+    "input" : {
+      "x:0" : -1.9850684587207144,
+      "x:1" : 0.8542537739137976,
+      "x:2" : -0.26539539341331775
+    },
+    "output" : {
+      "y:0" : 19.65851525048519
+    },
+    "fitness" : [ 19.65851525048519 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 181 ]
+    } ]
+  }, {
+    "id" : 229,
+    "input" : {
+      "x:0" : -1.9850684587207144,
+      "x:1" : 0.8542537739137976,
+      "x:2" : -0.26539539341331775
+    },
+    "output" : {
+      "y:0" : 19.65851525048519
+    },
+    "fitness" : [ 19.65851525048519 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 181 ]
+    } ]
+  }, {
+    "id" : 204,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.8542537739137976,
+      "x:2" : -0.26539539341331775
+    },
+    "output" : {
+      "y:0" : 19.663040577147317
+    },
+    "fitness" : [ 19.663040577147317 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 168 ]
+    } ]
+  }, {
+    "id" : 198,
+    "input" : {
+      "x:0" : -2.126795029298151,
+      "x:1" : 2.0117723314753597,
+      "x:2" : -0.26539539341331775
+    },
+    "output" : {
+      "y:0" : 22.643207915953322
+    },
+    "fitness" : [ 22.643207915953322 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 174 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 223, 226 ]
+  }, {
+    "number" : 1,
+    "members" : [ 220, 225 ]
+  }, {
+    "number" : 2,
+    "members" : [ 227, 228 ]
+  }, {
+    "number" : 3,
+    "members" : [ 200, 229 ]
+  }, {
+    "number" : 4,
+    "members" : [ 204 ]
+  }, {
+    "number" : 5,
+    "members" : [ 198 ]
+  } ],
+  "bestSoFar" : 223,
+  "metrics" : {
+    "evaluations.real" : 74,
+    "evaluations.surrogate" : 0,
+    "iteration.end" : 0
+  }
+}

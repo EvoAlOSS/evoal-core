@@ -480,6 +480,11 @@ The surrogate plugins have examples that search on a trained model with the EA
   re-evaluation on a noisy function (`ea-re-evaluation`), the best candidate so far by its current
   estimate with the final memory model (`ea-re-evaluation-final-memory-model`) and the stop on
   stagnation (`ea-stagnation`).
+- `ea-nsga2-final-memory-model` and `ea-maximum-age-final-memory-model` repeat the regressions
+  `ea-nsga2` and `ea-maximum-age` with the final version of the memory model instead of the steps
+  version. The tests of the lineage graph of EvoAl Workbench compare the two versions of each
+  pair, so both regressions of a pair have to keep the same configuration apart from the writers.
+  `ea-maximum-age` covers the replacements of `'maximum-age'`.
 
 ## References
 

@@ -1,0 +1,289 @@
+{
+  "formatVersion" : "2027.4.0",
+  "problem" : {
+    "name" : "regression",
+    "goals" : [ {
+      "feature" : "f:1",
+      "direction" : "minimise"
+    }, {
+      "feature" : "f:2",
+      "direction" : "minimise"
+    } ],
+    "function" : {
+      "type" : "de.evoal.pipeline.optimisation.benchmark-function",
+      "attributes" : {
+        "benchmarks" : [ {
+          "type" : "de.evoal.pipeline.optimisation.benchmark-configuration",
+          "attributes" : {
+            "function" : {
+              "type" : "de.evoal.pipeline.benchmarks.zdt1",
+              "attributes" : { }
+            },
+            "reads" : [ "x:0", "x:1", "x:2", "x:3", "x:4" ],
+            "writes" : [ "f:1", "f:2" ]
+          }
+        } ]
+      }
+    }
+  },
+  "algorithm" : {
+    "type" : "de.evoal.optimisation.ea.optimisation.evolutionary-algorithm",
+    "attributes" : {
+      "initialisation" : {
+        "type" : "de.evoal.optimisation.core.random-population",
+        "attributes" : {
+          "method" : null
+        }
+      },
+      "optimisation-function" : {
+        "type" : "de.evoal.optimisation.core.problem-function",
+        "attributes" : { }
+      },
+      "comparator" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.crowded-comparator",
+        "attributes" : { }
+      },
+      "stopping-criteria" : [ {
+        "type" : "de.evoal.optimisation.core.iteration-count",
+        "attributes" : {
+          "maximum-iterations" : 10
+        }
+      } ],
+      "fitness-pipeline" : [ ],
+      "candidate-checks" : [ ],
+      "constraint-measure" : {
+        "type" : "de.evoal.optimisation.core.exact-measure",
+        "attributes" : {
+          "equality-tolerance" : 1.0E-4
+        }
+      },
+      "evaluation-strategy" : {
+        "type" : "de.evoal.optimisation.core.single-evaluation",
+        "attributes" : { }
+      },
+      "size-of-population" : 12,
+      "number-of-offspring" : 12,
+      "genotype" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.genotype",
+        "attributes" : {
+          "chromosomes" : [ {
+            "type" : "de.evoal.optimisation.ea.optimisation.double-chromosome",
+            "attributes" : {
+              "features" : [ "x:0", "x:1", "x:2", "x:3", "x:4" ],
+              "recombination" : [ {
+                "type" : "de.evoal.optimisation.ea.optimisation.sbx-crossover",
+                "attributes" : {
+                  "probability" : 0.9,
+                  "distribution-index" : 20.0
+                }
+              } ],
+              "mutation" : [ {
+                "type" : "de.evoal.optimisation.ea.optimisation.polynomial-mutation",
+                "attributes" : {
+                  "probability" : 1.0,
+                  "gene-probability" : 0.2,
+                  "distribution-index" : 20.0
+                }
+              } ]
+            }
+          } ]
+        }
+      },
+      "parent-selection" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.tournament-selection",
+        "attributes" : {
+          "size" : 2
+        }
+      },
+      "replacement" : {
+        "type" : "de.evoal.optimisation.ea.optimisation.plus-replacement",
+        "attributes" : {
+          "selection" : {
+            "type" : "de.evoal.optimisation.ea.optimisation.nsga2-selection",
+            "attributes" : {
+              "group" : null
+            }
+          }
+        }
+      },
+      "boundary-handling" : "stick"
+    }
+  },
+  "documentation" : [ {
+    "type" : "de.evoal.optimisation.core.memory-model",
+    "attributes" : {
+      "steps" : false,
+      "texts" : [ ]
+    }
+  } ],
+  "citations" : [ "berger2024evoal", "deb2002fast", "deb1995simulated", "muehlenbein1992how", "baeck1993optimal", "goldberg1991comparative", "schwefel1977numerische", "zitzler2000comparison" ],
+  "searchSpace" : [ {
+    "name" : "x:0",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:1",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:2",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:3",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  }, {
+    "name" : "x:4",
+    "type" : "real",
+    "scale" : "quotient",
+    "lowerBound" : {
+      "value" : 0.0,
+      "inclusive" : true
+    },
+    "upperBound" : {
+      "value" : 1.0,
+      "inclusive" : true
+    }
+  } ],
+  "optimisationSpace" : [ {
+    "name" : "f:1",
+    "type" : "real",
+    "scale" : "quotient"
+  }, {
+    "name" : "f:2",
+    "type" : "real",
+    "scale" : "quotient"
+  } ],
+  "fitness" : {
+    "components" : [ {
+      "name" : "f:1",
+      "goal" : "f:1"
+    }, {
+      "name" : "f:2",
+      "goal" : "f:2"
+    } ],
+    "steps" : [ ]
+  },
+  "metricDefinitions" : [ {
+    "name" : "evaluations.real",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of evaluations of the real optimisation function."
+  }, {
+    "name" : "evaluations.surrogate",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "Number of predictions of a surrogate model."
+  }, {
+    "name" : "run.start",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The time when the run started, in milliseconds since 1970-01-01T00:00:00Z (Unix time, UTC), read from the system clock. It is recorded before the run publishes its start, so the first file of the run has it."
+  }, {
+    "name" : "iteration.end",
+    "kind" : "counter",
+    "valueType" : "integer",
+    "scope" : "iteration",
+    "description" : "The time when the iteration finished, in milliseconds since 1970-01-01T00:00:00Z (Unix time, UTC), also for an iteration that an exhausted budget interrupted. It is the start of the run plus the elapsed time of a monotonic clock, so it never decreases within a run."
+  }, {
+    "name" : "run.end",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The time when the run finished, in milliseconds since 1970-01-01T00:00:00Z (Unix time, UTC), recorded after its last iteration. It is the start of the run plus the elapsed time of a monotonic clock."
+  }, {
+    "name" : "iterations.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The number of the last iteration the run can reach, the iteration maximum of the 'stopping-criteria' ('iteration-count', combined by 'any-of' and 'all-of'). Iteration 0 is the initial population, so the run records at most the iterations 0 to this value. An algorithm can stop earlier. No value if no stopping criterion sets an iteration maximum."
+  }, {
+    "name" : "evaluations.real.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of evaluations of the real optimisation function ('evaluation-budget' with 'counted-evaluations' real). With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "evaluations.surrogate.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of predictions of a surrogate model ('evaluation-budget' with 'counted-evaluations' surrogate). With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  }, {
+    "name" : "evaluations.all.budget",
+    "kind" : "measure",
+    "valueType" : "integer",
+    "scope" : "execution",
+    "description" : "The maximum number of all evaluations together, real and surrogate ('evaluation-budget' with 'counted-evaluations' all). It also bounds the real and the surrogate evaluations. With the exhaustion 'finish-iteration' the last iteration can use more evaluations, and inside an 'all-of' such a budget is no maximum. No value if no stopping criterion sets this budget."
+  } ],
+  "metrics" : {
+    "iterations.budget" : 10,
+    "run.start" : 0
+  },
+  "propertyDefinitions" : [ {
+    "name" : "operators",
+    "scope" : "relationship",
+    "valueType" : "text",
+    "list" : true,
+    "description" : "The recombinations and mutations that changed the child, in their order."
+  }, {
+    "name" : "changed-features",
+    "scope" : "relationship",
+    "valueType" : "text",
+    "list" : true,
+    "description" : "The features whose genes differ from the parent whose place the child takes."
+  }, {
+    "name" : "front",
+    "scope" : "individual",
+    "valueType" : "integer",
+    "list" : false,
+    "description" : "The non-dominated front of the candidate, 0 for the first front."
+  }, {
+    "name" : "crowding-distance",
+    "scope" : "individual",
+    "valueType" : "real",
+    "list" : false,
+    "description" : "The crowding distance of the candidate within its front; Infinity at the boundary of the front."
+  } ],
+  "setup" : {
+    "evoalVersion" : "${evoal.version}",
+    "seed" : "42",
+    "run" : 0
+  }
+}

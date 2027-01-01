@@ -2,6 +2,9 @@
 // the crowded comparison, 'nsga2-selection' in a plus replacement, SBX and polynomial mutation.
 // The memory model records the fronts as ranks and front and crowding distance of every
 // individual.
+// The regression ea-nsga2-final-memory-model repeats this one with the final version of the
+// memory model. Both have to keep the same configuration apart from the writers, because the
+// tests of the lineage graph of EvoAl Workbench compare the two.
 import "definitions" from 'de.evoal.core.math';
 
 import "definitions" from 'de.evoal.optimisation.core';
@@ -53,7 +56,7 @@ module 'search' {
 		'parent-selection' := 'tournament-selection' { size := 2; };
 		'comparator' := 'crowded-comparator' {};
 
-		// (mu + lambda): parents and children are sorted into non-dominated fronts; the best
+		// (mu + lambda): parents and children are sorted into non-dominated fronts. The best
 		// fronts survive, the last one cut by crowding distance
 		replacement := 'plus-replacement' { selection := 'nsga2-selection' {}; };
 

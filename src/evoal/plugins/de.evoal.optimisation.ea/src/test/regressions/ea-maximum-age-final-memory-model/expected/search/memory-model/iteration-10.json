@@ -1,0 +1,187 @@
+{
+  "formatVersion" : "2027.4.0",
+  "number" : 10,
+  "individuals" : [ {
+    "id" : 315,
+    "input" : {
+      "x:0" : -1.9872576972643172,
+      "x:1" : 0.869267854442718,
+      "x:2" : 0.9548997746586628
+    },
+    "output" : {
+      "y:0" : 9.235643304493635
+    },
+    "fitness" : [ 9.235643304493635 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 295, 299 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover" ],
+        "changed-features" : [ "x:0", "x:1", "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 327,
+    "input" : {
+      "x:0" : -1.9872576972643172,
+      "x:1" : 0.869267854442718,
+      "x:2" : 0.9548997746586628
+    },
+    "output" : {
+      "y:0" : 9.235643304493635
+    },
+    "fitness" : [ 9.235643304493635 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 295, 299 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover" ],
+        "changed-features" : [ "x:0", "x:1", "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 322,
+    "input" : {
+      "x:0" : -2.072089257110068,
+      "x:1" : 0.870560639008258,
+      "x:2" : 0.9517760319485428
+    },
+    "output" : {
+      "y:0" : 10.550144555074155
+    },
+    "fitness" : [ 10.550144555074155 ],
+    "relationships" : [ {
+      "kind" : "recombination",
+      "targets" : [ 274, 298 ],
+      "properties" : {
+        "operators" : [ "sbx-crossover", "polynomial-mutation" ],
+        "changed-features" : [ "x:0", "x:2" ]
+      }
+    } ]
+  }, {
+    "id" : 302,
+    "input" : {
+      "x:0" : -2.073623268596023,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.92675447872081
+    },
+    "output" : {
+      "y:0" : 11.324786684185202
+    },
+    "fitness" : [ 11.324786684185202 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 298 ]
+    } ]
+  }, {
+    "id" : 303,
+    "input" : {
+      "x:0" : -2.073623268596023,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.92675447872081
+    },
+    "output" : {
+      "y:0" : 11.324786684185202
+    },
+    "fitness" : [ 11.324786684185202 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 298 ]
+    } ]
+  }, {
+    "id" : 312,
+    "input" : {
+      "x:0" : -2.073623268596023,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.92675447872081
+    },
+    "output" : {
+      "y:0" : 11.324786684185202
+    },
+    "fitness" : [ 11.324786684185202 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 298 ]
+    } ]
+  }, {
+    "id" : 301,
+    "input" : {
+      "x:0" : -2.073623268596023,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.92675447872081
+    },
+    "output" : {
+      "y:0" : 11.324786684185202
+    },
+    "fitness" : [ 11.324786684185202 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 295 ]
+    } ]
+  }, {
+    "id" : 309,
+    "input" : {
+      "x:0" : -2.073623268596023,
+      "x:1" : 2.0117723314753597,
+      "x:2" : 0.92675447872081
+    },
+    "output" : {
+      "y:0" : 11.324786684185202
+    },
+    "fitness" : [ 11.324786684185202 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 298 ]
+    } ]
+  }, {
+    "id" : 326,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.870560639008258,
+      "x:2" : -0.8541344568478124
+    },
+    "output" : {
+      "y:0" : 12.519304338249071
+    },
+    "fitness" : [ 12.519304338249071 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 300 ]
+    } ]
+  }, {
+    "id" : 328,
+    "input" : {
+      "x:0" : -1.9831041674635723,
+      "x:1" : 0.870560639008258,
+      "x:2" : -0.8541344568478124
+    },
+    "output" : {
+      "y:0" : 12.519304338249071
+    },
+    "fitness" : [ 12.519304338249071 ],
+    "relationships" : [ {
+      "kind" : "identity",
+      "targets" : [ 300 ]
+    } ]
+  } ],
+  "steps" : [ ],
+  "ranks" : [ {
+    "number" : 0,
+    "members" : [ 315, 327 ]
+  }, {
+    "number" : 1,
+    "members" : [ 322 ]
+  }, {
+    "number" : 2,
+    "members" : [ 302, 303, 312, 301, 309 ]
+  }, {
+    "number" : 3,
+    "members" : [ 326, 328 ]
+  } ],
+  "bestSoFar" : 315,
+  "metrics" : {
+    "evaluations.real" : 101,
+    "evaluations.surrogate" : 0,
+    "iteration.end" : 0
+  }
+}
