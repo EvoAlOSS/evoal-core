@@ -30,7 +30,11 @@ public enum TieBreaking {
     /**
      * Tie breaking by indices (Devroye 1981, Devroye et al. 1994): the rows at the k-th distance
      *   that come first in the training data fill the remaining places, so exactly k rows count.
-     *   Devroye et al. call the rule unstable.
+     *   Cover (1968, p. 50) also gives a tie to the lowest index, for one neighbour. Devroye et
+     *   al. (1994, p. 1373) say that the rule has undesirable properties. Their example is an
+     *   input that always has the same value: the first row then has too much influence, which
+     *   makes the estimate very unstable. Apart from that, the prediction depends on the order of
+     *   the training rows, which is random after a shuffled resampling.
      */
     BY_INDICES("de.evoal.surrogate.knn.ml.by-indices"),
 

@@ -238,4 +238,4 @@ individuals, e.g. `(32.44493290334067 * (49.17922195877084 * x0))`.
   ISBN 978-1-4092-0073-4. Freely available at http://www.gp-field-guide.org.uk.
 - M. Schoenauer, M. Sebag, F. Jouve, B. Lamy, H. Maitournam: Evolutionary Identification of
   Macro-Mechanical Models. In P. J. Angeline, K. E. Kinnear (eds.): Advances in Genetic
-  Programming. MIT Press, 1996. DOI 10.7551/mitpress/1109.003.0030.
+  Programming II, chapter 23, pp. 467-488. MIT Press, 1996. DOI 10.7551/mitpress/1109.003.0030.

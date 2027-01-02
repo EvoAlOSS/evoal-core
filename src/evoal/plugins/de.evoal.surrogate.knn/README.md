@@ -26,14 +26,18 @@ count. Without ties, all rules give the mean of the k nearest rows.
 |---|---|---|
 | `'stone'` | the rows at the k-th distance share the remaining weight equally, so more than k rows may count (Stone 1977, formula (3) of Devroye et al. 1994) | no |
 | `'all-tied'` | every row at the k-th distance counts fully, so more than k rows may count (as `class::knn` of R with `use.all = TRUE`, not from the regression literature) | no |
-| `'by-indices'` | the tied rows that come first in the training data, exactly k rows (Devroye 1981, Devroye et al. 1994) | yes |
+| `'by-indices'` | the tied rows that come first in the training data, exactly k rows (Devroye 1981, Devroye et al. 1994, for one neighbour also Cover 1968, p. 50) | yes |
 | `'randomisation'` | the tied rows with the smaller \|Z_i − z\| of uniform numbers drawn at the training, exactly k rows (after Devroye et al. 1994) | not in distribution, but with the same seed another order of the rows gives them other Z_i |
 
 - Two rows are tied when their squared distances a and b differ by at most 1e-12 times the larger
   one, so that the rounding of the distances on a decimal grid does not break a tie.
-- `'by-indices'` is unstable after a shuffled resampling: the prediction then depends on the random
-  order of the rows. Continuous data have ties with probability 0 (Devroye et al. 1994, p. 1374),
-  so the rule matters for data on a grid or with repeated values.
+- Devroye et al. (1994, p. 1373) say that `'by-indices'` has undesirable properties. Their example
+  is an input that always has the same value: the first row then has too much influence, which makes
+  the estimate very unstable.
+- Apart from that, the prediction with `'by-indices'` depends on the order of the training rows,
+  which is random after a shuffled resampling.
+- Continuous data have ties with probability 0 (Devroye et al. 1994, p. 1374), so the choice of the
+  rule matters for data on a grid or with repeated values.
 - `'randomisation'` draws the numbers once at the training from the seeded random stream of the run
   and stores them in the model file. Unlike Devroye et al., who draw a new z for every query, the
   model uses one z for all queries, so the rule equals a fixed random order of the tied rows.
@@ -44,8 +48,14 @@ The distance is the Euclidean distance on the inputs as the preparation steps gi
 has no scaling of its own, so an input with a large range dominates the distance. A squared distance
 of a difference of about 1.4e154 or more exceeds the range of a double. The model then computes all
 distances of the query from the values scaled by the same power of two, which keeps their order and
-their ties, so every tie rule counts exactly its rows for every finite input. Inputs of
-different ranges need a preparation step such as `'z-score-normalisation'`:
+their ties, so every tie rule counts exactly its rows for every finite input.
+
+Inputs of different ranges need a preparation step such as `'z-score-normalisation'`. Stone (1977,
+pp. 598-599) calls the Euclidean distance most likely inappropriate for inputs in different units
+and names the sample standard deviation as a suitable scale. Stone's sample also contains the input
+of the prediction. `'z-score-normalisation'` uses the training rows only, with the divisor n. If the
+step scales all inputs, the divisor n - 1 would change their scales by the same factor, so the
+neighbours would be the same.
 
 ```
 specify preparation steps [
@@ -116,7 +126,9 @@ The run cites the literature of the DL types it uses (`@Literature`, `credits.bi
 Further reading:
 
 - Altman, N. S. (1992). An Introduction to Kernel and Nearest-Neighbor Nonparametric Regression. The
-  American Statistician 46(3), 175–185. https://doi.org/10.1080/00031305.1992.10475879
+  American Statistician 46(3), 175–185. Unlike `knn`, its nearest-neighbour estimator has one input
+  and usually takes the same number of neighbours on either side of the point. Section 4 also
+  weights the neighbours with a kernel on their ranks. https://doi.org/10.1080/00031305.1992.10475879
 - Györfi, L., Kohler, M., Krzyżak, A., Walk, H. (2002). A Distribution-Free Theory of Nonparametric
   Regression, Springer, chapter 6 "k-NN Estimates". https://doi.org/10.1007/0-387-22442-4_6
 - Fix, E., Hodges, J. L. (1951), the origin of the nearest-neighbour rule, for discrimination

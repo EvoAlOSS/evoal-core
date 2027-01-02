@@ -16,6 +16,11 @@ module de.evoal.surrogate.knn.ml {
      *   the distance of the k-th nearest row count. The distance is the Euclidean distance on the
      *   inputs as the preparation steps give them, without a scaling of its own, so inputs of
      *   different ranges should be scaled by a preparation step such as 'z-score-normalisation'.
+     *   Stone (1977, pp. 598-599) calls the Euclidean distance most likely inappropriate for
+     *   inputs in different units and names the sample standard deviation as a suitable scale.
+     *   Stone's sample also contains the input of the prediction. 'z-score-normalisation' uses the
+     *   training rows only, with the divisor n. If the step scales all inputs, the divisor n - 1
+     *   would change their scales by the same factor, so the neighbours would be the same.
      *   All outputs are predicted from the same neighbours. A training row with a missing value
      *   in any input or output is left out for all outputs. If k is at least the number of
      *   training rows, every prediction is the mean of all rows and the model is constant.
@@ -77,8 +82,11 @@ module de.evoal.surrogate.knn.ml {
     /**
      * Tie breaking by indices (Devroye 1981, Devroye et al. 1994). The rows at the k-th distance
      *   that come first in the training data fill the remaining places, so exactly k rows
-     *   count. Devroye et al. call the rule unstable: after a shuffled resampling, the
-     *   prediction depends on the random order of the rows.
+     *   count. Cover (1968, p. 50) also gives a tie to the lowest index, for one neighbour.
+     *   Devroye et al. (1994, p. 1373) say that the rule has undesirable properties. Their example
+     *   is an input that always has the same value: the first row then has too much influence,
+     *   which makes the estimate very unstable. Apart from that, the prediction depends on the
+     *   order of the training rows, which is random after a shuffled resampling.
      *   It is final: the k-nearest neighbours know the rules of tie-breaking by their names.
      */
     @Literature { keys := ["devroye1981almost", "devroye1994strong"]; }
