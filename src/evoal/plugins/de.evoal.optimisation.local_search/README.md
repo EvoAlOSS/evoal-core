@@ -26,13 +26,25 @@ The initialisation takes the first candidate of `'initialisation'` and evaluates
 | `'threshold-accepting'` | if it is better, or worse by less than the threshold | all, in order |
 | `'simulated-annealing'` | with the probability of its `'acceptance-probability'` | one, chosen at random |
 
+- Hill climbing is iterative improvement with the first-improvement rule (Hoos and Stützle 2005). In
+  random order, the default, it is also called random improvement.
 - Threshold accepting accepts an equal neighbour until the threshold is 0. At 0, only better
-  neighbours are accepted, so the search also ends on a plateau.
+  neighbours are accepted, so the search also ends on a plateau. The original version (Dueck and
+  Scheuer 1990) and Nissen and Paul (1995) test one random neighbour at a time and keep the threshold
+  for several trials.
+- Simulated annealing lowers the temperature after every tested neighbour, a variant that Franzin and
+  Stützle (2019, p. 196) name. Kirkpatrick et al. (1983) and Černý (1985) test many neighbours at each
+  temperature.
 - `'metropolis-criterion'` is the acceptance probability of simulated annealing: 1 for a neighbour
   that is not worse, otherwise exp(-d / T) for a neighbour that is worse by d. At a temperature of
-  0, no worse neighbour is accepted.
+  0, no worse neighbour is accepted. Metropolis et al. (1953) cover better and worse neighbours,
+  Kirkpatrick et al. (1983, p. 672) also accept an equal one.
 - Threshold accepting and the Metropolis criterion need the difference of two fitness values, so
   they require a fitness with one component (`@RequiresFitnessComponents`).
+- With `'feasibility-comparator'` or `'epsilon-comparator'`, the difference of two candidates is the
+  difference of their constraint violations, unless both are feasible. Only `'epsilon-comparator'`
+  also takes the fitness if both violations are the same. The temperature or the threshold therefore
+  has to suit the size of the violations as well.
 
 ## Decreasing functions
 
@@ -48,6 +60,18 @@ They lower the temperature T of simulated annealing or the threshold after every
 `'linear-decrease'` and `'arithmetic-decrease'` describe the same line, the first by its end, the
 second by its slope. `'linear-decrease'` must reach 0 within the run if an `'iteration-count'`
 bounds it.
+
+- Nourani and Andresen (1998, eq. 3) give the linear form with a slope. `'linear-decrease'` is its
+  special case with the slope T_0 / iterations. According to Franzin and Stützle (2019, p. 196), Dueck
+  proposed the arithmetic decrease in 1993. Franzin and Stützle add the limit at 0.
+- In simulated annealing, the temperature falls after every tested neighbour, in the literature usually
+  after many. For `'geometric-decrease'`, a factor a per L neighbours is a^(1/L) per iteration: 0.95 per
+  24 neighbours is about 0.998 per iteration.
+- The general form of `'logarithmic-decrease'` is c / ln(k + d) (Nourani and Andresen 1998, eq. 4),
+  usually with d = 1. EvoAl sets d = e, so that T(0) = T_0. The convergence of simulated annealing to an
+  optimum needs a T_0 of at least the depth of the deepest local minimum that is not global (Hajek 1988,
+  p. 314). The temperature then usually falls too slowly for practical use (Nourani and Andresen 1998,
+  p. 8375).
 
 ## Neighbourhoods
 
@@ -74,6 +98,9 @@ the unchanged candidate are neighbours, so m variables that can change give 3^m 
   as 3^20 does not fit into an `int`.
 - `evoal-lang` checks the entries and the step sizes of numbers before the run (`@RequiresOneEntryPerData`,
   `@FitsRepresentation`).
+- For real variables, the patterns of coordinate search and of the method of Hooke and Jeeves contain the
+  same steps (Lewis and Torczon 1999), but these methods try only some of them (Kolda, Lewis and Torczon
+  2003, p. 431) and reduce the step length when none is better. The step sizes here stay as they are.
 
 ### `'one-exchange-neighbourhood'`
 
@@ -93,7 +120,9 @@ over the variables. There is no limit on the number of variables.
   an integer is a whole number. A step above 1 leaves some values of an integer unreachable.
 - `'gaussian-samples'` draws normally distributed values as Hutter et al. (2011) do. `'standard-deviation'`
   is a share of the range of the variable, so the numbers need both boundaries and a cardinal scale. A value
-  outside the boundaries is drawn again. The same value can be drawn twice.
+  outside the boundaries is drawn again. The same value can be drawn twice. Hutter et al. use these
+  neighbours in a best-improvement search on a model, while the local search of EvoAl moves to the first
+  acceptable one.
 - With `'gaussian-samples'`, an integer that rounds to its current value moves by 1 instead. A number with
   only one value within its boundaries has no neighbours, nor has one that starts outside its boundaries.
   These three rules are EvoAl's own.
@@ -139,14 +168,13 @@ acceptable neighbour the next block follows.
   gives a warning in the log of the run, since it then only costs evaluations.
 - Blocks pay for expensive evaluations (about 1 ms and more) on idle cores, when the wall-clock time
   matters more than the evaluation budget. On cheap functions they make the search slower. The block
-  follows the by-block evaluation of NOMAD 4 (Audet et al. 2022), the surveys call it low-level or
-  Type 1 parallelism, which includes evaluating several neighbours instead of one even when the search
-  path then differs (Crainic and Toulouse 2003, p. 485). NOMAD analyses the results of a block after
-  all its points are evaluated and applies its opportunistic strategy after a block. EvoAl moves to the
-  first acceptable neighbour in offered order. Unlike speculative computation in parallel simulated
-  annealing, the search does not keep the moves of `'sequential-evaluation'`. The NOMAD 4 user guide
-  (Tribes and Rochon Montplaisir 2026) also documents the maximum block size (`BB_MAX_BLOCK_SIZE`) and
-  that blocks can exceed the evaluation budget.
+  follows the by-block evaluation of NOMAD 4, as its user guide describes it (Tribes and Rochon
+  Montplaisir 2026). Audet et al. (2022, section 4.2) call it grouping evaluations. Crainic and Toulouse
+  (2003, p. 485) call it low-level or Type 1 parallelism, which includes evaluating several neighbours
+  instead of one even when the search path then differs. According to the user guide, NOMAD analyses the
+  results of a block after all its points are evaluated, applies its opportunistic strategy after a
+  block, limits the size of a block (`BB_MAX_BLOCK_SIZE`) and can exceed the evaluation budget with
+  blocks. EvoAl moves to the first acceptable neighbour in offered order.
 
 ## The end of the search
 

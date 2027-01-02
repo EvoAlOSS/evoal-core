@@ -30,6 +30,13 @@ public class LinearDecreaseFunction implements DecreasingFunction {
 
     @Override
     public double decrease(final double currentValue, final double initialValue, final int iteration) {
+        // the calculation below can leave a tiny rest because of rounding
+        if(iteration >= iterations) {
+            log.debug("The value is 0 from iteration {} on.", iterations);
+
+            return 0.0;
+        }
+
         final double decreasePerIteration = initialValue / iterations;
         final double value = Math.max(initialValue - iteration * decreasePerIteration, 0.0);
         log.debug("The value decreases to {}.", value);

@@ -64,4 +64,33 @@ public class LinearDecreaseFunctionTest {
             Assertions.assertEquals(0.0, value);
         }
     }
+
+    @Nested
+    @DisplayName("given a linear decrease over 49 iterations starting at 1.0, whose steps do not add up to 1.0")
+    class StepsWithRoundingErrors {
+        @BeforeEach
+        public void configure() {
+            Mockito.when(evaluator.attributeToInteger(configuration, "iterations"))
+                   .thenReturn(49);
+            function.init(configuration);
+        }
+
+        @Test
+        public void theValueIsAboveZeroBeforeTheLastIteration() {
+            // when
+            final double value = function.decrease(2.0 / 49.0, 1.0, 48);
+
+            // then
+            Assertions.assertEquals(1.0 / 49.0, value, 1e-12);
+        }
+
+        @Test
+        public void theValueIsExactlyZeroAfterTheLastIteration() {
+            // when
+            final double value = function.decrease(1.0 / 49.0, 1.0, 49);
+
+            // then
+            Assertions.assertEquals(0.0, value);
+        }
+    }
 }

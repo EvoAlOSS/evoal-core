@@ -1233,7 +1233,9 @@ sum, Tchebycheff, achievement scalarising functions). It is a step, a `Scalarisa
 A comparator creates a `FitnessValue` from the objectives and the fitness. Its
 `compareTo` is reversed, because `OptimisationValue` treats a greater value as better.
 `distanceFrom` (used by simulated annealing and threshold accepting) is the sum of the
-absolute differences of the compared components. Every algorithm of EvoAl, the evolutionary
+absolute differences of the compared components. With `'feasibility-comparator'` and
+`'epsilon-comparator'`, it is the difference of the constraint violations, unless the two
+candidates are compared by their fitness. Every algorithm of EvoAl, the evolutionary
 algorithm included, evaluates through the `Evaluator` and so through the pipeline.
 
 The `Evaluator` binds its comparator to the layout of its pipeline when it is created

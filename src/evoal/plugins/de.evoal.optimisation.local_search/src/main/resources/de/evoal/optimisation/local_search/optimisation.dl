@@ -50,7 +50,8 @@ module de.evoal.optimisation.local_search.optimisation {
      *   They never compete for the best candidate so far. Every evaluation of a block counts
      *   against the evaluation budget.
      *
-     * The block follows the by-block evaluation of NOMAD 4 (Audet et al. 2022) and the
+     * The block follows the by-block evaluation of NOMAD 4 (Tribes and Rochon Montplaisir
+     *   2026), which Audet et al. (2022, section 4.2) call grouping evaluations, and the
      *   parallel evaluation of the moves of an iteration (Crainic and Toulouse 2003, p. 485).
      *   With 'neighbour-order' random the extra neighbours of a block draw from the stream of
      *   the order, so the path differs from that of 'sequential-evaluation' from the second
@@ -103,6 +104,8 @@ module de.evoal.optimisation.local_search.optimisation {
      *   're-evaluation'.
      *
      * Hoos and Stützle (2005) call this iterative improvement with the first-improvement rule.
+     *   With a new random order in every iteration, the default of 'neighbour-order', it is
+     *   also called random improvement.
      */
     @Literature { keys := ["hoos2005sls"]; }
     type 'hill-climber' extends 'accepting-strategy' {
@@ -119,7 +122,12 @@ module de.evoal.optimisation.local_search.optimisation {
      *   the search also ends with the evaluation strategies 'resampling' and 're-evaluation'.
      *
      * The original version tests one random neighbour at a time and keeps the threshold for
-     *   several trials (Dueck and Scheuer 1990).
+     *   several trials (Dueck and Scheuer 1990). Nissen and Paul (1995) do so as well.
+     *
+     * With 'feasibility-comparator' or 'epsilon-comparator', the difference of two candidates
+     *   is the difference of their constraint violations, unless both are feasible. Only
+     *   'epsilon-comparator' also takes the fitness if both violations are the same. The
+     *   threshold therefore has to suit the size of the violations as well.
      */
     @Literature { keys := ["dueck1990threshold", "nissen1995modification"]; }
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
@@ -145,7 +153,14 @@ module de.evoal.optimisation.local_search.optimisation {
      *   'neighbour-order' is not used). A better neighbour is always accepted, a worse one
      *   with the acceptance probability. If the neighbour is rejected, the candidate stays
      *   and the next iteration tries again. The temperature decreases after every iteration,
-     *   while Kirkpatrick et al. and Černý test many neighbours at each temperature.
+     *   i.e., after every tested neighbour, a variant that Franzin and Stützle (2019, p. 196)
+     *   name. Kirkpatrick et al. and Černý test many neighbours at each temperature, so a
+     *   cooling factor for such a schedule has to be converted (see 'geometric-decrease').
+     *
+     * With 'feasibility-comparator' or 'epsilon-comparator', the difference of two candidates
+     *   is the difference of their constraint violations, unless both are feasible. Only
+     *   'epsilon-comparator' also takes the fitness if both violations are the same. The
+     *   temperature therefore has to suit the size of the violations as well.
      */
     @Literature { keys := ["kirkpatrick1983optimization", "cerny1985thermodynamical"]; }
     type 'simulated-annealing' extends 'accepting-strategy' {
@@ -175,8 +190,10 @@ module de.evoal.optimisation.local_search.optimisation {
     /**
      * The Moore neighbourhood: the given step sizes in all possible directions. The name comes
      *   from cellular automata, where it is the neighbourhood {-1, 0, 1}^n without the origin
-     *   (Zaitsev 2017). Pattern search uses the same steps for real variables (Lewis and Torczon
-     *   1999).
+     *   (Zaitsev 2017). For real variables, the patterns of coordinate search and of the method of
+     *   Hooke and Jeeves contain the same steps (Lewis and Torczon 1999), but these methods try
+     *   only some of them (Kolda, Lewis and Torczon 2003, p. 431) and reduce the step length when
+     *   none is better. The step sizes here stay as they are.
      *
      * Each numeric variable (integer, real) is decreased by its step size, kept, or increased by
      *   its step size. An ordinal enum moves by its step size in the order of its literals. All
@@ -188,7 +205,8 @@ module de.evoal.optimisation.local_search.optimisation {
      *
      * Neighbours outside of the boundaries of a variable (@LowerBoundary, @UpperBoundary) or
      *   beyond the first or the last literal of an enum are skipped. A search without any
-     *   neighbour ends.
+     *   neighbour ends. A step that is too small to change the value of a real is not skipped, so
+     *   a neighbour can be equal to the candidate.
      */
     @RequiresOneEntryPerData {
         features := path "/algorithm/problem/searchSpace";
@@ -329,6 +347,8 @@ module de.evoal.optimisation.local_search.optimisation {
      * Random values around the current one for each number, as Hutter et al. (2011) use them. They are
      *   normally distributed with the current value as mean. A value outside the boundaries is drawn
      *   again. New values are drawn in every iteration, and the same one can be drawn twice.
+     *   Hutter et al. use these neighbours in a best-improvement search on a model, while the local
+     *   search of EvoAl moves to the first acceptable one.
      *
      * The value of an integer is rounded. One that rounds to the current value moves by 1 in the
      *   direction of the draw instead, so that an integer with a small range has neighbours, too. A
@@ -393,9 +413,10 @@ module de.evoal.optimisation.local_search.optimisation {
 
     /**
      * Decreases the value linearly, so that it reaches 0 after the given number
-     *   of iterations and stays 0: T(k) = T_0 - k * T_0 / iterations (Nourani and Andresen
-     *   1998). 'arithmetic-decrease' also decreases linearly, but states the amount per
-     *   iteration.
+     *   of iterations and stays 0: T(k) = T_0 - k * T_0 / iterations. Nourani and Andresen
+     *   (1998, eq. 3) give the form with a slope, T(k) = T_0 - k * slope. This is its special
+     *   case with the slope T_0 / iterations. 'arithmetic-decrease' also decreases linearly,
+     *   but states the slope, the amount per iteration.
      *
      * The 'iterations' must not exceed the 'maximum-iterations' of an 'iteration-count'
      *   stopping criterion that bounds the run: one of the 'stopping-criteria' of the
@@ -419,6 +440,10 @@ module de.evoal.optimisation.local_search.optimisation {
     /**
      * Multiplies the value by the same rate in every iteration, also called exponential
      *   cooling: T(k) = T(k-1) * 'decrease-rate' (Kirkpatrick et al. 1983).
+     *
+     * In simulated annealing, the temperature falls after every tested neighbour, in the
+     *   literature usually after many. A factor a per L neighbours is a^(1/L) per iteration:
+     *   0.95 per 24 neighbours is about 0.998 per iteration.
      */
     @Literature { keys := ["kirkpatrick1983optimization"]; }
     type 'geometric-decrease' extends 'decreasing-strategy' {
@@ -431,18 +456,24 @@ module de.evoal.optimisation.local_search.optimisation {
     }
 
     /**
-     * T(k) = T_0 / ln(k + e). The shift by e is EvoAl's: it makes T(0) = T_0, and the value
-     *   falls from the first iteration on. The literature uses c / ln(k + 1) (Geman and Geman
-     *   1984, Hajek 1988), so the initial value is the constant c.
+     * T(k) = T_0 / ln(k + e). The general form is c / ln(k + d) (Nourani and Andresen 1998,
+     *   eq. 4), usually with d = 1 (Geman and Geman 1984, Hajek 1988). EvoAl sets d = e: it
+     *   makes T(0) = T_0, and the value falls from the first iteration on. The initial value is
+     *   the constant c.
+     *
+     * The convergence of simulated annealing to an optimum needs a T_0 of at least the depth of
+     *   the deepest local minimum that is not global (Hajek 1988, p. 314). The temperature then
+     *   usually falls too slowly for practical use (Nourani and Andresen 1998, p. 8375).
      */
     @Literature { keys := ["geman1984stochastic", "hajek1988cooling"]; }
     type 'logarithmic-decrease' extends 'decreasing-strategy' {}
 
     /**
      * Decreases the value by the same amount in every iteration until it is 0:
-     *   T(k) = max(T(k-1) - rate, 0) (Franzin and Stützle 2019). The value can still be above 0
-     *   at the end of the run. 'linear-decrease' also decreases linearly, but states the number
-     *   of iterations until the value is 0.
+     *   T(k) = max(T(k-1) - rate, 0). According to Franzin and Stützle (2019, p. 196), Dueck
+     *   proposed this decrease in 1993. Franzin and Stützle add the limit at 0. The value can
+     *   still be above 0 at the end of the run. 'linear-decrease' also decreases linearly, but
+     *   states the number of iterations until the value is 0.
      */
     @Literature { keys := ["franzin2019revisiting"]; }
     type 'arithmetic-decrease' extends 'decreasing-strategy' {
@@ -461,9 +492,9 @@ module de.evoal.optimisation.local_search.optimisation {
 
     /**
      * The Metropolis criterion (Metropolis et al. 1953): a neighbour s' that is better than
-     *   the current candidate s or equal to it is always accepted, a worse one with the
-     *   probability exp(-|f(s') - f(s)| / T(k)). At a temperature of 0, no worse neighbour is
-     *   accepted.
+     *   the current candidate s is always accepted, a worse one with the probability
+     *   exp(-|f(s') - f(s)| / T(k)). An equal neighbour is always accepted, too, as by
+     *   Kirkpatrick et al. (1983, p. 672). At a temperature of 0, no worse neighbour is accepted.
      */
     @Literature { keys := ["metropolis1953equation"]; }
     @RequiresFitnessComponents { minimum := 1; maximum := 1; }
