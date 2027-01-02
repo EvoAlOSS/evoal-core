@@ -49,22 +49,37 @@ module de.evoal.surrogate.simple.ml {
      *   ŷ = β₀ + β₁·x + β₂·x² + … + β<sub>d</sub>·x<sup>d</sup> of the degree d with all powers up to d. It
      *   needs at least d + 1 different values of the input. The model file stores d as 'degree' and
      *   β₀, …, β<sub>d</sub> as 'coefficients'.<br/>
-     * The model uses the input as the preparation steps give it. The powers of an input that is far
-     *   from 0 compared with its range are almost linearly dependent (Bradley and Srivastava 1979,
-     *   Brubeck, Nakatsukasa and Trefethen 2021), and the predictions lose digits without a
-     *   message. For such an input, add 'z-score-normalisation' to 'specify preparation steps
-     *   [...]': the model is the same polynomial, only the rounding changes. The largest error of
-     *   the prediction for 100 points on a polynomial with values of about 1 was
+     * The model uses the input as the preparation steps give it, and its predictions can lose digits
+     *   without a message, for two reasons:
      * <ul>
-     *   <li>3e-15 without and 4e-15 with the step for x in [-5, 5] and the degree 8,</li>
-     *   <li>3e-11 without and 7e-16 with the step for x in [100, 110] and the degree 3,</li>
-     *   <li>4e-4 without and 5e-15 with the step for x in [100, 110] and the degree 8,</li>
-     *   <li>5e-3 without and 2e-15 with the step for x in [1000, 1010] and the degree 5.</li>
+     *   <li>An input far from 0 compared with its range: its powers are almost linearly dependent.
+     *     Bradley and Srivastava 1979 calculate the correlation of x and x² and say that higher powers
+     *     behave alike. 'z-score-normalisation' in 'specify preparation steps [...]' helps. The model is
+     *     the same polynomial, only the rounding changes.</li>
+     *   <li>A high degree: the powers become ill-conditioned with the degree (Seber and Lee 2003, pp.
+     *     165-166, Brubeck, Nakatsukasa and Trefethen 2021, Vandermonde with Arnoldi, SIAM Review
+     *     63(2), pp. 405-415, https://doi.org/10.1137/19M130100X). In our measurements the z-score is
+     *     enough up to about degree 10. Above it, check the model on test data. Scaling to [-1, 1]
+     *     (Seber and Lee 2003, p. 166) was more accurate than the z-score for skewed inputs and similar
+     *     for the others, but does not remove the limit. It is 'min-max-normalisation' with
+     *     'new-minimum' := -1.0, because its default range is [0, 1], which is worse.</li>
      * </ul>
-     * If the powers are linearly dependent in the calculation, the training stops with an error
-     *   that names the step.
+     * The largest error of the prediction at 1001 equidistant points without and with the z-score, for
+     *   100 equidistant inputs without noise on the Chebyshev polynomial of the degree, scaled to the
+     *   range of the inputs, so its values are in [-1, 1]:
+     * <ul>
+     *   <li>[-5, 5], degree 8: 3e-13 without, 5e-13 with</li>
+     *   <li>[100, 110], degree 3: 2e-10 without, 2e-15 with</li>
+     *   <li>[1000, 1010], degree 5: 0.1 without, 2e-14 with</li>
+     *   <li>[100, 110], degree 8: 0.1 without, 5e-14 with</li>
+     *   <li>[100, 110], degree 20: 2 without, 1e-8 with</li>
+     *   <li>[100, 110], degree 30: 4 without, 4e-5 with</li>
+     * </ul>
+     * The training stops with an error that recommends the z-score if the calculation finds the powers
+     *   linearly dependent. This needs an exact dependence, which is rare. Without the error,
+     *   predictions can still be wrong in all digits.
      */
-    @Literature { keys := ["seber2003linear", "bradley1979correlation", "brubeck2021vandermonde"]; }
+    @Literature { keys := ["seber2003linear", "bradley1979correlation"]; }
     type 'polynomial-regression' extends 'simple-regression' {
         /**
          * The degree d of the polynomial. 1 gives a line and 2 a parabola. A large degree follows
