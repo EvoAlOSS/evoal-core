@@ -32,6 +32,8 @@ minima, and its global minimum 0 at (0, 0).
     search space is reflected at the boundary.
   - `'maximum-velocity-fraction' := 1.0`: every component of the velocity is
     limited to the range of its variable.
+  - `'velocity-initialisation' := 'velocity-initialisation.zero'`: every particle starts
+    at rest. The other values, `uniform` and `'half-diff'`, draw random start velocities.
   - `'topology' := 'global-topology' {}`: the neighbourhood of every particle is
     the whole swarm.
   - `'stopping-criteria'`: the run stops after 100 iterations (`'iteration-count'`)
@@ -76,9 +78,11 @@ EVOAL_SEED=42 ./01-run-search.sh
   iterations the swarm needs.
 - Use other boundary handling: `'boundary-handling.stick'` (the particle stops
   at the boundary) or `'boundary-handling.wrap'` (it reenters on the other side).
-- Use another mover with the same `'boundary-handling'` and
-  `'maximum-velocity-fraction'`: `'constriction-factor-mover'` with `'c1' := 2.05`
+- Use another mover with the same `'boundary-handling'`, `'maximum-velocity-fraction'` and
+  `'velocity-initialisation'`: `'constriction-factor-mover'` with `'c1' := 2.05`
   and `'c2' := 2.05` (no inertia, the velocity is damped by a constriction factor)
   or `'fips-mover'` with `phi := 4.1` (every particle is informed by all its
-  neighbours).
+  neighbours). For the FIPS mover, change the topology as well, e.g., to
+  `'ring-topology' { 'number-of-neighbours' := 2; }`, because the global topology is among the
+  worst for it.
 - Change the neighbourhood, see the example `pso-topologies`.

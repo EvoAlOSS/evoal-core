@@ -64,8 +64,9 @@ public record MoveInfluences(boolean usesPersonalBest, Map<String, List<Particle
     }
 
     /**
-     * @param neighbours All neighbours of the particle, the particle itself included. A topology
-     *   lists every neighbour once. A neighbour that the array repeats is still recorded once.
+     * @param neighbours All neighbours of the particle. The particle itself is one of them only if the
+     *   topology includes it ({@code 'self-included'}). A topology lists every neighbour once. A
+     *   neighbour that the array repeats is still recorded once.
      * @return The influences of a move towards the personal bests of all neighbours.
      */
     public static MoveInfluences allNeighbours(final Particle[] neighbours) {

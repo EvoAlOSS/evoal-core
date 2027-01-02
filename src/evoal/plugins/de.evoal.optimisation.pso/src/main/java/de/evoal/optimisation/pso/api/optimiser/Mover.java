@@ -18,12 +18,15 @@
 package de.evoal.optimisation.pso.api.optimiser;
 
 import java.util.random.RandomGenerator;
+
 import de.evoal.models.core.cdi.EvoalComponent;
+import de.evoal.models.core.ecore.TypedEObject;
+
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
 
 /**
- * The mover calculates the new position of a particle in each iteration.
+ * The mover gives a particle its start velocity and calculates its new position in each iteration.
  */
 public interface Mover extends EvoalComponent<Mover> {
     /**
@@ -31,7 +34,8 @@ public interface Mover extends EvoalComponent<Mover> {
      *
      * @param current The current state (position and velocity) of the particle.
      * @param personalBest The best state ever achieved by the particle.
-     * @param neighbours The neighbours of the moved particle, the particle itself included.
+     * @param neighbours The neighbours of the moved particle, at least one. The topology decides whether
+     *   the particle itself is one of them.
      * @param iteration The current iteration, starting at 1.
      * @param random The random generator of the particle. Movers must not use other generators,
      *   since the particles are moved in parallel.
@@ -42,4 +46,13 @@ public interface Mover extends EvoalComponent<Mover> {
                                        final Particle[] neighbours,
                                        final int iteration,
                                        final RandomGenerator random);
+
+    /**
+     * Gives the velocity with which a particle starts, before its first move.
+     *
+     * @param position The start position of the particle.
+     * @param random The random generator of the particle, the same one as for its moves.
+     * @return The start velocity, one component per search variable.
+     */
+    double[] startVelocity(final TypedEObject position, final RandomGenerator random);
 }

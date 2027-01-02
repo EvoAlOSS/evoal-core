@@ -292,7 +292,8 @@ public class DefaultSwarm implements Swarm {
     }
 
     /**
-     * Creates a particle at an evaluated position.
+     * Creates a particle at an evaluated position with the start velocity that the mover gives it. The
+     *   velocity comes from the particle's own random stream, before its first move.
      *
      * @param id The id of the particle (its index in the swarm).
      * @param candidate The start position of the particle.
@@ -300,8 +301,9 @@ public class DefaultSwarm implements Swarm {
      * @return The new particle.
      */
     private Particle toParticle(final int id, final TypedEObject candidate, final Evaluation evaluation) {
-        final State start = new State(candidate, evaluation);
         final RandomGenerator random = randomService.random(streamName + "/particle-" + id);
+        final double[] velocity = mover.startVelocity(candidate, random);
+        final State start = new State(candidate, velocity, evaluation);
 
         return new Particle(id, start, mover, random);
     }

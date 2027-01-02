@@ -279,6 +279,11 @@ public class SwarmPopulationTest {
             current.setPosition(position);
             return influences;
         }
+
+        @Override
+        public double[] startVelocity(final TypedEObject position, final RandomGenerator random) {
+            return new double[position.eSpace().size()];
+        }
     }
 
     /**

@@ -75,6 +75,7 @@
         "attributes" : {
           "boundary-handling" : "bounce",
           "maximum-velocity-fraction" : 1.0,
+          "velocity-initialisation" : "zero",
           "inertia-start" : 0.75,
           "inertia-end" : 0.25,
           "inertia-iterations" : 10,
@@ -84,7 +85,9 @@
       },
       "topology" : {
         "type" : "de.evoal.optimisation.pso.optimisation.global-topology",
-        "attributes" : { }
+        "attributes" : {
+          "self-included" : true
+        }
       }
     }
   },
@@ -109,7 +112,7 @@
       "texts" : [ ]
     }
   } ],
-  "citations" : [ "berger2024evoal", "kennedy1995particle", "riget2002diversity", "shi1998modified", "engelbrecht2007computational", "ackley1987connectionist", "back1993overview" ],
+  "citations" : [ "berger2024evoal", "kennedy1995particle", "riget2002diversity", "ursem2002diversity", "shi1998modified", "engelbrecht2007computational", "ackley1987connectionist", "back1993overview" ],
   "searchSpace" : [ {
     "name" : "x:0",
     "type" : "real",

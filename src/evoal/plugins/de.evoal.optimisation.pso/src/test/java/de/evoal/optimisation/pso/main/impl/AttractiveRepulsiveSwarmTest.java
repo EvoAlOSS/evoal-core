@@ -119,8 +119,10 @@ public class AttractiveRepulsiveSwarmTest {
             swarm.init(configuration);
 
             final EEnumLiteral wrap = Movers.boundaryHandling("wrap");
+            final EEnumLiteral zero = Movers.velocityInitialisation("zero");
             final Map<String, Object> values = Map.of("boundary-handling", wrap,
                                                       "maximum-velocity-fraction", 1.0,
+                                                      "velocity-initialisation", zero,
                                                       "inertia-start", 0.5,
                                                       "inertia-end", 0.5,
                                                       "inertia-iterations", 1,

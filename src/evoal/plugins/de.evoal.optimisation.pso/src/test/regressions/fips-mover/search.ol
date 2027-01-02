@@ -35,6 +35,7 @@ module 'search' {
             'phi' := 4.15;
             'boundary-handling' := 'boundary-handling.bounce';
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
         'topology' := 'ring-topology' { 'number-of-neighbours' := 2; };
         'initialisation' := 'random-population' {};

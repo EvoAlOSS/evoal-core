@@ -39,6 +39,7 @@ module 'search' {
             'c2' := 2.05;
             'boundary-handling' := 'boundary-handling.wrap';
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
         'topology' := 'wheel-topology' {};
         'initialisation' := 'random-population' {};

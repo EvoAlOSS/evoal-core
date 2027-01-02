@@ -59,14 +59,16 @@ final class MoverFixture {
     /**
      * @param boundaryHandling The literal of {@code 'boundary-handling'}.
      * @param maximumVelocityFraction The value of {@code 'maximum-velocity-fraction'}.
-     * @return The values of the attributes of {@code 'pso-mover'}, to which a test adds the values
-     *   of its mover.
+     * @return The values of the attributes of {@code 'pso-mover'} with the start velocity zero, to
+     *   which a test adds the values of its mover.
      */
     static Map<String, Object> configuration(final String boundaryHandling, final double maximumVelocityFraction) {
         final Map<String, Object> values = new HashMap<>();
         final EEnumLiteral literal = Movers.boundaryHandling(boundaryHandling);
         values.put("boundary-handling", literal);
         values.put("maximum-velocity-fraction", maximumVelocityFraction);
+        final EEnumLiteral zero = Movers.velocityInitialisation("zero");
+        values.put("velocity-initialisation", zero);
 
         return values;
     }

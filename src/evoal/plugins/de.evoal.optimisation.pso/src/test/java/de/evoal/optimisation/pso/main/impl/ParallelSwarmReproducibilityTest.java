@@ -76,8 +76,8 @@ import de.evoal.optimisation.pso.main.topology.Topologies;
 /**
  * The particles of a swarm do not depend on the number of threads that move and evaluate
  *   them. A {@link DefaultSwarm} with an {@link InertiaWeightMover} and an
- *   {@link AttractiveRepulsiveSwarm} with its mover run with a ring topology on the real
- *   evaluator and evaluation service. Its optimisation function needs a random time per
+ *   {@link AttractiveRepulsiveSwarm} with its mover run with a ring topology and random start
+ *   velocities on the real evaluator and evaluation service. Its optimisation function needs a random time per
  *   evaluation, so the evaluations end in a different order in every run, and adds a random
  *   number of its task stream to the objective. The budget ends in the middle of a batch
  *   ({@code cut-off}), so the last particles undo their move.
@@ -406,13 +406,16 @@ public class ParallelSwarmReproducibilityTest {
 
     /**
      * @return The configuration of a mover with the inertia from 0.9 to 0.4 within 10 iterations
-     *   and c1 = c2 = 2 that bounces off the boundaries.
+     *   and c1 = c2 = 2 that bounces off the boundaries and draws the start velocities with
+     *   {@code half-diff}.
      */
     private static Map<String, Object> moverValues() {
         final EEnumLiteral bounce = Movers.boundaryHandling("bounce");
+        final EEnumLiteral halfDiff = Movers.velocityInitialisation("half-diff");
 
         return Map.of("boundary-handling", bounce,
                       "maximum-velocity-fraction", 1.0,
+                      "velocity-initialisation", halfDiff,
                       "inertia-start", 0.9,
                       "inertia-end", 0.4,
                       "inertia-iterations", 10,

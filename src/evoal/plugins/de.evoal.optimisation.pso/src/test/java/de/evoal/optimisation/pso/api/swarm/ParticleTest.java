@@ -71,6 +71,11 @@ public class ParticleTest {
             current.setPosition(target);
             return MoveInfluences.allNeighbours(neighbours);
         }
+
+        @Override
+        public double[] startVelocity(final TypedEObject position, final RandomGenerator random) {
+            return new double[position.eSpace().size()];
+        }
     }
 
     @Nested

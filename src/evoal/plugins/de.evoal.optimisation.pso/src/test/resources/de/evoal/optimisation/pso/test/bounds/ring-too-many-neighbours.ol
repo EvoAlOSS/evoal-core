@@ -24,6 +24,7 @@ module 'de.evoal.optimisation.pso.test.bounds.ring-too-many-neighbours' {
             'c2' := 2.0;
             'boundary-handling' := 'boundary-handling.wrap';
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};

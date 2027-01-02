@@ -3,12 +3,12 @@
 ## What it shows
 
 The topology decides which particles inform each other, i.e., which
-neighbourhood best attracts a particle. A particle always belongs to its own
-neighbourhood:
+neighbourhood best attracts a particle. By default, a particle belongs to its own
+neighbourhood (`'self-included'`):
 
 | Topology | Neighbourhood of a particle |
 |---|---|
-| `'global-topology'` | the whole swarm (the default) |
+| `'global-topology'` | the whole swarm |
 | `'ring-topology'` | the particle and its `'number-of-neighbours'` nearest particles on a ring of all particles, half of them on each side |
 | `'wheel-topology'` | the first particle (the hub) informs all others and learns from all of them |
 | `'von-neumann-topology'` | the particle and its neighbours to the left, to the right, above and below on a grid |
@@ -77,5 +77,8 @@ variables and local minima, where a fast-contracting swarm gets stuck.
 - Change `'number-of-neighbours'` in `search-ring.ol` (an even number, e.g., 4
   or 10) and see how fast the swarm contracts.
 - Try `'wheel-topology' {}` and `'von-neumann-topology' {}`.
+- Remove the particle from its own neighbourhood with `'self-included' := false;` in the
+  topology. The personal best of the particle still attracts it, but the neighbourhood
+  best comes from the others.
 - Use a falling inertia as in `pso-basic`. The inertia then dominates the
   contraction and the topologies hardly differ.

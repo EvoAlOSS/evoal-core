@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 public class VonNeumannTopologyTest {
-    private final VonNeumannTopology topology = new VonNeumannTopology();
+    private final VonNeumannTopology topology = Topologies.vonNeumann(true);
 
     @Nested
     @DisplayName("given a swarm of 9 particles on a grid of 3 x 3")
@@ -76,6 +76,41 @@ public class VonNeumannTopologyTest {
             Assertions.assertArrayEquals(new int[] {6, 5, 7, 1, 11}, neighbours);
             Assertions.assertArrayEquals(new int[] {0, 4, 1, 15, 5}, ofTheFirst);
             Assertions.assertArrayEquals(new int[] {19, 18, 15, 14, 4}, ofTheLast);
+        }
+    }
+
+    @Nested
+    @DisplayName("given a topology without the particle itself")
+    class WithoutItself {
+        private final VonNeumannTopology withoutItself = Topologies.vonNeumann(false);
+
+        @Test
+        public void aParticleLearnsFromItsFourNeighbours() {
+            // when
+            final int[] ofTheCentre = withoutItself.neighboursOf(4, 9);
+
+            // then: left, right, up, down
+            Assertions.assertArrayEquals(new int[] {3, 5, 1, 7}, ofTheCentre);
+        }
+
+        @Test
+        public void aRepeatedNeighbourOfTwoRowsIsListedOnce() {
+            // when
+            final int[] ofTheFirst = withoutItself.neighboursOf(0, 6);
+
+            // then
+            Assertions.assertArrayEquals(new int[] {2, 1, 3}, ofTheFirst);
+        }
+
+        @Test
+        public void theParticleAboveAndBelowInOneRowIsTheParticleItselfAndNoNeighbour() {
+            // when
+            final int[] ofSeven = withoutItself.neighboursOf(3, 7);
+            final int[] ofTwo = withoutItself.neighboursOf(0, 2);
+
+            // then
+            Assertions.assertArrayEquals(new int[] {2, 4}, ofSeven);
+            Assertions.assertArrayEquals(new int[] {1}, ofTwo);
         }
     }
 }

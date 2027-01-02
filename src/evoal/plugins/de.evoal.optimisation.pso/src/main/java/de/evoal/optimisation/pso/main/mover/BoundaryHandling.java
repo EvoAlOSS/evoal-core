@@ -16,7 +16,8 @@ enum BoundaryHandling {
      *   kept (Unmodified in Helwig 2010, p. 30). Helwig 2010 has no term for this repair of the
      *   position, and it is not the Periodic mode of Zhang and Xie 2003 (analysed by Zhang, Xie
      *   and Bi 2004), which evaluates the mapped position and leaves the particle outside.
-     *   Padhye, Deb and Mittal 2012 (section 2.1.2) call this repair "Periodic", with the velocity
+     *   Padhye, Deb and Mittal 2012 (section 2.1.2) call this repair "Periodic" and test it with the
+     *   velocity unchanged and with a recomputed velocity. This is the variant with the velocity
      *   unchanged.
      */
     WRAP("wrap"),

@@ -83,9 +83,9 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
     // the bounds of the swarms, movers and topologies of 'particle-swarm-optimisation', read only here. valid.ol is the
     // configuration of the 'inertia-weight-mover' within its bounds, arpso-valid.ol the one of the
     // 'attractive-repulsive-mover', and ring-valid.ol the one of the 'ring-topology' with the largest number of
-    // neighbours of a swarm of 9. None of them has an error, valid.ol sets no topology, so the default
-    // 'global-topology' loads, and arpso-default-thresholds.ol sets no thresholds, so their defaults load. Each file
-    // below without a note of its own differs from one of them only where its error is
+    // neighbours of a swarm of 9. None of them has an error. Neither has arpso-default-thresholds.ol, which sets no
+    // thresholds, so their defaults load. Each file below without a note of its own differs from one of them only where
+    // its error is
     [`${SWARM_BOUNDS_TEST}/arpso-diversity-order.ol`, [
         "17 'attractive-repulsive-swarm' violates 'self.'diversity-low' < self.'diversity-high''."
     ]],
@@ -128,6 +128,16 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         "17 'ring-topology' violates a constraint: the ring has at least as many neighbours as the swarm has particles."
     ]],
     [`${SWARM_BOUNDS_TEST}/ring-zero-neighbours.ol`, ["17 'number-of-neighbours' is 0, but must be >= 2."]],
+    // neither the topology nor the start velocity has a default
+    [`${SWARM_BOUNDS_TEST}/topology-missing.ol`, [
+        "15 The attribute 'topology' of 'particle-swarm-optimisation' needs a value."
+    ]],
+    // without the particle itself. topology-one-particle.ol has one particle and the default of 'self-included',
+    // topology-without-self-two-particles.ol two particles without themselves, and neither has an error
+    [`${SWARM_BOUNDS_TEST}/topology-without-self-one-particle.ol`, [
+        "28 'global-topology' violates a constraint: a swarm of one particle has no neighbours without the particle "
+        + "itself ('self-included')."
+    ]],
     // velocity-fraction-half.ol has a 'maximum-velocity-fraction' of 0.5 and no error
     [`${SWARM_BOUNDS_TEST}/velocity-fraction-above-one.ol`, [
         "25 'maximum-velocity-fraction' is 1.5, but must be <= 1.0."
@@ -136,6 +146,9 @@ export const ERRORS_ON_PURPOSE: ReadonlyMap<string, readonly string[]> = new Map
         "18 The attribute 'maximum-velocity-fraction' of 'inertia-weight-mover' needs a value."
     ]],
     [`${SWARM_BOUNDS_TEST}/velocity-fraction-zero.ol`, ["25 'maximum-velocity-fraction' is 0.0, but must be > 0.0."]],
+    [`${SWARM_BOUNDS_TEST}/velocity-initialisation-missing.ol`, [
+        "18 The attribute 'velocity-initialisation' of 'inertia-weight-mover' needs a value."
+    ]],
     [`${SWARM_BOUNDS_TEST}/zero-coefficients.ol`, [
         "18 'inertia-weight-mover' violates 'self.'c1' + self.'c2' > 0.0'."
     ]],

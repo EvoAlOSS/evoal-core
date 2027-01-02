@@ -15,7 +15,8 @@ module de.evoal.optimisation.pso.optimisation {
      *           position, and it is not the Periodic mode of Zhang and Xie 2003 (analysed by
      *           Zhang, Xie and Bi 2004), which evaluates the mapped position and leaves the
      *           particle outside. Padhye, Deb and Mittal 2012 (section 2.1.2) call this repair
-     *           "Periodic", with the velocity unchanged.
+     *           "Periodic" and test it with the velocity unchanged and with a recomputed
+     *           velocity. wrap is the variant with the velocity unchanged.
      *   bounce: the position is reflected at the boundary and the velocity component is
      *           negated (Reflect with Invert, z = 1).
      *   stick:  the position is set to the largest or smallest valid position and the velocity
@@ -23,6 +24,22 @@ module de.evoal.optimisation.pso.optimisation {
      *           position.
      */
     nominal enum 'boundary-handling' ( wrap, bounce, stick );
+
+    /**
+     * The velocity with which a particle starts, the three schemes of Helwig 2010 (p. 16). The
+     *   sources disagree: Eberhart and Shi 2000 (p. 84), Clerc and Kennedy 2002 (p. 58) and Poli,
+     *   Kennedy and Blackwell 2007 (p. 35) start with random velocities, and Engelbrecht 2007
+     *   (p. 297) recommends zero.
+     *
+     *   zero:      0 in every variable. With a mover that uses the neighbourhood best, a particle
+     *              that is the best of its own neighbourhood then cannot move until a neighbour
+     *              improves (Helwig 2010, p. 100).
+     *   uniform:   uniform in [-δ (u - l), δ (u - l)] with the boundaries l and u of the variable
+     *              and the 'maximum-velocity-fraction' δ of the mover.
+     *   half-diff: (z - x) / 2 with the start position x and a position z, drawn uniformly between
+     *              the smallest and the largest valid position of the variable.
+     */
+    nominal enum 'velocity-initialisation' ( zero, uniform, 'half-diff' );
 
     /**
      * Particle swarm optimisation (Kennedy and Eberhart 1995). Needs real search variables of
@@ -56,22 +73,46 @@ module de.evoal.optimisation.pso.optimisation {
         'mover' : instance 'pso-mover';
 
         /**
-         * Which particles a particle learns from. By default every particle learns from the
-         *   whole swarm ('global-topology').
+         * Which particles a particle learns from. It has no default, since every topology changes
+         *   the search and the literature agrees on none. 'global-topology' is the one of Kennedy
+         *   and Eberhart 1995.
          */
-        'topology' : instance 'topology' := 'global-topology' {};
+        'topology' : instance 'topology';
     }
 
     /**
-     * Which particles a particle learns from: the particles whose personal bests its mover uses.
-     *   The particle itself is always one of them.
+     * Which particles a particle learns from: the particles whose personal bests its mover uses,
+     *   its neighbourhood. 'self-included' says whether the particle itself is one of them. Without
+     *   it, every particle needs another particle in its neighbourhood, so the swarm has at least
+     *   two particles.
      */
+    @MultiVariateConstraint {
+        'expression' := self.'self-included' OR min(path "../size-of-population") > 1;
+        message := "a swarm of one particle has no neighbours without the particle itself ('self-included')";
+    }
     abstract type 'topology' extends configuration {
+        /**
+         * Whether a particle is in its own neighbourhood. The default true is the usual definition
+         *   (Clerc and Kennedy 2002, p. 58, Engelbrecht 2007, eq. 16.8, p. 292). false removes the
+         *   particle from its neighbours, the variants "U" of Mendes, Kennedy and Neves 2004
+         *   (p. 208) and "without self" of Kennedy and Mendes 2002 (p. 1673). The movers with a
+         *   neighbourhood best keep their term of the personal best, and only the neighbourhood
+         *   best comes from the other particles. In the 'fips-mover' the personal best of the
+         *   particle is then no term of its move.
+         *
+         * In the study of Mendes, Kennedy and Neves 2004 the von Neumann topology and the ring
+         *   without the particle reached the criterion in the largest proportion of trials
+         *   (p. 209), but the ring was rather slow (p. 208). In the 'fips-mover' the global topology
+         *   was the worst with and without the particle (p. 210). In the study of Kennedy and Mendes 2002 (p. 1673) the
+         *   global topology without the particle was last in the proportion of successful trials
+         *   and in the iterations to the criterion.
+         */
+        'self-included' : boolean := true;
     }
 
     /**
-     * Every particle learns from every particle of the swarm, the gbest topology of Kennedy and
-     *   Eberhart 1995.
+     * Every particle learns from every particle of the swarm, from itself if 'self-included' is
+     *   true: the gbest topology of Kennedy and Eberhart 1995.
      */
     @Literature { keys := ["kennedy1995particle"]; }
     type 'global-topology' extends 'topology' {
@@ -80,11 +121,12 @@ module de.evoal.optimisation.pso.optimisation {
     /**
      * The particles lie on a ring in the order of the swarm, and every particle learns from its
      *   'number-of-neighbours' k nearest particles on the ring, k/2 on each side, and from
-     *   itself: the ring with k neighbours of Kennedy and Mendes 2002 (p. 1671), with k/2 on each
-     *   side as in lbest(k) of Helwig 2010 (p. 17). k = 2 is the usual ring of the particle and
-     *   its two neighbours. Other sources count differently: Engelbrecht 2007 (p. 292) calls the
-     *   number of neighbours on each side the size of the neighbourhood, and Mendes, Kennedy and
-     *   Neves 2004 (p. 210) count the particle among the neighbours.
+     *   itself if 'self-included' is true: the ring with k neighbours of Kennedy and Mendes 2002
+     *   (p. 1671), with k/2 on each side as in lbest(k) of Helwig 2010 (p. 17). k = 2 is the usual
+     *   ring of the particle and its two neighbours. Other sources count differently: Engelbrecht
+     *   2007 counts the neighbours on each side in eq. 16.8 (p. 292), but all neighbours, as
+     *   EvoAl, on pp. 301 and 303, and Mendes, Kennedy and Neves 2004 (p. 210) count the particle
+     *   among the neighbours.
      */
     @MultiVariateConstraint {
         'expression' := self.'number-of-neighbours' % 2 = 0;
@@ -105,8 +147,9 @@ module de.evoal.optimisation.pso.optimisation {
 
     /**
      * The particle 0 is the hub: it learns from every particle, and every other particle learns
-     *   from the hub and itself. Kennedy and Mendes 2002 (p. 1673) call it "star". Engelbrecht
-     *   2007 (p. 301) calls it "wheel" and uses "star" for the global topology.
+     *   from the hub. If 'self-included' is true, every particle learns from itself as well.
+     *   Kennedy and Mendes 2002 (p. 1673) call the topology "star". Engelbrecht 2007 (p. 301)
+     *   calls it "wheel" and uses "star" for the global topology.
      */
     @Literature { keys := ["kennedy2002population"]; }
     type 'wheel-topology' extends 'topology' {
@@ -114,12 +157,13 @@ module de.evoal.optimisation.pso.optimisation {
 
     /**
      * The particles lie on a grid that wraps around at its edges, and every particle learns from
-     *   itself and its neighbours to the left, to the right, above and below (Kennedy and Mendes
-     *   2002, p. 1673, Mendes, Kennedy and Neves 2004, p. 206). The grid has as many rows as the
-     *   largest divisor of 'size-of-population' that is not larger than its square root, and the
-     *   particles fill it row by row, e.g., 4 rows of 5 particles for 20 particles. A grid with
-     *   fewer than three rows or columns has a neighbour twice, which counts once. A prime size
-     *   gives one row, so every particle learns from itself and its two neighbours in the row.
+     *   its neighbours to the left, to the right, above and below, and from itself if
+     *   'self-included' is true (Kennedy and Mendes 2002, p. 1673, Mendes, Kennedy and Neves 2004,
+     *   p. 206). The grid has as many rows as the largest divisor of 'size-of-population' that is
+     *   not larger than its square root, and the particles fill it row by row, e.g., 4 rows of 5
+     *   particles for 20 particles. A grid with fewer than three rows or columns has a neighbour
+     *   twice, which counts once. A prime size gives one row, so every particle has only its two
+     *   neighbours in the row.
      */
     @Literature { keys := ["kennedy2002population", "mendes2004fully"]; }
     type 'von-neumann-topology' extends 'topology' {
@@ -140,19 +184,18 @@ module de.evoal.optimisation.pso.optimisation {
 
     /**
      * The swarm of the attractive and repulsive PSO (ARPSO) of Riget and Vesterstroem 2002
-     *   (pp. 1-2): before every move it lets the 'attractive-repulsive-mover' repel the particles
+     *   (pp. 2-4): before every move it lets the 'attractive-repulsive-mover' repel the particles
      *   from their bests when its diversity falls below 'diversity-low' and attract them again
      *   when it rises above 'diversity-high'. The particles move in parallel as in the
      *   'default-swarm'. The diversity is the mean distance of the particles from their mean
      *   position, relative to the diagonal of the box that the boundaries of the search
-     *   variables span. It is at most 0.5, because the particles lie in the box and their mean
-     *   distance from their mean position is at most half the diagonal. Both thresholds are
-     *   therefore less than 0.5, a bound that EvoAl derives. A higher 'diversity-high' would
-     *   never be reached, and the swarm would repel to the end of the run.
+     *   variables span. It is at most 0.5 (Ursem 2002, p. 467). EvoAl concludes that both
+     *   thresholds have to be less than 0.5: a higher 'diversity-high' would never be reached, and
+     *   the swarm would repel to the end of the run.
      */
     @Requires { selection := path "../mover[attractive-repulsive-mover]"; }
     @MultiVariateConstraint { 'expression' := self.'diversity-low' < self.'diversity-high'; }
-    @Literature { keys := ["riget2002diversity"]; }
+    @Literature { keys := ["riget2002diversity", "ursem2002diversity"]; }
     type 'attractive-repulsive-swarm' extends 'swarm' {
         /**
          * The swarm switches to repulsion when its diversity falls below this value. It is less
@@ -193,24 +236,36 @@ module de.evoal.optimisation.pso.optimisation {
          *   doi:10.1002/9780470512517): every component of the velocity is clamped to
          *   [-δ (u - l), δ (u - l)] with the boundaries l and u of its variable. The name is
          *   EvoAl's, the literature gives only the symbol and calls the value problem-dependent,
-         *   so it has no default. 1.0 is the full range. 0.5 is the limit of Eberhart and Shi 2000
-         *   (pp. 84-86, doi:10.1109/CEC.2000.870279) on the usual symmetric domains, whose
-         *   particles had no boundary handling (p. 85). With a value of at most 1.0 a single
+         *   so it has no default. 1.0 is the full range. 0.5 is half the range, the limit of Zhang
+         *   and Xie 2003 (p. 3817, doi:10.1109/ICSMC.2003.1244483) and Zhang, Xie and Bi 2004
+         *   (p. 2309, doi:10.1109/CEC.2004.1331185). With a value of at most 1.0 a single
          *   reflection or wrap keeps a particle within the range. The constriction factor and FIPS
-         *   need no limit in their sources, and EvoAl clamps their velocities as well.
+         *   need no limit in their sources. EvoAl clamps their velocities as well, which Eberhart
+         *   and Shi 2000 (p. 88, doi:10.1109/CEC.2000.870279) recommend for the constriction
+         *   factor.
          */
         @LowerBoundary { boundary := 0.0; inclusive := false; }
         @UpperBoundary { boundary := 1.0; }
         'maximum-velocity-fraction' : real;
+
+        /**
+         * The velocity with which a particle starts: zero, uniform or half-diff. It has no default,
+         *   since the sources disagree and every choice changes the first moves. The start
+         *   velocity is not clamped: uniform is within the velocity limit by definition, and
+         *   half-diff can exceed it if 'maximum-velocity-fraction' is less than 0.5. The velocity
+         *   of the first move is clamped as always.
+         */
+        'velocity-initialisation' : enum 'velocity-initialisation';
     }
 
     /**
      * The particle swarm optimisation with the inertia weight w of Shi and Eberhart 1998, the "PSO
-     *   with inertia" of Poli, Kennedy and Blackwell 2007 (p. 36, doi:10.1007/s11721-007-0002-0).
-     *   The velocity of a variable is w v + c1 r1 (p - x) + c2 r2 (g - x) with the position x, the
-     *   velocity v, the personal best p, the neighbourhood best g and two random numbers r1 and r2
-     *   from [0, 1) for every variable. c1 + c2 is greater than 0: the regions of stable swarms of
-     *   Trelea 2003 (doi:10.1016/S0020-0190(02)00447-7) and Poli 2009
+     *   with inertia" of Poli, Kennedy and Blackwell 2007 (pp. 37-38,
+     *   doi:10.1007/s11721-007-0002-0). The velocity of a variable is
+     *   w v + c1 r1 (p - x) + c2 r2 (g - x) with the position x, the velocity v, the personal best
+     *   p, the neighbourhood best g and two random numbers r1 and r2 from [0, 1) for every
+     *   variable. c1 + c2 is greater than 0: the regions of stable swarms of Trelea 2003
+     *   (doi:10.1016/S0020-0190(02)00447-7) and, derived for c1 = c2, of Poli 2009
      *   (doi:10.1109/TEVC.2008.2011744) need a positive sum.
      */
     @MultiVariateConstraint { 'expression' := self.'c1' + self.'c2' > 0.0; }
@@ -218,9 +273,9 @@ module de.evoal.optimisation.pso.optimisation {
     type 'inertia-weight-mover' extends 'pso-mover' {
         /**
          * The inertia weight w(0) before the first move. It is greater than -1. For a constant
-         *   weight w, -1 < w < 1 is necessary for a stable swarm (Trelea 2003, Poli 2009), and the
-         *   stable region also depends on c1 + c2. A decreasing schedule may start above 1 (Poli,
-         *   Kennedy and Blackwell 2007, p. 36).
+         *   weight w, -1 < w < 1 is necessary for a stable swarm (Trelea 2003, Poli 2009 for
+         *   c1 = c2), and the stable region also depends on c1 + c2. A decreasing schedule may start
+         *   above 1, as the one from 1.4 to 0 of Shi and Eberhart 1998 (p. 71).
          */
         @LowerBoundary { boundary := -1.0; inclusive := false; }
         'inertia-start' : real;
@@ -261,31 +316,36 @@ module de.evoal.optimisation.pso.optimisation {
 
     /**
      * The fully informed particle swarm (FIPS) of Mendes, Kennedy and Neves 2004 (eqs. 5-8,
-     *   p. 205): every neighbour attracts the particle, not only the best one. The velocity of a
-     *   variable is χ (v + phi/K Σ r_k (p_k - x)) over the K neighbours with their personal bests
+     *   pp. 204-205): every neighbour attracts the particle, not only the best one. The velocity of
+     *   a variable is χ (v + phi/K Σ r_k (p_k - x)) over the K neighbours with their personal bests
      *   p_k and one random number r_k from [0, 1) per neighbour and variable, and the
-     *   constriction factor χ of phi.
+     *   constriction factor χ of phi. The particle itself is one of the neighbours if
+     *   'self-included' of the topology is true. The global topology was among the worst for this
+     *   mover (Mendes, Kennedy and Neves 2004, p. 210), so the 'ring-topology' or the
+     *   'von-neumann-topology' is recommended.
      */
     @Literature { keys := ["mendes2004fully"]; }
     type 'fips-mover' extends 'pso-mover' {
         /**
          * The sum phi of the acceleration coefficients of all neighbours. It is greater than 4:
-         *   the constriction factor 2 / |2 - phi - sqrt(phi^2 - 4 phi)| (Clerc and Kennedy 2002)
-         *   is only defined for phi >= 4, and at phi = 4 it is 1, which constricts nothing.
-         *   Mendes, Kennedy and Neves 2004 use 4.1.
+         *   up to 4 the constriction factor of Clerc and Kennedy 2002 (Type 1'' with κ = 1,
+         *   eqs. 4.9 and 4.17) is 1, which constricts nothing, and above it is
+         *   2 / |2 - phi - sqrt(phi^2 - 4 phi)|. Mendes, Kennedy and Neves 2004 use 4.1.
          */
         @LowerBoundary { boundary := 4.0; inclusive := false; }
         phi : real;
     }
 
     /**
-     * The particle swarm optimisation with the constriction factor χ of Clerc and Kennedy 2002.
-     *   The velocity of a variable is χ (v + c1 r1 (p - x) + c2 r2 (g - x)) with the position x,
-     *   the velocity v, the personal best p, the neighbourhood best g and two random numbers r1
-     *   and r2 from [0, 1) for every variable. The factor χ = 2 / |2 - phi - sqrt(phi^2 - 4 phi)|
-     *   with phi = c1 + c2 is only defined for phi >= 4, and at phi = 4 it is 1, which constricts
-     *   nothing. So phi is greater than 4, as in Clerc and Kennedy 2002 and Poli, Kennedy and
-     *   Blackwell 2007 (p. 37), where phi = 4.1 gives χ ≈ 0.7298.
+     * The particle swarm optimisation with the constriction factor χ of Clerc and Kennedy 2002,
+     *   their Type 1'' with κ = 1 (eqs. 4.9 and 4.17). The velocity of a variable is
+     *   χ (v + c1 r1 (p - x) + c2 r2 (g - x)) with the position x, the velocity v, the personal
+     *   best p, the neighbourhood best g and two random numbers r1 and r2 from [0, 1) for every
+     *   variable. The factor of phi = c1 + c2 is
+     *   χ = 2 / |2 - phi - sqrt(phi^2 - 4 phi)| for phi > 4. Up to 4 it is 1, which constricts
+     *   nothing, and below 4 only this formula is not defined. So phi is greater than 4, as in
+     *   Clerc and Kennedy 2002 and Poli, Kennedy and Blackwell 2007 (p. 37), where phi = 4.1 gives
+     *   χ ≈ 0.7298.
      */
     @MultiVariateConstraint { 'expression' := self.'c1' + self.'c2' > 4.0; }
     @Literature { keys := ["clerc2002particle"]; }
@@ -305,11 +365,13 @@ module de.evoal.optimisation.pso.optimisation {
 
     /**
      * The mover of the attractive and repulsive PSO (ARPSO) of Riget and Vesterstroem 2002
-     *   (pp. 1-2): the 'inertia-weight-mover' whose personal and neighbourhood best attract the
+     *   (pp. 2-4): the 'inertia-weight-mover' whose personal and neighbourhood best attract the
      *   particles or repel them. The velocity of a variable is
      *   w v + d (c1 r1 (p - x) + c2 r2 (g - x)) with the direction d, 1 for attraction and -1 for
      *   repulsion, which the 'attractive-repulsive-swarm' switches by the diversity of the
-     *   particles. It requires that swarm, since no other swarm switches the direction.
+     *   particles. The report does not say whether the random numbers r1 and r2 are drawn for every
+     *   variable. EvoAl draws them for every variable, as in the 'inertia-weight-mover'. The mover
+     *   requires that swarm, since no other swarm switches the direction.
      */
     @Requires { selection := path "../swarm[attractive-repulsive-swarm]"; }
     @Literature { keys := ["riget2002diversity"]; }

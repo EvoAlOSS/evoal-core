@@ -22,7 +22,9 @@ module 'de.evoal.optimisation.pso.test.bounds.boundary-handling-missing' {
             'c1' := 2.0;
             'c2' := 2.0;
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
+        'topology' := 'global-topology' {};
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};

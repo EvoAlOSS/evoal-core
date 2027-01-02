@@ -35,10 +35,7 @@ public final class Movers {
      * @return The literal.
      */
     public static EEnumLiteral boundaryHandling(final String name) {
-        final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
-        literal.setName(name);
-
-        return literal;
+        return literal(name);
     }
 
     /**
@@ -86,5 +83,20 @@ public final class Movers {
         mover.init(configuration);
 
         return mover;
+    }
+
+    private static EEnumLiteral literal(final String name) {
+        final EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
+        literal.setName(name);
+
+        return literal;
+    }
+
+    /**
+     * @param name The name of a literal of the DL enumeration {@code 'velocity-initialisation'}.
+     * @return The literal.
+     */
+    public static EEnumLiteral velocityInitialisation(final String name) {
+        return literal(name);
     }
 }

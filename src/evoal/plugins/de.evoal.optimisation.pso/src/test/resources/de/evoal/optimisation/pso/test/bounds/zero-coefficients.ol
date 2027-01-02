@@ -23,7 +23,9 @@ module 'de.evoal.optimisation.pso.test.bounds.zero-coefficients' {
             'c2' := 0.0;
             'boundary-handling' := 'boundary-handling.wrap';
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
+        'topology' := 'global-topology' {};
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};

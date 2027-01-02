@@ -72,12 +72,14 @@
         "attributes" : {
           "boundary-handling" : "bounce",
           "maximum-velocity-fraction" : 1.0,
+          "velocity-initialisation" : "zero",
           "phi" : 4.15
         }
       },
       "topology" : {
         "type" : "de.evoal.optimisation.pso.optimisation.ring-topology",
         "attributes" : {
+          "self-included" : true,
           "number-of-neighbours" : 2
         }
       }

@@ -72,6 +72,7 @@
         "attributes" : {
           "boundary-handling" : "wrap",
           "maximum-velocity-fraction" : 1.0,
+          "velocity-initialisation" : "zero",
           "inertia-start" : 0.75,
           "inertia-end" : 0.25,
           "inertia-iterations" : 10,
@@ -81,7 +82,9 @@
       },
       "topology" : {
         "type" : "de.evoal.optimisation.pso.optimisation.wheel-topology",
-        "attributes" : { }
+        "attributes" : {
+          "self-included" : true
+        }
       }
     }
   },

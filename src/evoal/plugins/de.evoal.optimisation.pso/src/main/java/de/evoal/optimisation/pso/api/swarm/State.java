@@ -24,8 +24,8 @@ import de.evoal.models.core.ecore.TypedEObject;
 import de.evoal.optimisation.api.fitness.Evaluation;
 
 /**
- * The state of a particle: a position, the velocity that resulted in the position, and the
- *   evaluation of the position.
+ * The state of a particle: a position, the velocity that resulted in the position or with which the
+ *   particle starts, and the evaluation of the position.
  */
 @Getter @Setter
 public class State {
@@ -67,5 +67,18 @@ public class State {
         this.evaluation = evaluation;
 
         this.velocity = new double[position.eSpace().size()];
+    }
+
+    /**
+     * Creates the state of a particle with a velocity at the position.
+     *
+     * @param position The position.
+     * @param velocity The velocity, one component per search variable.
+     * @param evaluation The evaluation of the position.
+     */
+    public State(final TypedEObject position, final double[] velocity, final Evaluation evaluation) {
+        this.position = position;
+        this.velocity = velocity;
+        this.evaluation = evaluation;
     }
 }

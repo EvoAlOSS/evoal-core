@@ -16,6 +16,7 @@ module de.evoal.optimisation.pso {
     exports de.evoal.optimisation.pso.api.swarm;
 
     opens de.evoal.optimisation.pso;
+    opens de.evoal.optimisation.pso.api.optimiser to weld.core.impl;
     opens de.evoal.optimisation.pso.main.impl to weld.core.impl;
     opens de.evoal.optimisation.pso.main.mover to weld.core.impl;
     opens de.evoal.optimisation.pso.main.topology to weld.core.impl;

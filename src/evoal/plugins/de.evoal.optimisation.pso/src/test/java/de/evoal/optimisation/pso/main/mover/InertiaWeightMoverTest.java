@@ -1,15 +1,24 @@
 package de.evoal.optimisation.pso.main.mover;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
+
+import de.evoal.models.v202704.optimisation.execution.OptimisationValue;
+
 import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
+import de.evoal.optimisation.pso.main.topology.Topologies;
+import de.evoal.optimisation.pso.main.topology.VonNeumannTopology;
 
 public class InertiaWeightMoverTest {
     private static final double DELTA = 1e-12;
@@ -207,6 +216,85 @@ public class InertiaWeightMoverTest {
             // then
             final double velocityOfX = current.getVelocity()[0];
             Assertions.assertEquals(0.85, velocityOfX, DELTA);
+        }
+    }
+
+    @Nested
+    @DisplayName("given the best particle 4 and the second best particle 5 in a von Neumann grid of 3 x 3")
+    class BestParticleInAGrid {
+        private final InertiaWeightMover mover = mover("wrap", 1.0, 1.0, 1.0, 1);
+
+        private final Map<OptimisationValue, Integer> ranks = new HashMap<>();
+
+        private final Particle[] swarm = IntStream.range(0, 9)
+                                                  .mapToObj(this::particle)
+                                                  .toArray(Particle[]::new);
+
+        /**
+         * @return The particle with the index, whose personal best is at (index, 0).
+         */
+        private Particle particle(final int index) {
+            final int rank = switch(index) {
+                case 4 -> 2;
+                case 5 -> 1;
+                default -> 0;
+            };
+            final Particle particle = fixture.particleAt(index, 0.0, mover);
+            final OptimisationValue value = particle.getBestEvaluation().value();
+            ranks.put(value, rank);
+            Mockito.when(value.isBetter(ArgumentMatchers.any()))
+                   .thenAnswer(invocation -> {
+                       final OptimisationValue other = invocation.getArgument(0);
+                       return rank > ranks.get(other);
+                   });
+
+            return particle;
+        }
+
+        /**
+         * Moves the particle 4, whose personal best is at 4, from 0 with r1 = 0.5 and r2 = 0.25.
+         *
+         * @return The influences of the move.
+         */
+        private MoveInfluences moveTheBest(final boolean selfIncluded, final State current) {
+            final VonNeumannTopology grid = Topologies.vonNeumann(selfIncluded);
+            final Particle[] neighbours = IntStream.of(grid.neighboursOf(4, 9))
+                                                   .mapToObj(index -> swarm[index])
+                                                   .toArray(Particle[]::new);
+            final State personalBest = fixture.state(4.0, 0.0, 0.0, 0.0);
+            final FixedRandom random = new FixedRandom(0.5, 0.25, 0.0, 0.0);
+
+            return mover.moveParticle(current, personalBest, neighbours, 1, random);
+        }
+
+        @Test
+        public void withItselfTheParticleIsItsOwnNeighbourhoodBest() {
+            // given
+            final State current = fixture.state(0.0, 0.0, 0.0, 0.0);
+
+            // when
+            final MoveInfluences influences = moveTheBest(true, current);
+
+            // then
+            final double velocityOfX = current.getVelocity()[0];
+            final MoveInfluences expectedInfluences = MoveInfluences.personalAndNeighbourhoodBest(swarm[4]);
+            Assertions.assertEquals(0.5 * 4.0 + 0.25 * 4.0, velocityOfX);
+            Assertions.assertEquals(expectedInfluences, influences);
+        }
+
+        @Test
+        public void withoutItselfTheBestOfTheOthersIsTheNeighbourhoodBestAndThePersonalBestStays() {
+            // given
+            final State current = fixture.state(0.0, 0.0, 0.0, 0.0);
+
+            // when
+            final MoveInfluences influences = moveTheBest(false, current);
+
+            // then
+            final double velocityOfX = current.getVelocity()[0];
+            final MoveInfluences expectedInfluences = MoveInfluences.personalAndNeighbourhoodBest(swarm[5]);
+            Assertions.assertEquals(0.5 * 4.0 + 0.25 * 5.0, velocityOfX);
+            Assertions.assertEquals(expectedInfluences, influences);
         }
     }
 }

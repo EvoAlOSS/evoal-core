@@ -17,7 +17,9 @@ module 'de.evoal.optimisation.pso.test.bounds.fips-phi-4-1' {
         'swarm' := 'default-swarm' {};
         'mover' := 'fips-mover' { 'phi' := 4.1;
                                   'boundary-handling' := 'boundary-handling.wrap';
-                                  'maximum-velocity-fraction' := 1.0; };
+                                  'maximum-velocity-fraction' := 1.0;
+                                  'velocity-initialisation' := 'velocity-initialisation.zero'; };
+        'topology' := 'global-topology' {};
         'stopping-criteria' := [ 'iteration-count' { 'maximum-iterations' := 10; } ];
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};

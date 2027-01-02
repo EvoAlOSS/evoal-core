@@ -20,10 +20,11 @@ neighbours, and its position moves by the velocity.
 | personal bests | `Acceptance` | a better position becomes the personal best of its particle |
 
 The initialisation creates `'size-of-population'` positions with the initial candidates of the
-problem, evaluates them as one batch and creates a particle per position. If the evaluation budget
-runs out during the initialisation, the swarm consists of the particles of the first positions
-that it covers. If it runs out during an evaluation, the particles whose new position it does not
-cover undo their move, as in a sequential evaluation.
+problem, evaluates them as one batch and creates a particle per position, whose start velocity comes
+from the mover (`'velocity-initialisation'`). If the evaluation budget runs out during the
+initialisation, the swarm consists of the particles of the first positions that it covers. If it
+runs out during an evaluation, the particles whose new position it does not cover undo their move,
+as in a sequential evaluation.
 
 ## DL types
 
@@ -38,7 +39,8 @@ The algorithm has three parts, each a configuration type of its own:
   position, relative to the diagonal of the box of the boundaries. The swarm requires the
   `'attractive-repulsive-mover'`.
 - `'mover'` (`'pso-mover'`): how a particle computes its velocity. Every mover reads its
-  `'boundary-handling'` and its `'maximum-velocity-fraction'` δ, both without a default. It
+  `'boundary-handling'`, its `'maximum-velocity-fraction'` δ and its `'velocity-initialisation'`,
+  all without a default. It gives a particle its start velocity before the first move. In a move it
   clamps each component of the velocity to [-δ (u - l), δ (u - l)] with the boundaries l and u of
   the variable (Engelbrecht 2007, eq. 16.18), then the boundary handling keeps the particle in the
   range.
@@ -52,8 +54,22 @@ The algorithm has three parts, each a configuration type of its own:
 
   x is the position, v the velocity, p the personal best and g the neighbourhood best, the best
   personal best of the neighbours. r1, r2 and r_k are random numbers from [0, 1), drawn for every
-  variable. The weight of the move k is w(k), counted from 1, so the first move uses w(1), one step
-  after `'inertia-start'`.
+  variable. The report on ARPSO does not say whether they are drawn for every variable, EvoAl does it
+  there as well. The weight of the move k is w(k), counted from 1, so the first move uses w(1), one
+  step after `'inertia-start'`. The constriction factor is Type 1'' of Clerc and Kennedy 2002 with
+  κ = 1. For `'fips-mover'` the global topology is among the worst (Mendes, Kennedy and Neves 2004,
+  p. 210), the ring or the von Neumann topology is recommended.
+
+  | `'velocity-initialisation'` | Start velocity of a variable with the boundaries l and u |
+  |---|---|
+  | `zero` | 0 |
+  | `uniform` | uniform in [-δ (u - l), δ (u - l)] |
+  | `half-diff` | (z - x) / 2 with the start position x and a position z drawn uniformly within the boundaries |
+
+  These are the three schemes of Helwig 2010 (p. 16). The sources disagree: Eberhart and Shi 2000,
+  Clerc and Kennedy 2002 and Poli, Kennedy and Blackwell 2007 start with random velocities,
+  Engelbrecht 2007 (p. 297) recommends zero. The start velocity is not clamped, so `half-diff` can
+  exceed the limit for δ < 0.5. The velocity of the first move is clamped as always.
 
   | `'boundary-handling'` | Position | Velocity component |
   |---|---|---|
@@ -63,22 +79,31 @@ The algorithm has three parts, each a configuration type of its own:
 
   The comment of the DL enumeration names the terms of Helwig 2010 for each of them. `wrap` is not
   the Periodic mode of Zhang and Xie 2003, which leaves the particle outside and evaluates its
-  fitness at the position mapped into the range. Zhang, Xie and Bi 2004 analyse this mode, and the
-  literature mostly cites it from there. `wrap` is the repair that Padhye, Deb and Mittal 2012
-  (section 2.1.2) call "Periodic", with the velocity unchanged.
-- `'topology'`: which particles a particle learns from. The particle is always its own neighbour.
-  The default is `'global-topology'`.
+  fitness at the position mapped into the range. Zhang, Xie and Bi 2004 analyse this mode, and Helwig
+  2010 and Padhye et al. 2012 cite it from there. `wrap` is the repair that Padhye, Deb and Mittal
+  2012 (section 2.1.2) call "Periodic", in the variant with the velocity unchanged. They also test it
+  with a recomputed velocity.
+- `'topology'`: which particles a particle learns from. It has no default.
 
-  | Topology | Neighbours of a particle | Source |
+  | Topology | Neighbours of a particle besides itself | Source |
   |---|---|---|
   | `'global-topology'` | the whole swarm | Kennedy and Eberhart 1995 |
   | `'ring-topology'` | its `'number-of-neighbours'` k nearest particles on a ring, k/2 on each side, k even, at least 2 and smaller than the swarm | Kennedy and Mendes 2002 |
   | `'wheel-topology'` | particle 0 learns from the whole swarm, every other particle from particle 0 | Kennedy and Mendes 2002 ("star") |
   | `'von-neumann-topology'` | its neighbours to the left, to the right, above and below on a grid that wraps around at its edges, each once | Kennedy and Mendes 2002, Mendes, Kennedy and Neves 2004 |
 
+  Every topology has the attribute `'self-included'`. By default (`true`) the particle itself is one
+  of its neighbours. With `false` it is not, the variants "U" of Mendes, Kennedy and Neves 2004 and
+  "without self" of Kennedy and Mendes 2002. The movers with a neighbourhood best keep their term of
+  the personal best then, and only g comes from the other particles. In `'fips-mover'` the personal
+  best of the particle is no term of the move, and K is the number of the others. A swarm of one
+  particle needs `'self-included' := true`. A topology of another plugin extends `AbstractTopology`,
+  which reads the attribute and removes the particle.
+
 The DL file checks the bounds of every value when the configuration is loaded, e.g., c1 + c2 > 0
 for the inertia weight mover, phi > 4 for the constriction factor and FIPS, both diversity
-thresholds below 0.5 and the even ring.
+thresholds below 0.5, the even ring and a swarm of at least two particles without
+`'self-included'`.
 
 ```
 'algorithm' := 'particle-swarm-optimisation' {
@@ -88,6 +113,7 @@ thresholds below 0.5 and the even ring.
     'mover' := 'inertia-weight-mover' {
         'boundary-handling' := 'boundary-handling.bounce';
         'maximum-velocity-fraction' := 0.5;
+        'velocity-initialisation' := 'velocity-initialisation.zero';
         'inertia-start' := 0.9;
         'inertia-end' := 0.4;
         'inertia-iterations' := 100;
@@ -101,22 +127,25 @@ thresholds below 0.5 and the even ring.
 ## Parallel moves and random streams
 
 The swarm moves its particles in parallel on the threads of the run (`EvaluationExecutor`). A move
-changes only the current state of its particle and reads the personal bests of the neighbours,
-which change only in the acceptance step on the loop thread. Every particle draws from its own
-random stream, named after the swarm's configuration and the index of the particle, and the
-evaluations draw from their task streams. So the particles do not depend on the number of threads.
-The neighbours of every particle are computed once from the topology before the first move.
+changes only the current state of its particle and reads the personal bests of the neighbours, which
+change only in the acceptance step on the loop thread. Every particle draws from its own random
+stream, named after the swarm's configuration and the index of the particle, first for its start
+velocity and then for its moves, and the evaluations draw from their task streams. So the particles
+do not depend on the number of threads. The neighbours of every particle are computed once from the
+topology before the first move.
 
 ## Memory model
 
 The members of an iteration are the particles in swarm order (`SwarmPopulation`). From the second
-iteration on, every member refers to the member of the same particle in the previous iteration, as
-a `Mutation` if the particle moved and as an `Identity` if its position has the same values. A
-member also records the personal bests that the last move of its particle used, as influences on
-the members whose positions became these personal bests, with the roles `personal-best`,
+iteration on, every member refers to the member of the same particle in the previous iteration, as a
+`Mutation` if the particle moved and as an `Identity` if its position has the same values. A member
+also records the personal bests that the last move of its particle used, as influences on the
+members whose positions became these personal bests, with the roles `personal-best`,
 `neighbourhood-best` (the inertia weight, constriction factor and attractive and repulsive movers)
-and `neighbour` (FIPS). Such a member can belong to any earlier iteration. An undone move has no
-influences. The best individual so far is the best personal best of the swarm.
+and `neighbour` (FIPS). With `'self-included' := false` the roles `neighbourhood-best` and
+`neighbour` never name the particle's own personal best, so a move of FIPS has no influence from it.
+Such a member can belong to any earlier iteration. The start velocities are not recorded. An undone
+move has no influences. The best individual so far is the best personal best of the swarm.
 
 The steps version (`'memory-model' { 'steps' := true; }`) records the steps without outputs: the
 particles are the state of the algorithm and stay in the swarm, and the members of an iteration
@@ -138,20 +167,25 @@ The examples `statistics-output` and `stopping-criteria` of `optimisation.api` a
 ## Tests
 
 - `GlobalTopologyTest`, `RingTopologyTest`, `WheelTopologyTest`, `VonNeumannTopologyTest`: the
-  exact neighbour arrays of every topology, the ring with 2, 4 and the most neighbours that a swarm
-  allows, the von Neumann grids of 9, 6, 7 and 20 particles.
+  exact neighbour arrays of every topology with and without the particle itself, the ring with 2, 4
+  and the most neighbours that a swarm allows, the von Neumann grids of 9, 6, 7 and 20 particles.
+  `AbstractTopologyTest`: the removal of the particle from its neighbours and the check of a swarm of
+  one particle during the run.
 - `InertiaWeightMoverTest`, `ConstrictionFactorMoverTest`, `FIPSMoverTest`,
   `AttractiveRepulsiveMoverTest`: the velocity of every mover with fixed random numbers, the order
   of the draws and the grouping of the sums, the velocity clamping with δ = 1 and 0.5, the
-  constriction factor χ(4.1) = 0.7298437881283576 and the direction -1 of the attractive and
-  repulsive mover. `InertiaScheduleTest`: the linear inertia weight. `BoundaryHandlingTest`: the
-  three boundary handlings with included and excluded bounds and the literals under a Turkish
-  default locale.
-- `DefaultSwarmTest`: the initialisation and the evaluation as one batch, the undone moves beyond
-  the budget, the moves on the threads of the run and the neighbours computed once.
-  `AttractiveRepulsiveSwarmTest`: the diversity and the switches at both thresholds.
-  `ParallelSwarmReproducibilityTest`: a default swarm and a repelling attractive and repulsive
-  swarm give the same particles with 1, 2 and 8 threads.
+  constriction factor χ(4.1) = 0.7298437881283576, the direction -1 of the attractive and repulsive
+  mover and what a particle learns without itself in the inertia weight mover and FIPS.
+  `VelocityInitialisationTest`: the three start velocities with fixed random numbers, their bounds
+  and a variable with a single value. `InertiaScheduleTest`: the linear inertia weight.
+  `BoundaryHandlingTest`: the three boundary handlings with included and excluded bounds and the
+  literals under a Turkish default locale.
+- `DefaultSwarmTest`: the initialisation and the evaluation as one batch, the start velocities of
+  the mover from the random streams of the particles, the undone moves beyond the budget, the moves
+  on the threads of the run and the neighbours computed once. `AttractiveRepulsiveSwarmTest`: the
+  diversity and the switches at both thresholds. `ParallelSwarmReproducibilityTest`: a default swarm
+  and a repelling attractive and repulsive swarm with random start velocities (`half-diff`) give the
+  same particles with 1, 2 and 8 threads.
 - `ParticleSwarmAlgorithmTest`: the algorithm gives the swarm the mover, the topology and the size
   that it created. `SwarmStepsTest`: the steps of an iteration and the update of the personal
   bests. `SwarmPopulationTest`: the lineage and the influences of the members.
@@ -159,14 +193,16 @@ The examples `statistics-output` and `stopping-criteria` of `optimisation.api` a
 - The checks of the DL file are tested with the fixtures in
   `src/test/resources/de/evoal/optimisation/pso/test/bounds` by `errors-on-purpose.ts` of the
   Langium packages.
-- Regressions in `src/test/regressions`: the inertia weight mover with the three boundary
-  handlings (`inertia-weight-mover-bounce`, `-stick`, `-wrap`), the ring, wheel and von Neumann
-  topologies, maximisation, a constant target, the targets of a file, a target value as the stopping
-  criterion and an evaluation budget with both exhaustion policies, the constriction factor mover
-  with the default topology, the FIPS mover and the attractive and repulsive PSO (`arpso`), which
-  repels from iteration 2 and attracts again from iteration 6. `arpso`, `fips-mover`,
-  `inertia-weight-mover-wheel` and `inertia-weight-mover-evaluation-budget-cut-off` write the
-  memory model.
+- Regressions in `src/test/regressions`: the inertia weight mover with the three boundary handlings
+  (`inertia-weight-mover-bounce`, `-stick`, `-wrap`), the ring, wheel and von Neumann topologies,
+  maximisation, a constant target, the targets of a file, a target value as the stopping criterion
+  and an evaluation budget with both exhaustion policies, the start velocities `uniform` and
+  `half-diff` (`inertia-weight-mover-uniform-velocity`, `-half-diff-velocity`), the constriction
+  factor mover with the global topology, the FIPS mover on a ring with and without the particle
+  itself (`fips-mover`, `fips-mover-without-self`) and the attractive and repulsive PSO (`arpso`),
+  which repels from iteration 2 and attracts again from iteration 6. All others start at rest
+  (`zero`). `arpso`, `fips-mover`, `fips-mover-without-self`, `inertia-weight-mover-wheel` and
+  `inertia-weight-mover-evaluation-budget-cut-off` write the memory model.
 
 ## References
 
@@ -201,8 +237,8 @@ The examples `statistics-output` and `stopping-criteria` of `optimisation.api` a
   particle swarm flying in periodic search space. Proc. 2004 Congress on Evolutionary Computation,
   2004, pp. 2307-2311, https://doi.org/10.1109/CEC.2004.1331185.
 - A. P. Engelbrecht: Computational Intelligence: An Introduction. 2nd edition, Wiley, 2007,
-  ISBN 978-0-470-03561-0, https://doi.org/10.1002/9780470512517 (velocity clamping, eq. 16.18,
-  the linear inertia weight, eq. 16.26).
+  ISBN 978-0-470-03561-0, https://doi.org/10.1002/9780470512517 (start velocity, p. 297, velocity
+  clamping, eq. 16.18, the linear inertia weight, eq. 16.26).
 - R. Poli, J. Kennedy, T. Blackwell: Particle swarm optimization: an overview. Swarm Intelligence
   1(1), 2007, pp. 33-57, https://doi.org/10.1007/s11721-007-0002-0.
 - R. Poli: Mean and variance of the sampling distribution of particle swarm optimizers during
@@ -210,8 +246,8 @@ The examples `statistics-output` and `stopping-criteria` of `optimisation.api` a
   https://doi.org/10.1109/TEVC.2008.2011744.
 - S. Helwig: Particle Swarms for Constrained Optimization. Dissertation, Friedrich-Alexander-
   Universitaet Erlangen-Nuernberg, 2010, urn:nbn:de:bvb:29-opus-19334,
-  https://nbn-resolving.org/urn:nbn:de:bvb:29-opus-19334 (boundary handling, pp. 29-31, 87,
-  lbest(k), p. 17).
+  https://nbn-resolving.org/urn:nbn:de:bvb:29-opus-19334 (start velocity, p. 16, lbest(k), p. 17,
+  boundary handling, pp. 29-31, 87).
 - N. Padhye, K. Deb, P. Mittal: Boundary handling approaches in particle swarm optimization. Proc.
   Seventh International Conference on Bio-Inspired Computing: Theories and Applications (BIC-TA
   2012), Advances in Intelligent Systems and Computing, Springer, 2012, pp. 287-298,

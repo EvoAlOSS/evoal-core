@@ -36,8 +36,9 @@ module 'search' {
             'c2' := 2.05;
             'boundary-handling' := 'boundary-handling.bounce';
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
-        // no 'topology': the run uses the default 'global-topology'
+        'topology' := 'global-topology' {};
         'initialisation' := 'random-population' {};
         'comparator' := 'numeric-comparator' {};
         'optimisation-function' := 'problem-function' {};

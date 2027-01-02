@@ -38,6 +38,7 @@ module 'search-ring' {
             'c2' := 1.49618;
             'boundary-handling' := 'boundary-handling.bounce';
             'maximum-velocity-fraction' := 1.0;
+            'velocity-initialisation' := 'velocity-initialisation.zero';
         };
 
         // every particle learns from itself and its 2 neighbours, one on each side, on a

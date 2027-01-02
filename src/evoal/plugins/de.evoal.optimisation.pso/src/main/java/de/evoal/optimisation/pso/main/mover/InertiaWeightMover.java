@@ -35,7 +35,7 @@ import de.evoal.optimisation.pso.api.swarm.State;
 
 /**
  * The particle swarm optimisation with an inertia weight w of Shi and Eberhart 1998, the "PSO
- *   with inertia" of Poli, Kennedy and Blackwell 2007 (p. 36). The velocity of a variable is
+ *   with inertia" of Poli, Kennedy and Blackwell 2007 (pp. 37-38). The velocity of a variable is
  *   {@code w v + c1 r1 (p - x) + c2 r2 (g - x)} with the position x, the velocity v, the personal
  *   best p, the neighbourhood best g and two random numbers r1 and r2 from [0, 1) that are drawn
  *   for every variable, r1 before r2. The weight follows the {@link InertiaSchedule}.

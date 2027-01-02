@@ -73,4 +73,30 @@ public class RingTopologyTest {
             Assertions.assertThrows(IllegalArgumentException.class, () -> topology.neighboursOf(0, swarmSize));
         }
     }
+
+    @Nested
+    @DisplayName("given a ring of 2 neighbours without the particle itself")
+    class WithoutItself {
+        private final RingTopology topology = Topologies.ring(2, false);
+
+        @Test
+        public void aParticleLearnsOnlyFromOneNeighbourOnEachSide() {
+            // when
+            final int[] neighbours = topology.neighboursOf(5, 10);
+            final int[] ofTheFirst = topology.neighboursOf(0, 10);
+
+            // then
+            Assertions.assertArrayEquals(new int[] {4, 6}, neighbours);
+            Assertions.assertArrayEquals(new int[] {9, 1}, ofTheFirst);
+        }
+
+        @Test
+        public void inTheSmallestSwarmAParticleLearnsFromTheTwoOthers() {
+            // when
+            final int[] neighbours = topology.neighboursOf(1, 3);
+
+            // then
+            Assertions.assertArrayEquals(new int[] {0, 2}, neighbours);
+        }
+    }
 }

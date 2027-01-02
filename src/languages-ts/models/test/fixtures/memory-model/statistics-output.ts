@@ -90,6 +90,7 @@ export const executionInformation = {
                 attributes: {
                     'boundary-handling': 'bounce',
                     'maximum-velocity-fraction': 1.0,
+                    'velocity-initialisation': 'zero',
                     'inertia-start': 0.9,
                     'inertia-end': 0.4,
                     'inertia-iterations': 10,
@@ -99,7 +100,9 @@ export const executionInformation = {
             },
             topology: {
                 type: 'de.evoal.optimisation.pso.optimisation.global-topology',
-                attributes: {}
+                attributes: {
+                    'self-included': true
+                }
             }
         }
     },

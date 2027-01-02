@@ -86,7 +86,8 @@ public class ConstrictionFactorMover extends AbstractMover<Attractors> {
     /**
      * The constriction factor {@code χ = 2 / |2 - φ - sqrt(φ² - 4 φ)|} of Clerc and Kennedy 2002,
      *   which equals {@code 2 / (φ - 2 + sqrt(φ² - 4 φ))} of Poli, Kennedy and Blackwell 2007
-     *   (p. 37) for φ > 4. φ = 4.1 gives χ ≈ 0.7298.
+     *   (p. 37) for φ > 4. It is Type 1'' of Clerc and Kennedy 2002 with κ = 1 (eqs. 4.9 and 4.17),
+     *   whose factor is 1 for φ < 4, where this formula is not defined. φ = 4.1 gives χ ≈ 0.7298.
      *
      * @param phi The sum φ of the acceleration coefficients, greater than 4.
      * @return The constriction factor.

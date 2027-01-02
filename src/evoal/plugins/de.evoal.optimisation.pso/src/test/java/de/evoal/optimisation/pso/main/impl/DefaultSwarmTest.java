@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -28,6 +29,7 @@ import de.evoal.optimisation.api.fitness.BatchEvaluation;
 import de.evoal.optimisation.api.fitness.Evaluation;
 import de.evoal.optimisation.api.fitness.Evaluator;
 import de.evoal.optimisation.api.model.InitialCandidatesProvider;
+import de.evoal.optimisation.pso.api.optimiser.MoveInfluences;
 import de.evoal.optimisation.pso.api.optimiser.Mover;
 import de.evoal.optimisation.pso.api.optimiser.Topology;
 import de.evoal.optimisation.pso.api.swarm.Particle;
@@ -118,6 +120,8 @@ public class DefaultSwarmTest {
             }
             Mockito.when(provider.create()).thenAnswer(invocation -> positions.stream());
             final Mover mover = Mockito.mock(Mover.class);
+            Mockito.when(mover.startVelocity(ArgumentMatchers.any(), ArgumentMatchers.any()))
+                   .thenReturn(new double[1]);
             swarm.connect(mover, (particle, swarmSize) -> new int[] {particle}, 4);
             final Evaluation first = TestFitness.evaluation(1.0);
             final Evaluation second = TestFitness.evaluation(2.0);
@@ -169,6 +173,77 @@ public class DefaultSwarmTest {
                 Mockito.verify(particles[i]).setCurrentEvaluation(evaluation);
                 Mockito.verify(particles[i], Mockito.never()).undoMove();
             }
+        }
+    }
+
+    @Nested
+    @DisplayName("given a mover that draws the start velocity")
+    class StartVelocity {
+        private final Mover mover = Mockito.mock(Mover.class);
+
+        private final List<TypedEObject> positions = List.of(space.newEObject(), space.newEObject());
+
+        /**
+         * Initialises a swarm of two particles, whose start velocity is one number of the random
+         *   generator that the mover gets.
+         */
+        private Particle[] initialisedParticles() {
+            Mockito.when(provider.create()).thenAnswer(invocation -> positions.stream());
+            final Evaluation first = TestFitness.evaluation(1.0);
+            final Evaluation second = TestFitness.evaluation(2.0);
+            final List<Evaluation> evaluations = List.of(first, second);
+            Mockito.when(evaluator.evaluateAll(positions)).thenReturn(new BatchEvaluation(evaluations, null));
+            Mockito.when(mover.startVelocity(ArgumentMatchers.any(), ArgumentMatchers.any()))
+                   .thenAnswer(invocation -> {
+                       final RandomGenerator random = invocation.getArgument(1);
+                       return new double[] {random.nextDouble()};
+                   });
+            swarm.connect(mover, (particle, swarmSize) -> new int[] {particle}, 2);
+            swarm.initialise();
+
+            return swarm.getParticles();
+        }
+
+        @Test
+        public void everyParticleStartsWithTheVelocityOfItsPositionAndItsOwnRandomStream() {
+            // when
+            final Particle[] particles = initialisedParticles();
+
+            // then
+            final RandomService sameSeed = RandomService.withSeed(42);
+            for(int id = 0; id < 2; ++id) {
+                final double expected = sameSeed.random("de.evoal.optimisation.pso/particle-" + id).nextDouble();
+                final double[] velocity = particles[id].getCurrentState().getVelocity();
+                final TypedEObject position = positions.get(id);
+                Assertions.assertArrayEquals(new double[] {expected}, velocity);
+                Mockito.verify(mover).startVelocity(ArgumentMatchers.same(position), ArgumentMatchers.any());
+            }
+        }
+
+        @Test
+        public void theFirstMoveContinuesTheRandomStreamOfTheStartVelocity() {
+            // given
+            final Particle[] particles = initialisedParticles();
+            final List<Double> drawnByTheMove = new ArrayList<>();
+            Mockito.when(mover.moveParticle(ArgumentMatchers.any(), ArgumentMatchers.any(), ArgumentMatchers.any(),
+                                            ArgumentMatchers.anyInt(), ArgumentMatchers.any()))
+                   .thenAnswer(invocation -> {
+                       final RandomGenerator random = invocation.getArgument(4);
+                       final double number = random.nextDouble();
+                       drawnByTheMove.add(number);
+                       return MoveInfluences.NONE;
+                   });
+
+            // when
+            particles[0].moveParticle(new Particle[] {particles[0]}, 1);
+
+            // then
+            final RandomService sameSeed = RandomService.withSeed(42);
+            final RandomGenerator stream = sameSeed.random("de.evoal.optimisation.pso/particle-0");
+            stream.nextDouble();
+            final double secondNumber = stream.nextDouble();
+            final List<Double> expected = List.of(secondNumber);
+            Assertions.assertEquals(expected, drawnByTheMove);
         }
     }
 

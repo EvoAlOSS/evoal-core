@@ -34,8 +34,9 @@ import de.evoal.optimisation.pso.api.swarm.Particle;
 import de.evoal.optimisation.pso.api.swarm.State;
 
 /**
- * The fully informed particle swarm (FIPS) of Mendes, Kennedy and Neves 2004 (eqs. 5-8, p. 205):
- *   every neighbour attracts the particle, not only the best one. The velocity of a variable is
+ * The fully informed particle swarm (FIPS) of Mendes, Kennedy and Neves 2004 (eqs. 5-8, pp. 204-205):
+ *   every neighbour attracts the particle, not only the best one. The particle's own personal best
+ *   attracts it only if the topology includes the particle itself. The velocity of a variable is
  *   {@code χ (v + φ/K Σ r_k (p_k - x))} over the K neighbours with their personal bests p_k, the
  *   position x, the velocity v and one random number r_k from [0, 1) per neighbour and variable,
  *   drawn in the order of the neighbours. χ is the
