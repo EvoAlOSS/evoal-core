@@ -43,7 +43,8 @@
 #                            release-notes, publish:check-packages, publish
 #                            and publish:github
 #
-#   schedule                 auto merge (AUTOMATIC_MERGE == "true")
+#   schedule                 auto merge, clean snapshots (AUTOMATIC_MERGE ==
+#                            "true")
 #
 # languages-ts:build builds and tests the Langium language packages in
 #   src/languages-ts in feature branch and merge request pipelines that change
@@ -933,6 +934,30 @@ auto merge:
   timeout: 30m
   script:
     - 'ci/auto-merge-branches.sh develop release'
+
+#############################################################
+## Delete the old snapshot builds of develop and release from
+##   the Maven package registry, except for the 3 newest
+##   builds of each package (ci/clean-snapshots.sh). The test
+##   of the script with a stub runs first, so that a fault in
+##   the selection deletes nothing. The job may fail, so that
+##   the nightly merge does not depend on it
+##
+## Situations
+##   - pipeline schedule with AUTOMATIC_MERGE == "true"
+##
+clean snapshots:
+  stage: Maintenance
+  image: $API_IMAGE
+  interruptible: false
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" &&
+          $AUTOMATIC_MERGE == "true"
+  timeout: 30m
+  script:
+    - bash ci/clean-snapshots-test.sh
+    - ci/clean-snapshots.sh
 
 ###############################################################################
 # Images (built with Kaniko, which runs without privileges)
